@@ -132,8 +132,9 @@ func lsServeStore(h FacetHost, direction string, probe *lsStoreProbe) error {
 				}},
 			})
 		if probe != nil {
-			own, _ := ownQueries(rows)
-			probe.queries.add(own["ofGroup"])
+			if impl, ok := resolveQueries(rows); ok && impl.kind == queriesOwn {
+				probe.queries.add(impl.queries["ofGroup"])
+			}
 		}
 		tx := func(ctx context.Context, write func(tx documents.Tx) error) (delta.JsonValue, error) {
 			_, err := self.Tx(func(tx documents.Tx) (any, error) { return nil, write(tx) }, ctx)

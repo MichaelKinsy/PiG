@@ -41,8 +41,8 @@ type members struct {
 	// events is the event members: the attempt's own sources, or nodes fed by the references they re-expose
 	// (reexposedEvents).
 	events *contracts.NamedMap[*memberEvent]
-	// queries is the `queries` members (slice 14 §3.1): the object's own named queries, by member and query name.
-	queries map[string]map[string]*OwnQuery
+	// queries is the `queries` members (slice 14 §3.1): the object's own named queries or a reference's re-exposed (a facade).
+	queries map[string]*queriesImplementation
 }
 
 // memberEvent is an event member's node: the attempt's own source (own), or a node fed by the reference it re-exposes
@@ -56,35 +56,74 @@ type memberEvent struct {
 var noEvents = contracts.NewNamedMap[*memberEvent](0)
 
 // noQueries is the queries members of a variant without any: shared, never written.
-var noQueries = map[string]map[string]*OwnQuery{}
+var noQueries = map[string]*queriesImplementation{}
 
-// checkQueries checks the `queries` members: each is what `self.queries` returned (an object's own named queries: a
-// reference's are not re-exposed), with a builder for every query the contract lists, which takes the contract's argument
-// schema.
-func checkQueries(queries *contracts.NamedMap[*contracts.QueriesData], own func(member string) any) (map[string]map[string]*OwnQuery, error) {
-	checked := make(map[string]map[string]*OwnQuery, queries.Len())
+// checkQueries checks the `queries` members: each is what `self.queries` returned, with a builder for every query the
+// contract lists, or a reference's `queries` member re-exposed with the schemas of the queries it lists (ERNDL-1290).
+func checkQueries(queries *contracts.NamedMap[*contracts.QueriesData], own func(member string) any) (map[string]*queriesImplementation, error) {
+	checked := make(map[string]*queriesImplementation, queries.Len())
 	for member, listed := range queries.All() {
-		declared, ok := ownQueries(own(member))
+		impl, ok := resolveQueries(own(member))
 		if !ok {
-			return nil, errors.New(member + ": a queries member is what self.queries returned")
+			return nil, errors.New(member + ": a queries member is what self.queries returned or a reference's queries member")
 		}
-		for name, schema := range listed.Args.All() {
-			query, found := declared[name]
-			if !found {
-				return nil, errors.New(member + `: no builder for the listed query "` + name + `"`)
+		if impl.kind == queriesReexposed {
+			if err := checkReexposedQueries(member, listed, impl); err != nil {
+				return nil, err
 			}
-			if err := query.Listed(schema); err != nil {
+		} else {
+			if err := checkOwnQueries(member, listed, impl.queries); err != nil {
 				return nil, err
 			}
 		}
-		for _, name := range ownQueryNames(declared) {
-			if !declared[name].Checked() {
-				return nil, errors.New(member + `: query "` + name + `" is not listed and brings no argument schema`)
-			}
-		}
-		checked[member] = declared
+		checked[member] = impl
 	}
 	return checked, nil
+}
+
+func checkOwnQueries(member string, listed *contracts.QueriesData, declared map[string]*OwnQuery) error {
+	for name, schema := range listed.Args.All() {
+		query, found := declared[name]
+		if !found {
+			return errors.New(member + `: no builder for the listed query "` + name + `"`)
+		}
+		if err := query.Listed(schema); err != nil {
+			return err
+		}
+	}
+	for _, name := range ownQueryNames(declared) {
+		if !declared[name].Checked() {
+			return errors.New(member + `: query "` + name + `" is not listed and brings no argument schema`)
+		}
+	}
+	return nil
+}
+
+// checkReexposedQueries checks a re-exposed `queries` member: its reference's member has every query this contract
+// lists, with the same argument schema and the same item schema (ERNDL-1290).
+func checkReexposedQueries(member string, listed *contracts.QueriesData, impl *queriesImplementation) error {
+	cur, err := contracts.CurrentVersion(impl.binding.consumer)
+	if err != nil {
+		return err
+	}
+	offered, found := cur.Members.Queries.Get(impl.member)
+	if !found || offered == nil {
+		return errors.New(member + `: re-exposed source has no queries member "` + impl.member + `"`)
+	}
+	from := impl.binding.label() + `'s "` + impl.member + `"`
+	if !data.SameJson(offered.Item.Normal, listed.Item.Normal, "") {
+		return errors.New(member + ": re-exposes " + from + " with another item schema")
+	}
+	for name, schema := range listed.Args.All() {
+		args, exists := offered.Args.Get(name)
+		if !exists || args == nil {
+			return errors.New(member + ": " + from + ` has no query "` + name + `"`)
+		}
+		if !data.SameJson(args.Normal, schema.Normal, "") {
+			return errors.New(member + `: query "` + name + `" has another argument schema than ` + from)
+		}
+	}
+	return nil
 }
 
 // keyedBindingKind tells what a keyed member is.

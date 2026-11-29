@@ -90,6 +90,7 @@ func (f *rdReading) Ready() bool                                   { return f.re
 func (f *rdReading) Failure() error                                { return f.failure }
 func (f *rdReading) Open(store.LiveTarget, context.Context) func() { return func() {} }
 func (f *rdReading) Fail(error, context.Context)                   {}
+func (f *rdReading) Retire()                                       {}
 func (f *rdReading) Detach(error)                                  {}
 
 // rdWake is the dependent a parked attempt follows its readers with.

@@ -337,6 +337,8 @@ type attempt struct {
 	isLive bool
 	// members are the checked implementation, once activation checked them.
 	members *members
+	// facade is what this attempt follows of references it re-exposes named queries through (ERNDL-1290, D115).
+	facade  *queryFacade
 	derives []*state.Derive
 	// follows are its followed sources, attached in declaration order after the natives.
 	follows          []*followSource
@@ -953,6 +955,18 @@ func (a *attempt) abandon(outcome activation) {
 	a.token.EndsWith(a.opening)
 	a.abort(reason)
 	a.stopRoutinesWith(reason)
+	a.endFacade()
+}
+
+// endFacade stops following re-exposed query sources and tells holders that its re-exposed members stopped serving (D115).
+func (a *attempt) endFacade() {
+	facade := a.facade
+	if facade == nil {
+		return
+	}
+	a.facade = nil
+	facade.stop()
+	a.object.queriesChanged(QueriesChange{Kind: QueriesGone, Members: facade.members})
 }
 
 // followEnded: a followed runtime ended its observer (R4): `failed` fails this attempt `transient`, live or activating;
@@ -1316,13 +1330,24 @@ func (a *attempt) keyedMember(member string) (*documents.KeyedSlot, error) {
 	return keyed.binding.keyedSlot(keyed.member)
 }
 
-// queryMember is the named query `name` of its queries member `member`; an unknown one fails `invalid/member`.
-func (a *attempt) queryMember(member, name string) (*OwnQuery, error) {
-	query := a.members.queries[member][name]
-	if query == nil {
-		return nil, data.Invalid(data.ReasonMember, a.object.text+` has no query "`+member+`.`+name+`"`)
+// resolveQuery reports where the named query `name` of its queries member `member` stands: its own declaration, or
+// through a re-exposed member what its reference resolves (through every facade, ERNDL-1290).
+func (a *attempt) resolveQuery(member, name string) ResolvedQuery {
+	impl := a.members.queries[member]
+	if impl != nil && impl.kind == queriesReexposed {
+		return impl.binding.resolveQuery(impl.member, name)
 	}
-	return query, nil
+	var query *OwnQuery
+	if impl != nil {
+		query = impl.queries[name]
+	}
+	if query == nil {
+		return ResolvedQuery{
+			Kind: ResolvedQueryFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no query "`+member+`.`+name+`"`),
+		}
+	}
+	return query.Resolve()
 }
 
 // memberAt is state member `member` as a consumer of version follows it: its own member at its version, else its shared
@@ -1649,7 +1674,14 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 		}
 		return nil
 	}
-	ownSteps := func() { a.ownSteps(implementation, dl, finish) }
+	ownSteps := func() {
+		// Abandoned while it waited (its object ended, a hold released at once): it checks no member and follows nothing (ERNDL-1290).
+		if a.abandoned != nil {
+			finish(*a.abandoned)
+			return
+		}
+		a.ownSteps(implementation, dl, finish)
+	}
 	afterBind := func() {
 		// Parked only when something is not live yet (most activations find their dependencies live).
 		if (len(dependencies) > 0 && checkDependencies(dependencies).kind != checkLive) || a.pinsKeys() {
@@ -2094,6 +2126,11 @@ func (a *attempt) checkMembers(impl implementation) error {
 		if event.reexposed != nil {
 			event.reexposed.attach()
 		}
+	}
+	// Told to its holders as they come: an attempt not yet live leaves its readers' path not bound (they wait, D125),
+	// and one that ended follows nothing (endFacade).
+	if facade := newQueryFacade(checked.queries, func(change QueriesChange) { object.queriesChanged(change) }); facade != nil {
+		a.facade = facade
 	}
 	if a.registry != nil {
 		contributions, err := a.resolveContributions(a.registry)

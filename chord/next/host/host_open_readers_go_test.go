@@ -38,6 +38,8 @@ func newRlReading(host *chordHost) *rlReading {
 }
 
 // Ready is the question whose section the adoption follows.
+func (f *rlReading) Retire() {}
+
 func (f *rlReading) Ready() bool {
 	if !f.asked {
 		f.asked = true

@@ -88,6 +88,9 @@ type Reading interface {
 	// Fail is: what it should read cannot be read; the source fails, and nothing read before may heal it. Called
 	// inside a section.
 	Fail(err error, ctx context.Context)
+	// Retire is: what it reads stopped serving (a facade on its path stopped, D115): it keeps its last value and reads
+	// nothing, as when its provider retires, until it reads again. Called inside a section.
+	Retire()
 	// Detach is: its attempt ended. Called inside a section.
 	Detach(err error)
 }
@@ -152,7 +155,7 @@ func (r *reader) Open(ctx context.Context) (opened func() Opened) {
 	r.given.batch.Section(func() {
 		if r.ctx == nil {
 			r.ctx = ctx
-			r.given.follow(r.moved)
+			r.given.follow(r)
 		}
 		if r.started {
 			return
@@ -192,13 +195,22 @@ func (r *reader) Open(ctx context.Context) (opened func() Opened) {
 // Close is: its attempt ended: no commit runs its reads again, its member's reads return err. Inside a section.
 func (r *reader) Close(err error) {
 	r.closed = true
-	r.given.release()
+	r.given.Release()
 	r.drop()
 	r.reading.Detach(err)
 }
 
+// gone is: what it reads stopped serving: once it read, it keeps its last value until what it reads moves again (D115).
+func (r *reader) gone() {
+	if !r.closed && r.started {
+		r.drop()
+		r.reading.Retire()
+	}
+}
+
 // moved is: what it reads moved: the new read replaces the current one once its first run is adopted. Before its first
-// read its attempt waits on it and tries again. Inside a section.
+// read its attempt waits on it and tries again. A path not bound yet (ResolvedQueryLoading by state, D125) is a gap, no
+// failure: it keeps its last value and reads at the next move. Inside a section.
 func (r *reader) moved() {
 	if r.closed {
 		return
@@ -207,7 +219,18 @@ func (r *reader) moved() {
 		r.wake()
 		return
 	}
-	target, err := r.given.target(r.ctx)
+	resolved := r.given.Handle.Resolve()
+	if resolved.Kind == ResolvedQueryLoading {
+		r.drop()
+		r.reading.Retire()
+		return
+	}
+	if resolved.Kind == ResolvedQueryFailed {
+		r.drop()
+		r.reading.Fail(resolved.Err, r.ctx)
+		return
+	}
+	target, err := r.given.targetOf(resolved.Query, r.ctx)
 	if err != nil {
 		r.drop()
 		r.reading.Fail(err, r.ctx)
@@ -278,39 +301,53 @@ func isOwnCode(err error) bool {
 	return true
 }
 
+// givenFollower is who a GivenQuery tells: its reader.
+type givenFollower interface {
+	moved()
+	gone()
+}
+
 // GivenQuery is a named query with the arguments a factory gave it: what it reads now (target), and a call whenever that
-// changes (another live instance of the provider, other arguments by canonical JSON), made after the batch that changed
-// it. It is a state.Dependent of the arguments' source.
+// changes (another live instance of the provider, a facade member moving or stopping on its path, other arguments by
+// canonical JSON), made after the batch that changed it. It is a state.Dependent of the arguments' source.
 type GivenQuery struct {
 	Handle NamedQueryHandle
 	args   GivenArguments
 	batch  *state.Batch
 	// read is the canonical JSON of the arguments read last; hasRead is false before the first read and after a failed one.
-	read    string
-	hasRead bool
-	moved   func()
-	release func()
+	read     string
+	hasRead  bool
+	follower givenFollower
+	source   *state.DependentSet
 	// checking is set from an invalidation until the batch's flush compares the arguments.
 	checking bool
 }
 
-var _ state.Dependent = (*GivenQuery)(nil)
+var (
+	_ state.Dependent = (*GivenQuery)(nil)
+	_ QueryFollower   = (*GivenQuery)(nil)
+)
 
 // NewGivenQuery is handle with args, in batch.
 func NewGivenQuery(handle NamedQueryHandle, args GivenArguments, batch *state.Batch) *GivenQuery {
-	return &GivenQuery{Handle: handle, args: args, batch: batch, release: func() {}}
+	return &GivenQuery{Handle: handle, args: args, batch: batch}
 }
 
 // target is what reading the query reads now: the provider's declaration for the arguments' value. It fails while the
 // provider is not live or the arguments have no value; arguments the provider refuses fail with its `invalid/args`.
 // Inside a section.
 func (g *GivenQuery) target(ctx context.Context) (store.LiveTarget, error) {
-	g.hasRead = false
-	args, err := g.value()
+	provided, err := g.Handle.Provided()
 	if err != nil {
 		return store.LiveTarget{}, err
 	}
-	provided, err := g.Handle.Provided()
+	return g.targetOf(provided, ctx)
+}
+
+// targetOf is what reading the provider's declaration provided reads for the arguments' value.
+func (g *GivenQuery) targetOf(provided *OwnQuery, ctx context.Context) (store.LiveTarget, error) {
+	g.hasRead = false
+	args, err := g.value()
 	if err != nil {
 		return store.LiveTarget{}, err
 	}
@@ -318,35 +355,43 @@ func (g *GivenQuery) target(ctx context.Context) (store.LiveTarget, error) {
 	if err != nil {
 		return store.LiveTarget{}, err
 	}
-	g.read, g.hasRead = data.CanonicalJson(args, ctx), true
+	g.read, g.hasRead = target.Sharing.Args, true
 	return target, nil
 }
 
-// follow calls moved from now on whenever target would read something else, until release. Inside a section.
-func (g *GivenQuery) follow(moved func()) {
-	g.moved = moved
-	releaseInstance := g.Handle.Follow(moved)
+// follow tells follower from now on whenever target would read something else or nothing, until release. Inside a section.
+func (g *GivenQuery) follow(follower givenFollower) {
+	g.follower = follower
+	g.Handle.FollowQueries(g)
 	// A constant never changes: only a source is followed.
-	var dependents *state.DependentSet
 	if g.args.Kind == GivenFollowing {
-		dependents = g.args.Source.DependentSet()
-	}
-	if dependents != nil {
-		dependents.Add(g)
-	}
-	g.release = func() {
-		releaseInstance()
-		if dependents != nil {
-			dependents.Delete(g)
+		if deps := g.args.Source.DependentSet(); deps != nil {
+			deps.Add(g)
+			g.source = deps
 		}
 	}
 }
 
 // Release stops following. Inside a section.
 func (g *GivenQuery) Release() {
-	g.release()
-	g.release = func() {}
-	g.moved = nil
+	g.Handle.UnfollowQueries(g)
+	if g.source != nil {
+		g.source.Delete(g)
+		g.source = nil
+	}
+	g.follower = nil
+}
+
+// QueriesChanged implements QueryFollower: its reader reads again, or keeps its value, when change concerns it.
+func (g *GivenQuery) QueriesChanged(change QueriesChange) {
+	if !g.Handle.Concerns(change) || g.follower == nil {
+		return
+	}
+	if change.Kind == QueriesGone {
+		g.follower.gone()
+	} else {
+		g.follower.moved()
+	}
 }
 
 // Invalidate is: the arguments' source changed in the current batch: compared once the batch delivered (no compute here).
@@ -359,11 +404,13 @@ func (g *GivenQuery) Invalidate() {
 		g.checking = false
 		now, hasNow := "", false
 		if args, err := g.value(); err == nil {
-			now, hasNow = data.CanonicalJson(args, ctx), true
+			if key, err := canonicalJSONOnly(args, ctx); err == nil {
+				now, hasNow = key, true
+			}
 		}
 		// Arguments that cannot be computed: the reader tries to read and shows that failure.
-		if (!hasNow || now != g.read || !g.hasRead) && g.moved != nil {
-			g.moved()
+		if (!hasNow || now != g.read || !g.hasRead) && g.follower != nil {
+			g.follower.moved()
 		}
 		return nil
 	})

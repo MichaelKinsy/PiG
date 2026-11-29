@@ -182,9 +182,9 @@ type target interface {
 	instance() any
 	// keyedMember is the keyed member's ultimate slot (slice 6a §12; only local objects have any).
 	keyedMember(member string) (*documents.KeyedSlot, error)
-	// queryMember is the named query `name` of queries member `member` of the live object (slice 14 §3.1; only local
-	// objects have any).
-	queryMember(member, name string, contract *contracts.Contract) (*OwnQuery, error)
+	// resolveQuery reports where the named query `name` of queries member `member` stands for a consumer of contract
+	// (slice 14 §3.1, ERNDL-1290; only local objects have any).
+	resolveQuery(member, name string, contract *contracts.Contract) ResolvedQuery
 	// keyedMapping is how a consumer of version reads keyed member's documents: mapped back to its version when older
 	// (slice 7b §7), nil when as they are; `contract_mismatch` when the provider refuses it.
 	keyedMapping(member string, version int) (contracts.Mapping, error)
@@ -361,9 +361,9 @@ type binding struct {
 	// unseen are the state members it has not seen since it joined a shared remote object, each with its replica's count
 	// of values then (decision "References share one wire hold"); one is seen once that count passes. Made at the join.
 	unseen map[string]int
-	// followers are who reads its object's named queries, each told when another instance is live (followInstance), in the
+	// followers are who reads its object's named queries, each told what they read changed (followQueries), in the
 	// order they asked.
-	followers []*instanceFollower
+	followers []QueryFollower
 	// followedInstance is the instance its followers were told of last, held weakly: an ended instance is kept by nothing
 	// here; followedSet is whether there is one (Pi's undefined).
 	followedInstance weak.Pointer[attempt]
@@ -704,7 +704,6 @@ func (b *binding) retarget() {
 }
 
 // instanceFollower is one follower of the instances of a binding's object.
-type instanceFollower struct{ moved func() }
 
 // toldOfInstance tells the readers of its object's named queries of another live instance (not of none: they keep their rows).
 func (b *binding) toldOfInstance(instance any) {
@@ -717,25 +716,33 @@ func (b *binding) toldOfInstance(instance any) {
 		return
 	}
 	b.followedInstance, b.followedSet = weak.Make(live), true
+	b.queriesChanged(anotherInstanceChange)
+}
+
+// queriesChanged tells the readers of its object's named queries what they read changed: another live instance, or (a
+// facade) some of its queries members moved or stopped serving (ERNDL-1290, D115).
+func (b *binding) queriesChanged(change QueriesChange) {
+	if len(b.followers) == 0 {
+		return
+	}
 	for _, follower := range slices.Clone(b.followers) {
-		follower.moved()
+		follower.QueriesChanged(change)
 	}
 }
 
-// followInstance calls moved whenever its object has another live instance than the one it was told of last (a restart's
-// successor: the readers of its named queries read that one's, slice 14 §3.2), until the returned release. It runs in a
-// section.
-func (b *binding) followInstance(moved func()) (release func()) {
-	follower := &instanceFollower{moved: moved}
+// followQueries tells follower of what its object's named queries read from now on, until unfollowQueries. Runs in a section.
+func (b *binding) followQueries(follower QueryFollower) {
 	b.followers = append(b.followers, follower)
 	if goal := b.target(); goal != nil && !b.followedSet {
 		if live, ok := goal.instance().(*attempt); ok && live != nil {
 			b.followedInstance, b.followedSet = weak.Make(live), true
 		}
 	}
-	return func() {
-		b.followers = slices.DeleteFunc(b.followers, func(each *instanceFollower) bool { return each == follower })
-	}
+}
+
+// unfollowQueries stops telling follower. Runs in a section.
+func (b *binding) unfollowQueries(follower QueryFollower) {
+	b.followers = slices.DeleteFunc(b.followers, func(each QueryFollower) bool { return each == follower })
 }
 
 // removed: its object left it (slice 7b §6): its type was removed, or its provider no longer binds its version. The
@@ -988,13 +995,17 @@ func (b *binding) queriesOf(member string) map[string]*ReferenceQuery {
 	return named
 }
 
-// queryMember is the named query of the live object, as keyedSlot resolves a keyed member's slot.
-func (b *binding) queryMember(member, name string) (*OwnQuery, error) {
-	goal, err := b.boundTarget()
-	if err != nil {
-		return nil, err
+// resolveQuery reports where the named query `name` of queries member `member` stands (ResolvedQuery): its object's
+// while bound and not failed, else this reference's own state says loading or failed (ERNDL-1290, D125).
+func (b *binding) resolveQuery(member, name string) ResolvedQuery {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedQuery{Kind: ResolvedQueryLoading, Err: s.err}
 	}
-	return goal.queryMember(member, name, b.consumer)
+	if s.kind == boundFailed {
+		return ResolvedQuery{Kind: ResolvedQueryFailed, Err: s.err}
+	}
+	return s.target.resolveQuery(member, name, b.consumer)
 }
 
 // keyedMapping is how this reference reads keyed member's documents (`target.keyedMapping`), as keyedSlot resolves.
@@ -1048,25 +1059,48 @@ func (b *binding) pinKey(member, key string, ctx context.Context) (pinnedKey, er
 	return keys.hold(member, key, ctx)
 }
 
+type boundKind uint8
+
+const (
+	boundTargetKind boundKind = iota
+	boundLoading
+	boundFailed
+)
+
+type bindingBoundState struct {
+	kind   boundKind
+	target target
+	err    error
+}
+
 // boundTarget is the bound object unless it failed: `released`, the failure's error, `not_ready` before the binding.
 func (b *binding) boundTarget() (target, error) {
+	s := b.bound()
+	if s.kind == boundTargetKind {
+		return s.target, nil
+	}
+	return nil, s.err
+}
+
+// bound reports the bound object unless it failed, by state: loading before the binding, failed with cause/end error (ERNDL-1290).
+func (b *binding) bound() bindingBoundState {
 	switch b.state.kind {
 	case bindingBound:
 		if current := b.refState(); current.Kind == RefStateFailed {
-			return nil, current.Cause.Error
+			return bindingBoundState{kind: boundFailed, err: current.Cause.Error}
 		}
-		return b.state.target, nil
+		return bindingBoundState{kind: boundTargetKind, target: b.state.target}
 	case bindingUnbound:
-		return nil, notReady(b.name + ": not live yet")
+		return bindingBoundState{kind: boundLoading, err: notReady(b.name + ": not live yet")}
 	case bindingWaiting:
 		if b.state.failure == nil {
-			return nil, notReady(b.name + ": not live yet")
+			return bindingBoundState{kind: boundLoading, err: notReady(b.name + ": not live yet")}
 		}
-		return nil, b.state.failure.Cause.Error
+		return bindingBoundState{kind: boundFailed, err: b.state.failure.Cause.Error}
 	case bindingRefused:
-		return nil, b.state.failure.Cause.Error
+		return bindingBoundState{kind: boundFailed, err: b.state.failure.Cause.Error}
 	}
-	return nil, b.state.ended.Error
+	return bindingBoundState{kind: boundFailed, err: b.state.ended.Error}
 }
 
 func notReady(message string) error {

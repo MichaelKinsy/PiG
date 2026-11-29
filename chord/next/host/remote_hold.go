@@ -697,6 +697,9 @@ func (h *hold) bindTo(instance *attempt) *holdState {
 // retarget: a hold over a link follows its object's instances in `moved` (a fresh `bound` for a new one).
 func (*hold) retarget() {}
 
+// queriesChanged is a no-op: a hold over a link holds a remote object, which has no queries member (ERNDL-1290).
+func (*hold) queriesChanged(QueriesChange) {}
+
 // following: it moves nothing in `retarget`.
 func (*hold) following() bool { return false }
 

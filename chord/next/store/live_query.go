@@ -128,6 +128,12 @@ func (query *LiveQuery) Fail(err error, ctx context.Context) {
 	})
 }
 
+// Retire is: what it reads stopped serving (a facade on its path stopped): its subscriptions end, its value stays
+// (no failure), as a read whose provider retired shows its last rows; the next Open reads again (ERNDL-1290).
+func (query *LiveQuery) Retire() {
+	query.close()
+}
+
 // Detach is: its attempt ended: its subscriptions end, reads return err (the object's), its watches end `ended`.
 func (query *LiveQuery) Detach(err error) {
 	query.close()

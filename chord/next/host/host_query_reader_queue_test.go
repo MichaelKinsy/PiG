@@ -62,6 +62,7 @@ func (f *qqReading) Open(target store.LiveTarget, _ context.Context) func() {
 
 func (f *qqReading) Fail(error, context.Context) {}
 
+func (f *qqReading) Retire()          {}
 func (f *qqReading) Detach(err error) { f.detached.Store(&err) }
 
 // qqFixture is a reader of a table's query "all" for the arguments `{ n }`, over a host without a store.
@@ -214,6 +215,14 @@ type qqHandle struct {
 func (h *qqHandle) Follow(func()) func() {
 	h.follows.Add(1)
 	return func() { h.releases.Add(1) }
+}
+
+func (h *qqHandle) FollowQueries(QueryFollower) {
+	h.follows.Add(1)
+}
+
+func (h *qqHandle) UnfollowQueries(QueryFollower) {
+	h.releases.Add(1)
 }
 
 // Go-only (Pi's query-reader.ts `close` is `this.#closed = true; this.#given.release(); this.#reading.detach(error)`, line 98): a

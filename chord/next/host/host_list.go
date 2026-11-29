@@ -97,6 +97,9 @@ type list struct {
 	tail chan struct{}
 	// switched is closed when the list has another current tiling, or none (a switch, a failure, its end).
 	switched chan struct{}
+	// retired is whether what it reads stopped serving (Retire) and no read replaced it since: it has no tiling then,
+	// and a `more` is the next tiling's (ERNDL-1290).
+	retired bool
 }
 
 var _ tilingOwner = (*list)(nil)
@@ -130,6 +133,7 @@ func (l *list) Open(target store.LiveTarget, ctx context.Context) (load func()) 
 		return func() {
 			tiling := newTiling(l.site, target, l.first, l, ctx, l.spawn)
 			l.mu.Lock()
+			l.retired = false
 			previous := l.next
 			l.next = tiling
 			l.mu.Unlock()
@@ -149,8 +153,21 @@ func (l *list) Fail(err error, ctx context.Context) {
 	if l.Detached() {
 		return
 	}
+	l.mu.Lock()
+	// A failure replaces a gap: a `more` from now on is the failed list's (design §11), not a successor's.
+	l.retired = false
+	l.mu.Unlock()
 	l.closeAll()
 	_ = l.site.Batch.Within(func() error { l.FailWith(err); return nil }, ctx)
+}
+
+// Retire is: what it reads stopped serving (a facade on its path stopped): it lets go of its tilings and keeps its
+// value and bookmarks; a `more` from now on waits for the successor's tiling (ERNDL-1290).
+func (l *list) Retire() {
+	l.mu.Lock()
+	l.retired = true
+	l.mu.Unlock()
+	l.closeAll()
 }
 
 // Detach is: its attempt ended: no commit runs its pages again, reads throw `err`, its watches end.
@@ -179,9 +196,9 @@ func (l *list) more(ctx context.Context) error {
 		parkedOn(previous)
 		for {
 			l.mu.Lock()
-			current, pending, switched := l.current, l.next, l.switched
+			current, pending, switched, retired := l.current, l.next, l.switched, l.retired
 			l.mu.Unlock()
-			if pending == nil && (current == nil || !current.retired()) {
+			if !retired && pending == nil && (current == nil || !current.retired()) {
 				if current != nil {
 					current.more()
 				}

@@ -573,9 +573,9 @@ func TestNamedQueryAnUnknownQueryOfAMemberIsInvalidAndARemoteObjectHasNone(t *te
 	// Mine (Pi has no case of its own): a reference's member resolves to the object's own query; none of that name is
 	// `invalid/member`, and a remote object has no `queries` member at all.
 	host, _ := nqHosted(t, memoryStore(t), &nqProbe{})
-	_, err := mustGet(t, host, nqClub, jsonObject()).binding.queryMember("teams", "nope")
+	err := mustGet(t, host, nqClub, jsonObject()).binding.resolveQuery("teams", "nope").Err
 	wantChordError(t, err, data.CodeInvalid, data.ReasonMember, `app.club has no query "teams.nope"`)
-	_, err = (&remoteObject{name: "app.far"}).queryMember("teams", "ofTeam", nil)
+	err = (&remoteObject{name: "app.far"}).resolveQuery("teams", "ofTeam", nil).Err
 	wantChordError(t, err, data.CodeInvalid, data.ReasonMember, `app.far has no queries member "teams": named queries are local`)
 }
 
@@ -618,8 +618,9 @@ func TestNamedQueryATargetIsWhatReadingItReadsAndDecodesAStoredRowAsItsPageDoes(
 	// Mine: the reader's contract (Pi's query-reader.ts takes `provided().target(args, context)`): its spec names the query,
 	// the table's SQL name and its owner, and its decode is the page's.
 	host, _ := nqHosted(t, memoryStore(t), &nqProbe{})
-	own, err := mustGet(t, host, nqClub, jsonObject()).binding.queryMember("teams", "ofTeam")
-	must(t, err)
+	res := mustGet(t, host, nqClub, jsonObject()).binding.resolveQuery("teams", "ofTeam")
+	must(t, res.Err)
+	own := res.Query
 	target, err := own.Target(jsonObject("team", "u12"), background)
 	must(t, err)
 	spec := target.Spec

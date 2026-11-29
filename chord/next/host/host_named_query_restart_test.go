@@ -68,8 +68,9 @@ func prProviderPlugin(migrated bool, declared *instances[OwnQuery]) HostFacet {
 				})
 			}}})
 			if declared != nil && !migrated {
-				own, _ := ownQueries(rows)
-				declared.add(own["all"])
+				if impl, ok := resolveQueries(rows); ok && impl.kind == queriesOwn {
+					declared.add(impl.queries["all"])
+				}
 			}
 			tx := func(ctx context.Context, row store.Row) error {
 				_, err := self.Tx(func(tx documents.Tx) (any, error) { return nil, tx.Put(table, row) }, ctx)

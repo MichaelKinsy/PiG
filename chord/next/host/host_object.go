@@ -105,6 +105,8 @@ type holder interface {
 	following() bool
 	// moved: the object's state changed: an attempt started after a failure, it went live, or it failed.
 	moved()
+	// queriesChanged tells a holder that some of the object's re-exposed queries members moved or stopped serving (ERNDL-1290, D115).
+	queriesChanged(change QueriesChange)
 	// end: the object ended with err.
 	end(err *data.ChordError)
 	// removed: the object ended because a reload removed its type (slice 7b §6): the holder's request is not ended; it
@@ -833,17 +835,28 @@ func (o *chordObject) listMemory(name string) *ListMemory {
 	return memory
 }
 
-// queryMember is the named query `name` of queries member `member` of the live object (slice 14 §3.1).
-func (o *chordObject) queryMember(member, name string, contract *contracts.Contract) (*OwnQuery, error) {
+// resolveQuery reports where the named query `name` of queries member `member` stands for a consumer of contract
+// (slice 14 §3.1, ERNDL-1290): the serving instance's, or loading/failed by this object's state.
+func (o *chordObject) resolveQuery(member, name string, contract *contracts.Contract) ResolvedQuery {
 	// A restart's old attempt serves no query to a version it does not serve (stateFor): it waits for the successor.
 	if o.phase.kind == objectActivating && contract != nil && !o.oldServes(contract.Version, contract.Fingerprint) {
-		return nil, data.NewChordError(data.ChordErrorInit{Code: data.CodeNotReady, Message: o.text + ": not live yet"}, nil)
+		return ResolvedQuery{Kind: ResolvedQueryLoading, Err: o.notLiveYet()}
 	}
-	live, err := o.live()
-	if err != nil {
-		return nil, err
+	s := o.serving()
+	if s.kind == servingLoading {
+		return ResolvedQuery{Kind: ResolvedQueryLoading, Err: s.err}
 	}
-	return live.queryMember(member, name)
+	if s.kind == servingFailed {
+		return ResolvedQuery{Kind: ResolvedQueryFailed, Err: s.err}
+	}
+	return s.attempt.resolveQuery(member, name)
+}
+
+// queriesChanged tells each holder that some of its re-exposed `queries` members moved or stopped serving (ERNDL-1290, D115).
+func (o *chordObject) queriesChanged(change QueriesChange) {
+	for _, each := range slices.Clone(o.holderList) {
+		each.queriesChanged(change)
+	}
 }
 
 // pinKey pins `key` of keyed member `member` on the live instance, as a consumer of version reads it (`attempt.pinKey`). It
@@ -1936,23 +1949,50 @@ func (o *chordObject) reported(closing *keyedPromise[[]*closeFailed]) *keyedProm
 	return reported
 }
 
+type servingKind uint8
+
+const (
+	servingAttempt servingKind = iota
+	servingLoading
+	servingFailed
+)
+
+type objectServing struct {
+	kind    servingKind
+	attempt *attempt
+	err     error
+}
+
 // live is the live attempt, or a restart's open old attempt (its consumers saw it live); `not_ready` before the object went
 // live and while it activates again, the cause while failed, `released` once it ended.
 func (o *chordObject) live() (*attempt, error) {
+	s := o.serving()
+	if s.kind == servingAttempt {
+		return s.attempt, nil
+	}
+	return nil, s.err
+}
+
+// serving returns the attempt serving members or why none does by state (loading vs failed, ERNDL-1290).
+func (o *chordObject) serving() objectServing {
 	st := o.phase
 	switch st.kind {
 	case objectLive:
-		return st.attempt, nil
+		return objectServing{kind: servingAttempt, attempt: st.attempt}
 	case objectActivating:
 		if old := o.openOldAttempt(); old != nil {
-			return old, nil
+			return objectServing{kind: servingAttempt, attempt: old}
 		}
 	case objectEnded:
-		return nil, st.shown.Error
+		return objectServing{kind: servingFailed, err: st.shown.Error}
 	case objectFailed:
-		return nil, st.shown.Cause.Error
+		return objectServing{kind: servingFailed, err: st.shown.Cause.Error}
 	}
-	return nil, data.NewChordError(data.ChordErrorInit{Code: data.CodeNotReady, Message: o.text + ": not live yet"}, nil)
+	return objectServing{kind: servingLoading, err: o.notLiveYet()}
+}
+
+func (o *chordObject) notLiveYet() *data.ChordError {
+	return data.NewChordError(data.ChordErrorInit{Code: data.CodeNotReady, Message: o.text + ": not live yet"}, nil)
 }
 
 // settleFirstOutcome is the settlement of its first outcome (once): dependents parked on it check their first pass again.
