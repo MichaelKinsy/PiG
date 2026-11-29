@@ -2519,3 +2519,24 @@ Remove when: Pi has a selective branch read of its own, or the embedding program
 
 Approval: owner decision 11 for 0.8.0 (issue #451, additive Go-embedding read API, errors not panics, reference lifetime as specified), owner decision 11 of 2026-11-17 ~02:40Z (`OWNER-DECISIONS.md`).
 SCRUTINIZED:approved 2026-11-20 text-sha256:ee25372dc02603da, re-approved by principle (owner decision 29) in the 2026-11-20 records review
+
+## D663 `pig mcp add` exposes `--oauth-auth-server-metadata-url` and `--oauth-scope`
+
+Summary: `pig mcp add` accepts `--oauth-auth-server-metadata-url <url>` and `--oauth-scope <scope>` to populate `oauth.authServerMetadataUrl` and `oauth.scope` in `mcp.json`.
+
+Audience: runtime
+
+Stock disposition: inert capability. Stock PiG writes nothing unless the user passes one of the two flags; `mcp.json` schema and validation are unchanged and identical to upstream Pi (`McpOAuthConfig.authServerMetadataUrl` and `McpOAuthConfig.scope`).
+
+What: Upstream Pi validates and honors `oauth.authServerMetadataUrl` and `oauth.scope` in `mcp.json`, but `pi mcp add` does not expose CLI flags for them. PiG adds `--oauth-auth-server-metadata-url <url>` and `--oauth-scope <scope>` to `pig mcp add` (HTTP servers only; rejected on stdio servers with the standard `--<opt> only applies to HTTP servers (--url).` diagnostic) and documents them in `pig mcp --help`.
+
+Why: Single-tenant Microsoft Entra ID servers and OAuth deployments requiring explicit `offline_access` scopes otherwise force users to hand-edit `mcp.json` after `pig mcp add`.
+
+Call-site markers: `coding/mcpext/cli.go` (`runAdd`, `mcpHelp`).
+
+Locked by: `TestMcpAddOAuthMetadataURLAndScopeFlags`, `TestMcpCommandHelpIsPisHelpWithPiGsIdentity` (`coding/mcpext/cli_entra_flags_test.go`, `coding/mcpext/cli_test.go`).
+
+Remove when: upstream Pi exposes `--oauth-auth-server-metadata-url` and `--oauth-scope` on `pi mcp add`.
+
+Approval: owner approved 2026-11-29 for v0.9.0 (`TERN-CLAUDE-CHANNEL.md` 2026-11-29T02:11Z).
+SCRUTINIZED:approved 2026-11-29 text-sha256:d193a57d49d47c81
