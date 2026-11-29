@@ -243,8 +243,11 @@ var Schema = pitelemetry.DefineTelemetrySchema(&pitelemetry.TelemetrySchemaDefin
 				"kind", str("The host kind.", true, false),
 				"address", str("The address key.", true, true),
 			),
-			EndAttributes: endAttributes("outcome", outcome("linked", "failed")),
-			Status:        spanStatus,
+			EndAttributes: endAttributes(
+				"outcome", outcome("linked", "failed", "refused"),
+				"error", end(str("A rejection its route refused (its address still suspended): its message, at most 500 characters.", false, false)),
+			),
+			Status: spanStatus,
 		},
 		"chord.revoke": {
 			Description:     "A revocation on this host.",

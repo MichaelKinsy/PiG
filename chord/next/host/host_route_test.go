@@ -920,7 +920,13 @@ func TestRoutesAndReferencesSharingOneWireHoldASuspendedAddressAHeldReferenceSta
 		t.Fatalf("b = %+v, want failed waiting unavailable \"session|S1: suspended\"", state)
 	}
 	gate.fire()
-	// The running resolve still links the address: both go live, each on its own hold.
+	r.Transported()
+	// The running resolve's link is refused (ERNDL-1293): both wait suspended until a retry links them, each on its own hold.
+	wantRouteWaiting(t, a, "session|S1: suspended")
+	wantRouteWaiting(t, b, "session|S1: suspended")
+	r.Route.Retry(Session.Address(jsonObject("id", "S1")))
+	r.Transported()
+	wantResolves(t, r, "session|S1", "session|S1")
 	untilKind(t, a, RefStateLive)
 	untilKind(t, b, RefStateLive)
 	if got := sharedRouteReferences(t, r); got != 2 {

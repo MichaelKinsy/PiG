@@ -60,8 +60,8 @@ func TestRolloutDoesNotReloadARetriedWorkerThatForkedBeforeTheReloadLoop(t *test
 			}
 			return origLock(address)
 		}
-		origRetry := f.workers.route.Retry
-		f.workers.route.Retry = func(address contracts.Address) bool {
+		origRetry := f.workers.route.Recover
+		f.workers.route.Recover = func(address contracts.Address) bool {
 			if address.Key != session("S3").Key {
 				return origRetry(address)
 			}

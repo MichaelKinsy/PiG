@@ -515,6 +515,22 @@ type child struct {
 	lock string
 }
 
+// starting is a start queued and not settled, and the stop state the route decides for it (ERNDL-1293, D120, D131).
+type starting struct {
+	started   *outcome[host.ResolvedLink]
+	stopAsked bool
+	refused   bool
+	child     *child
+	// routeDecided is closed once the route has handled the resolved link (taken or refused) or once the start failed
+	// without returning a link, mirroring Pi's microtask ordering where route's await continuation runs before stopMarked.
+	routeDecided chan struct{}
+	decidedOnce  sync.Once
+}
+
+func (s *starting) markRouteDecided() {
+	s.decidedOnce.Do(func() { close(s.routeDecided) })
+}
+
 // routed is one address: its operations in a queue, its child, its failure. Kept while it has any of them.
 type routed struct {
 	address contracts.Address
@@ -524,7 +540,7 @@ type routed struct {
 	child   *child
 	failure *failure
 	// starting is a start queued and not settled.
-	starting *outcome[host.ResolvedLink]
+	starting *starting
 	// recovered is when it last recovered from a lost link (recovers); nil: never.
 	recovered *int64
 }
@@ -662,8 +678,16 @@ func (c *Workers) resolve(address contracts.Address, routing context.Context) (h
 		}
 		// The start has settled when its address's bookkeeping is done, before whoever awaits it resumes (the first reaction
 		// Pi registers on it).
-		started = enqueue(c, record, func() (host.ResolvedLink, error) { return c.start(record, routing) }, func() { c.settled(record, started) })
-		record.starting = started
+		startRec := &starting{routeDecided: make(chan struct{})}
+		started = enqueue(c, record, func() (host.ResolvedLink, error) {
+			link, err := c.start(record, startRec, routing)
+			if err != nil {
+				startRec.markRouteDecided()
+			}
+			return link, err
+		}, func() { c.settled(record, startRec) })
+		startRec.started = started
+		record.starting = startRec
 	})
 	if immediate != nil {
 		return host.ResolvedLink{}, immediate
@@ -713,16 +737,33 @@ func unrejected(err error) error {
 	return err
 }
 
-// Stop suspends address while it has holders (`RouteHandle.Suspend`), then stops its worker.
+// Stop suspends address while it has holders (`RouteHandle.Suspend`), then stops its worker: one a start under way forks
+// too (the route refuses the link it returns while the address is still suspended), as a stop, never a failure (ERNDL-1293).
 func (c *Workers) Stop(address contracts.Address, ctx context.Context) error {
-	c.route.Suspend(address)
+	suspended := c.route.Suspend(address)
 	var stopped *outcome[struct{}]
 	c.loop.Run(func() {
 		record := c.addresses[address.Key]
 		if record == nil {
 			return
 		}
-		stopped = c.enqueue(record, func() (struct{}, error) { return struct{}{}, c.stop(record) })
+		// Only a suspension the route holds marks the start under way (the route then decides its outcome); a stop of an
+		// address nobody holds stops, at its turn, whatever child that start leaves (D131).
+		var marked *starting
+		if suspended {
+			marked = record.starting
+		}
+		if marked != nil {
+			marked.stopAsked = true
+			if marked.child != nil {
+				marked.child.stopping = true
+			}
+		}
+		if marked == nil {
+			stopped = c.enqueue(record, func() (struct{}, error) { return struct{}{}, c.stop(record) })
+		} else {
+			stopped = c.enqueue(record, func() (struct{}, error) { return struct{}{}, c.stopMarked(record, marked) })
+		}
 	})
 	if stopped == nil {
 		return nil
@@ -884,8 +925,8 @@ func (c *Workers) done(record *routed) {
 }
 
 // settled: a start settled: no longer starting.
-func (c *Workers) settled(record *routed, started *outcome[host.ResolvedLink]) {
-	if record.starting == started {
+func (c *Workers) settled(record *routed, startRec *starting) {
+	if record.starting == startRec {
 		record.starting = nil
 	}
 }
@@ -904,7 +945,7 @@ func (c *Workers) forget(record *routed) {
 // start is a start: the app's start data, the fork, the start message with the kind's current set, then `started` within
 // the start timer (fork, lock and connect only). Its failure fails the address; `Close` ends it at any of its waits (an
 // app's `Start` that ignores its context too), a forked child is stopped.
-func (c *Workers) start(record *routed, routing context.Context) (host.ResolvedLink, error) {
+func (c *Workers) start(record *routed, startRec *starting, routing context.Context) (host.ResolvedLink, error) {
 	address := record.address
 	// After the previous child's exit was published (`gone`; its link is closed before): a crash recorded meanwhile fails this start.
 	var exited <-chan struct{}
@@ -968,7 +1009,7 @@ func (c *Workers) start(record *routed, routing context.Context) (host.ResolvedL
 			forkErr = err
 			return
 		}
-		forked, forkErr = c.fork(record, entry)
+		forked, forkErr = c.fork(record, startRec, entry)
 	})
 	if shutting {
 		return host.ResolvedLink{}, closed()
@@ -987,7 +1028,7 @@ func (c *Workers) start(record *routed, routing context.Context) (host.ResolvedL
 	defer c.loop.Run(func() { timer.Stop() })
 	// Every app hook of the start runs in here: what one fails with stays private (`worker_failed`), its holders and
 	// `State` get the fixed public message (Astra's recheck R3: `principal` threw through to a guest).
-	link, err := c.startChild(record, spawned, data, ctx)
+	link, err := c.startChild(record, startRec, spawned, data, ctx)
 	if err == nil {
 		return link, nil
 	}
@@ -1014,7 +1055,7 @@ func (c *Workers) start(record *routed, routing context.Context) (host.ResolvedL
 
 // startChild is the app hooks and the waits of a start after the fork: the shipped scripts, the lock, the start message,
 // `started`, the principal.
-func (c *Workers) startChild(record *routed, spawned *child, data delta.JsonValue, ctx context.Context) (host.ResolvedLink, error) {
+func (c *Workers) startChild(record *routed, startRec *starting, spawned *child, data delta.JsonValue, ctx context.Context) (host.ResolvedLink, error) {
 	address := record.address
 	scripts, err := c.options.Plugins.Scripts(c.options.Kind, ctx)
 	if err != nil {
@@ -1043,9 +1084,19 @@ func (c *Workers) startChild(record *routed, spawned *child, data delta.JsonValu
 	if err != nil {
 		return host.ResolvedLink{}, err
 	}
-	return host.ResolvedLink{Link: spawned.process.Link, Principal: principal, Trusted: true, Opened: func(incarnation string) {
-		c.loop.Run(func() { c.opened(record, spawned, incarnation) })
-	}}, nil
+	return host.ResolvedLink{
+		Link:      spawned.process.Link,
+		Principal: principal,
+		Trusted:   true,
+		Opened: func(incarnation string) {
+			c.loop.Run(func() { c.opened(record, spawned, incarnation) })
+		},
+		// The route did not take the link: the stop queued behind this start stops its child (ERNDL-1293).
+		Refused: func() {
+			c.loop.Run(func() { startRec.refused = true })
+		},
+		Settled: startRec.markRouteDecided,
+	}, nil
 }
 
 // opened: child's link completed its handshake with its host's incarnation (the route's `opened`): in the state before anything
@@ -1058,7 +1109,7 @@ func (c *Workers) opened(record *routed, child *child, incarnation string) {
 }
 
 // fork forks the address's worker and records its events on it as they happen. It runs in a section.
-func (c *Workers) fork(record *routed, entry string) (*child, error) {
+func (c *Workers) fork(record *routed, startRec *starting, entry string) (*child, error) {
 	address := record.address
 	var spawned *child
 	options := ForkOptions{Entry: entry, ExecArgv: c.options.ExecArgv, Env: c.environment}
@@ -1088,13 +1139,16 @@ func (c *Workers) fork(record *routed, entry string) (*child, error) {
 	reloading := make(chan struct{})
 	close(reloading)
 	spawned = &child{
-		process:   process,
-		status:    WorkerStarting,
+		process: process,
+		status:  WorkerStarting,
+		// A stop asked while its start ran (before this fork): the child's end is that stop (ERNDL-1293).
+		stopping:  startRec.stopAsked,
 		started:   newOutcome[struct{}](),
 		ready:     newOutcome[CrossedReport](),
 		reloading: reloading,
 		gone:      make(chan struct{}),
 	}
+	startRec.child = spawned
 	record.child = spawned
 	c.state.refresh()
 	c.watchIdle()
@@ -1172,16 +1226,16 @@ func (c *Workers) linkLost(child *child) {
 }
 
 // linkClosed: the child's side closed its link (it is exiting, or it closed its IPC and lives on): its reloads end; one
-// that does not exit within the grace is killed, its exit a lost link.
+// that does not exit within the grace is killed, its exit a lost link unless a stop was asked by then (read when the
+// grace ends: a stop asked after the close is that stop too) (ERNDL-1293).
 func (c *Workers) linkClosed(child *child) {
 	c.ended(child)
-	if child.stopping || child.grace != nil {
+	if child.grace != nil {
 		return
 	}
-	lost := lostLink(child)
 	child.grace = c.timer(grace, func() {
-		if child.cause == nil {
-			child.cause = lost
+		if !child.stopping && child.cause == nil {
+			child.cause = lostLink(child)
 		}
 		child.process.Kill()
 	})
@@ -1304,6 +1358,30 @@ func (c *Workers) fail(record *routed, why cause, stderrTail string) {
 func (c *Workers) failLocked(record *routed, why cause, stderrTail string) error {
 	c.loop.Run(func() { c.fail(record, why, stderrTail) })
 	return uncrossed(*why.public)
+}
+
+// stopMarked is a stop whose suspension marked startRec, at its turn (after the start settled and the route answered
+// it). A refused link runs the stop; otherwise the route took the link (suspension lifted for a holder) or the start
+// ended before its link, so the stop is dropped and the mark cleared (ERNDL-1293, D120, D131).
+func (c *Workers) stopMarked(record *routed, startRec *starting) error {
+	// Wait until the route has decided whether to take or refuse startRec's link (if start succeeded), matching Pi's
+	// single-event-loop microtask ordering where route.#completed runs before the queued #stopMarked turn.
+	select {
+	case <-startRec.routeDecided:
+	case <-c.closingCtx.Done():
+		return c.stop(record)
+	}
+	var refused bool
+	c.loop.Run(func() {
+		refused = startRec.refused
+		if !refused && startRec.child != nil {
+			startRec.child.stopping = false
+		}
+	})
+	if refused {
+		return c.stop(record)
+	}
+	return nil
 }
 
 // stop is a stop: `shutdown`, the grace, then the tree killed; it returns once its exit was published (`gone`).
@@ -1434,14 +1512,14 @@ func (c *Workers) Rollout(scripts []plugins.PluginScript, ctx context.Context) (
 	// whoever began it: Retry starts none when a resolve of the address already runs (the route starts one itself when a
 	// worker's link closes), and that resolve's start is the one the address waits for. Retry's answer is not asked.
 	for _, record := range failed {
-		c.route.Retry(record.address)
+		c.route.Recover(record.address)
 	}
 	c.loop.Run(func() {
 		retried := map[string]struct{}{}
 		for _, record := range failed {
-			if started := record.starting; started != nil {
+			if startRec := record.starting; startRec != nil {
 				retried[record.address.Key] = struct{}{}
-				entries = append(entries, entry{record.address.Key, c.retried(record, started)})
+				entries = append(entries, entry{record.address.Key, c.retried(record, startRec.started)})
 			} else {
 				c.forget(record)
 			}

@@ -1427,11 +1427,13 @@ type resolved struct {
 	Limits    link.PartLimits
 	// Opened is `resolve`'s `opened`: told the peer's incarnation at the handshake.
 	Opened func(incarnation string)
+	// Refused is `resolve`'s `refused`: told right before the route closes a link it does not take.
+	Refused func()
 }
 
 // link is the ResolvedLink of r: Limits nil when none are set.
 func (r resolved) link() ResolvedLink {
-	resolvedLink := ResolvedLink{Link: r.Link, Principal: r.Principal, Trusted: r.Trusted, Codec: r.Codec, Opened: r.Opened}
+	resolvedLink := ResolvedLink{Link: r.Link, Principal: r.Principal, Trusted: r.Trusted, Codec: r.Codec, Opened: r.Opened, Refused: r.Refused}
 	if r.Limits.Part != nil || r.Limits.Decoded != nil {
 		limits := r.Limits
 		resolvedLink.Limits = &limits
