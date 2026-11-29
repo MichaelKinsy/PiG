@@ -588,7 +588,12 @@ func (h *remoteEditor) editorBase(op string, args json.RawMessage) (json.RawMess
 			h.finishInput()
 		}
 		var err error
-		m.editor.AsBase(func() { err = m.handleEditorAction(m.runCtx, action, p.Data) })
+		m.editor.AsBase(func() {
+			err = m.handleEditorAction(m.runCtx, action, p.Data)
+			if err == nil {
+				m.editor.FlushAutocomplete()
+			}
+		})
 		if err != nil {
 			m.failInputLoop(err)
 		}

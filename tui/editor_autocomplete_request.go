@@ -51,7 +51,8 @@ func (e *Editor) FlushAutocomplete() {
 	}
 	e.nativeAutocomplete = nil
 	// The request starts against the text and cursor the editor holds now: a key of the same read that triggered nothing (editor.ts leaves the request alone) moved them on. Only a later request, or a cancel, supersedes it.
-	if e.forwards() || pending.request != e.autocompleteRequestID {
+	// A delegated remote editor shares this editor as its base through AsBase; only a non-delegated remote owns its own buffer and suppresses host flushes.
+	if (e.forwards() && !e.IsDelegated()) || pending.request != e.autocompleteRequestID {
 		return
 	}
 	if e.autocompleteLifetime != nil && e.autocompleteLifetime.Err() != nil {

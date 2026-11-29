@@ -166,6 +166,14 @@ func (e *Editor) AsBase(fn func()) {
 // forwards reports whether the host's editor operations go to the remote.
 func (e *Editor) forwards() bool { return e.remote != nil && !e.inBase }
 
+// refreshDelegatedRemote asks a delegated remote component to re-render when the host base editor's
+// state (such as an async autocomplete popup or completion) changed outside a direct AsBase call.
+func (e *Editor) refreshDelegatedRemote() {
+	if e.IsDelegated() && !e.inBase {
+		e.remote.remote.StateChanged()
+	}
+}
+
 // Remote returns the installed remote, or nil.
 func (e *Editor) Remote() EditorRemote {
 	if e.remote == nil {

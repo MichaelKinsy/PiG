@@ -768,6 +768,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-549df80](#bf-549df80) | A `tool_result` handler that edits the event in place now has the edit seen by the next handler of the chain… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-54a5bf6](#bf-54a5bf6) | The host answers a parsed frontmatter with `<`, `>`, `&` and U+2028 as they are (as `JSON.stringify` writes… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-54b0e6d](#bf-54b0e6d) | fix(coding): a provider re-registration with insecure false turns the TLS opt-in off | PiG's own defect | All platforms | Unreleased |
+| [BF-54be907](#bf-54be907) | Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host… | PiG's own defect | All platforms | Unreleased |
 | [BF-54bf1a5](#bf-54bf1a5) | Two clients that a mount's content does not fit, one shown the fallback and one shown no view, were sent the… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-54c4ee3](#bf-54c4ee3) | fix(chord): the platform locale is the first set variable of LC_ALL, LC_MESSAGES, LANG (C and POSIX are… | PiG's own defect | All platforms | Unreleased |
 | [BF-54dc372](#bf-54dc372) | fix(release): carry main's PigVersion 0.5.3 and the post-bump goldens and pins | PiG's own defect | All platforms | Unreleased |
@@ -12906,6 +12907,20 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fixed in:** Unreleased
 - **Fix commits:** `54b0e6dffd` (2026-11-17)
 - **Tests:** `coding/extension/provider_insecure_test.go::TestProviderConfigInputInsecureSetting`, `coding/extension/provider_insecure_test.go::TestProviderConfigInsecureKeepsThreeStatesOnTheWire`, `coding/provider_insecure_wiring_test.go::TestRegisteredProviderInsecureReachesTheRequestWithRefreshModels`, `internal/codingagent/provider_insecure_tristate_test.go::TestRegisteredProviderInsecureFalseIsReadBack`, `internal/codingagent/provider_insecure_tristate_test.go::TestRegisteredProviderInsecureHasThreeStates`, `internal/codingagent/provider_insecure_tristate_test.go::TestUnregisterProviderClearsInsecure`, `test/extension-conformance/insecure_provider_test.go::TestProviderInsecureFalseReachesTheHostAcrossSDKs`
+
+### BF-54be907
+
+**Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host…**
+
+- **Source:** PiG's own defect
+- **Symptom:** Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)).
+- **Root cause:** tui/editor_autocomplete_request.go FlushAutocomplete returned early when e.forwards() was true even for delegated remotes whose base editor owns the buffer, and async autocomplete publish/accept did not notify the delegated remote to re-render
+- **User impact:** Wrong display
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `54be9071a5` (2026-11-28, #588)
+- **Tests:** `coding/cli/extension_delegated_editor_autocomplete_pty_test.go::TestGoDelegatedEditorKeepsSlashAutocompleteDropdown`, `internal/codingagent/remote_editor_delegated_autocomplete_test.go::TestDelegatedEditorOpensAndCompletesSlashAutocomplete`, `tui/editor_delegated_autocomplete_test.go::TestDelegatedEditorFlushAutocompleteAndRefreshesRemote`
+- **Release note:** Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)).
 
 ### BF-54bf1a5
 

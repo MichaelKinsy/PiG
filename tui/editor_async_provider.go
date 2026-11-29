@@ -100,6 +100,7 @@ func (e *Editor) acceptAsyncAutocomplete(done func(bool)) {
 			}
 			e.applyAutocompleteState(result, line, col)
 			e.Invalidate()
+			e.refreshDelegatedRemote()
 			if e.OnChange != nil {
 				e.OnChange(e.Text())
 			}
@@ -366,4 +367,5 @@ func (e *Editor) publishAutocomplete(force, explicit bool, cursor [2]int, result
 		}
 	}
 	e.Invalidate()
+	e.refreshDelegatedRemote()
 }
