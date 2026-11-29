@@ -215,6 +215,17 @@ func (sql *TableSql) DeleteWhere(where WhereNode) Statement {
 // row-value comparison; the key in the order makes it total), at most limit (bound); every column, or only columns
 // (nil: every column).
 func (sql *TableSql) Select(where *WhereNode, order Order, after []sqlite.SqliteValue, limit int64, columns []string) Statement {
+	stmt := sql.ordered(where, order, after, sqlite.BoundLimit, columns)
+	stmt.Params = append(stmt.Params, limit)
+	return stmt
+}
+
+// First returns the statement for the first row matching where in order: Select with literal `LIMIT 1` in its text.
+func (sql *TableSql) First(where *WhereNode, order Order, columns []string) Statement {
+	return sql.ordered(where, order, nil, "LIMIT 1", columns)
+}
+
+func (sql *TableSql) ordered(where *WhereNode, order Order, after []sqlite.SqliteValue, limit string, columns []string) Statement {
 	var params []sqlite.SqliteValue
 	var conditions []string
 	if where != nil {
@@ -242,12 +253,11 @@ func (sql *TableSql) Select(where *WhereNode, order Order, after []sqlite.Sqlite
 	for index, column := range order.Columns {
 		sorting[index] = Quote(column) + " " + direction
 	}
-	params = append(params, limit)
 	selected := sql.selected
 	if columns != nil {
 		selected = strings.Join(quoteAll(columns), ", ")
 	}
-	return Statement{SQL: "SELECT " + selected + " FROM " + Quote(sql.Table) + filter + " ORDER BY " + strings.Join(sorting, ", ") + " LIMIT ?", Params: params}
+	return Statement{SQL: "SELECT " + selected + " FROM " + Quote(sql.Table) + filter + " ORDER BY " + strings.Join(sorting, ", ") + " " + limit, Params: params}
 }
 
 // Count is `count(*)` of the rows matching where (nil: all).

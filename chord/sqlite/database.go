@@ -63,3 +63,8 @@ type TextReader interface {
 type RowReader interface {
 	EachRow(sql string, params []SqliteValue, fn func(values []SqliteValue) error) error
 }
+
+// BoundLimit is a statement's limit as a parameter: `LIMIT +?`. SQLite's planner reads the value bound to a bare
+// `LIMIT ?`, expiring the prepared statement on every bind; the unary plus keeps the limit a parameter the planner
+// does not read, and the statement prepared once (Pi D83, ERNDL-1297).
+const BoundLimit = "LIMIT +?"

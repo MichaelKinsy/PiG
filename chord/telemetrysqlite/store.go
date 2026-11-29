@@ -399,7 +399,7 @@ func findTraces(db chordsqlite.SqliteDatabase, query telemetry.TraceQuery) (tele
 		result = telemetry.FindTracesResult{}
 		heads, err := tx.All(`WITH heads AS (
 			SELECT trace_id, min(started_us) started_us FROM telemetry_spans GROUP BY trace_id
-		) SELECT * FROM heads WHERE `+where+" ORDER BY started_us DESC, trace_id LIMIT ?", append(slices.Clone(params), int64(limit)+1)...)
+		) SELECT * FROM heads WHERE `+where+" ORDER BY started_us DESC, trace_id "+chordsqlite.BoundLimit, append(slices.Clone(params), int64(limit)+1)...)
 		if err != nil {
 			return err
 		}

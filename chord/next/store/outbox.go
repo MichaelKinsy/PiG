@@ -136,7 +136,7 @@ func (outbox *Outbox) read(afterSeq, limit int64, ctx context.Context) ([]Outbox
 	}
 	rows, err := Read(outbox.store, func(executor sqlite.SqliteExecutor) ([]sqlite.SqliteRow, error) {
 		return executor.All(
-			`SELECT seq, format, next_id, writes FROM `+TableOutbox+` WHERE seq > ? ORDER BY seq LIMIT ?`,
+			`SELECT seq, format, next_id, writes FROM `+TableOutbox+` WHERE seq > ? ORDER BY seq `+sqlite.BoundLimit,
 			afterSeq, limit,
 		)
 	}, ctx)

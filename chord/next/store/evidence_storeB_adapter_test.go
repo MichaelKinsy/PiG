@@ -163,7 +163,7 @@ func TestOwnerTablePreparedTexts(t *testing.T) {
 	order := Order{Columns: []string{"id"}, Direction: "asc"}
 	where := WhereNode{Op: WhereEq, Column: "seq", Value: int64(1)}
 	page := table.Prepare([]string{"id", "seq"}, &where, order)
-	qEqual(t, page, `SELECT "id", "seq" FROM "dur:entries" WHERE "seq" = ? ORDER BY "id" ASC LIMIT ?`)
+	qEqual(t, page, `SELECT "id", "seq" FROM "dur:entries" WHERE "seq" = ? ORDER BY "id" ASC LIMIT +?`)
 	first := table.PrepareFirst([]string{"id"}, nil, order)
 	qEqual(t, first, `SELECT "id" FROM "dur:entries" ORDER BY "id" ASC LIMIT 1`)
 	qEqual(t, table.PrepareGet([]string{"seq"}), `SELECT "seq" FROM "dur:entries" WHERE "id" = ?`)

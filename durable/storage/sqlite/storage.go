@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
+	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
 	"github.com/MichaelKinsy/PiG/durable"
 	"github.com/MichaelKinsy/PiG/durable/internal/ordered"
 	"github.com/MichaelKinsy/PiG/durable/storage/internal/ops"
@@ -678,7 +679,7 @@ func (storage *SqliteStorage) ScanConversations(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.ConversationRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Conversations+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Conversations+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -892,7 +893,7 @@ func (storage *SqliteStorage) readEntries(
 		params = append(params, int64(limit+1-len(values)))
 		records, err := allRecords[durable.EntryRecord](
 			storage.db,
-			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id DESC LIMIT ?",
+			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id DESC "+chordsqlite.BoundLimit,
 			params...,
 		)
 		if err != nil {
@@ -990,7 +991,7 @@ func (storage *SqliteStorage) readEntriesAscending(
 		params = append(params, int64(limit+1-len(values)))
 		records, err := allRecords[durable.EntryRecord](
 			storage.db,
-			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id ASC LIMIT ?",
+			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id ASC "+chordsqlite.BoundLimit,
 			params...,
 		)
 		if err != nil {
@@ -1049,7 +1050,7 @@ func (storage *SqliteStorage) ScanTasks(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[storedTask](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Tasks+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Tasks+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -1100,7 +1101,7 @@ func (storage *SqliteStorage) ScanSubmissions(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.SubmissionRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -1189,7 +1190,7 @@ func (storage *SqliteStorage) ScanDocuments(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.DocumentRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Documents+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Documents+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {

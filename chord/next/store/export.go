@@ -388,7 +388,7 @@ func (parts *exportParts) putsPage(record *TableRecord) error {
 	if len(conditions) > 0 {
 		from = " WHERE " + strings.Join(conditions, " AND ")
 	}
-	sql := "SELECT " + selected + " FROM " + Quote(record.Table) + from + " ORDER BY " + order + " LIMIT ?"
+	sql := "SELECT " + selected + " FROM " + Quote(record.Table) + from + " ORDER BY " + order + " " + sqlite.BoundLimit
 	params = append(params, ExportPage)
 	rows, err := Read(parts.store, func(executor sqlite.SqliteExecutor) ([]sqlite.SqliteRow, error) {
 		return executor.All(sql, params...)

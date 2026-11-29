@@ -214,7 +214,7 @@ func (plan *ReadPlan) Select(rng Range) Statement {
 		for i, name := range plan.Order.Columns {
 			sorting[i] = plan.sides.sql(name) + " " + direction
 		}
-		return "SELECT " + plan.selected + " FROM " + plan.from + filter + " ORDER BY " + strings.Join(sorting, ", ") + " LIMIT ?"
+		return "SELECT " + plan.selected + " FROM " + plan.from + filter + " ORDER BY " + strings.Join(sorting, ", ") + " " + sqlite.BoundLimit
 	})
 	return Statement{SQL: sql, Params: append(plan.bound(rng), int64(rng.Limit))}
 }
