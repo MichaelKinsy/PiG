@@ -3,8 +3,8 @@ module github.com/MichaelKinsy/PiG/piglets/porter/extensions/pig-porter
 go 1.27.0
 
 require (
-	github.com/MichaelKinsy/PiG v0.8.0
-	github.com/MichaelKinsy/PiG/extensions/sdk v0.8.0
+	github.com/MichaelKinsy/PiG v0.8.1-0.20261129115638-3fa677f2add5
+	github.com/MichaelKinsy/PiG/extensions/sdk v0.8.1-0.20261129115638-3fa677f2add5
 )
 
 require (
