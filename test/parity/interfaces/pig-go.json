@@ -242859,6 +242859,39 @@
       "shapeHash": "sha256:098ed3e2d96f16bb776fd16ff20faab985dfbe729793466982f1ce39f5cc2176"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#AssistantPart",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "AssistantPart",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "AssistantPart"
+      },
+      "shapeHash": "sha256:38d6254f820f5d14bdb93dbb31136a14a7104ea3d1b69eefafc362ad5e0e7e88"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#AssistantTurn",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "AssistantTurn",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "AssistantTurn"
+      },
+      "shapeHash": "sha256:46bdca6b491244db602114f54e042c76a5aedf689a2f41065f38f0659ab350d0"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#AssistantTurn.frontendNode",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "AssistantTurn.frontendNode",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func()"
+      },
+      "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#Choose",
       "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
       "name": "Choose",
@@ -242989,6 +243022,72 @@
         "type": "func()"
       },
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormCard",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormCard",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "FormCard"
+      },
+      "shapeHash": "sha256:30cbe104e6c1313b21c2f5f0190812874a262276ff65f68001b2907f16a4844e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormCard.frontendNode",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormCard.frontendNode",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func()"
+      },
+      "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormField",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormField",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "FormField"
+      },
+      "shapeHash": "sha256:7194ac60c3a324a7706b5c1b02726b755496176201c9b1430d92107c3a58b4ef"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormOption",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormOption",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "FormOption"
+      },
+      "shapeHash": "sha256:3d2dc3ebd191c48e61ae5ead528e8cb5a182fb110442877e1e02a7b22440530e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormSection",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormSection",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "FormSection"
+      },
+      "shapeHash": "sha256:322ec479a5499bb1dad11b982491734634a2c694764babaca3105a17e95824e5"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#FormSubmit",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "FormSubmit",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "FormSubmit"
+      },
+      "shapeHash": "sha256:4acb567850e688458b7a1e284d4b4c74de62ce72fb190e2c31e8239b85debf53"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#Frame",
@@ -243387,6 +243486,28 @@
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#StructuredTranscriptOptions",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "StructuredTranscriptOptions",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "StructuredTranscriptOptions"
+      },
+      "shapeHash": "sha256:11ed623bcd967f697e61f8eb933f69bdf822a6dec857b3b8dd4510e85d253038"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#StructuredTranscriptSession",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "StructuredTranscriptSession",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "StructuredTranscriptSession"
+      },
+      "shapeHash": "sha256:c70f619a36680eddf1b0b389d50b1b84d86c07472c0fabe69026515ebd338289"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#SwitchTab",
       "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
       "name": "SwitchTab",
@@ -243429,6 +243550,72 @@
         "type": "func()"
       },
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#Toast",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "Toast",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "Toast"
+      },
+      "shapeHash": "sha256:2d15089f3ab19bafc808ee4f8491d18fdc862a99a39689f1f8412485dbffe1d7"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#Toast.frontendNode",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "Toast.frontendNode",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func()"
+      },
+      "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#ToastError",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "ToastError",
+      "kind": "constant",
+      "exported": true,
+      "shape": {
+        "type": "ToastLevel"
+      },
+      "shapeHash": "sha256:91b3101d98871c0f5d6aa838dbfd1a135269820824852c5fb5d12ee6d94b559e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#ToastInfo",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "ToastInfo",
+      "kind": "constant",
+      "exported": true,
+      "shape": {
+        "type": "ToastLevel"
+      },
+      "shapeHash": "sha256:91b3101d98871c0f5d6aa838dbfd1a135269820824852c5fb5d12ee6d94b559e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#ToastLevel",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "ToastLevel",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "ToastLevel"
+      },
+      "shapeHash": "sha256:91b3101d98871c0f5d6aa838dbfd1a135269820824852c5fb5d12ee6d94b559e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#ToastWarning",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "ToastWarning",
+      "kind": "constant",
+      "exported": true,
+      "shape": {
+        "type": "ToastLevel"
+      },
+      "shapeHash": "sha256:91b3101d98871c0f5d6aa838dbfd1a135269820824852c5fb5d12ee6d94b559e"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#ToolCancelled",
@@ -243517,6 +243704,17 @@
         "type": "ToolStatus"
       },
       "shapeHash": "sha256:d179766dba5b320a72a7cb46020dd25598e0d3317890db12c999245ef17cb1db"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#TurnUsage",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/frontend",
+      "name": "TurnUsage",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "TurnUsage"
+      },
+      "shapeHash": "sha256:d6a9c1c98944432562bc8d48f0e3579759843d998d5de4e29d00b94dcb138834"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/frontend#Update",
