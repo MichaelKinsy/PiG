@@ -78,7 +78,7 @@ go install github.com/MichaelKinsy/PiG/cmd/pig@latest
 Use an exact version for a reproducible installation:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@v0.8.0
+go install github.com/MichaelKinsy/PiG/cmd/pig@v0.9.0
 ```
 
 Go writes the `pig` executable to `GOBIN`. When `GOBIN` is empty, Go uses the

@@ -235,12 +235,13 @@
 # Pi v1.7.0 pin bump (owner-approved 2026-11-28): pig linux_amd64 63,389,856 -> 63,397,888, linux_arm64 58,785,952 -> 58,793,984, darwin_arm64 60,588,898 -> 60,596,224, windows_amd64 65,104,384 -> 65,110,016 (all <= +0.15%, rounded up to 8 KiB with >=4 KiB page headroom from run 46131585686; Pi v1.7.0 pi-image, json-request, Radius catalogs, Copilot reasoning_opaque, Chord Protocol v2).
 # Entra multi-tenant MCP OAuth + CLI flags (PR #591, owner-approved 2026-11-29): linux_amd64 63,398,048 (+160 B over v1.7.0 ceiling) -> 63,406,080 (rounded up to 8 KiB with >=4 KiB page headroom).
 # Tier B (B1+B2+B3, owner-approved 2026-11-29 for v0.9.0): all 12 pig/headless binary ceilings rounded up to 8 KiB with >=4 KiB page headroom (+0.23%..+0.42% for recursive child sessions, MCP resource host calls, D91 structured transcript/forms, opt-in tool hooks, and Piglet manifest defaults).
-"binary.pig.linux_amd64.bytes" = 63594496
-"binary.pig.linux_arm64.bytes" = 58990592
-"binary.pig.darwin_arm64.bytes" = 60784640
+# release 0.9.0 (owner rule, 2026-11-19, applied to the release candidate): the 4 pig rows grew from folding 25 changelog fragments into CHANGELOG.md.zst (+6.4 KiB) and embedded docs; measured + 262,144 bytes (256 KiB): linux_amd64 63,598,752 -> 63,860,896; linux_arm64 59,048,096 -> 59,310,240; darwin_arm64 60,793,010 -> 61,055,154; windows_amd64 65,317,888 -> 65,580,032. All 8 headless rows remained under their ceilings.
+"binary.pig.linux_amd64.bytes" = 63860896
+"binary.pig.linux_arm64.bytes" = 59310240
+"binary.pig.darwin_arm64.bytes" = 61055154
 # windows_amd64: owner-approved 2026-10-16 for the Pi v1.3.0 pin. Stripped size 72,289,792 at 9db1ecc0a3 -> 72,310,272 (+20,480 B); symbol growth: type data +12.8 KB, ai +6.1 KB, go/types +2.8 KB, tui/widthx +1.5 KB, coding/cli +0.6 KB.
 # Tier B SDK frontend declarations (owner-approved 2026-11-29 for v0.9.0): windows_amd64 65,111,552 (+1,536 B from embedded sdk.zst) -> 65,118,208 (+8 KiB).
-"binary.pig.windows_amd64.bytes" = 65314816
+"binary.pig.windows_amd64.bytes" = 65580032
 
 # binary: the headless embed example (examples/headless: session API, MCP, one provider, no terminal) per release platform, stripped as released (TestHeadlessEmbedBinarySizeGate). "default" is a plain build; "stripped" passes every strip tag except pig_strip_mcp. Measured at the change that stopped the Node view kit's editor builder (tui.Editor and the 6.3 MB word dictionaries behind it) and the announcement image (539 KB) from linking into programs that never draw an interactive editor, rounded up to 8 KiB with one 4 KiB page of linker alignment as headroom (the same program built by the test and by hand differed by a page). A ceiling only moves down. The default ceilings were lowered when Amazon Bedrock (ai/providers/bedrock, the AWS SDK) stopped linking into a plain import of ai: measured at that change, rounded the same way (linux_amd64 40,148,992 -> 36,675,584 B).
 # linux_amd64 and darwin_arm64 (default): owner-approved 2026-10-27 for the Pi b3a29f11 pin. Stripped size 36,675,744 (linux_amd64) over 36,675,584 -> ceiling 36,683,776 (+8,192 B); 35,259,074 (darwin_arm64) over 35,250,176 -> ceiling 35,266,560 (+16,384 B). Symbol growth (go tool nm -size, batch vs head, linux_amd64): internal/codingagent +877 B, tui +526 B, ai +427 B, all ported Pi b3a29f11 code.

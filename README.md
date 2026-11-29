@@ -135,7 +135,7 @@ its standalone telemetry and evaluation packages. See
 - Main verification gate: `make check`
 - Full verification and coverage refresh: `make verify`
 
-`pig version` prints the PiG release and the pinned Pi release as separate fields. The interactive startup line prints PiG's version as `<PiG release>+<Pi release>`, for example `0.8.0+1.7.0`: the Pi release is semver build metadata, so the version sorts as the PiG release. `pig --version` and `pig -v` print the pinned Pi package version alone, exactly as `pi --version` does, so a launcher that checks Pi's version reads it. That change is new in PiG 0.8.0: PiG 0.7.0 prints its own version with the Pi release as build metadata for `pig --version`. Neither command reads user configuration.
+`pig version` prints the PiG release and the pinned Pi release as separate fields. The interactive startup line prints PiG's version as `<PiG release>+<Pi release>`, for example `0.9.0+1.7.0`: the Pi release is semver build metadata, so the version sorts as the PiG release. `pig --version` and `pig -v` print the pinned Pi package version alone, exactly as `pi --version` does, so a launcher that checks Pi's version reads it. That change is new in PiG 0.8.0: PiG 0.7.0 prints its own version with the Pi release as build metadata for `pig --version`. Neither command reads user configuration.
 
 ## Repository map
 
@@ -227,9 +227,9 @@ Go writes the `pig` executable to `GOBIN`, or to the `bin` directory of the firs
 downloads a new enough toolchain automatically. Release binaries are built with
 Go 1.27.4.
 
-Use an exact release such as `@v0.8.0` when reproducibility matters. Update a Go
+Use an exact release such as `@v0.9.0` when reproducibility matters. Update a Go
 installation by running `go install` again. Each release tags the root module
-(`v0.8.0`) and the Go extension SDK module (`extensions/sdk/v0.8.0`) on the same
+(`v0.9.0`) and the Go extension SDK module (`extensions/sdk/v0.9.0`) on the same
 commit; `go install` needs both.
 
 ## Install with Nix
