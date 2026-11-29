@@ -101,6 +101,7 @@ run_cidag() {
     -tiers-file "$resolved_table"
   )
   [ "$requested" = true ] && args+=(-full-requested)
+  [ "$portmap_requested" = false ] && args+=(-portmap-requested=false)
   if [ -n "$resolved_files_from" ]; then
     args+=(-files-from "$resolved_files_from")
   elif [ -n "${PIG_CI_DAG_BASE:-}" ]; then
