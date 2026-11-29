@@ -137,6 +137,8 @@ type McpServerConfig struct {
 	// Timeout is the per-request timeout in seconds. Progress notifications from
 	// the server reset it. Default: 60.
 	Timeout *float64 `json:"timeout,omitempty"`
+	// Protocol selects MCP protocol negotiation: "auto" (default) or "2026-07-28" (stateless).
+	Protocol string `json:"protocol,omitempty"`
 
 	// Stdio servers.
 	Command string   `json:"command,omitempty"`

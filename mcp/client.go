@@ -7,9 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
+	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/MichaelKinsy/PiG/internal/jsloop"
@@ -19,8 +23,10 @@ import (
 // Ports packages/mcp/src/client.ts.
 
 const (
-	defaultRequestTimeoutMs = 30_000
-	maxListPages            = 1_000
+	defaultRequestTimeoutMs          = 30_000
+	maxListPages                     = 1_000
+	discoverAfterInitializeTimeoutMs = 10_000 // upstream: packages/mcp/src/client.ts:DISCOVER_AFTER_INITIALIZE_TIMEOUT_MS
+	maxInputRounds                   = 16     // upstream: packages/mcp/src/client.ts:MAX_INPUT_ROUNDS
 )
 
 // ClientState is the connection state of a [Client].
@@ -48,10 +54,16 @@ type ClientOptions struct {
 	Implementation
 	Capabilities    *ClientCapabilities
 	ProtocolVersion string
+	// Protocol selects protocol negotiation (`"auto"` default, or `"2026-07-28"` stateless only).
+	Protocol McpProtocolMode
+	// LogLevel requests server log notifications at this severity on the stateless revision.
+	LogLevel LoggingLevel
 	// RequestTimeoutMs is the default request timeout. Zero selects 30000;
 	// a negative value disables the timeout. (Go mechanic: upstream tells
 	// "unset" from an explicit 0 with undefined.)
 	RequestTimeoutMs int
+	// ConnectTimeoutMs overrides the timeout for `initialize` / `server/discover`. Zero uses RequestTimeoutMs.
+	ConnectTimeoutMs int
 	// Roots are the roots offered to servers. A non-nil slice, even an empty
 	// one, answers roots/list and declares the roots capability.
 	Roots []Root
@@ -60,6 +72,10 @@ type ClientOptions struct {
 	RootsFunc func(ctx context.Context) ([]Root, error)
 }
 
+// ExtensionResultHandler answers a stateless result whose `resultType` an MCP extension defines
+// (for example `upload_required`) and returns the `requestState` to re-send with.
+type ExtensionResultHandler func(ctx context.Context, result json.RawMessage) (requestState string, err error)
+
 // RequestOptions are per-request options. Cancellation comes from the context
 // passed to the request.
 type RequestOptions struct {
@@ -67,9 +83,58 @@ type RequestOptions struct {
 	// a negative value disables the timeout.
 	TimeoutMs  int
 	OnProgress func(ProgressNotification)
+	// OnExtensionResult handles custom stateless `resultType` values (Pi 57310f8ce8).
+	OnExtensionResult ExtensionResultHandler
 	// OnIssued runs once the client gave the request its id, in id order, so a caller that orders its requests can hand
 	// the next one on. It does not run when the request fails before it has an id.
 	OnIssued func()
+}
+
+// Subscription is an open `subscriptions/listen` stream on the stateless revision (MCP 2026-07-28).
+type Subscription struct {
+	Notifications SubscriptionFilter
+	closed        <-chan error
+	closeFn       func()
+}
+
+// Wait blocks until the subscription ends. It returns nil when the server ended it or Close was called,
+// and an error when the connection or stream failed.
+func (s *Subscription) Wait() error {
+	return <-s.closed
+}
+
+// Closed returns a channel that receives once (nil or error) and closes when the subscription ends.
+func (s *Subscription) Closed() <-chan error {
+	return s.closed
+}
+
+// Close aborts the subscription stream.
+func (s *Subscription) Close() {
+	if s.closeFn != nil {
+		s.closeFn()
+	}
+}
+
+// McpInitializeRejectedError reports that `initialize` was rejected by the server and a subsequent
+// `server/discover` on the same connection failed too (Pi client.ts:McpInitializeRejectedError).
+type McpInitializeRejectedError struct {
+	Message       string
+	Rejection     error
+	DiscoverError error
+}
+
+func (e *McpInitializeRejectedError) Error() string { return e.Message }
+func (e *McpInitializeRejectedError) Name() string  { return "McpInitializeRejectedError" }
+func (e *McpInitializeRejectedError) Unwrap() error { return e.Rejection }
+
+type statelessInitializeError struct{ msg string }
+
+func (e statelessInitializeError) Error() string { return e.msg }
+
+type subscriptionHandle struct {
+	ackOnce sync.Once
+	ackCh   chan SubscriptionFilter
+	endFn   func()
 }
 
 type pendingResult struct {
@@ -112,6 +177,10 @@ type Client struct {
 	serverCaps       *ServerCapabilities
 	instructions     *string
 	protocolVersion  string
+	stateless        bool
+	meta             StatelessRequestMeta
+	toolHeaders      map[string][]ToolHeaderBinding
+	subscriptions    map[string]*subscriptionHandle
 	pending          map[string]*pendingRequest
 	progressRequests map[string]string
 	incoming         map[string]context.CancelCauseFunc
@@ -130,6 +199,8 @@ func NewClient(options ClientOptions) *Client {
 		options:          options,
 		state:            ClientStateIdle,
 		nextRequestID:    1,
+		toolHeaders:      map[string][]ToolHeaderBinding{},
+		subscriptions:    map[string]*subscriptionHandle{},
 		pending:          map[string]*pendingRequest{},
 		progressRequests: map[string]string{},
 		incoming:         map[string]context.CancelCauseFunc{},
@@ -138,6 +209,19 @@ func NewClient(options ClientOptions) *Client {
 		afterFunc: func(d time.Duration, f func()) func() bool {
 			return time.AfterFunc(d, f).Stop
 		},
+	}
+	caps := ClientCapabilities{}
+	if options.Capabilities != nil {
+		caps = *options.Capabilities
+	}
+	if (options.Roots != nil || options.RootsFunc != nil) && caps.Roots == nil {
+		caps.Roots = &ListChangedCapability{}
+	}
+	c.meta = StatelessRequestMeta{
+		ProtocolVersion:    StatelessProtocolVersion,
+		ClientInfo:         options.Implementation,
+		ClientCapabilities: caps,
+		LogLevel:           options.LogLevel,
 	}
 	c.requestHandlers["ping"] = listenerEntry[RequestHandler]{fn: func(context.Context, json.RawMessage) (any, error) { return map[string]any{}, nil }}
 	if options.RootsFunc != nil || options.Roots != nil {
@@ -370,40 +454,135 @@ func (c *Client) Connect(ctx context.Context, transport Transport) (*InitializeR
 	}
 	c.mu.Unlock()
 
-	result, err := c.initialize(ctx, transport)
+	if err := transport.Start(); err != nil {
+		_ = c.Close()
+		return nil, err
+	}
+	var (
+		result *InitializeResult
+		err    error
+	)
+	if c.options.Protocol == McpProtocolModeStateless {
+		result, err = c.discover(ctx, transport, c.connectTimeoutMs())
+	} else {
+		result, err = c.initializeOrDiscover(ctx, transport)
+	}
 	if err != nil {
 		_ = c.Close()
 		return nil, err
 	}
+	c.mu.Lock()
+	if c.state == ClientStateConnecting {
+		c.state = ClientStateConnected
+	}
+	c.mu.Unlock()
 	return result, nil
 }
 
-func (c *Client) initialize(ctx context.Context, transport Transport) (*InitializeResult, error) {
-	if err := transport.Start(); err != nil {
+func (c *Client) requestTimeoutMs() int {
+	if c.options.RequestTimeoutMs != 0 {
+		return c.options.RequestTimeoutMs
+	}
+	return defaultRequestTimeoutMs
+}
+
+func (c *Client) connectTimeoutMs() int {
+	if c.options.ConnectTimeoutMs != 0 {
+		return c.options.ConnectTimeoutMs
+	}
+	return c.requestTimeoutMs()
+}
+
+func initializeRejection(err error) string {
+	var code *int
+	var mcpErr *McpError
+	var httpErr *McpHttpError
+	switch {
+	case errors.As(err, &mcpErr):
+		c := mcpErr.Code
+		code = &c
+	case errors.As(err, &httpErr) && httpErr.Status == http.StatusBadRequest:
+		if rpcErr := JSONRPCErrorIn(httpErr.Body); rpcErr != nil {
+			c := rpcErr.Code
+			code = &c
+		} else {
+			return "unknown"
+		}
+	default:
+		return ""
+	}
+	if code != nil && slices.Contains(StatelessErrorCodes, *code) {
+		return "stateless"
+	}
+	return "unknown"
+}
+
+func isConnectionLost(err error) bool {
+	var closedErr *McpConnectionClosedError
+	if errors.As(err, &closedErr) {
+		return true
+	}
+	return errors.Is(err, syscall.EPIPE)
+}
+
+func (c *Client) initializeOrDiscover(ctx context.Context, transport Transport) (*InitializeResult, error) {
+	result, err := c.initialize(ctx, transport)
+	if err == nil {
+		return result, nil
+	}
+	var statelessInitErr statelessInitializeError
+	rejection := ""
+	if errors.As(err, &statelessInitErr) {
+		rejection = "stateless"
+	} else {
+		rejection = initializeRejection(err)
+	}
+	if rejection == "" {
 		return nil, err
 	}
-	capabilities := ClientCapabilities{}
-	if c.options.Capabilities != nil {
-		capabilities = *c.options.Capabilities
+	timeoutMs := c.connectTimeoutMs()
+	if rejection != "stateless" && (timeoutMs <= 0 || timeoutMs > discoverAfterInitializeTimeoutMs) {
+		timeoutMs = discoverAfterInitializeTimeoutMs
 	}
-	if (c.options.Roots != nil || c.options.RootsFunc != nil) && capabilities.Roots == nil {
-		capabilities.Roots = &ListChangedCapability{}
+	discovered, discoverErr := c.discover(ctx, transport, timeoutMs)
+	if discoverErr == nil {
+		return discovered, nil
 	}
+	var discoverMcpErr *McpError
+	answered := errors.As(discoverErr, &discoverMcpErr)
+	if rejection == "stateless" && !answered && !isConnectionLost(discoverErr) {
+		return nil, discoverErr
+	}
+	msg := err.Error()
+	if rejection == "stateless" && answered {
+		msg = discoverErr.Error()
+	}
+	return nil, &McpInitializeRejectedError{
+		Message:       msg,
+		Rejection:     err,
+		DiscoverError: discoverErr,
+	}
+}
+
+func (c *Client) initialize(ctx context.Context, transport Transport) (*InitializeResult, error) {
 	version := c.options.ProtocolVersion
 	if version == "" {
 		version = LatestProtocolVersion
 	}
-	raw, err := c.requestInternal(ctx, "initialize", InitializeParams{
+	raw, err := c.requestInternalWithSend(ctx, "initialize", InitializeParams{
 		ProtocolVersion: version,
-		Capabilities:    capabilities,
-		ClientInfo:      c.options.Implementation,
-	}, RequestOptions{}, true)
+		Capabilities:    c.meta.ClientCapabilities,
+		ClientInfo:      c.meta.ClientInfo,
+	}, RequestOptions{TimeoutMs: c.connectTimeoutMs()}, true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
 	result, err := validateInitializeResult(raw)
 	if err != nil {
 		return nil, err
+	}
+	if result.ProtocolVersion == StatelessProtocolVersion {
+		return nil, statelessInitializeError{msg: "MCP server answered initialize with the stateless protocol revision"}
 	}
 	if !slices.Contains(SupportedProtocolVersions, SupportedProtocolVersion(result.ProtocolVersion)) {
 		return nil, fmt.Errorf("MCP server selected unsupported protocol version %s", result.ProtocolVersion)
@@ -420,19 +599,50 @@ func (c *Client) initialize(ctx context.Context, transport Transport) (*Initiali
 	if err := c.notifyInternal("notifications/initialized", nil, true); err != nil {
 		return nil, err
 	}
-	c.mu.Lock()
-	if c.state == ClientStateConnecting {
-		c.state = ClientStateConnected
-	}
-	c.mu.Unlock()
 	return result, nil
+}
+
+func (c *Client) discover(ctx context.Context, transport Transport, timeoutMs int) (*InitializeResult, error) {
+	c.mu.Lock()
+	c.stateless = true
+	c.mu.Unlock()
+	if setter, ok := transport.(ProtocolVersionSetter); ok {
+		setter.SetProtocolVersion(StatelessProtocolVersion)
+	}
+	raw, err := c.requestInternalWithSend(ctx, "server/discover", nil, RequestOptions{TimeoutMs: timeoutMs}, true, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	result, serverInfo, err := ValidateDiscoverResult(raw)
+	if err != nil {
+		return nil, err
+	}
+	if !slices.Contains(result.SupportedVersions, StatelessProtocolVersion) {
+		return nil, fmt.Errorf("MCP server supports none of this client's protocol versions: %s", strings.Join(result.SupportedVersions, ","))
+	}
+	c.mu.Lock()
+	c.protocolVersion = StatelessProtocolVersion
+	c.serverInfo = serverInfo
+	c.serverCaps = &result.Capabilities
+	c.instructions = result.Instructions
+	c.mu.Unlock()
+	info := Implementation{}
+	if serverInfo != nil {
+		info = *serverInfo
+	}
+	return &InitializeResult{
+		ProtocolVersion: StatelessProtocolVersion,
+		Capabilities:    result.Capabilities,
+		ServerInfo:      info,
+		Instructions:    result.Instructions,
+	}, nil
 }
 
 // Request sends a request and waits for its result. It fails with
 // [McpAbortError] when ctx ends first and with [McpTimeoutError] when the
 // timeout passes without a response or progress notification.
 func (c *Client) Request(ctx context.Context, method string, params any, options RequestOptions) (json.RawMessage, error) {
-	return c.requestInternal(ctx, method, params, options, false)
+	return c.requestConnected(ctx, method, params, options, nil)
 }
 
 // Notify sends a notification.
@@ -500,9 +710,16 @@ func (c *Client) OnClose(listener CloseListener) (dispose func()) {
 	return addListener(c, &c.closeListeners, listener)
 }
 
-// Ping sends a ping request.
+// Ping sends a ping request, or `server/discover` on the stateless revision which has no `ping`.
 func (c *Client) Ping(ctx context.Context, options RequestOptions) error {
-	_, err := c.Request(ctx, "ping", nil, options)
+	c.mu.Lock()
+	stateless := c.stateless
+	c.mu.Unlock()
+	method := "ping"
+	if stateless {
+		method = "server/discover"
+	}
+	_, err := c.Request(ctx, method, nil, options)
 	return err
 }
 
@@ -520,7 +737,31 @@ func (c *Client) ListTools(ctx context.Context, options RequestOptions) ([]Tool,
 		}
 		tools = append(tools, tool)
 	}
-	return tools, nil
+	c.mu.Lock()
+	stateless := c.stateless
+	transport := c.transport
+	c.mu.Unlock()
+	hs, isHeaderSender := transport.(HeaderSender)
+	if !stateless || !isHeaderSender || !hs.SendsHeaders() {
+		return tools, nil
+	}
+	kept := make([]Tool, 0, len(tools))
+	headers := make(map[string][]ToolHeaderBinding)
+	for _, tool := range tools {
+		bindings := ToolHeaderBindings(tool.InputSchema)
+		if !bindings.Valid {
+			c.emitError(fmt.Errorf(`Excluded MCP tool "%s": %s`, tool.Name, bindings.Reason))
+			continue
+		}
+		if len(bindings.Bindings) > 0 {
+			headers[tool.Name] = bindings.Bindings
+		}
+		kept = append(kept, tool)
+	}
+	c.mu.Lock()
+	c.toolHeaders = headers
+	c.mu.Unlock()
+	return kept, nil
 }
 
 // withDefaultName is `{ ...item, name: item.name ?? fallback }`: the entry as sent, with `name` appended when absent.
@@ -695,11 +936,111 @@ func (c *Client) CallTool(ctx context.Context, name string, args any, options Re
 			return nil, err
 		}
 	}
-	raw, err := c.Request(ctx, "tools/call", params, options)
-	if err != nil {
+	call := func() (*CallToolResult, error) {
+		c.mu.Lock()
+		bindings := c.toolHeaders[name]
+		c.mu.Unlock()
+		var headers map[string]string
+		if len(bindings) > 0 {
+			headers = ToolParamHeaders(bindings, args)
+		}
+		raw, err := c.requestConnected(ctx, "tools/call", params, options, headers)
+		if err != nil {
+			return nil, err
+		}
+		return validateCallToolResult(raw)
+	}
+	res, err := call()
+	if err == nil {
+		return res, nil
+	}
+	c.mu.Lock()
+	stateless := c.stateless
+	c.mu.Unlock()
+	var mcpErr *McpError
+	if !stateless || !errors.As(err, &mcpErr) || mcpErr.Code != HeaderMismatchErrorCode {
 		return nil, err
 	}
-	return validateCallToolResult(raw)
+	if _, listErr := c.ListTools(ctx, RequestOptions{}); listErr != nil {
+		return nil, listErr
+	}
+	return call()
+}
+
+// Listen opens a `subscriptions/listen` stream on the stateless revision, resolving once the server
+// acknowledges it via `notifications/subscriptions/acknowledged` (Pi client.ts:listen).
+func (c *Client) Listen(ctx context.Context, filter SubscriptionFilter) (*Subscription, error) {
+	c.mu.Lock()
+	stateless := c.stateless
+	c.mu.Unlock()
+	if !stateless {
+		return nil, errors.New("subscriptions/listen needs a server on the stateless revision")
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	subCtx, cancel := context.WithCancel(ctx)
+	ackCh := make(chan SubscriptionFilter, 1)
+	closedCh := make(chan error, 1)
+	var endedByServer atomic.Bool
+	var reqKey string
+	var reqKeyMu sync.Mutex
+
+	//portlint:allow golifetime subscription stream ends when server finishes, client closes, or Subscription.Close is called
+	go func() {
+		_, err := c.requestInternalWithSend(
+			subCtx,
+			"subscriptions/listen",
+			map[string]any{"notifications": filter},
+			RequestOptions{TimeoutMs: -1},
+			false,
+			nil,
+			func(id JSONRPCID) {
+				key := id.key()
+				reqKeyMu.Lock()
+				reqKey = key
+				reqKeyMu.Unlock()
+				c.mu.Lock()
+				c.subscriptions[key] = &subscriptionHandle{
+					ackCh: ackCh,
+					endFn: func() {
+						endedByServer.Store(true)
+						c.cancelPending(key, NewMcpConnectionClosedError("MCP subscription ended"), false, "")
+					},
+				}
+				c.mu.Unlock()
+			},
+		)
+		reqKeyMu.Lock()
+		key := reqKey
+		reqKeyMu.Unlock()
+		if key != "" {
+			c.mu.Lock()
+			delete(c.subscriptions, key)
+			c.mu.Unlock()
+		}
+		if err != nil && !endedByServer.Load() && subCtx.Err() == nil {
+			closedCh <- err
+		} else {
+			closedCh <- nil
+		}
+		close(closedCh)
+	}()
+
+	select {
+	case notif := <-ackCh:
+		return &Subscription{
+			Notifications: notif,
+			closed:        closedCh,
+			closeFn:       cancel,
+		}, nil
+	case err := <-closedCh:
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		return nil, errors.New("MCP subscription ended before the server acknowledged it")
+	}
 }
 
 // Close rejects in-flight requests, closes the transport, and waits for the
@@ -736,7 +1077,142 @@ func abortReason(ctx context.Context) string {
 	return cause.Error()
 }
 
-func (c *Client) requestInternal(ctx context.Context, method string, params any, options RequestOptions, allowConnecting bool) (json.RawMessage, error) {
+func isInputMethod(method string) bool {
+	return method == "tools/call" || method == "resources/read" || method == "prompts/get"
+}
+
+func mergeStatelessInput(base any, extra map[string]any) (any, error) {
+	if len(extra) == 0 {
+		return base, nil
+	}
+	obj := orderedjson.New()
+	if base != nil {
+		var raw json.RawMessage
+		switch p := base.(type) {
+		case json.RawMessage:
+			raw = p
+		case *orderedjson.Object:
+			var err error
+			raw, err = p.MarshalJSON()
+			if err != nil {
+				return nil, err
+			}
+		default:
+			var err error
+			raw, err = json.Marshal(base)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if len(raw) > 0 {
+			if parsed, err := orderedjson.Parse(raw); err == nil {
+				obj = parsed
+			}
+		}
+	}
+	keys := make([]string, 0, len(extra))
+	for k := range extra {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		if err := obj.SetValue(k, extra[k]); err != nil {
+			return nil, err
+		}
+	}
+	return obj, nil
+}
+
+func (c *Client) requestConnected(ctx context.Context, method string, params any, options RequestOptions, headers map[string]string) (json.RawMessage, error) {
+	c.mu.Lock()
+	stateless := c.stateless
+	c.mu.Unlock()
+	if !stateless {
+		return c.requestInternalWithSend(ctx, method, params, options, false, headers, nil)
+	}
+	var input map[string]any
+	for round := 0; ; round++ {
+		merged, err := mergeStatelessInput(params, input)
+		if err != nil {
+			return nil, err
+		}
+		raw, err := c.requestInternalWithSend(ctx, method, merged, options, false, headers, nil)
+		if err != nil {
+			return nil, err
+		}
+		res, err := ReadStatelessResult(method, raw)
+		if err != nil {
+			return nil, err
+		}
+		if res.Kind == StatelessResultComplete {
+			return res.Result, nil
+		}
+		if round+1 >= maxInputRounds {
+			return nil, fmt.Errorf("MCP %s still asks for input after %d rounds", method, maxInputRounds)
+		}
+		input, err = c.answerStatelessResult(ctx, method, res, options)
+		if err != nil {
+			return nil, err
+		}
+	}
+}
+
+func (c *Client) answerStatelessResult(ctx context.Context, method string, res StatelessResult, options RequestOptions) (map[string]any, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if res.Kind == StatelessResultExtension {
+		if options.OnExtensionResult == nil {
+			return nil, invalidError(fmt.Sprintf("Unsupported MCP %s result type: %s", method, res.ResultType))
+		}
+		reqState, err := options.OnExtensionResult(ctx, res.Result)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"requestState": reqState}, nil
+	}
+	if !isInputMethod(method) {
+		return nil, fmt.Errorf("MCP %s result asks for input, which it may not", method)
+	}
+	responses, err := c.answerInputRequests(ctx, res.InputRequests)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]any{"inputResponses": responses}
+	if res.RequestState != nil {
+		out["requestState"] = *res.RequestState
+	}
+	return out, nil
+}
+
+func (c *Client) answerInputRequests(ctx context.Context, requests map[string]InputRequest) (map[string]any, error) {
+	responses := make(map[string]any, len(requests))
+	keys := make([]string, 0, len(requests))
+	for k := range requests {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, key := range keys {
+		req := requests[key]
+		c.mu.Lock()
+		entry, ok := c.requestHandlers[req.Method]
+		c.mu.Unlock()
+		if !ok || entry.fn == nil {
+			return nil, fmt.Errorf("MCP server asked for input this client does not provide: %s", req.Method)
+		}
+		val, err := entry.fn(ctx, req.Params)
+		if err != nil {
+			return nil, err
+		}
+		if val == nil {
+			val = map[string]any{}
+		}
+		responses[key] = val
+	}
+	return responses, nil
+}
+
+func (c *Client) requestInternalWithSend(ctx context.Context, method string, params any, options RequestOptions, allowConnecting bool, headers map[string]string, onID func(JSONRPCID)) (json.RawMessage, error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -769,7 +1245,14 @@ func (c *Client) requestInternal(ctx context.Context, method string, params any,
 
 	requestID := NumberID(float64(id))
 	key := requestID.key()
-	rawParams, err := requestParams(params, options.OnProgress != nil, requestID)
+	if onID != nil {
+		onID(requestID)
+	}
+	c.mu.Lock()
+	stateless := c.stateless
+	meta := c.meta
+	c.mu.Unlock()
+	rawParams, err := requestParamsWithStateless(params, options.OnProgress != nil, requestID, stateless, meta)
 	if err != nil {
 		return nil, err
 	}
@@ -825,7 +1308,11 @@ func (c *Client) requestInternal(ctx context.Context, method string, params any,
 			err = ordered.SendOrdered(sendSignal, message, place)
 		} else {
 			place()
-			err = transport.Send(sendSignal, message)
+			if hs, ok := transport.(HeaderSender); ok && len(headers) > 0 {
+				err = hs.SendWithHeaders(sendSignal, message, headers)
+			} else {
+				err = transport.Send(sendSignal, message)
+			}
 		}
 		if err != nil {
 			c.cancelPending(key, err, false, "")
@@ -834,6 +1321,57 @@ func (c *Client) requestInternal(ctx context.Context, method string, params any,
 
 	result := <-entry.done
 	return result.value, result.err
+}
+
+func requestParamsWithStateless(params any, withProgress bool, id JSONRPCID, stateless bool, statelessMeta StatelessRequestMeta) (json.RawMessage, error) {
+	if !stateless {
+		return requestParams(params, withProgress, id)
+	}
+	var raw json.RawMessage
+	switch p := params.(type) {
+	case nil:
+	case json.RawMessage:
+		raw = p
+	case *orderedjson.Object:
+		data, err := p.MarshalJSON()
+		if err != nil {
+			return nil, err
+		}
+		raw = data
+	default:
+		data, err := json.Marshal(params)
+		if err != nil {
+			return nil, err
+		}
+		raw = data
+	}
+	obj := orderedjson.New()
+	if raw != nil {
+		if parsed, err := orderedjson.Parse(raw); err == nil {
+			obj = parsed
+		}
+	}
+	meta := orderedjson.New()
+	if existing, ok := obj.Get("_meta"); ok {
+		if parsed, err := orderedjson.Parse(existing); err == nil {
+			meta = parsed
+		}
+	}
+	_ = meta.SetValue("io.modelcontextprotocol/protocolVersion", statelessMeta.ProtocolVersion)
+	_ = meta.SetValue("io.modelcontextprotocol/clientInfo", statelessMeta.ClientInfo)
+	_ = meta.SetValue("io.modelcontextprotocol/clientCapabilities", statelessMeta.ClientCapabilities)
+	if statelessMeta.LogLevel != "" {
+		_ = meta.SetValue("io.modelcontextprotocol/logLevel", string(statelessMeta.LogLevel))
+	}
+	if withProgress {
+		_ = meta.SetValue("progressToken", id)
+	}
+	metaRaw, err := meta.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	obj.Set("_meta", metaRaw)
+	return obj.MarshalJSON()
 }
 
 func requestParams(params any, withProgress bool, id JSONRPCID) (json.RawMessage, error) {
@@ -1016,6 +1554,19 @@ func (c *Client) handleNotification(method string, params json.RawMessage) {
 		c.handleProgress(params)
 	case "notifications/cancelled":
 		c.handleCancelled(params)
+	case "notifications/subscriptions/acknowledged":
+		if subID, ok := subscriptionIDOf(params); ok {
+			key := normalizeOwnRequestID(subID).key()
+			c.mu.Lock()
+			sub := c.subscriptions[key]
+			c.mu.Unlock()
+			if sub != nil {
+				filter := ReadSubscriptionFilter(params)
+				sub.ackOnce.Do(func() {
+					sub.ackCh <- filter
+				})
+			}
+		}
 	}
 	c.mu.Lock()
 	listeners := append([]listenerEntry[NotificationListener](nil), c.notifications[method]...)
@@ -1098,9 +1649,13 @@ func (c *Client) handleCancelled(params json.RawMessage) {
 	}
 	c.mu.Lock()
 	cancel := c.incoming[id.key()]
+	sub := c.subscriptions[normalizeOwnRequestID(id).key()]
 	c.mu.Unlock()
 	if cancel != nil {
 		cancel(errors.New(reason))
+	}
+	if sub != nil && sub.endFn != nil {
+		sub.endFn()
 	}
 }
 

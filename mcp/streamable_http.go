@@ -199,6 +199,43 @@ type streamCursor struct {
 	received bool
 }
 
+// JSONRPCErrorIn extracts the JSON-RPC error from an HTTP error body, which servers on the stateless revision
+// send with 4xx statuses (Pi streamable-http.ts:252-263).
+func JSONRPCErrorIn(body string) *JSONRPCErrorObject {
+	raw := []byte(body)
+	fields, ok := objectFields(raw)
+	if !ok {
+		return nil
+	}
+	var version string
+	if err := json.Unmarshal(fields["jsonrpc"], &version); err != nil || version != "2.0" {
+		return nil
+	}
+	errFields, ok := objectFields(fields["error"])
+	if !ok {
+		return nil
+	}
+	var code float64
+	if err := json.Unmarshal(errFields["code"], &code); err != nil || code != float64(int(code)) {
+		return nil
+	}
+	var message string
+	if !isJSONString(errFields["message"]) {
+		return nil
+	}
+	if err := json.Unmarshal(errFields["message"], &message); err != nil {
+		return nil
+	}
+	out := &JSONRPCErrorObject{
+		Code:    int(code),
+		Message: message,
+	}
+	if data, hasData := errFields["data"]; hasData {
+		out.Data = data
+	}
+	return out
+}
+
 // StreamableHTTPTransport implements the MCP Streamable HTTP transport:
 // JSON and SSE responses to POSTed messages, sessions, the server-to-client
 // GET stream with reconnection, and resumption of dropped response streams
@@ -222,6 +259,9 @@ type StreamableHTTPTransport struct {
 	closed          bool
 	sessionID       string
 	protocolVersion string
+	// MCP 2026-07-28: no session, Mcp-Method/Mcp-Name/Mcp-Param-* headers, non-resumable response streams,
+	// and aborting a request cancels its HTTP request/response stream.
+	stateless bool
 	// lastToken is the access token of the latest request, which Close reuses instead of asking the auth provider.
 	lastToken      string
 	getStreamStart bool
@@ -287,11 +327,24 @@ func (t *StreamableHTTPTransport) Start() error {
 	return nil
 }
 
+// SendsHeaders reports that StreamableHTTPTransport sends per-request HTTP headers (`Mcp-Param-*`).
+func (t *StreamableHTTPTransport) SendsHeaders() bool { return true }
+
 // SetProtocolVersion sets the MCP-Protocol-Version header for later requests.
 func (t *StreamableHTTPTransport) SetProtocolVersion(version string) {
 	t.mu.Lock()
 	t.protocolVersion = version
+	t.stateless = version == StatelessProtocolVersion
+	if t.stateless {
+		t.sessionID = ""
+	}
 	t.mu.Unlock()
+}
+
+func (t *StreamableHTTPTransport) isStateless() bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.stateless
 }
 
 func (t *StreamableHTTPTransport) isOpen() bool {
@@ -311,18 +364,56 @@ func (t *StreamableHTTPTransport) isClosed() bool {
 // delivers. Once ctx ends the message is not dispatched (Pi
 // streamable-http.ts:231-240, the send signal).
 func (t *StreamableHTTPTransport) Send(ctx context.Context, message JSONRPCMessage) error {
+	return t.SendWithHeaders(ctx, message, nil)
+}
+
+// SendWithHeaders POSTs one message with optional per-request HTTP headers (MCP 2026-07-28 `Mcp-Param-*`).
+func (t *StreamableHTTPTransport) SendWithHeaders(ctx context.Context, message JSONRPCMessage, headers map[string]string) error {
 	if !t.isOpen() {
 		return NewMcpConnectionClosedError("")
 	}
+	stateless := t.isStateless()
+	// On the stateless revision, aborting the request's response stream already cancelled it.
+	if stateless && message.IsNotification() && message.Method == "notifications/cancelled" {
+		return nil
+	}
+	statelessRequest := stateless && message.IsRequest()
 	body, err := json.Marshal(message)
 	if err != nil {
 		return err
 	}
-	response, err := t.authorizedFetch(http.MethodPost, map[string]string{
-		"accept": "application/json, text/event-stream", "content-type": "application/json",
-	}, body, ctx)
+	extra := map[string]string{
+		"accept":       "application/json, text/event-stream",
+		"content-type": "application/json",
+	}
+	if statelessRequest {
+		for k, v := range headers {
+			extra[k] = v
+		}
+		for k, v := range StandardRequestHeaders(message.Method, message.Params) {
+			extra[k] = v
+		}
+	}
+	var abortCtx context.Context
+	if statelessRequest && ctx != nil {
+		abortCtx = ctx
+	}
+	response, err := t.authorizedFetchWithAbort(http.MethodPost, extra, body, ctx, abortCtx)
 	if err != nil {
 		return err
+	}
+	if statelessRequest && response.StatusCode >= 400 && response.StatusCode < 500 && response.StatusCode != http.StatusUnauthorized {
+		data, _, _ := readBodyBytes(response.Body, maxErrorBodyBytes)
+		errBody := jsstring.FromUTF8(bytes.TrimPrefix(data, []byte("\uFEFF")))
+		if rpcErr := JSONRPCErrorIn(errBody); rpcErr != nil {
+			t.EmitMessage(JSONRPCMessage{
+				JSONRPC: "2.0",
+				ID:      message.ID,
+				Error:   rpcErr,
+			})
+			return nil
+		}
+		return NewMcpHttpError(response.StatusCode, describeHTTPFailure(response.StatusCode, errBody), errBody)
 	}
 	if err := t.checkResponse(response); err != nil {
 		return err
@@ -376,7 +467,7 @@ func (t *StreamableHTTPTransport) Send(ctx context.Context, message JSONRPCMessa
 		return nil
 	case "text/event-stream":
 		t.wg.Go(func() {
-			t.consumeResponseStream(response.Body, *message.ID)
+			t.consumeResponseStream(response.Body, *message.ID, ctx)
 		})
 		return nil
 	default:
@@ -456,23 +547,43 @@ func (t *StreamableHTTPTransport) newRequest(ctx context.Context, method string,
 // not reach the server. It does not abort the shared recovery, which other
 // requests may wait for (Pi streamable-http.ts:287-317).
 func (t *StreamableHTTPTransport) authorizedFetch(method string, extra map[string]string, body []byte, signal context.Context) (*http.Response, error) {
+	return t.authorizedFetchWithAbort(method, extra, body, signal, nil)
+}
+
+func (t *StreamableHTTPTransport) authorizedFetchWithAbort(method string, extra map[string]string, body []byte, signal context.Context, abortCtx context.Context) (*http.Response, error) {
 	var handler UnauthorizedHandler
 	if t.options.AuthProvider != nil {
 		handler, _ = t.options.AuthProvider.(UnauthorizedHandler)
 	}
+	reqCtx := t.ctx
+	var cancelReq context.CancelFunc
+	if abortCtx != nil {
+		reqCtx, cancelReq = context.WithCancel(t.ctx)
+		stop := context.AfterFunc(abortCtx, cancelReq)
+		defer stop()
+		// Note: we do NOT defer cancelReq() here because an SSE response body stays open after authorizedFetch returns.
+		// If the transport closes (t.ctx cancels) or abortCtx cancels, reqCtx cancels; on error paths we cancel explicitly.
+	}
+	cancelOnErr := func() {
+		if cancelReq != nil {
+			cancelReq()
+		}
+	}
 	for attempt := 0; ; attempt++ {
 		headers, token, err := t.headers(t.ctx, extra)
 		if err != nil {
+			cancelOnErr()
 			return nil, err
 		}
 		if signal != nil && signal.Err() != nil {
+			cancelOnErr()
 			return nil, NewMcpAbortError("")
 		}
 		var reader io.Reader
 		if body != nil {
 			reader = bytes.NewReader(body)
 		}
-		request, err := t.newRequest(t.ctx, method, reader)
+		request, err := t.newRequest(reqCtx, method, reader)
 		if err != nil {
 			return nil, err
 		}
@@ -557,7 +668,9 @@ func (t *StreamableHTTPTransport) buildHeaders(extra map[string]string, token st
 func (t *StreamableHTTPTransport) captureSession(response *http.Response) {
 	if id := response.Header.Get("Mcp-Session-Id"); id != "" {
 		t.mu.Lock()
-		t.sessionID = id
+		if !t.stateless {
+			t.sessionID = id
+		}
 		t.mu.Unlock()
 	}
 }
@@ -620,7 +733,7 @@ func (t *StreamableHTTPTransport) consumeSSE(stream io.Reader, cursor *streamCur
 // stream ends or breaks before the response arrives and the server assigned
 // event IDs, it resumes the stream with GET and Last-Event-ID, as the server
 // may close response streams at will. Otherwise only this request fails.
-func (t *StreamableHTTPTransport) consumeResponseStream(body io.ReadCloser, requestID JSONRPCID) {
+func (t *StreamableHTTPTransport) consumeResponseStream(body io.ReadCloser, requestID JSONRPCID, signal context.Context) {
 	cursor := &streamCursor{}
 	answered := false
 	onMessage := func(message JSONRPCMessage) {
@@ -636,13 +749,13 @@ func (t *StreamableHTTPTransport) consumeResponseStream(body io.ReadCloser, requ
 			_ = stream.Close()
 			stream = nil
 		}
-		if answered || t.isClosed() {
+		if answered || t.isClosed() || (signal != nil && signal.Err() != nil) {
 			return
 		}
 		if failure != nil && !t.isRetryable(failure) {
 			break
 		}
-		if !cursor.hasEventID || attempt >= t.maxRetries() {
+		if t.isStateless() || !cursor.hasEventID || attempt >= t.maxRetries() {
 			break
 		}
 		if cursor.received {
