@@ -2373,6 +2373,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-ee9dfad](#bf-ee9dfad) | Tooling: `make test-carried-oracles` (the CI step "Run the oracle tests of carried Pi work") passes again and… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-eeac307](#bf-eeac307) | Anthropic and Bedrock assistant messages write `providerThinkingLevel` after `model`, and write… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-eeee29b](#bf-eeee29b) | `chord/nextnode/workers`: a worker that ended (was stopped or killed) while its Node plugin host was still… | PiG's own defect | All platforms | 0.7.0 |
+| [BF-ef0f081](#bf-ef0f081) | MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant… | PiG's own defect | All platforms | Unreleased |
 | [BF-ef0f95a](#bf-ef0f95a) | OpenCode Zen and OpenCode Go use the `opencode.ai/inference` endpoints, which fixes OpenCode Go Gemini models… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-efb2e56](#bf-efb2e56) | A live `kit.Loader` returned from an `EntryViewRenderer`, `MessageViewRenderer`, or `ToolViewRenderer` now… | PiG's own defect | All platforms | Unreleased |
 | [BF-f003f0a](#bf-f003f0a) | tui: after quick terminal resizes a subprocess extension could be left rendering for a width the terminal no… | PiG's own defect | All platforms | 0.8.0 |
@@ -35199,6 +35200,20 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Tests:** `chord/nextnode/workers/workers_workers_test.go::TestAWorkerKilledWhileItsNodeHostIsStartingLeavesNoSocketDirectory`, `chord/nextnode/workers/workers_workers_test.go::TestCloseLeavesNoSocketDirectoryOfAWorkersNodeHostThatWasStillStarting`
 - **Release note:** `chord/nextnode/workers`: a worker that ended (was stopped or killed) while its Node plugin host was still starting no longer leaves a `chord-plugins-*` socket directory in the temp directory; the server removes what the worker's process left once it has ended.
 
+### BF-ef0f081
+
+**MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant…**
+
+- **Source:** PiG's own defect
+- **Symptom:** MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant v2.0 issuer templates (`/{tenantid}/v2.0` and the `/consumers/v2.0` consumer GUID) on `https://login.microsoftonline.com`, fixing sign-in against Work IQ, Fabric, and Azure MCP servers while keeping strict issuer validation everywhere else (D662).
+- **Root cause:** mcp/oauth/discovery.go and mcp/oauth/flow.go enforced literal issuer equality without allowing Entra's documented multi-tenant v2.0 template and concrete tenant GUID callback issuer
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `ef0f081809` (2026-11-28)
+- **Tests:** `coding/mcpext/cli_entra_flags_test.go::TestMcpAddOAuthMetadataURLAndScopeFlags`, `mcp/oauth/entra_test.go::TestDiscoverAuthorizationServerMetadataEntraMultiTenant`, `mcp/oauth/entra_test.go::TestRFC9207CallbackIssuerMatchesEntraTemplate`
+- **Release note:** MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant v2.0 issuer templates (`/{tenantid}/v2.0` and the `/consumers/v2.0` consumer GUID) on `https://login.microsoftonline.com`, fixing sign-in against Work IQ, Fabric, and Azure MCP servers while keeping strict issuer validation everywhere else (D662).
+
 ### BF-ef0f95a
 
 **OpenCode Zen and OpenCode Go use the `opencode.ai/inference` endpoints, which fixes OpenCode Go Gemini models…**
@@ -37936,6 +37951,7 @@ Each divergence record is accounted for here. A divergence that fixes a Pi defec
 | D658 | The Go, Rust, Python and Lisp SDKs invoke handlers in request arrival order, but a descheduled thread can run… | [BF-D658](#bf-d658) |
 | D660 | A reply whose model has no known context window starts no threshold compaction, where Pi compacts after every… | [BF-87ea4f9](#bf-87ea4f9) |
 | D661 | After an external SIGTSTP and `fg` pig arms the terminal again; the terminal is not reset before the external… | [BF-f36632c](#bf-f36632c) |
+| D662 | Microsoft Entra multi-tenant v2.0 OpenID discovery and RFC 9207 callback issuer matching | deliberate difference |
 
 ## Fix-titled commits that are not bugs in a release
 

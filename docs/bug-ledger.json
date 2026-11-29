@@ -65666,6 +65666,30 @@
       ]
     },
     {
+      "id": "BF-ef0f081",
+      "title": "MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant…",
+      "symptom": "MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant v2.0 issuer templates (`/{tenantid}/v2.0` and the `/consumers/v2.0` consumer GUID) on `https://login.microsoftonline.com`, fixing sign-in against Work IQ, Fabric, and Azure MCP servers while keeping strict issuer validation everywhere else (D662).",
+      "rootCause": "mcp/oauth/discovery.go and mcp/oauth/flow.go enforced literal issuer equality without allowing Entra's documented multi-tenant v2.0 template and concrete tenant GUID callback issuer",
+      "rootCauseSource": "release note",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant v2.0 issuer templates (`/{tenantid}/v2.0` and the `/consumers/v2.0` consumer GUID) on `https://login.microsoftonline.com`, fixing sign-in against Work IQ, Fabric, and Azure MCP servers while keeping strict issuer validation everywhere else (D662).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "ef0f081809",
+          "date": "2026-11-28"
+        }
+      ],
+      "tests": [
+        "coding/mcpext/cli_entra_flags_test.go::TestMcpAddOAuthMetadataURLAndScopeFlags",
+        "mcp/oauth/entra_test.go::TestDiscoverAuthorizationServerMetadataEntraMultiTenant",
+        "mcp/oauth/entra_test.go::TestRFC9207CallbackIssuerMatchesEntraTemplate"
+      ]
+    },
+    {
       "id": "BF-ef0f95a",
       "title": "OpenCode Zen and OpenCode Go use the `opencode.ai/inference` endpoints, which fixes OpenCode Go Gemini models…",
       "symptom": "OpenCode Zen and OpenCode Go use the `opencode.ai/inference` endpoints, which fixes OpenCode Go Gemini models failing with a 404; OpenCode Go MiniMax M2.7 uses the Anthropic Messages API, and OpenCode Go DeepSeek V4 Flash is no longer listed (carried Pi fix, Pi 195120a9).",
@@ -71986,6 +72010,10 @@
       "id": "D661",
       "title": "After an external SIGTSTP and `fg` pig arms the terminal again; the terminal is not reset before the external…",
       "entry": "BF-f36632c"
+    },
+    {
+      "id": "D662",
+      "title": "Microsoft Entra multi-tenant v2.0 OpenID discovery and RFC 9207 callback issuer matching"
     }
   ],
   "exemptCommits": {

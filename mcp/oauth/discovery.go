@@ -249,8 +249,8 @@ func DiscoverAuthorizationServerMetadata(ctx context.Context, authorizationServe
 			return nil, err
 		}
 		if !options.SkipIssuerValidation {
-			// URL parsing adds a trailing slash to bare origins, so compare without one on either side.
-			if strings.TrimSuffix(metadata.Issuer, "/") != strings.TrimSuffix(authorizationServerURL, "/") {
+			// pig divergence (D662): allow Microsoft Entra ID's documented multi-tenant v2.0 issuer templates on https://login.microsoftonline.com while keeping strict RFC 8414 §3.3 matching everywhere else.
+			if !matchesAuthorizationServerIssuer(authorizationServerURL, metadata.Issuer) {
 				return nil, NewOAuthIssuerMismatchError(&authorizationServerURL, &metadata.Issuer)
 			}
 		}

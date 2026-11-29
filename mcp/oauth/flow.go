@@ -738,7 +738,8 @@ func runFlow(ctx context.Context, provider OAuthClientProvider, options OAuthFlo
 			if metadata != nil {
 				expected = &metadata.Issuer
 			}
-			if iss == nil || expected == nil || *iss != *expected {
+			// pig divergence (D662): match Entra concrete tenant GUID callback `iss` against its `{tenantid}` metadata issuer template.
+			if iss == nil || expected == nil || !matchesCallbackIssuer(*expected, *iss) {
 				return "", NewOAuthIssuerMismatchError(expected, iss)
 			}
 		}

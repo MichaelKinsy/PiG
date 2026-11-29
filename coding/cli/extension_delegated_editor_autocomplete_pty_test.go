@@ -162,10 +162,10 @@ func TestGoDelegatedEditorKeepsSlashAutocompleteDropdown(t *testing.T) {
 			await("tab completion", mark, "/hotkeys")
 
 			// Clear, run /reload, and verify slash autocomplete still opens after reload.
+			mark = output.mark()
 			if _, err := master.WriteString("\x15/reload\r"); err != nil {
 				t.Fatal(err)
 			}
-			mark = output.mark()
 			await("reloaded editor", mark, "Reloaded")
 			mark = output.mark()
 			if _, err := master.WriteString("/"); err != nil {

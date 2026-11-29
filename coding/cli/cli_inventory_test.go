@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MichaelKinsy/PiG/internal/codingagent"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -55,6 +57,8 @@ func TestCLIInventoryTopLevelFlagsParseAsPiParses(t *testing.T) {
 	cases := map[string]check{
 		"--api-key": func(t *testing.T, a Args) { assert.Equal(t, "value", a.APIKey) }, // args.ts:119
 		"--agent-dir": func(t *testing.T, a Args) {
+			// ApplyAgentDirArg mutates PIG_CODING_AGENT_DIR in the process environment; restore it after this subtest.
+			t.Setenv(codingagent.AgentDirEnvName(), "")
 			// Pi strips --agent-dir in applyAgentDirArg before parseArgs, so parseArgs sees it in UnknownFlags;
 			// ApplyAgentDirArg extracts the directory path.
 			assert.Equal(t, "value", a.UnknownFlags["agent-dir"])

@@ -4519,3 +4519,23 @@ Call-site markers (`pig divergence (D661): ...`): `tui/continue_signal.go` (`con
 Evidence: `tui/continue_signal_unix_test.go` (the seven cases of `packages/tui/test/suspend-signal.test.ts` listed in `docs/parity/suspend.md`, including both `TuiMainScreen` and `TuiAltScreen` in `TestContinueSignalListenerLastsUntilStopHasRestored`, plus `TestContinueSignalRawModeOwnershipSpansMakeRawAndRestoreCooked`, `TestRearmRawModeBalancesKittyKeyboardStack`, `TestContinueSignalOwnershipFollowsEachRenderer`, `TestContinueSignalRemoveClearsOnlyItsOwnRegistration`, `TestContinueSignalStartStopDoesNotLeakGoroutines`, `TestContinueSignalTuiSurfaceSuspendAndResume`, `TestContinueSignalIgnoresRendererNotOnProcessTerminal`, `TestContinueSignalIgnoresWriterBackedRendererWithNilTerminal`); `internal/codingagent/interactive_continue_unix_test.go` (`TestContinueHandlerRearmsOnTheOwnerLoopWhileTheTerminalIsOwned`, `TestContinueHandlerStopDoesNotHangWhenUITaskChannelIsFull`, `TestRearmTerminalDoesNotRestoreCookedOrDeadlockOnBlockedReader`, `TestRearmWithOpsRunsStopStartRenderOnlyWhenForeground`); `internal/codingagent/startup_continue_pty_linux_test.go` (`TestInitInstallsContinueHandlerBeforeTerminalStart`, `TestInitOwnsTerminalForSIGCONTAsSoonAsStartTerminalArmsIt`, `TestSIGCONTUnderRawTermiosRestoringShellRearmsAndRedraws`, `TestFrontendSurfaceRearmBalancesKittyStack`); `test/integration/external_sigtstp_pty_linux_test.go` under job-control bash 5.2 and dash 0.5.12 on a pseudo-terminal (`TestExternalSIGTSTPSuspendsLikeCtrlZ`, `TestExternalSIGTSTPUnderDashJobControl`, `TestSIGTSTPInStartupWindowRearmsTerminal`, `TestExternalSIGTSTPAndBareSIGCONTDoNotDumpScrollbackInFullscreen`, `TestExternalSIGTSTPBackgroundContinueTouchesNothing`, and regression guards `TestCtrlZKeyKeepsItsModeSequences`, `TestExternalSIGTSTPKeepsARunGoing`, `TestSIGTSTPWhileAnExternalEditorOwnsTheTerminal`).
 
 Parity allowance: no parity scenario compares external `kill -TSTP` or `TUI.setSuspendSignalHandler`. The pinned Pi 1.6.0 (`faac585884ae`) oracle carries `e4f50d76` and `3107a58d`, and parity scenarios run no external job control; the Ctrl+Z key scenarios (`40-suspend-resume-session`, `43-suspend-signal-order`) are unchanged.
+
+## D662 Microsoft Entra multi-tenant v2.0 OpenID discovery and RFC 9207 callback issuer matching
+
+What: `mcp/oauth.DiscoverAuthorizationServerMetadata` accepts Microsoft Entra ID's documented multi-tenant v2.0 issuer templates on origin `https://login.microsoftonline.com` (`/common/v2.0`, `/organizations/v2.0`, or `/consumers/v2.0` returning `/{tenantid}/v2.0` or `/%7Btenantid%7D/v2.0`, and `/consumers/v2.0` returning `/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0`), and RFC 9207 callback `iss` validation in `mcp/oauth.Auth` matches a concrete tenant UUID (`https://login.microsoftonline.com/<uuid>/v2.0`) against Entra's `{tenantid}` template metadata issuer. Strict RFC 8414 §3.3 and RFC 9207 equality holds for every other origin, path, scheme, port, query, fragment, userinfo, or tenant mismatch.
+
+Why: Microsoft Entra ID's multi-tenant OpenID discovery documents deliberately return a `{tenantid}` template (and `/consumers/v2.0` returns the Microsoft Account consumer tenant GUID) instead of echoing the `/organizations/v2.0` or `/common/v2.0` request URL. Upstream Pi's strict string equality (`metadata.issuer !== authorizationServerUrl`) rejects these documents and blocks MCP OAuth sign-in against Microsoft Work IQ, Fabric, and Azure MCP servers.
+
+Scope: `mcp/oauth` (`DiscoverAuthorizationServerMetadata` via `matchesAuthorizationServerIssuer`, and `Auth` RFC 9207 callback check via `matchesCallbackIssuer` in `mcp/oauth/entra.go`). No other host, scheme, or OAuth provider is relaxed.
+
+Owner decision: owner approved 2026-11-29 for v0.9.0 (`TERN-CLAUDE-CHANNEL.md` 2026-11-29T02:11Z).
+
+SCRUTINIZED:approved 2026-11-29 text-sha256:0d22897074c3a762
+
+Remove when: upstream Pi accepts Microsoft Entra ID multi-tenant v2.0 discovery issuer templates and concrete tenant GUID RFC 9207 callback `iss` values.
+
+Call-site markers (`pig divergence (D662): ...`): `mcp/oauth/entra.go`, `mcp/oauth/discovery.go`, `mcp/oauth/flow.go`.
+
+Evidence: `mcp/oauth/entra_test.go` (`TestDiscoverAuthorizationServerMetadataEntraMultiTenant`, `TestRFC9207CallbackIssuerMatchesEntraTemplate`).
+
+Parity allowance: no parity scenario runs against live Microsoft Entra ID; existing RFC 8414 and RFC 9207 strict mismatch tests (`TestMCPOAuthRejectsAuthorizationMetadataWhoseIssuerDoesNotMatchDiscovery` and upstream OAuth tests) remain strict and green.
