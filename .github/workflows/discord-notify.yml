@@ -33,6 +33,7 @@ concurrency:
 
 jobs:
   notify:
+    if: github.event_name != 'release' || github.event.release.prerelease != true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
