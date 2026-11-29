@@ -13,6 +13,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 )
@@ -101,7 +102,16 @@ var KeybindingPlatforms = []KeybindingPlatform{
 // upstream useWindowsKeybindings(platform, env) in core/keybindings.ts; goos
 // uses Go's runtime.GOOS names.
 func UseWindowsKeybindings(goos string, getenv func(string) string) bool {
-	return goos == "windows" || (goos == "linux" && (getenv("WSL_DISTRO_NAME") != "" || getenv("WSL_INTEROP") != ""))
+	if goos == "windows" {
+		return true
+	}
+	if goos != "linux" {
+		return false
+	}
+	if getenv("WSL_DISTRO_NAME") != "" || getenv("WSL_INTEROP") != "" || getenv("WSLENV") != "" {
+		return true
+	}
+	return procVersionIsWSL()
 }
 
 // KeybindingPlatformFor maps a runtime.GOOS value and an environment to the
@@ -666,4 +676,16 @@ func SetTUIKeybindings(kb *TUIKeybindingsManager) {
 // creating a default one if none has been set.
 func GetTUIKeybindings() *TUIKeybindingsManager {
 	return GetKeybindings()
+}
+
+var wslProcVersionRead = os.ReadFile
+
+// procVersionIsWSL checks /proc/version for Microsoft/WSL when WSL env vars are absent (Pi e4ed3d610b, #12634).
+func procVersionIsWSL() bool {
+	data, err := wslProcVersionRead("/proc/version")
+	if err != nil {
+		return false
+	}
+	lower := strings.ToLower(string(data))
+	return strings.Contains(lower, "microsoft") || strings.Contains(lower, "wsl")
 }

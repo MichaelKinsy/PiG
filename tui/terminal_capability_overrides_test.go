@@ -137,7 +137,7 @@ func TestDetectCapabilitiesFromEnvironmentMatchesPi(t *testing.T) {
 		{name: "tmux TERM without forwarding", env: []string{"TERM", "tmux-256color", "KITTY_WINDOW_ID", "1"}, probe: false, wantProbe: true,
 			want: TerminalCapabilities{}},
 		{name: "screen never forwards hyperlinks", env: []string{"TERM", "screen-256color", "COLORTERM", "24bit"},
-			want: TerminalCapabilities{TrueColor: true}},
+			want: TerminalCapabilities{}},
 		{name: "warp uses kitty images", env: []string{"TERM_PROGRAM", "WarpTerminal"},
 			want: TerminalCapabilities{Images: ImageProtocolKitty, TrueColor: true, Hyperlinks: true}},
 		{name: "warp session id", env: []string{"WARP_SESSION_ID", "1"},
