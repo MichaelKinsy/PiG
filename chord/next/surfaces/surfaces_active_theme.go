@@ -70,10 +70,6 @@ func FollowActiveTheme(h host.Host, mode string, changed func(Theme), ctx contex
 		stopAll()
 		return nil, err
 	}
-	mu.Lock()
-	themes, _ = registry.Value().([]Theme)
-	mu.Unlock()
-	update()
 	registryWatch, err := registry.Watch(ctx)
 	if err != nil {
 		stopAll()
@@ -85,10 +81,14 @@ func FollowActiveTheme(h host.Host, mode string, changed func(Theme), ctx contex
 			mu.Lock()
 			themes, _ = call.Value.([]Theme)
 			mu.Unlock()
+			update()
 		}
-		update()
 		return nil
 	})
+	mu.Lock()
+	themes, _ = registryWatch.Value().([]Theme)
+	mu.Unlock()
+	update()
 	choice, err := h.Hold(ctx, ThemeChoice, delta.NewJsonObject(0), host.GetOptions{})
 	if err != nil {
 		stopAll()
@@ -117,12 +117,22 @@ func FollowActiveTheme(h host.Host, mode string, changed func(Theme), ctx contex
 		acquired := watch.Value()
 		//portlint:allow golifetime ends with the update and the start below: neither waits for the host
 		go func() { //portlint:allow asyncorder the acquired pick is applied, then the listener started, in that order on this one goroutine
-			if value, ok := acquired.(*delta.JsonObject); ok {
+			// Pi ERNDL-1291 (9bc7cc55a2): the pick at the start writes only a theme it changes, so a start without a pick
+			// writes no third time; every later pick writes, even if it keeps the same active theme.
+			applyPick := func(raw delta.JsonValue, atStart bool) {
+				var nextPick ThemePick
+				if value, ok := raw.(*delta.JsonObject); ok {
+					nextPick = ThemePick{Dark: idOf(value.Value("dark")), Light: idOf(value.Value("light"))}
+				}
 				mu.Lock()
-				pick = ThemePick{Dark: idOf(value.Value("dark")), Light: idOf(value.Value("light"))}
+				unchanged := atStart && ActiveTheme(themes, nextPick, current).ID == ActiveTheme(themes, pick, current).ID
+				pick = nextPick
 				mu.Unlock()
+				if !unchanged {
+					update()
+				}
 			}
-			update()
+			applyPick(acquired, true)
 			// Stop marks the follower stopped under gate before it ends the watches: a follower stopped by now starts nothing.
 			gate.Lock()
 			defer gate.Unlock()
@@ -134,13 +144,8 @@ func FollowActiveTheme(h host.Host, mode string, changed func(Theme), ctx contex
 			chord.StartUnlessEnded(func() {
 				watch.Start(func(_ context.Context, call chord.WatchCall[delta.JsonValue]) error {
 					if call.Kind == chord.WatchCallValue {
-						if value, ok := call.Value.(*delta.JsonObject); ok {
-							mu.Lock()
-							pick = ThemePick{Dark: idOf(value.Value("dark")), Light: idOf(value.Value("light"))}
-							mu.Unlock()
-						}
+						applyPick(call.Value, false)
 					}
-					update()
 					return nil
 				})
 			})
