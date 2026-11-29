@@ -63,6 +63,9 @@ class _MustRun(Exception):
 
 
 def _now_utc() -> dt.datetime:
+    override = os.environ.get("PIG_SCHEDULE_NOW_UTC", "").strip()
+    if override:
+        return _parse_iso(override)
     return dt.datetime.now(dt.timezone.utc)
 
 
