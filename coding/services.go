@@ -132,6 +132,8 @@ type CreateAgentSessionServicesOptions struct {
 
 	// SettingsManager supplies caller-owned file or memory settings instead of loading settings files.
 	SettingsManager *SettingsManager
+	// BaseSettingsDefaults supplies lowest-precedence Piglet defaults merged beneath user/project settings.json (never persisted).
+	BaseSettingsDefaults *icodingagent.Settings
 
 	// ModelRuntime shares a caller-owned runtime instead of creating one over AgentDir; the Services then use its
 	// registry and credentials and never close it. Upstream CreateAgentSessionServicesOptions.modelRuntime.
@@ -208,6 +210,9 @@ func CreateAgentSessionServices(opts CreateAgentSessionServicesOptions) (*AgentS
 		sm = icodingagent.NewSettingsManagerWithOptions(cwd, agentDir, icodingagent.SettingsManagerCreateOptions{ProjectTrusted: opts.ProjectTrusted})
 	} else if opts.ProjectTrusted != nil {
 		sm.SetProjectTrusted(projectTrusted)
+	}
+	if opts.BaseSettingsDefaults != nil {
+		sm.SetBaseDefaults(opts.BaseSettingsDefaults)
 	}
 
 	var services *AgentSessionServices

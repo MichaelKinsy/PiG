@@ -194,6 +194,7 @@ func (m *InteractiveMode) addUserMessageToChat(msg agent.AgentMessage, text stri
 	if parsed == nil {
 		block := m.newUserMessageBlock(text, meta)
 		block.SetImages(userMessageImages(msg))
+		m.evLastUserBlock = block
 		m.chatContainer.Add(block)
 		return
 	}
@@ -954,7 +955,20 @@ func jsonNoEscape(v any) (string, error) {
 }
 
 func (m *InteractiveMode) refreshFooterContextUsage() {
-	if m.statusLine == nil || m.opts.ContextUsage == nil {
+	if m.statusLine == nil {
+		return
+	}
+	if m.opts.SettingsManager != nil {
+		if reserve, err := m.opts.SettingsManager.GetCompactionReserveTokens(m.opts.Model); err == nil && reserve > 0 {
+			m.statusLine.SetCompactionReserveTokens(reserve)
+		}
+	}
+	if m.opts.ContextUsageDetail != nil {
+		tokens, promptTokens, window := m.opts.ContextUsageDetail()
+		m.statusLine.SetContextUsageDetail(tokens, promptTokens, window)
+		return
+	}
+	if m.opts.ContextUsage == nil {
 		return
 	}
 	tokens, window := m.opts.ContextUsage()

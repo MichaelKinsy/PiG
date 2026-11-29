@@ -3,6 +3,8 @@ package tui
 // Ports packages/coding-agent/src/modes/interactive/components/user-message.ts.
 
 import (
+	"time"
+
 	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
 	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 )
@@ -22,8 +24,10 @@ type UserMessageComponent struct {
 	transform     func(string, int) string
 	// images are the message's image blocks, which only a frontend draws,
 	// and decoded those images as frontendImages decodes them once.
-	images  []ImageBlock
-	decoded []frontend.ViewImage
+	images    []ImageBlock
+	decoded   []frontend.ViewImage
+	messageID string
+	timestamp time.Time
 }
 
 // NewUserMessageComponent preserves source list markers and backslash escapes in user text. It is Pi's constructor(text,
@@ -35,7 +39,7 @@ func NewUserMessageComponent(text string, markdownTheme *MarkdownTheme, outputPa
 	if len(markdownTransformers) > 0 {
 		transform = markdowntransform.CreateMarkdownTransform(markdowntransform.MarkdownMessageUser, false, markdownTransformers, messageID, timestamp)
 	}
-	block := &UserMessageComponent{content: text, outputPad: max(0, outputPad), markdownTheme: markdownTheme, transform: transform}
+	block := &UserMessageComponent{content: text, outputPad: max(0, outputPad), markdownTheme: markdownTheme, transform: transform, messageID: messageID, timestamp: parseMessageTimestamp(timestamp)}
 	block.rebuild()
 	return block
 }
@@ -43,6 +47,31 @@ func NewUserMessageComponent(text string, markdownTheme *MarkdownTheme, outputPa
 // SetImages records the image blocks the message carries. The terminal
 // renderer draws none, as Pi's UserMessageComponent; a frontend session
 // receives them on the message's MarkdownText (pig additive, D91).
+// SetMessageMeta updates the persisted session entry ID and creation timestamp
+// for D91 frontends. Terminal rendering is unchanged.
+// pig additive (D91).
+func (u *UserMessageComponent) SetMessageMeta(id string, ts time.Time) {
+	if u.messageID == id && u.timestamp.Equal(ts) {
+		return
+	}
+	u.messageID = id
+	u.timestamp = ts
+	u.invalidatable.Invalidate()
+}
+
+func parseMessageTimestamp(raw string) time.Time {
+	if raw == "" {
+		return time.Time{}
+	}
+	if ts, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+		return ts
+	}
+	if ts, err := time.Parse(time.RFC3339, raw); err == nil {
+		return ts
+	}
+	return time.Time{}
+}
+
 func (u *UserMessageComponent) SetImages(images []ImageBlock) {
 	u.images, u.decoded = images, nil
 	u.invalidatable.Invalidate()

@@ -1278,13 +1278,15 @@ Tool result images: `ToolCard.Images` carries the images Pi's `ToolExecutionComp
 
 User message images: `MarkdownText.Images` carries the images a user message holds, such as a pasted screenshot (each `ImageContent` with data and a MIME type, in order), live and when a session's messages are drawn again; it is nil for assistant text, which carries no images in Pi or PiG. Pi's `UserMessageComponent` draws only the text, and so does PiG's terminal renderer: the field is inert there, and a frontend may show the images with the message (Tern draws them as thumbnails that open its viewer). `UserMessageComponent` keeps the blocks and decodes them on a frontend's first use, so the terminal renderer never decodes them, and an unchanged message reports the same slice; `nodesEqual` compares the images by `Ref` and size without decoding. Call-site markers: `tui/tui_surface.go` (`UserMessageComponent.frontendImages`), `tui/user_message_block.go` (`SetImages`), `internal/codingagent/interactive_transcript.go` (`userMessageImages`). Locked by `TestTuiSurfaceSendsAUserMessagesImages` (images present, terminal lines unchanged, one decode, no update for an unchanged message) and `TestFrontendUserMessageCarriesItsImages` (a live message and a rebuilt session). Added on 2026-10-07 under the same approval.
 
+Structured transcript, inline forms, interrupt, and message metadata (Tier B PR B2): `Env.Interrupt()` aborts active compaction, branch summary, bash, retry, or agent work using the same host helpers as Ctrl+C/Esc and is a strict no-op when idle; `Working` carries `StartedAt` and `Interruptible`. Frontends opting in via `StructuredTranscriptSession` (`StructuredTranscriptOptions{Toasts, AssistantTurns, FormCards}`) receive `Toast` nodes for host and extension notices (while notice spacers are suppressed and plain terminal ANSI stays byte-identical), inline `FormCard` nodes mounted in `RegionMain` alongside the live `Editor` (resolved via `Env.SubmitForm` and exposed to extensions via `ui.formDialog` / `sdk.Context.FormDialog`, falling back to sequential `Select`/`Input` on plain terminals), and grouped `AssistantTurn` nodes (including tool-call-only empty turns and `TurnUsage`) with `MessageID` and `Timestamp` metadata on user and assistant turns. Call-site markers: `extensions/sdk/frontend/frontend.go`, `coding/extension/ui_form.go`, `coding/extension/host/subprocess/ui_bridge.go`, `extensions/sdk/ui_form.go`, `tui/notice_component.go`, `tui/tui_surface.go`, `internal/codingagent/ext_ui_form.go`, `internal/codingagent/interactive_input.go`. Locked by `TestTuiSurfaceStructuredTranscriptPrimitives`, `TestInterruptFromFrontendAbortsActiveAndIsNoopWhenIdle`, `TestInlineFormCardResolvesViaFrontendAndUnmountsCleanly`, and `TestUIBridgeFormDialog`.
+
 Parity allowance: no Pi scenario selects a frontend member; Stock PiG runs none.
 
 Remove when: Pi gains an equivalent frontend seam, or PiG stops supporting Piglet frontend members.
 
 Approval: owner Michael Kinsy, 2026-10-04 (seam and tool cards as the first D91 pull request; the cancelled status, message, thinking and diff nodes approved the same day as the Tern-native drawing direction); the editor dock (the `Editor` node and `Env.Edit`, `Env.Undo` and `Env.Send`) and the footer and status slice (the `Working` and `Footer` nodes and the borderless native editor) assigned by the owner on 2026-10-05 for PiG 0.5.0.
 Owner decision 2026-11-17: group 4 re-approval as recommended, checked by Claude and Tern
-SCRUTINIZED:approved 2026-11-17 text-sha256:3c17a9c1f37a95b4
+SCRUTINIZED:approved 2026-11-29 text-sha256:df2796aae0256a5f
 
 ---
 
@@ -2540,3 +2542,55 @@ Remove when: upstream Pi exposes `--oauth-auth-server-metadata-url` and `--oauth
 
 Approval: owner approved 2026-11-29 for v0.9.0 (`TERN-CLAUDE-CHANNEL.md` 2026-11-29T02:11Z).
 SCRUTINIZED:approved 2026-11-29 text-sha256:d193a57d49d47c81
+
+## D664 Recursive child sessions, MCP resource host calls, and additive prompt token accounting
+
+Summary: Extensions can spawn nested child sessions up to depth 8, list and read MCP resources through host calls, and frontends receive prompt-only token counts alongside Pi's total context usage.
+
+Audience: author
+
+Stock disposition: inert capability. Stock PiG leaves `CalculateContextTokens`, the `getContextUsage` wire JSON, built-in MCP tool exposure, and top-level child-session behavior unchanged; each capability activates only when an extension or D91 frontend calls or reads it.
+
+What: Three strictly additive host capabilities for derivative harnesses such as `oh-my-pig`:
+
+- Recursive child sessions (`depth > 1`): `DefaultMaxChildSessionDepth = 8` bounds nested `childSession.create` calls (`ChildSessionMaxDepthMessage` when exceeded), threading `ChildSessionFactory` and `ChildSessionDepth` through `CreateAgentSessionFromServicesOptions` and `UIBridge` and propagating parent-connection cancellation down the tree.
+- MCP resource host calls: `extension.McpResourceClient` (registered by `coding/mcpext`) serves `mcp.listResources`, `mcp.listResourceTemplates`, and `mcp.readResource` (`sdk.Context.ListMcpResources`, `ListMcpResourceTemplates`, `ReadMcpResource`), waiting for pending server connections and omitting `ui://` MCP App resources.
+- Additive prompt tokens: `agent.CalculatePromptTokens` and `ContextUsageEstimate.{PromptTokens,PromptUsageTokens}` compute input-plus-cache prompt tokens without altering `CalculateContextTokens` or `SessionContextUsage` wire JSON (`PromptTokens` carries `json:"-"`), and `frontend.ContextUsage` exposes `PromptTokens`, `PromptPercent`, and `AutoCompactThresholdPercent`.
+
+Why: Derivative Piglets that orchestrate nested subagents, expose custom MCP resource views under restricted tool scopes, or display prompt-context bars alongside Pi's total-token budget need these inert host seams without forking PiG core.
+
+Call-site markers: `coding/extension/host/subprocess/child_session.go` (`DefaultMaxChildSessionDepth`), `coding/extension/mcp_resources.go` (`McpResourceClient`), `agent/context_tokens.go` (`CalculatePromptTokens`).
+
+Locked by: `TestRecursiveChildSessionDepthAndLimit` (`coding/cli`), `TestPrintModesBindEveryHostCallback`, `TestRPCModeBindsEveryHostCallback`, `TestContextUsageWirePreservesAbsenceAndNull`, and MCP resource host call tests (`coding/mcpext`, `coding/extension/host/subprocess`, `extensions/sdk`).
+
+Remove when: upstream Pi adds recursive child sessions, extension MCP resource host calls, and prompt-only context usage accounting.
+
+Approval: owner approved 2026-11-29 for v0.9.0 (`TERN-CLAUDE-CHANNEL.md` 2026-11-29T02:11Z).
+SCRUTINIZED:approved 2026-11-29 text-sha256:9e01cb5454776f70
+
+## D665 Opt-in tool argument hooks, partial-argument streaming previews, and Piglet manifest defaults
+
+Summary: Extensions can opt tools into ordered `PrepareArguments` details, lenient validation, intent stripping, and partial-arg previews; Piglets can set default settings, themes, and keybindings.
+
+Audience: author
+
+Stock disposition: inert capability. Stock PiG tools and runs leave every new hook zero-valued and inactive with zero allocations on `MessageUpdateEvent`, and Piglet defaults sit below user/project `settings.json`, `keybindings.json`, and CLI flags without persisting.
+
+What: Opt-in extension tool hooks and Piglet manifest UX defaults:
+
+- `PrepareArguments` key order and error `details`: Go SDK `tool_prepare_arguments` preserves model JSON key order via `unmarshalFrameObject` + `orderedReply` (plus optional `PrepareArgumentsRaw`), and `sdk.PrepareArgumentsError` propagates structured `Details` via `ErrorInfo.Details` / `orderedjson.Value` / `agent.DetailedError`.
+- `LenientValidation` (`agent.LenientArgumentValidator`): opts a tool out of hard host JSON Schema rejection while still applying schema coercion/defaults when valid.
+- `IntentField` (`agent.IntentFieldProvider`): extracts a top-level string intent key (for example `"i"`) into `ToolExecutionStartEvent.Intent` and RPC `tool_execution_start` while stripping it from args in key order.
+- `OnPartialArgs` (`StreamsPartialArgs` / `NotifyToolPartialArgs`): fire-and-forget 50 ms coalesced partial JSON previews during streaming (guarded by an `atomic.Bool` fast path when no active tool opts in, preserving key order via `ai.ToolCall.ArgumentsJSON()`, flushing unconditionally on `ToolCallEndEvent`).
+- Piglet manifest `settings`, `themes`, and `keybindings` defaults plus `ShortcutDecl.{Action,Global}`: closed YAML/JSON Schema support in `coding/piglet` (with `extends` merge, `remove.themes`, and `Bake` theme inlining), non-persisted lowest-precedence `SettingsManager.SetBaseDefaults`, `tui.LoadThemeFromBytes`, `KeybindingsManager.SetPigletDefaults` + `ResolveExtensionActionKeys`, `Global` shortcuts in non-text modals, and `quietStartup` suppression of hidden-tools notices unless `--verbose`.
+
+Why: Enables derivative Piglets such as `oh-my-pig` to ship bundled themes, UX defaults, and ergonomic tool contracts without patching PiG core or mutating user config files.
+
+Call-site markers: `agent/agent.go` (`DetailedError`, `LenientArgumentValidator`, `IntentFieldProvider`), `coding/session_partial_args.go` (`partialArgsThrottleInterval`), `coding/piglet/types.go` (`SettingsDefaults`, `ThemeEntry`).
+
+Locked by: `TestB3ExtractIntentFieldPreservesKeyOrder`, `TestB3PrepareToolCallDetailedErrorAndLenientValidation` (`agent`), `TestSessionDispatchPartialToolArgs` (`coding`), `TestPigletSettingsThemesKeybindingsAndBake`, `TestSchemaFieldsMatchParserFields` (`coding/piglet`), `TestSettingsManagerBaseDefaultsPrecedenceAndNonPersistence`, `TestKeybindingsPigletDefaultsAndExtensionActionRebinding`, `TestLoadThemeFromBytesRegistersWithoutDisk` (`internal/codingagent`), `TestEncodeResponsePreservesPrepareArgumentsErrorDetails`, `TestOrderedReplyPreservesModelKeyOrderForPrepareArguments` (`extensions/sdk`).
+
+Remove when: upstream Pi adds equivalent tool hooks and profile defaults, or PiG no longer supports Piglet manifest defaults.
+
+Approval: owner approved 2026-11-29 for v0.9.0 (`TERN-CLAUDE-CHANNEL.md` 2026-11-29T02:11Z).
+SCRUTINIZED:approved 2026-11-29 text-sha256:478cf3c31def540b

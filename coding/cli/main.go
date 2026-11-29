@@ -1106,6 +1106,9 @@ func Main(cliArgs []string, options *MainOptions) {
 
 	// Bootstrap global proxy settings before constructing any provider clients; Session-local settings are resolved after Session selection.
 	startupSettingsManager := codingagent.NewSettingsManager(cwd, agentDir)
+	if baseDefaults := pigletBaseSettingsDefaults(activePiglet); baseDefaults != nil {
+		startupSettingsManager.SetBaseDefaults(baseDefaults)
+	}
 	if err := ai.ApplyHTTPProxySettings(startupSettingsManager.GetGlobalSettings().HTTPProxy); err != nil {
 		printCLIError("%v", err)
 		exitProcess(1)
@@ -1119,13 +1122,13 @@ func Main(cliArgs []string, options *MainOptions) {
 	// Pi runs first-time setup on its own screen before any runtime service, then applies --theme over the saved settings
 	// (main.ts:672-680).
 	if firstTimeSetup && !flags.Help && flags.ListModels == "" && !flags.ListModelsAll {
-		_, setupErr := codingagent.ShowFirstTimeSetup(startupSettingsManager, startupUIOptions(flags, false, initialCWD, agentDir, startupSettingsManager))
+		_, setupErr := codingagent.ShowFirstTimeSetup(startupSettingsManager, startupUIOptions(flags, false, initialCWD, agentDir, startupSettingsManager, activePiglet))
 		if setupErr != nil {
 			printCLIError("first-time setup: %v", setupErr)
 		}
 		timings.Time("firstTimeSetup")
 	}
-	startupUIOpts := startupUIOptions(flags, processAppMode(flags) == appModeInteractive, initialCWD, agentDir, startupSettingsManager)
+	startupUIOpts := startupUIOptions(flags, processAppMode(flags) == appModeInteractive, initialCWD, agentDir, startupSettingsManager, activePiglet)
 	// Pi createSessionManager selects in-memory modes before considering the resume picker.
 	if flags.Resume && !flags.NoSession && !flags.Help && flags.ListModels == "" && !flags.ListModelsAll {
 		if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
@@ -1588,6 +1591,13 @@ func Main(cliArgs []string, options *MainOptions) {
 			}
 			return usage.Tokens, usage.ContextWindow
 		},
+		ContextUsageDetail: func() (*int, *int, int) {
+			usage, promptTokens := rt.Session().ContextUsageDetail()
+			if usage == nil {
+				return nil, nil, 0
+			}
+			return usage.Tokens, promptTokens, usage.ContextWindow
+		},
 		CWD:                    cwd,
 		AgentDir:               agentDir,
 		SessionDir:             sessionDir,
@@ -1609,6 +1619,8 @@ func Main(cliArgs []string, options *MainOptions) {
 		PromptPaths:            promptPaths,
 		CLIPromptTemplatePaths: additionalPromptTemplatePaths(resourceFlags),
 		ThemePaths:             themePaths,
+		BundledThemes:          pigletBundledThemes(activePiglet),
+		KeybindingDefaults:     pigletKeybindingDefaults(activePiglet),
 		NoPromptTemplates:      flags.NoPromptTemplates,
 		NoThemes:               flags.NoThemes,
 		UnknownFlags:           build.ExtensionFlagValues,

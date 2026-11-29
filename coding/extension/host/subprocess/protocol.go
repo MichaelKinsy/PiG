@@ -262,6 +262,12 @@ type ToolDecl struct {
 	// halves the tool does not render itself: the Node runtime sets it for a
 	// definition from Pi's create<Tool>ToolDefinition (D73).
 	BuiltInRenderers string `json:"builtin_renderers,omitempty"`
+	// LenientValidation opts this tool out of hard host-side JSON Schema rejection.
+	LenientValidation bool `json:"lenient_validation,omitempty"`
+	// IntentField names a top-level string argument key to extract into ToolExecutionStartEvent.Intent and strip from args.
+	IntentField string `json:"intent_field,omitempty"`
+	// StreamsPartialArgs opts this tool into fire-and-forget partial argument notifications during streaming.
+	StreamsPartialArgs bool `json:"streams_partial_args,omitempty"`
 }
 
 // CommandDecl declares a slash command the extension provides.
@@ -278,6 +284,11 @@ type CommandDecl struct {
 type ShortcutDecl struct {
 	Key         string `json:"key"` // e.g. "ctrl+shift+i"
 	Description string `json:"description"`
+	// Action is an optional logical keybinding action ID (e.g. "tasks.toggle")
+	// that Piglet defaults and user keybindings.json can rebind.
+	Action string `json:"action,omitempty"`
+	// Global lets the shortcut fire while non-text modals or D91 frontends hold focus.
+	Global bool `json:"global,omitempty"`
 }
 
 // HandlerDecl declares which events the extension wants to receive.
@@ -532,6 +543,9 @@ type ReadyPayload struct {
 	State  *StatePayload     `json:"state,omitempty"`  // Initial extension-host state snapshot
 	// SourceInfo is the provenance the loader stamped on this extension (path, source, scope, origin, baseDir): upstream's extension.sourceInfo, which ExtensionRunner.getExtensionPaths reads. Absent when the host holds none.
 	SourceInfo *extension.SourceInfo `json:"sourceInfo,omitempty"`
+	// ChildSessionDepth is the session nesting depth (0 for top-level, 1 for a child, etc.) and MaxChildSessionDepth is the ceiling.
+	ChildSessionDepth    int `json:"childSessionDepth,omitempty"`
+	MaxChildSessionDepth int `json:"maxChildSessionDepth,omitempty"`
 }
 
 // StatePayload is the host's view of state visible to extensions through
@@ -893,6 +907,8 @@ type ErrorInfo struct {
 	// builtinTool.localExec, and an SDK sets it on the error response of user_bash_exec when the error its exec raised is the one its local operations returned,
 	// unchanged. Message is then "timeout:<seconds>". It is omitted otherwise.
 	ShellExit *ShellExitInfo `json:"shellExit,omitempty"`
+	// Details carries optional structured error details (for example from PrepareArgumentsError).
+	Details json.RawMessage `json:"details,omitempty"`
 	// closedByHost is set only on the answer a Conn makes up for a request still pending when the host closed the connection (Close, Retire): the extension did not give it, so it is no failure of the handler. It is neither sent nor read on the wire, and a copy of the value outside this process loses it, which is right: only the host's callers classify it (managedExt.answerError).
 	closedByHost bool
 }
@@ -925,18 +941,26 @@ func (e *ErrorInfo) ToError() error {
 	if e.Code != "" {
 		message = fmt.Sprintf("[%s] %s", e.Code, e.Message)
 	}
-	return &remoteError{message: message, stack: e.Stack}
+	return &remoteError{message: message, stack: e.Stack, details: e.Details}
 }
 
 // remoteError is an error an extension process returned. It carries the
-// extension's own stack for [extension.ErrorStack].
+// extension's own stack for [extension.ErrorStack] and optional structured details
+// for [agent.DetailedError].
 type remoteError struct {
 	message string
 	stack   string
+	details json.RawMessage
 }
 
 func (e *remoteError) Error() string      { return e.message }
 func (e *remoteError) ErrorStack() string { return e.stack }
+func (e *remoteError) ToolResultDetails() any {
+	if len(e.details) == 0 {
+		return nil
+	}
+	return orderedjson.Value(e.details)
+}
 
 // ── Notify (bidirectional) ───────────────────────────────────────────────────
 
@@ -950,6 +974,10 @@ type NotifyPayload struct {
 // when an extension's module or factory throws: the Node runtime reports its
 // loader's error, as Pi's loader words it, and closes. Args is a
 // FactoryLoadError.
+// NotifyToolPartialArgs (host→ext) delivers fire-and-forget coalesced partial JSON tool arguments
+// during assistant streaming to tools that opted in via StreamsPartialArgs.
+const NotifyToolPartialArgs = "tool_partial_args"
+
 const NotifyLoadFailed = "load_failed"
 
 // FactoryLoadError is an extension's own report that it failed to load.
@@ -1062,6 +1090,8 @@ const (
 	CallUISetLogin = "ui.setLogin"
 	// CallUIBell rings the terminal bell of the interactive terminal; it does nothing without one.
 	CallUIBell = "ui.bell"
+	// CallUIFormDialog presents a structured multi-field form dialog (pig additive, D91).
+	CallUIFormDialog = "ui.formDialog"
 	// pig divergence (D2): an extension's sprite joins /sprite.
 	CallUIRegisterSprite = "ui.registerSprite"
 	NotifyUICustomInput  = "ui.custom.input"

@@ -95,7 +95,8 @@ func eventContext(ctx context.Context) EventContext {
 func CreateMcpExtension(options Options) extension.ExtensionFactory {
 	factory := Factory(options)
 	return func(pi extension.API) error {
-		factory(newPiAdapter(pi))
+		ext := factory(newPiAdapter(pi))
+		extension.RegisterMcpResourceClient(pi, ext)
 		return nil
 	}
 }

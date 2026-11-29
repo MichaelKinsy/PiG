@@ -1166,36 +1166,50 @@ func (r *Runner) Shortcuts(resolvedKeybindings map[string][]string) []ShortcutEn
 	position := map[extension.KeyID]int{}
 	for _, ext := range r.extensions {
 		for _, shortcut := range ext.RegisteredShortcuts() {
-			key := shortcut.Shortcut
-			normalized := extension.KeyID(jsstring.ToLower(string(key)))
-			if builtin, ok := builtinKeybindings[normalized]; ok {
-				if builtin.restrictOverride {
+			keys := []extension.KeyID{shortcut.Shortcut}
+			if shortcut.Action != "" && resolvedKeybindings != nil {
+				if rebound, ok := resolvedKeybindings[shortcut.Action]; ok {
+					keys = make([]extension.KeyID, 0, len(rebound))
+					for _, rk := range rebound {
+						keys = append(keys, extension.KeyID(rk))
+					}
+				}
+			}
+			for _, key := range keys {
+				resolvedShortcut := shortcut
+				resolvedShortcut.Shortcut = key
+				normalized := extension.KeyID(jsstring.ToLower(string(key)))
+				if builtin, ok := builtinKeybindings[normalized]; ok {
+					if builtin.restrictOverride {
+						r.shortcutDiagnostics = append(r.shortcutDiagnostics, extension.ResourceDiagnostic{
+							Type:    extension.DiagnosticWarning,
+							Message: fmt.Sprintf("Extension shortcut '%s' from %s conflicts with built-in shortcut. Skipping.", key, resolvedShortcut.ExtensionPath),
+							Path:    resolvedShortcut.ExtensionPath,
+						})
+						continue
+					}
+					if !resolvedShortcut.Global && builtin.keybinding != resolvedShortcut.Action {
+						r.shortcutDiagnostics = append(r.shortcutDiagnostics, extension.ResourceDiagnostic{
+							Type:    extension.DiagnosticWarning,
+							Message: fmt.Sprintf("Extension shortcut conflict: '%s' is built-in shortcut for %s and %s. Using %s.", key, builtin.keybinding, resolvedShortcut.ExtensionPath, resolvedShortcut.ExtensionPath),
+							Path:    resolvedShortcut.ExtensionPath,
+						})
+					}
+				}
+				if index, duplicate := position[normalized]; duplicate {
+					existing := out[index].Shortcut
 					r.shortcutDiagnostics = append(r.shortcutDiagnostics, extension.ResourceDiagnostic{
 						Type:    extension.DiagnosticWarning,
-						Message: fmt.Sprintf("Extension shortcut '%s' from %s conflicts with built-in shortcut. Skipping.", key, shortcut.ExtensionPath),
-						Path:    shortcut.ExtensionPath,
+						Message: fmt.Sprintf("Extension shortcut conflict: '%s' registered by both %s and %s. Using %s.", key, existing.ExtensionPath, resolvedShortcut.ExtensionPath, resolvedShortcut.ExtensionPath),
+						Path:    resolvedShortcut.ExtensionPath,
 					})
-					continue
 				}
-				r.shortcutDiagnostics = append(r.shortcutDiagnostics, extension.ResourceDiagnostic{
-					Type:    extension.DiagnosticWarning,
-					Message: fmt.Sprintf("Extension shortcut conflict: '%s' is built-in shortcut for %s and %s. Using %s.", key, builtin.keybinding, shortcut.ExtensionPath, shortcut.ExtensionPath),
-					Path:    shortcut.ExtensionPath,
-				})
-			}
-			if index, duplicate := position[normalized]; duplicate {
-				existing := out[index].Shortcut
-				r.shortcutDiagnostics = append(r.shortcutDiagnostics, extension.ResourceDiagnostic{
-					Type:    extension.DiagnosticWarning,
-					Message: fmt.Sprintf("Extension shortcut conflict: '%s' registered by both %s and %s. Using %s.", key, existing.ExtensionPath, shortcut.ExtensionPath, shortcut.ExtensionPath),
-					Path:    shortcut.ExtensionPath,
-				})
-			}
-			if index, duplicate := position[normalized]; duplicate {
-				out[index].Shortcut = shortcut
-			} else {
-				position[normalized] = len(out)
-				out = append(out, ShortcutEntry{Key: normalized, Shortcut: shortcut})
+				if index, duplicate := position[normalized]; duplicate {
+					out[index].Shortcut = resolvedShortcut
+				} else {
+					position[normalized] = len(out)
+					out = append(out, ShortcutEntry{Key: normalized, Shortcut: resolvedShortcut})
+				}
 			}
 		}
 	}

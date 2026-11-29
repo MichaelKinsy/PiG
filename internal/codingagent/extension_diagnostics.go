@@ -92,6 +92,14 @@ func (m *InteractiveMode) loadThemes() {
 		overrides = m.opts.SettingsManager.GetTerminalCapabilityOverrides()
 	}
 	mode := tui.GetTerminalColorMode(tui.ApplyCapabilityOverrides(tui.DetectCapabilities(func() bool { return false }), overrides))
+	for _, bt := range m.opts.BundledThemes {
+		if theme, err := tui.LoadThemeFromBytes(bt.JSON, bt.Name, mode); err == nil {
+			if bt.Name != "" && theme.Name == "" {
+				theme.Name = bt.Name
+			}
+			registry.Add(theme)
+		}
+	}
 	m.loadedThemes, m.themeDiagnostics = loadThemeResources(registry, m.opts.ThemePaths, mode)
 	customThemesDir := ""
 	if m.opts.AgentDir != "" {

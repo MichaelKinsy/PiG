@@ -123,6 +123,9 @@ func (b *bridgeTool) PrepareArguments(params json.RawMessage) (json.RawMessage, 
 	return b.def.PrepareArguments(params)
 }
 
+func (b *bridgeTool) LenientValidation() bool { return b.def.LenientValidation }
+func (b *bridgeTool) IntentField() string     { return b.def.IntentField }
+
 // Execute invokes the underlying `extension.ToolDefinition.Execute` (types.ts ToolDefinition.execute): the result is an
 // [agent.AgentToolResult] and onUpdate the [agent.ToolUpdateCallback] the agent loop passes.
 func (b *bridgeTool) Execute(

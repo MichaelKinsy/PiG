@@ -48,6 +48,8 @@ type ExtensionRuntime struct {
 	// mcpServers holds the servers registered with API.RegisterMcpServer.
 	// upstream: types.ts:2117 (ExtensionRuntime.mcpServers)
 	mcpServers *McpServerRegistry
+	// mcpResourceClient serves mcp.listResources / listResourceTemplates / readResource to extensions.
+	mcpResourceClient McpResourceClient
 	// pendingVirtualModelRegistrations queues virtual models registered while extensions load, until the runner binds.
 	// upstream: types.ts:2097 (ExtensionRuntime.pendingVirtualModelRegistrations)
 	pendingVirtualModelRegistrations *virtualModelRegistrationQueue
@@ -236,4 +238,18 @@ func (r *ExtensionRuntime) bindVirtualModels(actions ProviderActions, report fun
 			report(&ExtensionError{ExtensionPath: entry.ExtensionPath, Event: "register_virtual_model", Error: err.Error(), Stack: ErrorStack(err)})
 		}
 	}
+}
+
+// SetMcpResourceClient sets the session's MCP resource provider (cleared on shutdown with nil).
+func (r *ExtensionRuntime) SetMcpResourceClient(client McpResourceClient) {
+	r.mu.Lock()
+	r.mcpResourceClient = client
+	r.mu.Unlock()
+}
+
+// McpResourceClient returns the registered MCP resource provider, or nil when MCP is absent.
+func (r *ExtensionRuntime) McpResourceClient() McpResourceClient {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.mcpResourceClient
 }

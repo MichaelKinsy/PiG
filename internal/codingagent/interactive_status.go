@@ -39,6 +39,9 @@ func (m *InteractiveMode) showStatusIndicator(indicator *tui.StatusIndicator) {
 	m.activeStatusIndicator = indicator
 	m.activeWorkingIndicatorEmbedded = m.setEditorWorkingStatusIndicator(indicator)
 	m.statusLastFrame = time.Now()
+	if indicator != nil && indicator.StartedAt.IsZero() {
+		indicator.StartedAt = m.statusLastFrame
+	}
 	m.statusContainer.Clear()
 	if !m.activeWorkingIndicatorEmbedded {
 		m.statusContainer.Add(indicator)

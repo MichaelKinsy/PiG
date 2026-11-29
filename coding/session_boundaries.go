@@ -56,6 +56,8 @@ func (s *Session) handleAgentEvent(ctx context.Context, event agent.AgentEvent) 
 	// Record the calls a tool made through ctx.executeTool() and their usage on its result message.
 	s.recordNestedCalls(event)
 	switch event := event.(type) {
+	case agent.MessageUpdateEvent:
+		s.dispatchPartialToolArgs(event)
 	case agent.MessageStartEvent:
 		if event.Message.User != nil {
 			s.overflowRecoveryAttempted.Store(false)

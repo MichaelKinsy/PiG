@@ -144,7 +144,11 @@ func rpcAgentEvent(event agent.AgentEvent) ([]any, error) {
 	case agent.EntryAppendedEvent:
 		return []any{rpcSessionEntryAppendedEvent{Type: "entry_appended", Entry: event.Entry}}, nil
 	case agent.ToolExecutionStartEvent:
-		return []any{rpcObject{{"type", "tool_execution_start"}, {"toolCallId", event.ToolCallID}, {"toolName", event.ToolName}, {"args", json.RawMessage(event.Args)}}}, nil
+		obj := rpcObject{{"type", "tool_execution_start"}, {"toolCallId", event.ToolCallID}, {"toolName", event.ToolName}, {"args", json.RawMessage(event.Args)}}
+		if event.Intent != "" {
+			obj = append(obj, rpcField{"intent", event.Intent})
+		}
+		return []any{obj}, nil
 	case agent.ToolExecutionUpdateEvent:
 		// The partial result is the object the tool passed to onUpdate (agent-loop.ts:778-786): shell startup has no content blocks and no details (bash.ts:321-323), output snapshots a text block and details (bash.ts:270-276), codemode no blocks and details (codemode/execute.ts:235).
 		partial, err := rpcToolResult(event.PartialResult)

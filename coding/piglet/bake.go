@@ -38,6 +38,9 @@ func Bake(p *Piglet, pigletDir string) ([]byte, error) {
 	if err := bakeSkills(baked); err != nil {
 		return nil, err
 	}
+	if err := bakeThemes(baked); err != nil {
+		return nil, err
+	}
 	baked.Packages = nil
 	for i := range baked.Extensions {
 		baked.Extensions[i].Origins = nil
@@ -114,4 +117,32 @@ func chooseSkillDef(name string, defs []*codingagent.SkillDef) (*codingagent.Ski
 		}
 	}
 	return nil, fmt.Errorf("bake skill %q: origin resolved to %d skills", name, len(defs))
+}
+
+func bakeThemes(p *Piglet) error {
+	resolved, errs := ResolveThemes(p)
+	if len(errs) > 0 {
+		return errs[0]
+	}
+	byName := map[string]string{}
+	for _, th := range resolved {
+		byName[th.Entry.Name] = th.Path
+	}
+	for i := range p.Themes {
+		if p.Themes[i].Content != "" {
+			p.Themes[i].Origins = nil
+			continue
+		}
+		path := byName[p.Themes[i].Name]
+		if path == "" {
+			return fmt.Errorf("bake theme %q: explicit origin required", p.Themes[i].Name)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("bake theme %q: %w", p.Themes[i].Name, err)
+		}
+		p.Themes[i].Content = string(data)
+		p.Themes[i].Origins = nil
+	}
+	return nil
 }

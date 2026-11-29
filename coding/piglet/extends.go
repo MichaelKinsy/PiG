@@ -335,6 +335,21 @@ func mergePiglets(base, child *Piglet) (*Piglet, error) {
 	if err != nil {
 		return nil, err
 	}
+	result.Themes, err = mergeNamed(result.Themes, child.Themes, func(v ThemeEntry) string { return v.Name })
+	if err != nil {
+		return nil, err
+	}
+	if child.Settings != nil {
+		result.Settings = mergeSettingsDefaults(result.Settings, child.Settings)
+	}
+	if len(child.Keybindings) > 0 {
+		if result.Keybindings == nil {
+			result.Keybindings = map[string][]string{}
+		}
+		for action, keys := range child.Keybindings {
+			result.Keybindings[action] = slices.Clone(keys)
+		}
+	}
 	if err := rejectReplacedPackageDependencies(base, child, result); err != nil {
 		return nil, err
 	}
@@ -383,6 +398,10 @@ func applyRemovals(p *Piglet, remove *RemoveSpec) error {
 		return err
 	}
 	p.Skills, err = removeNamed(p.Skills, remove.Skills, func(v SkillEntry) string { return v.Name }, "skills")
+	if err != nil {
+		return err
+	}
+	p.Themes, err = removeNamed(p.Themes, remove.Themes, func(v ThemeEntry) string { return v.Name }, "themes")
 	if err != nil {
 		return err
 	}
@@ -619,6 +638,11 @@ func anchorPigletLocalPaths(p *Piglet, path, workspace string) error {
 			return fmt.Errorf("skills[%d]: %w", i, err)
 		}
 	}
+	for i := range p.Themes {
+		if err := anchorOrigins(p.Themes[i].Origins, base); err != nil {
+			return fmt.Errorf("themes[%d]: %w", i, err)
+		}
+	}
 	if p.SystemPrompt != nil && p.SystemPrompt.File != "" {
 		anchored, err := anchorPigletPath(base, p.SystemPrompt.File)
 		if err != nil {
@@ -795,6 +819,7 @@ func clonePiglet(p *Piglet) *Piglet {
 			remove.Packages = slices.Clone(remove.Packages)
 			remove.Extensions = slices.Clone(remove.Extensions)
 			remove.Skills = slices.Clone(remove.Skills)
+			remove.Themes = slices.Clone(remove.Themes)
 			remove.Slots = slices.Clone(remove.Slots)
 			remove.Strip = cloneStrip(remove.Strip)
 			value.Remove = &remove
@@ -809,6 +834,30 @@ func clonePiglet(p *Piglet) *Piglet {
 	skills := slices.Clone(p.Skills)
 	for i := range skills {
 		skills[i].Origins = slices.Clone(skills[i].Origins)
+	}
+	themes := slices.Clone(p.Themes)
+	for i := range themes {
+		themes[i].Origins = slices.Clone(themes[i].Origins)
+	}
+	var settingsDefaults *SettingsDefaults
+	if p.Settings != nil {
+		cp := *p.Settings
+		if cp.Markdown != nil {
+			m := *cp.Markdown
+			if m.CodeBlockIndent != nil {
+				indent := *m.CodeBlockIndent
+				m.CodeBlockIndent = &indent
+			}
+			cp.Markdown = &m
+		}
+		settingsDefaults = &cp
+	}
+	var keybindings map[string][]string
+	if len(p.Keybindings) > 0 {
+		keybindings = make(map[string][]string, len(p.Keybindings))
+		for k, v := range p.Keybindings {
+			keybindings[k] = slices.Clone(v)
+		}
 	}
 	var discovery *Discovery
 	if p.Discovery != nil {
@@ -875,6 +924,7 @@ func clonePiglet(p *Piglet) *Piglet {
 		Extends: extends, BuiltinTools: cloneStringList(p.BuiltinTools), Packages: maps.Clone(p.Packages), Extensions: extensions, Skills: skills,
 		Discovery: discovery, ContextFiles: p.ContextFiles, ViewClient: p.ViewClient, ViewEndpoint: p.ViewEndpoint, SystemPrompt: prompt, AgentEnv: environment, Model: model, Slots: slots,
 		Build: build, Release: release, Secrets: slices.Clone(p.Secrets), Strip: cloneStrip(p.Strip),
+		Settings: settingsDefaults, Themes: themes, Keybindings: keybindings,
 		sourceDir: p.sourceDir, sourcePath: p.sourcePath, present: maps.Clone(p.present), nullFields: maps.Clone(p.nullFields),
 		lineage: slices.Clone(p.lineage), effectiveDigest: p.effectiveDigest, graphDigest: p.graphDigest,
 		workspaceRoot: p.workspaceRoot, devContainerPath: p.devContainerPath,
@@ -901,4 +951,44 @@ func visitChain(visits []lineageVisit, final string) string {
 	}
 	parts = append(parts, final)
 	return strings.Join(parts, " -> ")
+}
+
+func mergeSettingsDefaults(base, child *SettingsDefaults) *SettingsDefaults {
+	if base == nil && child == nil {
+		return nil
+	}
+	out := &SettingsDefaults{}
+	if base != nil {
+		*out = *base
+		if base.Markdown != nil {
+			m := *base.Markdown
+			if m.CodeBlockIndent != nil {
+				indent := *m.CodeBlockIndent
+				m.CodeBlockIndent = &indent
+			}
+			out.Markdown = &m
+		}
+	}
+	if child == nil {
+		return out
+	}
+	if child.QuietStartup != nil {
+		out.QuietStartup = child.QuietStartup
+	}
+	if child.TuiMode != "" {
+		out.TuiMode = child.TuiMode
+	}
+	if child.Theme != "" {
+		out.Theme = child.Theme
+	}
+	if child.Markdown != nil {
+		if out.Markdown == nil {
+			out.Markdown = &MarkdownDefaults{}
+		}
+		if child.Markdown.CodeBlockIndent != nil {
+			indent := *child.Markdown.CodeBlockIndent
+			out.Markdown.CodeBlockIndent = &indent
+		}
+	}
+	return out
 }

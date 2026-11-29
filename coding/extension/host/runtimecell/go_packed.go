@@ -465,7 +465,44 @@ func inspectGoSDKRunnerSymbols(dir string, pkgSymbols, runnableMethods []string)
 	fset := token.NewFileSet()
 	exportedPkg := map[string]string{}
 	exportedMethods := map[string]string{}
+	needPkg := make(map[string]struct{}, len(pkgSymbols))
+	for _, sym := range pkgSymbols {
+		needPkg[sym] = struct{}{}
+	}
+	needMethods := make(map[string]struct{}, len(runnableMethods))
+	for _, m := range runnableMethods {
+		needMethods[m] = struct{}{}
+	}
+	fileMayMatch := func(data []byte) bool {
+		for sym := range needPkg {
+			if _, found := exportedPkg[sym]; !found && bytes.Contains(data, []byte(sym)) {
+				return true
+			}
+		}
+		for m := range needMethods {
+			if _, found := exportedMethods[m]; !found && bytes.Contains(data, []byte(m)) {
+				return true
+			}
+		}
+		return false
+	}
+	allFound := func() bool {
+		for sym := range needPkg {
+			if _, ok := exportedPkg[sym]; !ok {
+				return false
+			}
+		}
+		for m := range needMethods {
+			if _, ok := exportedMethods[m]; !ok {
+				return false
+			}
+		}
+		return len(needPkg) > 0 || len(needMethods) > 0
+	}
 	for _, entry := range entries {
+		if allFound() {
+			break
+		}
 		if entry.IsDir() {
 			continue
 		}
@@ -474,7 +511,11 @@ func inspectGoSDKRunnerSymbols(dir string, pkgSymbols, runnableMethods []string)
 			continue
 		}
 		fullPath := filepath.Join(dir, name)
-		file, err := parser.ParseFile(fset, fullPath, nil, 0)
+		data, err := os.ReadFile(fullPath)
+		if err != nil || !fileMayMatch(data) {
+			continue
+		}
+		file, err := parser.ParseFile(fset, fullPath, data, parser.SkipObjectResolution)
 		if err != nil {
 			continue
 		}

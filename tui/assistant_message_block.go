@@ -2,7 +2,9 @@ package tui
 
 import (
 	"strings"
+	"time"
 
+	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 )
 
@@ -57,6 +59,41 @@ type AssistantMessageComponent struct {
 	rowBuf []string
 	// streamMemos is what the block's Markdown segments kept at the frame last drawn, held while the message streams (pinStreamMemos).
 	streamMemos []*markdownMemos
+	// messageID, timestamp and turnUsage carry persisted/per-turn metadata for D91 frontends.
+	messageID string
+	timestamp time.Time
+	turnUsage *frontend.TurnUsage
+}
+
+// SetMessageMeta updates the persisted session entry ID and creation timestamp
+// for D91 frontends. Terminal rendering is unchanged.
+// pig additive (D91).
+func (b *AssistantMessageComponent) SetMessageMeta(id string, ts time.Time) {
+	if b.messageID == id && b.timestamp.Equal(ts) {
+		return
+	}
+	b.messageID = id
+	b.timestamp = ts
+	b.invalidatable.Invalidate()
+}
+
+// SetTurnUsage records per-turn token/cost/duration metrics for D91 frontends.
+// Terminal rendering is unchanged.
+// pig additive (D91).
+func (b *AssistantMessageComponent) SetTurnUsage(u *frontend.TurnUsage) {
+	if u == nil && b.turnUsage == nil {
+		return
+	}
+	if u != nil && b.turnUsage != nil && *u == *b.turnUsage {
+		return
+	}
+	if u != nil {
+		cp := *u
+		b.turnUsage = &cp
+	} else {
+		b.turnUsage = nil
+	}
+	b.invalidatable.Invalidate()
 }
 
 func (b *AssistantMessageComponent) newMarkdown(text string) *Markdown {
@@ -103,6 +140,8 @@ func NewAssistantMessageComponent(message *AssistantMessage, hideThinkingBlock b
 		hiddenLabel:      thinkingHiddenLabel,
 		outputPad:        1,
 		contentContainer: NewContainer(),
+		messageID:        messageID,
+		timestamp:        parseMessageTimestamp(timestamp),
 	}
 	b.markdownTheme = markdownTheme
 	if hiddenThinkingLabel != "" {

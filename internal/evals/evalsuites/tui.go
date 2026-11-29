@@ -146,19 +146,21 @@ func renderFooter(ctx context.Context, run evals.AgentRun, agentDir, sessionPath
 	if err := os.MkdirAll(home, 0o700); err != nil {
 		return "", err
 	}
-	args := []string{"new-session", "-d", "-s", name, "-x", "100", "-y", "30", "-c", run.Workspace,
+	// Give each run its own tmux server socket (-L name) so concurrent tests closing sessions on the default
+	// server cannot shut down the daemon right as new-session connects ("server exited unexpectedly").
+	args := []string{"-L", name, "new-session", "-d", "-s", name, "-x", "100", "-y", "30", "-c", run.Workspace,
 		"-e", "HOME=" + home, "-e", "USERPROFILE=" + home, "-e", "PI_OFFLINE=1", "-e", "TERM=xterm-256color",
 		"-e", evals.AgentDirEnvironment() + "=" + agentDir,
 		run.PigPath, "--session", sessionPath, "--model", run.Model.Provider + "/" + run.Model.ID, "--offline"}
 	if !extensions {
 		args = append(args, "--no-extensions")
 	}
-	//nolint:gosec // G204 (class a): program is literal tmux; args are a generated session name, the workspace, env pairs, and the pig binary run.PigPath as the pane command with --session and --model.
+	//nolint:gosec // G204 (class a): program is literal tmux; args are a generated socket/session name, the workspace, env pairs, and the pig binary run.PigPath as the pane command with --session and --model.
 	if out, err := exec.CommandContext(ctx, "tmux", args...).CombinedOutput(); err != nil {
 		return "", fmt.Errorf("tmux new-session: %w: %s", err, out)
 	}
-	//nolint:gosec // G204 (class a): program is literal tmux; kill-session on a generated session name.
-	defer func() { _ = exec.Command("tmux", "kill-session", "-t", name).Run() }()
+	//nolint:gosec // G204 (class a): program is literal tmux; kill-session on a generated private socket and session name.
+	defer func() { _ = exec.Command("tmux", "-L", name, "kill-session", "-t", name).Run() }()
 	var pane string
 	deadline := time.Now().Add(30 * time.Second)
 	for time.Now().Before(deadline) {
@@ -167,16 +169,16 @@ func renderFooter(ctx context.Context, run evals.AgentRun, agentDir, sessionPath
 			return "", ctx.Err()
 		case <-time.After(100 * time.Millisecond):
 		}
-		//nolint:gosec // G204 (class a): program is literal tmux; capture-pane on a generated session name.
-		out, err := exec.CommandContext(ctx, "tmux", "capture-pane", "-p", "-t", name).Output()
+		//nolint:gosec // G204 (class a): program is literal tmux; capture-pane on a generated private socket and session name.
+		out, err := exec.CommandContext(ctx, "tmux", "-L", name, "capture-pane", "-p", "-t", name).Output()
 		if err != nil {
 			return pane, fmt.Errorf("pig exited before rendering the footer: %w", err)
 		}
 		if pane = string(out); ready.MatchString(pane) {
 			// Let the footer settle: a later render may replace the status.
 			time.Sleep(300 * time.Millisecond)
-			//nolint:gosec // G204 (class a): program is literal tmux; capture-pane on a generated session name, after the settle wait.
-			out, err = exec.CommandContext(ctx, "tmux", "capture-pane", "-p", "-t", name).Output()
+			//nolint:gosec // G204 (class a): program is literal tmux; capture-pane on a generated private socket and session name, after the settle wait.
+			out, err = exec.CommandContext(ctx, "tmux", "-L", name, "capture-pane", "-p", "-t", name).Output()
 			return string(out), err
 		}
 	}

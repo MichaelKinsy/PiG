@@ -39,6 +39,12 @@ func (m *InteractiveMode) consumeModalHostInputFor(focus tui.Component, data str
 	if m.frontendInput(data) || m.consumeTerminalThemeInput(data) {
 		return true
 	}
+	m.terminalInputMu.Lock()
+	globalShortcut := m.globalExtensionShortcutListener
+	m.terminalInputMu.Unlock()
+	if globalShortcut != nil && !isTextInputModalFocus(focus) && globalShortcut(data) {
+		return true
+	}
 	if m.altScreen == nil {
 		return false
 	}
@@ -107,4 +113,13 @@ func (m *InteractiveMode) drainModalInput(component tui.Component, input <-chan 
 		}
 		return handle(chunk)
 	})
+}
+
+func isTextInputModalFocus(focus tui.Component) bool {
+	switch focus.(type) {
+	case *tui.TextInput, *tui.Editor, *tui.ExtensionInputComponent, *ExtensionEditorComponent:
+		return true
+	default:
+		return false
+	}
 }

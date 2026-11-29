@@ -17,6 +17,11 @@ type ShortcutHandler = func(ctx context.Context) error
 type ShortcutOptions struct {
 	Description string          `json:"description,omitempty"`
 	Handler     ShortcutHandler `json:"-"`
+	// Action is an optional logical keybinding action ID (e.g. "tasks.toggle")
+	// that Piglet defaults and user keybindings.json can rebind.
+	Action string `json:"action,omitempty"`
+	// Global lets the shortcut fire while non-text modals or D91 frontends hold focus.
+	Global bool `json:"global,omitempty"`
 }
 
 // ExtensionShortcut mirrors upstream's ExtensionShortcut: the loader's
@@ -26,4 +31,6 @@ type ExtensionShortcut struct {
 	Description   string          `json:"description,omitempty"`
 	Handler       ShortcutHandler `json:"-"`
 	ExtensionPath string          `json:"extensionPath"`
+	Action        string          `json:"action,omitempty"`
+	Global        bool            `json:"global,omitempty"`
 }

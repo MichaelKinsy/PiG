@@ -69,6 +69,8 @@ type Session struct {
 	tools                   []agent.AgentTool
 	toolRegistryMu          sync.RWMutex
 	toolRegistry            sessionToolRegistry
+	hasPartialArgTools      atomic.Bool
+	partialArgs             partialArgsTracker
 	// pendingToolNames are tools of the restored or reloaded loadout that are not registered yet, such as tools of MCP servers that are still connecting, in insertion order. They are activated when they are registered, and dropped when SetActiveToolsByName deactivates a tool or the next agent run starts. toolRegistryMu guards them.
 	//
 	// upstream: agent-session.ts _pendingToolNames
@@ -794,6 +796,9 @@ func NewSession(svcs *AgentSessionServices, opts SessionOptions) (*Session, erro
 	for _, tool := range allTools {
 		initialToolNames = append(initialToolNames, tool.Name())
 	}
+	sess.toolRegistryMu.Lock()
+	sess.refreshPartialArgToolsLocked()
+	sess.toolRegistryMu.Unlock()
 	sess.SetActiveToolsByName(initialToolNames)
 	// upstream: agent-session.ts constructor restores the transcript's tools when no initial loadout is given. A Session over a caller-supplied session manager that is not a clone is that case; the CLI, like sdk.ts, always gives one.
 	if opts.existing != nil && opts.toolRegistry == nil {
@@ -1850,19 +1855,52 @@ func (s *Session) ContextUsage() *SessionContextUsage {
 	if memo.usage != nil && memo.log == log && memo.revision == revision && memo.window == contextWindow {
 		return memo.usage.clone()
 	}
-	usage := s.projectedContextUsage(log, contextWindow)
+	usage, promptTokens := s.projectedContextUsageDetail(log, contextWindow)
 	s.contextUsageMu.Lock()
-	s.contextUsageMemo = contextUsageMemo{log: log, revision: revision, window: contextWindow, usage: usage}
+	s.contextUsageMemo = contextUsageMemo{log: log, revision: revision, window: contextWindow, usage: usage, promptTokens: promptTokens}
 	s.contextUsageMu.Unlock()
 	return usage.clone()
 }
 
+// ContextUsageDetail returns Pi's projected context usage alongside the additive prompt-only token estimate
+// (input + cacheRead + cacheWrite + trailing) without changing [SessionContextUsage]'s exact 3-field Pi shape.
+// pig additive (D664).
+func (s *Session) ContextUsageDetail() (*SessionContextUsage, *int) {
+	model := s.limitsModel()
+	if model == nil || model.Capabilities.ContextWindow <= 0 {
+		return nil, nil
+	}
+	contextWindow := model.Capabilities.ContextWindow
+	log := s.inner.Load()
+	revision := log.Revision()
+	s.contextUsageMu.Lock()
+	memo := s.contextUsageMemo
+	s.contextUsageMu.Unlock()
+	if memo.usage != nil && memo.log == log && memo.revision == revision && memo.window == contextWindow {
+		var pt *int
+		if memo.promptTokens != nil {
+			pt = new(*memo.promptTokens)
+		}
+		return memo.usage.clone(), pt
+	}
+	usage, promptTokens := s.projectedContextUsageDetail(log, contextWindow)
+	s.contextUsageMu.Lock()
+	s.contextUsageMemo = contextUsageMemo{log: log, revision: revision, window: contextWindow, usage: usage, promptTokens: promptTokens}
+	s.contextUsageMu.Unlock()
+	var pt *int
+	if promptTokens != nil {
+		pt = new(*promptTokens)
+	}
+	return usage.clone(), pt
+}
+
 // contextUsageMemo is the last estimate ContextUsage computed and the Session log state and window it was computed for. The estimate was computed after the revision was read, so it is never older than the state the key names.
 type contextUsageMemo struct {
-	log      *icodingagent.Session
-	revision uint64
-	window   int
-	usage    *SessionContextUsage
+	log          *icodingagent.Session
+	revision     uint64
+	window       int
+	usage        *SessionContextUsage
+	promptTokens *int
 }
 
 func (u *SessionContextUsage) clone() *SessionContextUsage {
@@ -1878,6 +1916,11 @@ func (u *SessionContextUsage) clone() *SessionContextUsage {
 
 // projectedContextUsage computes the estimate of ContextUsage over log's current branch.
 func (s *Session) projectedContextUsage(log *icodingagent.Session, contextWindow int) *SessionContextUsage {
+	usage, _ := s.projectedContextUsageDetail(log, contextWindow)
+	return usage
+}
+
+func (s *Session) projectedContextUsageDetail(log *icodingagent.Session, contextWindow int) (*SessionContextUsage, *int) {
 	projection := log.BuildSessionProjectionView()
 	branch := log.GetContextBranch()
 	latestCompaction := -1
@@ -1901,12 +1944,14 @@ func (s *Session) projectedContextUsage(log *icodingagent.Session, contextWindow
 			return projected
 		})
 		if !validUsage {
-			return &SessionContextUsage{ContextWindow: contextWindow}
+			return &SessionContextUsage{ContextWindow: contextWindow}, nil
 		}
 	}
-	tokens := compaction.EstimateProjectedContextTokens(projection, branch).Tokens
+	estimate := compaction.EstimateProjectedContextTokens(projection, branch)
+	tokens := estimate.Tokens
+	promptTokens := estimate.PromptTokens
 	percent := float64(tokens) / float64(contextWindow) * 100
-	return &SessionContextUsage{Tokens: &tokens, ContextWindow: contextWindow, Percent: &percent}
+	return &SessionContextUsage{Tokens: &tokens, ContextWindow: contextWindow, Percent: &percent}, &promptTokens
 }
 
 // ─── Auto-retry control ──────────────────────────────────────────────────────

@@ -63,6 +63,8 @@ type InteractiveReplacement struct {
 	PromptPaths             []string
 	CLIPromptTemplatePaths  []string
 	ThemePaths              []string
+	BundledThemes           []tui.BundledTheme
+	KeybindingDefaults      map[string][]KeyID
 	SkillPaths              []string
 	Skills                  []*SkillDef
 	SkillDiagnostics        []extension.ResourceDiagnostic
@@ -242,6 +244,8 @@ func (m *InteractiveMode) applyReplacement(session InteractiveSessionHandle, r I
 	m.opts.PromptPaths = r.PromptPaths
 	m.opts.CLIPromptTemplatePaths = r.CLIPromptTemplatePaths
 	m.opts.ThemePaths = r.ThemePaths
+	m.opts.BundledThemes = r.BundledThemes
+	m.opts.KeybindingDefaults = r.KeybindingDefaults
 	m.opts.SkillPaths = r.SkillPaths
 	m.opts.Skills = r.Skills
 	m.opts.SkillDiagnostics = r.SkillDiagnostics

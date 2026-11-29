@@ -22,7 +22,9 @@ import (
 // have their own notify.
 var replicatedReadyOnly = map[string]string{
 	"cwd":    "fixed for the connection: the ready payload's working directory",
-	"mode":   "fixed for the connection: the ready payload's run mode",
+	"mode":                 "fixed for the connection: the ready payload's run mode",
+	"childSessionDepth":    "fixed for the connection: nesting depth stamped once in the ready payload (D664)",
+	"maxChildSessionDepth": "fixed for the connection: recursion ceiling stamped once in the ready payload (D664)",
 	"width":  "width_change notifies",
 	"height": "height_change notifies",
 	// Fields the OnLoaded and subscription machinery keep beside the replicated state: no snapshot carries them.

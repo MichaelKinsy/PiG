@@ -46,6 +46,16 @@ func (c Context) ExtensionSourceInfo() (info SourceInfo, ok bool) {
 	return c.ext.sourceInfo, c.ext.sourceInfoKnown
 }
 
+// ChildSessionDepth returns the session nesting depth (0 for a top-level session, 1 for a child, etc.)
+// and the maximum child-session depth the host permits (0 if the host did not report a limit).
+func (c Context) ChildSessionDepth() (depth, maxDepth int) {
+	c.ext.mu.RLock()
+	depth = c.ext.childSessionDepth
+	maxDepth = c.ext.maxChildSessionDepth
+	c.ext.mu.RUnlock()
+	return depth, maxDepth
+}
+
 // OnLoaded registers handler to run once the extension is registered with the host and has received its state, before it serves any request (session_start included). It is the place for work a factory cannot do: a [Context] exists, so the handler can read session state, call the host and emit on [Context.Events]. Handlers run in registration order, one at a time, each to completion, on a goroutine of their own, so a host call the host answers itself is answered. The host's requests wait behind them (a listener dispatch excepted), so a handler must not wait for something that needs this extension to serve a request, such as a call that runs one of its own tools or event handlers: that wait never ends. A handler that panics is recovered and does not stop the next. Pi has no such hook: its factory runs with no context (its action methods throw until the runner binds) and the extension's first handler is session_start, where an await of any host call works. A handler registered after Run has started never runs.
 func (e *Extension) OnLoaded(handler func(ctx Context)) {
 	if handler == nil {

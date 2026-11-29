@@ -816,6 +816,8 @@ type ToolExecutionStartEvent struct {
 	// ParentToolCallID is set when another tool (for example a codemode script)
 	// made this call. upstream: parentToolCallId?: string
 	ParentToolCallID string `json:"parentToolCallId,omitempty"`
+	// Intent is the extracted intent string when the tool declares IntentField.
+	Intent string `json:"intent,omitempty"`
 }
 
 // MarshalJSON writes the event with WireArgs in place of Args, in Pi's member order.

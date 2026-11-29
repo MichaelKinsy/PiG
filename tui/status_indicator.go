@@ -2,6 +2,7 @@ package tui
 
 import (
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/MichaelKinsy/PiG/tui/widthx"
@@ -11,7 +12,8 @@ import (
 // Its owner advances animation and disposes operation timers on replacement.
 type StatusIndicator struct {
 	*Loader
-	Kind string
+	Kind      string
+	StartedAt time.Time
 }
 
 func (s *StatusIndicator) RenderInBorder(width int) string {

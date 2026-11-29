@@ -3921,6 +3921,7 @@ func (h *Host) adoptConn(ctx context.Context, me *managedExt, rawConn net.Conn, 
 	}
 	var stateEpoch uint64
 	if h.uiBridge != nil {
+		readyPayload.ChildSessionDepth, readyPayload.MaxChildSessionDepth = h.uiBridge.ChildSessionDepth()
 		stateEpoch = h.readyStateEpoch(conn)
 		// Node's synchronous session API can read a persisted session directly.
 		// Keep it unsubscribed until first use, then enroll at the local cursor.
@@ -4285,6 +4286,9 @@ func (h *Host) buildExtension(me *managedExt, reg *RegisterPayload) *extension.E
 			Namespace:           tool.Namespace,
 			Annotations:         tool.Annotations,
 			DefaultActive:       tool.DefaultActive,
+			LenientValidation:   tool.LenientValidation,
+			IntentField:         tool.IntentField,
+			StreamsPartialArgs:  tool.StreamsPartialArgs,
 		}
 		if tool.PreparesLoadout {
 			definition.PrepareLoadout = h.makeToolPrepareLoadout(me, tool.Name)
@@ -4294,6 +4298,9 @@ func (h *Host) buildExtension(me *managedExt, reg *RegisterPayload) *extension.E
 		}
 		if tool.PreparesArguments {
 			definition.PrepareArguments = h.makeToolPrepareArguments(me, tool.Name)
+		}
+		if tool.StreamsPartialArgs {
+			definition.OnPartialArgs = h.makeToolPartialArgs(me)
 		}
 		definition.ReserveCallOrder = toolCallOrder(me)
 		definition.MayTakeFileMutationQueue = true
@@ -4330,6 +4337,8 @@ func (h *Host) buildExtension(me *managedExt, reg *RegisterPayload) *extension.E
 			Description:   sc.Description,
 			Handler:       h.makeShortcutHandler(me, sc.Key),
 			ExtensionPath: path,
+			Action:        sc.Action,
+			Global:        sc.Global,
 		})
 	}
 
@@ -4618,6 +4627,21 @@ func toolCallOrder(me *managedExt) func(json.RawMessage) *extension.CallOrder {
 		}
 		place := conn.toolOrder.Reserve()
 		return &extension.CallOrder{Wait: place.Wait, Release: place.Release}
+	}
+}
+
+// makeToolPartialArgs returns a fire-and-forget notifier for partial tool arguments streamed during an assistant turn.
+func (h *Host) makeToolPartialArgs(me *managedExt) extension.ToolPartialArgsFunc {
+	return func(_ context.Context, evt extension.ToolPartialArgsEvent) {
+		conn := me.current().connection()
+		if conn == nil {
+			return
+		}
+		raw, err := json.Marshal(evt)
+		if err != nil {
+			return
+		}
+		_ = conn.Send(&Envelope{Type: MsgNotify, Notify: &NotifyPayload{Method: NotifyToolPartialArgs, Args: raw}})
 	}
 }
 

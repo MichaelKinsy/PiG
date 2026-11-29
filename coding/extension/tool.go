@@ -181,10 +181,17 @@ type ToolDefinition struct {
 	ConstrainedSampling json.RawMessage          `json:"constrainedSampling,omitempty"`
 	RenderShell         ToolRenderShell          `json:"renderShell,omitempty"`
 	PrepareArguments    ToolPrepareArgumentsFunc `json:"-"`
-	ExecutionMode       ToolExecutionMode        `json:"executionMode,omitempty"`
-	Execute             ToolExecuteFunc          `json:"-"`
-	RenderCall          ToolRenderCallFunc       `json:"-"`
-	RenderResult        ToolRenderResultFunc     `json:"-"`
+	// LenientValidation opts this tool out of hard host-side JSON Schema rejection.
+	LenientValidation bool `json:"lenientValidation,omitempty"`
+	// IntentField names a top-level string argument key to extract into ToolExecutionStartEvent.Intent and strip from args.
+	IntentField string `json:"intentField,omitempty"`
+	// StreamsPartialArgs opts this tool into fire-and-forget partial argument notifications during streaming.
+	StreamsPartialArgs bool                 `json:"streamsPartialArgs,omitempty"`
+	OnPartialArgs      ToolPartialArgsFunc  `json:"-"`
+	ExecutionMode      ToolExecutionMode    `json:"executionMode,omitempty"`
+	Execute            ToolExecuteFunc      `json:"-"`
+	RenderCall         ToolRenderCallFunc   `json:"-"`
+	RenderResult       ToolRenderResultFunc `json:"-"`
 	// DefaultActive is whether registering the tool activates it. Default: true
 	// for direct and model-only tools; other exposures are never activated on
 	// registration. A tool with DefaultActive false is activated by naming it in
@@ -304,3 +311,17 @@ func DispatchStartedFromContext(ctx context.Context) func() {
 	started, _ := ctx.Value(dispatchStartedKey{}).(func())
 	return started
 }
+
+// ToolPartialArgsEvent carries coalesced partial JSON tool arguments streamed from the model
+// to a tool that opted into StreamsPartialArgs.
+type ToolPartialArgsEvent struct {
+	ToolCallID   string          `json:"toolCallId"`
+	ToolName     string          `json:"toolName"`
+	ContentIndex int             `json:"contentIndex"`
+	PartialArgs  json.RawMessage `json:"partialArgs"`
+	Complete     bool            `json:"complete,omitempty"`
+	ChildSession string          `json:"childSession,omitempty"`
+}
+
+// ToolPartialArgsFunc receives fire-and-forget partial tool-argument previews during streaming.
+type ToolPartialArgsFunc = func(ctx context.Context, evt ToolPartialArgsEvent)

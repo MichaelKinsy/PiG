@@ -43,13 +43,15 @@ type FooterComponent struct {
 
 	mu sync.RWMutex
 
-	model                  *ai.Model
-	agentName              string
-	timings                *agent.Recorder
-	contextTokens          int // last turn's total tokens (input+output+cacheRead+cacheWrite) for context%
-	contextUnknown         bool
-	projectedContextWindow int
-	working                bool
+	model                   *ai.Model
+	agentName               string
+	timings                 *agent.Recorder
+	contextTokens           int // last turn's total tokens (input+output+cacheRead+cacheWrite) for context%
+	promptContextTokens     int // prompt-only tokens (input+cacheRead+cacheWrite+trailing) for frontend.ContextUsage
+	contextUnknown          bool
+	projectedContextWindow  int
+	compactionReserveTokens int // reserveTokens for auto-compaction threshold calculation; 0 = unset
+	working                 bool
 
 	// usageTotals reads the session's all-entry usage totals on each render,
 	// as upstream footer.ts sums every session entry's stored usage.
@@ -264,6 +266,7 @@ func (s *FooterComponent) SetTurnContextUsage(u *ai.Usage) {
 	// estimateContextTokens → calculateContextTokens(lastAssistant.usage)
 	// = usage.totalTokens || (input + output + cacheRead + cacheWrite).
 	s.contextTokens = u.Input + u.Output + u.CacheRead + u.CacheWrite
+	s.promptContextTokens = u.Input + u.CacheRead + u.CacheWrite
 	s.mu.Unlock()
 	s.Invalidate()
 }
@@ -273,6 +276,7 @@ func (s *FooterComponent) SetTurnContextUsage(u *ai.Usage) {
 func (s *FooterComponent) ResetContextUsage() {
 	s.mu.Lock()
 	s.contextTokens = 0
+	s.promptContextTokens = 0
 	s.mu.Unlock()
 	s.Invalidate()
 }
@@ -345,43 +349,47 @@ type footerSnapshot struct {
 // footerDataLocked snapshots the footer's inputs; the caller holds s.mu.
 func (s *FooterComponent) footerDataLocked(totals footerUsageTotals, routed *RoutedModelSelection, snap footerSnapshot) footerData {
 	return footerData{
-		model:                  s.model,
-		agentName:              s.agentName,
-		sessionName:            s.name,
-		cwd:                    snap.cwd,
-		gitBranch:              snap.gitBranch,
-		usage:                  totals,
-		routed:                 routed,
-		contextTokens:          s.contextTokens,
-		contextUnknown:         s.contextUnknown,
-		projectedContextWindow: s.projectedContextWindow,
-		timings:                s.timings,
-		working:                s.working,
-		thinkingLevel:          s.thinkingLevel,
-		autoCompactEnabled:     s.autoCompactEnabled,
-		providerCount:          snap.providerCount,
-		usingSubscription:      s.usingSubscription,
-		extensionStatuses:      snap.extensionStatuses,
+		model:                   s.model,
+		agentName:               s.agentName,
+		sessionName:             s.name,
+		cwd:                     snap.cwd,
+		gitBranch:               snap.gitBranch,
+		usage:                   totals,
+		routed:                  routed,
+		contextTokens:           s.contextTokens,
+		promptContextTokens:     s.promptContextTokens,
+		contextUnknown:          s.contextUnknown,
+		projectedContextWindow:  s.projectedContextWindow,
+		compactionReserveTokens: s.compactionReserveTokens,
+		timings:                 s.timings,
+		working:                 s.working,
+		thinkingLevel:           s.thinkingLevel,
+		autoCompactEnabled:      s.autoCompactEnabled,
+		providerCount:           snap.providerCount,
+		usingSubscription:       s.usingSubscription,
+		extensionStatuses:       snap.extensionStatuses,
 	}
 }
 
 // footerData is the snapshot of all data needed to render the footer.
 // Passed to renderFooter as a value so the free function can be tested.
 type footerData struct {
-	model                  *ai.Model
-	agentName              string
-	sessionName            string
-	cwd                    string
-	gitBranch              string
-	usage                  footerUsageTotals
-	routed                 *RoutedModelSelection
-	contextTokens          int // last turn's total tokens for context% (not cumulative)
-	contextUnknown         bool
-	projectedContextWindow int
-	timings                *agent.Recorder
-	working                bool
-	thinkingLevel          string
-	autoCompactEnabled     bool
+	model                   *ai.Model
+	agentName               string
+	sessionName             string
+	cwd                     string
+	gitBranch               string
+	usage                   footerUsageTotals
+	routed                  *RoutedModelSelection
+	contextTokens           int // last turn's total tokens for context% (not cumulative)
+	promptContextTokens     int // prompt-only tokens for frontend.ContextUsage
+	contextUnknown          bool
+	projectedContextWindow  int
+	compactionReserveTokens int // effective compaction reserveTokens for frontend.ContextUsage
+	timings                 *agent.Recorder
+	working                 bool
+	thinkingLevel           string
+	autoCompactEnabled      bool
 	// providerCount is the number of authenticated+reachable providers.
 	// When >1, the model line shows "(provider) model" instead of just "model".
 	// Mirrors upstream footer.ts:165-170 / footer-data-provider.ts.
@@ -798,13 +806,30 @@ func gitBranchCommand(ctx context.Context, repoDir string) *exec.Cmd {
 // SetContextUsage stores the Session projection estimate outside the render path.
 // Nil tokens indicate unknown usage after compaction until a valid response.
 func (s *FooterComponent) SetContextUsage(tokens *int, contextWindow int) {
+	s.SetContextUsageDetail(tokens, nil, contextWindow)
+}
+
+// SetContextUsageDetail stores the Session projection estimate including additive prompt-only tokens.
+func (s *FooterComponent) SetContextUsageDetail(tokens, promptTokens *int, contextWindow int) {
 	s.mu.Lock()
 	s.contextUnknown = tokens == nil && contextWindow > 0
 	s.projectedContextWindow = contextWindow
 	s.contextTokens = 0
+	s.promptContextTokens = 0
 	if tokens != nil {
 		s.contextTokens = *tokens
 	}
+	if promptTokens != nil {
+		s.promptContextTokens = *promptTokens
+	}
+	s.mu.Unlock()
+	s.Invalidate()
+}
+
+// SetCompactionReserveTokens records the effective compaction reserveTokens for frontend threshold reporting.
+func (s *FooterComponent) SetCompactionReserveTokens(reserve int) {
+	s.mu.Lock()
+	s.compactionReserveTokens = reserve
 	s.mu.Unlock()
 	s.Invalidate()
 }

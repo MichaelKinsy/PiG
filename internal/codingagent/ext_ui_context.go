@@ -468,11 +468,11 @@ func (u *ExtUIContext) Notify(message, kind string) {
 func (m *InteractiveMode) showExtensionNotify(message, notifyType string) {
 	switch notifyType {
 	case "error":
-		m.showError(message)
+		m.showErrorFrom(message, "extension")
 	case "warning":
-		m.showWarning(message)
+		m.showWarningFrom(message, "extension")
 	default:
-		m.showStatus(message)
+		m.showStatusFrom(message, "extension")
 	}
 }
 

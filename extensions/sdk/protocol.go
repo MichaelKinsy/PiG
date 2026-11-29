@@ -132,11 +132,21 @@ type toolDef struct {
 
 	// ReachesTools reports that the tool defines ReachesTools; the host asks for it with tool_reaches_tools.
 	ReachesTools bool `json:"reaches_tools,omitempty"`
+	// LenientValidation opts this tool out of hard host-side JSON Schema rejection.
+	LenientValidation bool `json:"lenient_validation,omitempty"`
+	// IntentField names a top-level string argument key to extract into ToolExecutionStartEvent.Intent and strip from args.
+	IntentField string `json:"intent_field,omitempty"`
+	// StreamsPartialArgs opts this tool into fire-and-forget partial argument notifications during streaming.
+	StreamsPartialArgs bool `json:"streams_partial_args,omitempty"`
 
 	// reachesTools is the tool's ReachesTools.
 	reachesTools ToolReachesToolsFunc
 	// prepareLoadout is the tool's PrepareLoadout; the host asks for it with tool_prepare_loadout when PreparesLoadout is set.
 	prepareLoadout ToolPrepareLoadoutFunc
+	// prepareRaw is an optional raw-JSON argument preparer that preserves exact wire bytes/order.
+	prepareRaw ToolPrepareArgumentsRawFunc
+	// onPartialArgs receives coalesced streaming partial arguments.
+	onPartialArgs ToolPartialArgsFunc
 }
 
 type handlerDef struct {
@@ -155,6 +165,8 @@ type cmdDef struct {
 type shortcutDef struct {
 	Key         string `json:"key"`
 	Description string `json:"description"`
+	Action      string `json:"action,omitempty"`
+	Global      bool   `json:"global,omitempty"`
 }
 
 type flagDef struct {
@@ -188,6 +200,9 @@ type readyMsg struct {
 	State  json.RawMessage `json:"state,omitempty"` // initial StatePayload snapshot
 	// SourceInfo is the provenance the loader stamped on this extension (Context.ExtensionSourceInfo).
 	SourceInfo *SourceInfo `json:"sourceInfo,omitempty"`
+	// ChildSessionDepth is this session's nesting depth (0 for top-level) and MaxChildSessionDepth is the host limit.
+	ChildSessionDepth    int `json:"childSessionDepth,omitempty"`
+	MaxChildSessionDepth int `json:"maxChildSessionDepth,omitempty"`
 }
 
 type requestMsg struct {
@@ -291,6 +306,8 @@ type errorInfo struct {
 	Message string `json:"message"`
 	// ShellExit is Pi's ShellTimeoutError.shellExit: on the error of a local shell command that timed out after its shell had exited.
 	ShellExit *shellExitInfo `json:"shellExit,omitempty"`
+	// Details carries optional structured error details (for example from PrepareArgumentsError).
+	Details json.RawMessage `json:"details,omitempty"`
 }
 
 type shellExitInfo struct {
@@ -870,6 +887,16 @@ func encodeResponse(id string, result any, respErr error) ([]byte, error) {
 		// Pi's bash tool tells the error of the local backend by class, so only that error, rethrown unchanged, keeps the shell's exit.
 		if timeout, ok := errors.AsType[*shellTimeoutError](respErr); ok {
 			resp.Error.ShellExit = &shellExitInfo{ExitCode: timeout.exitCode, AfterSeconds: timeout.afterSeconds}
+		}
+		if detailed, ok := errors.AsType[interface {
+			error
+			ToolResultDetails() any
+		}](respErr); ok {
+			if d := detailed.ToolResultDetails(); d != nil {
+				if encoded, err := json.MarshalJS(d); err == nil {
+					resp.Error.Details = encoded
+				}
+			}
 		}
 	}
 	if result != nil {

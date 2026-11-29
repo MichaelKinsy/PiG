@@ -31,13 +31,14 @@ type KeybindingConflict struct {
 }
 
 type KeybindingsManager struct {
-	definitions  map[string]KeybindingDefinition
-	ordered      []string
-	userBindings map[string][]KeyID
-	resolved     map[string][]KeyID
-	conflicts    []KeybindingConflict
-	configPath   string
-	platform     tui.KeybindingPlatform
+	definitions    map[string]KeybindingDefinition
+	ordered        []string
+	pigletDefaults map[string][]KeyID
+	userBindings   map[string][]KeyID
+	resolved       map[string][]KeyID
+	conflicts      []KeybindingConflict
+	configPath     string
+	platform       tui.KeybindingPlatform
 	// merged is upstream's single KEYBINDINGS manager: the tui.* and app.*
 	// table with every user override. syncToTUI installs it for tui components.
 	merged *tui.TUIKeybindingsManager
@@ -350,11 +351,18 @@ func (km *KeybindingsManager) rebuild() {
 		def := km.definitions[action]
 		keys, ok := km.userBindings[action]
 		if !ok {
-			keys = def.DefaultKeys
+			if pigletKeys, hasDefault := km.pigletDefaults[action]; hasDefault {
+				keys = pigletKeys
+			} else {
+				keys = def.DefaultKeys
+			}
 		}
 		km.resolved[action] = normalizeKeys(keys)
 	}
-	userBindings := make(map[string][]string, len(km.userBindings))
+	userBindings := make(map[string][]string, len(km.pigletDefaults)+len(km.userBindings))
+	for action, keys := range km.pigletDefaults {
+		userBindings[action] = slices.Clone(keys)
+	}
 	for action, keys := range km.userBindings {
 		userBindings[action] = slices.Clone(keys)
 	}
@@ -637,6 +645,40 @@ func (km *KeybindingsManager) Resolve(input string) string {
 		}
 	}
 	return ""
+}
+
+// SetPigletDefaults installs Piglet-level keybinding defaults beneath user keybindings.json
+// and above Pi built-in defaults. Never written to keybindings.json.
+func (km *KeybindingsManager) SetPigletDefaults(defaults map[string][]KeyID) {
+	if km == nil {
+		return
+	}
+	if len(defaults) == 0 {
+		km.pigletDefaults = nil
+	} else {
+		km.pigletDefaults = make(map[string][]KeyID, len(defaults))
+		for k, v := range defaults {
+			km.pigletDefaults[k] = slices.Clone(v)
+		}
+	}
+	km.rebuild()
+	km.syncToTUI()
+}
+
+// ResolveExtensionActionKeys resolves an extension's logical shortcut Action ID through user
+// keybindings.json (highest precedence) and Piglet manifest keybinding defaults.
+// Returns (keys, true) when an override exists (including an explicit empty slice to unbind).
+func (km *KeybindingsManager) ResolveExtensionActionKeys(action string) ([]KeyID, bool) {
+	if km == nil || action == "" {
+		return nil, false
+	}
+	if keys, ok := km.userBindings[action]; ok {
+		return normalizeKeys(keys), true
+	}
+	if keys, ok := km.pigletDefaults[action]; ok {
+		return normalizeKeys(keys), true
+	}
+	return nil, false
 }
 
 func (km *KeybindingsManager) SetUserBindings(bindings map[string][]KeyID) {

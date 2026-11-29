@@ -15,6 +15,7 @@ import (
 
 	"github.com/MichaelKinsy/PiG/ai"
 	"github.com/MichaelKinsy/PiG/internal/jsloop"
+	"github.com/MichaelKinsy/PiG/internal/orderedjson"
 	"github.com/MichaelKinsy/PiG/internal/procpolicy"
 )
 
@@ -82,6 +83,7 @@ func (r *loopRun) executeToolCallsSequential(ctx context.Context, calls []pendin
 	finalized := make([]finalizedToolCall, 0, len(calls))
 	messages := make([]ToolResultMessage, 0, len(calls))
 	for _, call := range calls {
+		call = r.h.stripIntentField(call)
 		r.h.emitToolExecutionStart(call)
 		var f finalizedToolCall
 		if outcome := r.h.prepareToolCall(ctx, call); outcome.prepared != nil {
@@ -124,6 +126,7 @@ func (r *loopRun) executeToolCallsParallel(ctx context.Context, assistant *Assis
 	callCtxs := make([]context.Context, 0, len(calls))
 	var registration registrationOrder
 	for _, call := range calls {
+		call = r.h.stripIntentField(call)
 		r.h.emitToolExecutionStart(call)
 		callCtx := WithToolCallHookContext(ctx, r.toolCallHookContext(assistant, hookView(r.context)))
 		outcome := r.h.prepareToolCall(callCtx, call)
@@ -282,6 +285,7 @@ func (h *loopHost) finalizeCalledTool(ctx context.Context, prepared preparedTool
 func (r *loopRun) failToolCallsFromTruncatedMessage(calls []pendingToolCall) executedToolCallBatch {
 	messages := make([]ToolResultMessage, 0, len(calls))
 	for _, call := range calls {
+		call = r.h.stripIntentField(call)
 		r.h.emitToolExecutionStart(call)
 		finalized := immediateToolCall(call, errorToolResult(`Tool call "`+call.name+
 			`" was not executed: the response hit the output token limit, so its arguments may be truncated. Re-issue the tool call with complete arguments.`))
@@ -377,7 +381,13 @@ func prepareToolCall(ctx context.Context, tools []AgentTool, hooks ToolCallHooks
 	if preparer, ok := tool.(ArgumentPreparer); ok {
 		prepared, err := preparer.PrepareArguments(args)
 		if err != nil {
-			return immediateOutcome(call, errorToolResult(err.Error()))
+			res := errorToolResult(err.Error())
+			if detailed, ok := errors.AsType[DetailedError](err); ok {
+				if d := detailed.ToolResultDetails(); d != nil {
+					res.Details = d
+				}
+			}
+			return immediateOutcome(call, res)
 		}
 		if len(prepared) > 0 {
 			args = prepared
@@ -396,9 +406,15 @@ func prepareToolCall(ctx context.Context, tools []AgentTool, hooks ToolCallHooks
 	} else {
 		parameters = json.RawMessage("{}")
 	}
-	args, validationErr := ai.ValidateToolArgumentsJSON(call.name, parameters, args)
+	validated, validationErr := ai.ValidateToolArgumentsJSON(call.name, parameters, args)
 	if validationErr != nil {
-		return immediateOutcome(call, errorToolResult(validationErr.Error()))
+		if lenient, ok := tool.(LenientArgumentValidator); ok && lenient.LenientValidation() {
+			// Tool owns its own validation/recovery: keep prepared args untouched.
+		} else {
+			return immediateOutcome(call, errorToolResult(validationErr.Error()))
+		}
+	} else {
+		args = validated
 	}
 	for _, hook := range hooks.before() {
 		hookResult := hook(ctx, call.id, call.name, args)
@@ -637,12 +653,58 @@ func isNullishJSON(raw json.RawMessage) bool {
 	return len(raw) == 0 || string(bytes.TrimSpace(raw)) == "null"
 }
 
+func (h *loopHost) stripIntentField(call pendingToolCall) pendingToolCall {
+	tool := h.findTool(call.name)
+	if tool == nil {
+		return call
+	}
+	provider, ok := tool.(IntentFieldProvider)
+	if !ok {
+		return call
+	}
+	field := provider.IntentField()
+	if field == "" || len(call.args) == 0 {
+		return call
+	}
+	stripped, intent := extractIntentField(json.RawMessage(call.args), field)
+	call.args = toolCallArguments(stripped)
+	call.intent = intent
+	return call
+}
+
+// extractIntentField extracts a top-level string key from raw JSON object bytes and returns
+// the object without that key (preserving remaining key order) plus the string value.
+// Returns (raw, "") without allocation if field is absent or not a JSON string.
+func extractIntentField(raw json.RawMessage, field string) (json.RawMessage, string) {
+	if field == "" || len(raw) == 0 || !bytes.Contains(raw, []byte(field)) {
+		return raw, ""
+	}
+	obj, err := orderedjson.Parse(raw)
+	if err != nil {
+		return raw, ""
+	}
+	valRaw, ok := obj.Get(field)
+	if !ok {
+		return raw, ""
+	}
+	var intent string
+	if err := json.Unmarshal(valRaw, &intent); err != nil {
+		return raw, ""
+	}
+	obj.Delete(field)
+	encoded, err := obj.MarshalJSON()
+	if err != nil {
+		return raw, intent
+	}
+	return json.RawMessage(encoded), intent
+}
+
 func (h *loopHost) emitToolExecutionStart(call pendingToolCall) {
 	label := ""
 	if tool := h.findTool(call.name); tool != nil {
 		label = tool.Label()
 	}
-	h.emit(ToolExecutionStartEvent{ToolCallID: call.id, ToolName: call.name, ToolLabel: label, Args: json.RawMessage(call.args)})
+	h.emit(ToolExecutionStartEvent{ToolCallID: call.id, ToolName: call.name, ToolLabel: label, Args: json.RawMessage(call.args), Intent: call.intent})
 }
 
 func (h *loopHost) emitToolExecutionEnd(finalized finalizedToolCall) {

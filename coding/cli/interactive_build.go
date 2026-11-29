@@ -157,6 +157,8 @@ func (b *cliRuntimeBuilder) interactiveReplacement(build *cliBuild, session *cod
 		PromptPaths:             build.PromptPaths,
 		CLIPromptTemplatePaths:  additionalPromptTemplatePaths(build.ResourceFlags),
 		ThemePaths:              build.ThemePaths,
+		BundledThemes:           pigletBundledThemes(b.activePiglet),
+		KeybindingDefaults:      pigletKeybindingDefaults(b.activePiglet),
 		SkillPaths:              build.SkillInputs,
 		Skills:                  build.skills(),
 		SkillDiagnostics:        build.SkillLoad.Diagnostics,

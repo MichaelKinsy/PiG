@@ -53,7 +53,7 @@ func TestToolExecutionEventsKeepALoneSurrogateForInProcessHandlers(t *testing.T)
 		}
 	}
 
-	emitToolExecutionStart(runner, "call", "bash", json.RawMessage(args), "")
+	emitToolExecutionStart(runner, "call", "bash", json.RawMessage(args), "", "")
 	start, ok := (<-events).(extension.ToolExecutionStartEvent)
 	if !ok {
 		t.Fatal("no tool_execution_start event")

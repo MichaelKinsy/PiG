@@ -801,3 +801,11 @@ The wire protocol carries each surface for every SDK that realizes it. The confo
 ## `pi.on` returns its unsubscribe (loader.ts:272-286)
 
 Pi's `pi.on(event, handler)` returns the function that removes exactly that registration and does nothing the second time. Go SDK `Extension.OnEvent` and the Python SDK `Extension.on_event` return it: before registration a removal drops the handler from the register payload; afterwards the SDK sends `event.subscribe` and `event.unsubscribe` host calls (`extensions/sdk-py/tests/test_event_subscription.py`). `extension.API.On*` in `coding/extension/api.go` return it too, and `extensiontest.Fake` implements it. The Rust SDK's `Extension::on_event`, `on_event_result`, `on_project_trust` and `on_before_agent_start` return an `EventSubscription` with the same idempotent `unsubscribe`, and `Context::on_event` subscribes after ready with the same two host calls (`extensions/sdk-rs/src/event_bus_tests.rs`). The TypeScript SDK runs Pi's own `pi.on`. A cross-SDK conformance row against a live host is still to add.
+
+## Additive Go SDK host hooks (D91, D664, D665)
+
+Three strictly additive host capabilities added for derivative Go Piglets (`oh-my-pig`) ship on the shared subprocess wire contract and are currently realized in the Go SDK (`extensions/sdk`) only; Rust (`extensions/sdk-rs`), Python (`extensions/sdk-py`), Lisp (`extensions/sdk-lisp`), and TypeScript (`extensions/sdk-ts`) wrappers are deferred until a non-Go Piglet requires them (D19):
+
+- `Context.ChildSessionDepth()` (`ready.childSessionDepth` / `ready.maxChildSessionDepth`, D664): reports the nesting depth and ceiling for recursive child sessions.
+- `Context.ListMcpResources`, `Context.ListMcpResourceTemplates`, `Context.ReadMcpResource` (`mcp.listResources` / `mcp.listResourceTemplates` / `mcp.readResource`, D664): host-owned MCP resource queries independent of built-in MCP tool exposure.
+- `Context.FormDialog` (`ui.formDialog`, D91): structured multi-field form dialogs rendered inline as `FormCard` on D91 frontends with sequential `Select`/`Input` fallback on plain terminals.
