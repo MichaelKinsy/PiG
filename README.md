@@ -227,9 +227,9 @@ Go writes the `pig` executable to `GOBIN`, or to the `bin` directory of the firs
 downloads a new enough toolchain automatically. Release binaries are built with
 Go 1.27.4.
 
-Use an exact release such as `@v0.8.0` when reproducibility matters. Update a Go
+Use an exact release such as `@v0.9.0` when reproducibility matters. Update a Go
 installation by running `go install` again. Each release tags the root module
-(`v0.8.0`) and the Go extension SDK module (`extensions/sdk/v0.8.0`) on the same
+(`v0.9.0`) and the Go extension SDK module (`extensions/sdk/v0.9.0`) on the same
 commit; `go install` needs both.
 
 ## Install with Nix
