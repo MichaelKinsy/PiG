@@ -289060,6 +289060,7 @@
         "call:mcp/oauth/discovery.go#DiscoverAuthorizationServerMetadata"
       ],
       "evidence": [
+        "test:mcp/oauth/entra_test.go#TestDiscoverAuthorizationServerMetadataEntraMultiTenant",
         "test:mcp/oauth/oauth_test.go#TestMCPOAuthRejectsAuthorizationMetadataWhoseIssuerDoesNotMatchDiscovery",
         "test:mcp/oauth/oauth_test.go#TestMCPOAuthRejectsNonHTTPAuthorizationEndpointsWhichThePlatformURLHandlerWouldLaunch"
       ],
@@ -289082,6 +289083,7 @@
         "call:mcp/oauth/discovery.go#DiscoverAuthorizationServerMetadata"
       ],
       "evidence": [
+        "test:mcp/oauth/entra_test.go#TestDiscoverAuthorizationServerMetadataEntraMultiTenant",
         "test:mcp/oauth/oauth_test.go#TestMCPOAuthRejectsAuthorizationMetadataWhoseIssuerDoesNotMatchDiscovery",
         "test:mcp/oauth/oauth_test.go#TestMCPOAuthRejectsNonHTTPAuthorizationEndpointsWhichThePlatformURLHandlerWouldLaunch"
       ],
@@ -293837,7 +293839,7 @@
       "id": "pkg:mcp/oauth#OAuthFlowOptions::property:fetch",
       "disposition": "ported",
       "upstreamShapeHash": "sha256:7d11982d2d4b1940c81c44baeb4965e1e7ab43988fa053bed17850db7d4144ea",
-      "rationale": "Derived by the interface gap detector: OAuthFlowOptions::property:fetch is Go mcp/oauth/flow.go#OAuthFlowOptions.Fetch (name rule N1), every shape rule holds, and it is exercised by a function reachable from cmd/pig. The row is re-derived on every run of make interface-gaps-update.",
+      "rationale": "Derived by the interface gap detector: OAuthFlowOptions::property:fetch is Go mcp/oauth/flow.go#OAuthFlowOptions.Fetch (name rule N1), every shape rule holds, and it is exercised by an asserting Go test. The row is re-derived on every run of make interface-gaps-update.",
       "pigTargets": [
         "mcp/oauth/flow.go#OAuthFlowOptions.Fetch"
       ],
@@ -293850,7 +293852,7 @@
         "call:mcp/oauth/auth_provider.go#RefreshStoredTokens"
       ],
       "evidence": [
-        "reach:mcp/oauth/auth_provider.go#RefreshStoredTokens"
+        "test:mcp/oauth/entra_test.go#TestRFC9207CallbackIssuerMatchesEntraTemplate"
       ]
     },
     {
