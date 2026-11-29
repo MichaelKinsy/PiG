@@ -274,7 +274,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "OpenAI Responses tool-call replay now includes `status: \"completed\"` on replayed `function_call` and `custom_tool_call` items so full-history resends match stored server items (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -2163,7 +2163,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "GitHub Copilot OAuth logins and token refreshes now record non-disabled `capabilities.type == \"decisions\"` models in `AvailableClassifierModelIDs` and filter classifiers per account in `filterGitHubCopilotAllModels` and the coding agent's `ModelRegistry` instead of exposing plan-restricted classifiers to every seat.",
       "origin": "release note",
       "commits": [
@@ -2187,7 +2187,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Radius classifier models refreshed from a Radius gateway are now exposed through `RadiusProvider.GetAllModels`/`Classify` and the coding agent's `ModelRuntime.Classify` with `Headers`, `InputLimits`, and `Compat` preserved, while legacy `gatewayConfig` import remains chat-only.",
       "origin": "release note",
       "commits": [
@@ -3802,7 +3802,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`pi-decision` response parsing now rejects JSON `null` values for numeric/string/boolean fields, clamps token counts via `classifierTokenCount`, preserves JS key order for integer-like question and probability keys, and distinguishes omitted vs explicit `SessionID`.",
       "origin": "release note",
       "commits": [
@@ -4529,7 +4529,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "pi-port",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "MCP `CreateMcpResultSchema` treats any JSON-falsy `outputSchema` (`null`, `false`, `0`, `\"\"`) as absent (`structuredContent: {}`), and MCP `resource_link` byte sizes format fractional and large `float64` values with JavaScript `toFixed(1)` semantics instead of truncating or overflowing `int`.",
       "origin": "release note",
       "commits": [
@@ -4563,7 +4563,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Sessions with very many entries (200k+) after the last compaction are verified to build context entries without stack overflow.",
       "origin": "release note",
       "commits": [
@@ -5791,7 +5791,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "pi-port",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "OpenAI Decisions (`gpt-6-luna` classifier) usage now reports `input_tokens_details.cached_tokens` and `cache_write_tokens` as `CacheRead` and `CacheWrite` excluded from `Input`, and prices them at the input rate in the catalog entry so cost totals remain unchanged.",
       "origin": "release note",
       "commits": [
@@ -6573,18 +6573,23 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Fixed a Piglet Binary's session-exit resume hint to print the binary's own name instead of `pig` (`ResumeProgramName`).",
       "origin": "release note",
       "commits": [
         {
           "hash": "1e01e497e6",
           "date": "2026-11-25"
+        },
+        {
+          "hash": "c448089b49",
+          "date": "2026-11-26"
         }
       ],
       "tests": [
         "coding/cli/program_resume_token_test.go::TestMainStripsOSC7577TokenFromChildren",
         "coding/cli/program_resume_token_test.go::TestMainTakesProgramResumeTokenBeforeAnyCommand",
+        "internal/codingagent/external_editor_test.go::TestEditorHelperProcess",
         "internal/codingagent/interactive_program_resume_test.go::TestExternalEditorChildDoesNotReceiveOSC7577Token",
         "internal/codingagent/interactive_program_resume_test.go::TestInteractiveProgramResumeAbsentTokenWritesZeroBytes",
         "internal/codingagent/interactive_program_resume_test.go::TestInteractiveProgramResumeLifecycleAndPigletBinaryName",
@@ -6593,6 +6598,7 @@
         "test/extension-conformance/program_resume_token_env_test.go::TestOSC7577EnvHelperProcess",
         "tui/program_resume_test.go::TestFormatProgramResumeClearUpstream",
         "tui/program_resume_test.go::TestFormatProgramResumeUpstream",
+        "tui/program_resume_test.go::TestIsNodeAbsolutePathForOS",
         "tui/program_resume_test.go::TestTakeProgramResumeTokenUpstream"
       ]
     },
@@ -6675,7 +6681,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Replaced retired Mistral models `devstral-medium-latest` (default Mistral model in `DefaultModelPerProviderOrder`) and `pixtral-12b` in upstream tests with `mistral-medium-latest` and `ministral-14b-latest`.",
       "origin": "release note",
       "commits": [
@@ -8061,7 +8067,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Codex Responses requests with `supportsMidConvoEffort` now pin the initial selected effort directly to `reasoning.effort` (reconstructed from retained same-model replies) and emit `configuration_update` items only on effort changes (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -8181,7 +8187,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Streamed line and SSE readers in `llama.cpp` `/models/sse`, Codex SSE, `pi-messages`, `chord/next/store`, `durable/env/node`, and `env` now scan in linear time with shared LF, CRLF (including split across chunks), and lone CR SSE framing (and Anthropic empty-block comments no longer leak into subsequent `Raw` diagnostics), matching Pi 1.6.1 linear-time stream decoding (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -8839,7 +8845,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`Hyperlink()` (in `tui` and all extension SDKs) no longer emits OSC 8 sequences for URLs longer than 8192 UTF-16 code units, preventing quadratic memory growth when wrapping bare URLs that run into multi-megabyte lines.",
       "origin": "release note",
       "commits": [
@@ -9238,7 +9244,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Gemini 4 models requesting `xhigh` thinking no longer fail thinking-level resolution, and Gemini 2.5 token-budget models now use the `high` budget instead of failing when `xhigh` is mapped.",
       "origin": "release note",
       "commits": [
@@ -10800,7 +10806,7 @@
       "userImpact": "Crash, hang or runaway process",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "An RPC client could receive a Node extension's notification or other fire-and-forget UI call (`notify`, `setStatus`, `setWidget`, `setTitle`, `setEditorText`, `pasteToEditor`, or `entry_appended` from `pi.appendEntry`) before the reply of the command that caused it (`set_session_name`, `set_thinking_level`, `cycle_thinking_level`, or `set_model` / `cycle_model` when the thinking level changes without an awaiting `model_select` handler). Post-acknowledgment fire-and-forget output calls now wait off the read loop until the originating command batch's replies are written, matching Pi's event-loop microtask ordering, release immediately if the handler makes a later call requiring a host response (preventing lane deadlocks), and drop or release cleanly on command error, stdout failure, request cancel, session close, or shutdown.",
       "origin": "release note",
       "commits": [
@@ -10811,6 +10817,10 @@
         {
           "hash": "f035287a36",
           "date": "2026-11-25"
+        },
+        {
+          "hash": "e989c14106",
+          "date": "2026-11-26"
         }
       ],
       "tests": [
@@ -13852,7 +13862,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`StreamOptions.OnResponse` (and `after_provider_response`) now receives HTTP error responses (4xx/5xx) and retried attempts across `openai-completions`, `openai-responses`, `azure-openai-responses`, `anthropic-messages`, `google-generative-ai`/`google-vertex`, `openrouter-images`, and classifier requests (reported before reading the body) (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -14055,7 +14065,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Extension SDKs (Go, Python, Rust, Lisp) now mirror the updated `request_too_large` boundary check and retryable provider error patterns (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -17036,7 +17046,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "MCP client responses and progress notifications that echo PiG's numeric JSON-RPC request IDs as canonical decimal strings (for example `\"1\"` for request `1`) now match their pending requests instead of timing out, while rejecting non-canonical forms (`\"01\"`, `\"1.0\"`, `\"1e0\"`, whitespace, negative).",
       "origin": "release note",
       "commits": [
@@ -18628,7 +18638,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "Windows",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Synthetic right-click paste on Windows is now skipped in Tabby (`TERM_PROGRAM=Tabby`) in addition to VS Code to prevent double paste.",
       "origin": "release note",
       "commits": [
@@ -20227,7 +20237,7 @@
       "userImpact": "Crash, hang or runaway process",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Temp file write/open/close failures in bash tool output, user `!` bash execution, external editor launch, and TUI width-overflow crash logging no longer crash or drop output; unsaved bash output keeps the retained tail, persists and propagates `FullOutputError` / `full_output_error` across sessions, `tool_result` events, interactive `user_bash` overrides, and all 4 SDKs, strips the model footer in the bash renderer, and avoids false omission markers or non-truncated error reports.",
       "origin": "release note",
       "commits": [
@@ -20606,10 +20616,15 @@
       "userImpact": "Wrong display",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)).",
       "origin": "release note",
       "commits": [
+        {
+          "hash": "1271cebcd6",
+          "date": "2026-11-28",
+          "pr": "588"
+        },
         {
           "hash": "54be9071a5",
           "date": "2026-11-28",
@@ -21754,7 +21769,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "Windows",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Nightly `windows-concurrency-stress` now restores and links the cached Windows pinned Pi oracle before running `automation/ci/windows-concurrency-stress.sh`, fixing missing `proper-lockfile` module failures in Go+Pi lock interop tests, and scheduled `ci.yml` / `nightly.yml` runs skip redundant work on an unchanged `main` while preserving the 5-day cache refresh cadence and stochastic nightly jobs.",
       "origin": "release note",
       "commits": [
@@ -23751,7 +23766,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Restructured `check-unchanged-main.py` so `decide_ci` and `decide_nightly` return skip from a single proved path (failing open on any error, unparseable timestamp, budget cap, unread jobs page, or attempt mismatch), shared one unchanged-main decision between Changes and Bookkeeping in `.github/workflows/ci.yml`, sanitized `GITHUB_OUTPUT` values, matched prefixed/joined globs in `changed-packages.py`, and detected removed unnamed `func Example()` declarations in `classify-changes.sh`.",
       "origin": "release note",
       "commits": [
@@ -30471,7 +30486,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "pi-port",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Bash tool output and extension SDK `TruncateTail` helpers now show the end of an over-long line followed by blank lines instead of returning `(no output)`, naming the partial line in the truncation notice.",
       "origin": "release note",
       "commits": [
@@ -30780,7 +30795,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`pig build` now raises the merged `go.mod` `go` directive to the highest `go` version required by any fused member module (compared with `go/version`), preventing `-mod=readonly` failures when a fused member requires a newer Go language or patch version than PiG's own directive (PR #446).",
       "origin": "release note",
       "commits": [
@@ -32646,7 +32661,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Restored OAuth `Login` on `ai.NewRadiusProvider` so Radius typed providers support OAuth login, wired `BuiltinFilterModels` on `builtinTypedBase`, and guarded `BuiltinFilterAllModels` in `availableProviderAllModels` so extension-registered providers keep their own availability snapshots.",
       "origin": "release note",
       "commits": [
@@ -33621,7 +33636,7 @@
       "userImpact": "Wrong display",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Release archives of `pig-acp` now bundle `@pi-in-go/pigpen-acp` 0.2.4, which reads PiG's own version from `pig version` (with a bounded `--version` fallback) instead of displaying the upstream Pi version from `pig --version` in Zed thread titles and update notices.",
       "origin": "release note",
       "commits": [
@@ -34014,7 +34029,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Retry classifier now retries `\"rate increased too quickly\"` throttle errors (OpenAI 429 `slow_down` on Codex and Alibaba Qwen) and explicitly classifies `\"provider finish_reason: error\"`, `\"provider stopped with: error\"`, and `\"returned an empty response\"` instead of injecting retry wording into Mistral error messages (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -36312,7 +36327,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "Windows, WSL",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Self-updating a Windows managed installation (`PI_MANAGED_INSTALL_ROOT` with a Windows entrypoint path in `managed-install.json`) when run from WSL is now refused before any network fetch or package-manager rebuild. Note: a native Windows `pig.exe` invoked from WSL runs as a Windows process (`runtime.GOOS == \"windows\"`), and PiG uses its own D39 standalone/package-manager tiers rather than Pi's npm managed-install layout, so this guard fires only when a non-Windows `pig` binary is executed inside a Pi `PI_MANAGED_INSTALL_ROOT` tree whose `managed-install.json` records a Windows entrypoint.",
       "origin": "release note",
       "commits": [
@@ -36773,7 +36788,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Added the complete `wasi-libc` (wasi-sdk 30) license texts, component notices (`dlmalloc`, `emmalloc`, `cloudlibc`, `musl`, `musl-fts`), and SPDX REUSE annotations for the embedded `quickjs.wasm` and `quickjs-wasi` WebAssembly binaries in `THIRD_PARTY_NOTICES.md`, `LICENSES/`, `REUSE.toml`, and `codemode/assets/PROVENANCE.md`.",
       "origin": "release note",
       "commits": [
@@ -37162,7 +37177,7 @@
       "userImpact": "Wrong display",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Markdown after an unclosed currency `$` before a digit (such as `+$50`) or across a line break now renders normally instead of being swallowed as pending inline LaTeX.",
       "origin": "release note",
       "commits": [
@@ -38209,7 +38224,7 @@
       "userImpact": "Wrong display",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Completed Mermaid diagrams wider than the available terminal width now display a `Mermaid diagram not rendered: needs N columns, M available` note below their source (while staying silent during streaming and prioritizing parse warnings over width warnings).",
       "origin": "release note",
       "commits": [
@@ -40865,7 +40880,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`TestAuthCommandsMatchPiEndToEnd` now gives each concurrent Pi subprocess its own seeded temporary agent directory so concurrent `pi auth check` and `pi auth check --no-refresh` probes cannot race on unlocked `auth.json` creation and fail JSON parsing with exit 2 (`invalid`).",
       "origin": "release note",
       "commits": [
@@ -43218,7 +43233,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`automation/ci/changed-packages.py` no longer pulls in unrelated packages from Go comments or non-fixture sibling literals, while matching exact directory/glob references for every 3+ component ancestor directory of a changed non-Go file (cutting light-PR `test-fast` selection on PR #572 from 186 fast-parallel packages to 13 while preserving whole-directory readers such as `test/parity/cmd/sdksurface`, `test/wiring`, `test/extension-conformance`, `test/docs-drift`, `automation/ci/preflight/reviewed`, and `automation/ci/divsplit`).",
       "origin": "release note",
       "commits": [
@@ -45526,7 +45541,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "OpenAI-completions streams on OpenRouter now record `choice.native_finish_reason` into `RawStopReason` (`\u003cfinish_reason\u003e.\u003cnative_finish_reason\u003e`) and error messages, and convert empty stops with non-clean native finish reasons into retryable empty-response errors (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -46400,7 +46415,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "pi-port",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Retry classification in `ai`, `durable/core/turn`, and all four extension SDKs (Go, Python, Rust, Common Lisp) now retries Cloudflare HTTP 525, gateway mid-stream provider-unavailable and partial-response errors, Anthropic streaming `api_error` events without an HTTP status, OpenRouter `finish_reason: \"error\"`, empty-response and stopped-before-completing errors, \"cut short after the reply had begun\", \"Repeat the request later\", and queue admission ceiling errors, while non-temporary \"provider unavailable\" errors remain non-retryable.",
       "origin": "release note",
       "commits": [
@@ -47875,7 +47890,6 @@
         "chord/next/surfaces/surfaces_connection_test.go::TestAsksCanRetryOneQuestionAtATimeClosesWhileItIsOpenAskNothingMoreTheNextCloseAsksAgain",
         "chord/next/surfaces/surfaces_connection_test.go::TestDoesNotWaitForCanRetryTheNextAttemptGoesAheadALateNoAfterItOpenedClosesItReportedWaiting",
         "chord/next/surfaces/surfaces_connection_test.go::TestOneWakeWithASlowCheckTheNextAttemptGoesAtOnceBesideTheOneCheck",
-        "chord/next/surfaces/surfaces_connection_test.go::TestReconnectsAfterAGrowingPauseAndReportsItsStates",
         "chord/next/surfaces/surfaces_connection_test.go::TestRetriesAtOnceADropSoonAfterAWakeTheSocketThatWasAwayOncePerWake",
         "chord/next/surfaces/surfaces_connection_test.go::TestStopReportsTheAttemptItEndedAsWaitingOnceAndNothingBetweenAttempts"
       ]
@@ -48328,7 +48342,7 @@
       "userImpact": "Lost or altered data",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Reloading an evicted history chunk now validates each record length with `checkRecordSize` before narrowing to `uint32`, preventing a corrupted or oversized loader record of length `n + k*2^32` from bypassing the entry length check in `Chain.fill`.",
       "origin": "release note",
       "commits": [
@@ -50481,7 +50495,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Opening a file-backed v3 session through `coding.SessionManagerFor` or `SessionManager.Open` now indexes `custom` and `branch_summary` entries lazily by file offset, length, hash, and base metadata instead of eagerly decoding and retaining both a cloned JSONL line and the decoded payload on the heap, streams standard-shaped oversized `custom` JSONL lines (\u003e4 MiB) in constant memory without buffering the full line (falling back to full-line indexing from the private snapshot for unusual valid shapes such as a repeated top-level `type` key or escaped top-level keys), and strips redundant raw JSON copies on canonical resident entries across all entry types (fixes #575).",
       "origin": "release note",
       "commits": [
@@ -50496,6 +50510,11 @@
         {
           "hash": "b9253e4219",
           "date": "2026-11-26"
+        },
+        {
+          "hash": "422214148d",
+          "date": "2026-11-27",
+          "pr": "577"
         }
       ],
       "tests": [
@@ -51070,7 +51089,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Bundled Go and Node model catalogs now match the pinned Pi 1.6.0 release snapshot (`2026-11-20T10:48:49Z`), adding 65 models that were missing in PiG 0.8.0 (including `gemini-4-neon`, `gpt-6.2-astra`, `gpt-6.2-sol`, `mai-code-2`, and `mai-code-2-flash` on `github-copilot`, plus `gemini-4-neon` on `google`, `google-vertex`, `opencode`, `radius`, `openrouter`, and `vercel-ai-gateway`) and removing 27 entries absent from Pi 1.6.0. Added `TestBundledCatalogNotOlderThanPinnedPi` to prevent future pin bumps from shipping a stale catalog recording.",
       "origin": "release note",
       "commits": [
@@ -52552,7 +52571,7 @@
       "userImpact": "Wrong display",
       "platform": "All platforms",
       "class": "pi-port",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Extension `ctx.ui.pasteToEditor()` and `ctx.ui.setEditorText()` calls now marshal onto the interactive owner loop and request a coalesced render instead of mutating `tui.Editor` and painting synchronously from the subprocess host-call goroutine, eliminating a data race and ensuring edits repaint immediately.",
       "origin": "release note",
       "commits": [
@@ -53556,7 +53575,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Non-strict Anthropic tool schemas now preserve root `$schema` in `input_schema` so nested dialect keywords such as Draft 7 tuple `items` are interpreted accurately (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -54361,7 +54380,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Pre-flight `gitleaks` now runs from inside the added-lines directory (`dir .`) instead of passing an absolute temporary directory path, so `^`-anchored `paths` allowlist entries in `.gitleaks.toml` and relative fingerprints in main's `.gitleaksignore` match repository-relative paths, while quarantining PR copies of `.gitleaksignore` and `.gitleaks.toml` under neutral names (and warning via `gitleaks-config`) so PR content cannot act as gitleaks configuration.",
       "origin": "release note",
       "commits": [
@@ -54415,7 +54434,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Quoted `git rev-parse 'HEAD^{tree}'` in `.github/workflows/ci.yml` to satisfy shellcheck SC1083 and synced `variables/versions.yaml` (`npm: 12.2.1`, `node: 24.22.2`, `pi: v1.6.0`) with the repository's committed toolchain and Pi pins.",
       "origin": "release note",
       "commits": [
@@ -54634,7 +54653,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "Windows, WSL",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Windows bash discovery in `internal/shellconfig` and `durable/env/node` now queries `git var GIT_SHELL_PATH` (Git 2.47+) for Git for Windows installed outside Program Files before falling back to `bash.exe` on `PATH` (which usually finds the WSL launcher in System32).",
       "origin": "release note",
       "commits": [
@@ -56980,8 +56999,7 @@
         }
       ],
       "tests": [
-        "durable/core/driver/harness_blocked_core_test.go::TestBlockedTasks",
-        "durable/harness/harness_restart_failure_test.go::TestTheRestartLimitOnTheNormalPath"
+        "durable/core/driver/harness_blocked_core_test.go::TestBlockedTasks"
       ]
     },
     {
@@ -57300,7 +57318,7 @@
       "userImpact": "Credential or permission exposure",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Startup dialogs (project trust prompt, missing session folder prompt, and first-time setup) now report OSC 7501 `blocked` program status, multi-line dialog titles report only their first line as the blocked message, project trust and first-time setup report `kind=permission`, and `FormatProgramStatus` omits unknown or malformed `kind` values.",
       "origin": "release note",
       "commits": [
@@ -57802,7 +57820,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Packed Go extension builds no longer fail with `go build: undefined: sdk.ReportLoadFailure` (or any future runner-template SDK symbol) when an extension's `go.mod` local `replace` or `PIG_SDK_GO_ROOT` points to an SDK checkout older than the running `pig` binary. Required SDK symbols are now derived directly from the generated runner template; incompatible SDK roots fall back to the running binary's staged SDK, or report an actionable error naming the incompatible path, how it was selected, and the missing symbol(s) when no compatible SDK exists.",
       "origin": "release note",
       "commits": [
@@ -58668,7 +58686,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`wl-copy` now receives explicit `-t text/plain` on Wayland so clipboard managers such as Klipper do not drop text whose inferred MIME type is non-text.",
       "origin": "release note",
       "commits": [
@@ -61964,7 +61982,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Google Generative AI and Google Vertex streams now parse `promptFeedback` (`blockReason`, `blockReasonMessage`, `safetyRatings`) to report non-retryable prompt block errors separately from incomplete streams, and include the received chunk count when a stream ends without a finish reason (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -62976,7 +62994,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Updated `internal/modelgen` catalog rules to derive thinking-off support from models.dev `canonical_id` entries, enable `requiresNonNullAssistantContent` for affected Cloudflare Workers AI models, drop shut-down OpenAI `gpt-5-chat-latest` and Groq deprecated models plus undocumented `mistral-medium-3.5`, and remove dead `opencode`/`github-copilot` overrides for deleted models.",
       "origin": "release note",
       "commits": [
@@ -63140,7 +63158,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Rebuilt `!` bash execution blocks now follow the current `ctrl+o` (`toolsExpanded`) state on `/reload`, `/resume`, `/tree`, and compaction rebuilds.",
       "origin": "release note",
       "commits": [
@@ -65674,13 +65692,18 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "MCP OAuth discovery and RFC 9207 callback validation now accept Microsoft Entra ID's documented multi-tenant v2.0 issuer templates (`/{tenantid}/v2.0` and the `/consumers/v2.0` consumer GUID) on `https://login.microsoftonline.com`, fixing sign-in against Work IQ, Fabric, and Azure MCP servers while keeping strict issuer validation everywhere else (D662).",
       "origin": "release note",
       "commits": [
         {
           "hash": "ef0f081809",
           "date": "2026-11-28"
+        },
+        {
+          "hash": "137f533929",
+          "date": "2026-11-29",
+          "pr": "591"
         }
       ],
       "tests": [
@@ -65720,7 +65743,7 @@
       "userImpact": "Wrong output or ordering",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "A live `kit.Loader` returned from an `EntryViewRenderer`, `MessageViewRenderer`, or `ToolViewRenderer` now animates inside a caching transcript container instead of staying frozen on its first frame (#567). Present since v0.7.0.",
       "origin": "release note",
       "commits": [
@@ -65981,7 +66004,7 @@
       "userImpact": "An operation failed or was rejected",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Context-overflow detection now matches `request_too_large` only as a complete ASCII identifier so longer error codes such as `plugin_request_too_large` or `request_too_large_flag` are not misclassified as context overflow (Pi 1.6.1).",
       "origin": "release note",
       "commits": [
@@ -66784,7 +66807,7 @@
       "userImpact": "Behavior differed from Pi",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "`durable/core/history` now rejects records larger than `math.MaxInt32` bytes before storing `uint32(len(rec))` or allocating an arena chunk, prevents uint32 offset wrap on chunk rollover, and guards `Chain.reload`/`Chain.read` against oversized chunk math (code scanning #253).",
       "origin": "release note",
       "commits": [
@@ -70952,7 +70975,7 @@
       "userImpact": "Credential or permission exposure",
       "platform": "All platforms",
       "class": "own",
-      "fixedIn": "Unreleased",
+      "fixedIn": "0.9.0",
       "releaseNote": "Stored `auth.json` credentials whose `!command` fails now report `AuthStatus{Configured: false, Source: AuthSourceStored}`, render as `stored key did not resolve` in `/login` without synchronously executing uncached `!command` lookups, and clear their cached command result in `AuthStorage.Modify` when written again.",
       "origin": "release note",
       "commits": [

@@ -1,5 +1,0 @@
-### Added
-
-- Added recursive child sessions bounded by `DefaultMaxChildSessionDepth = 8` (`D664`), extension MCP resource host calls (`ListMcpResources`, `ListMcpResourceTemplates`, `ReadMcpResource`), and additive prompt-only token accounting (`agent.CalculatePromptTokens`, `ContextUsageEstimate.PromptTokens`, `frontend.ContextUsage.{PromptTokens,PromptPercent,AutoCompactThresholdPercent}`).
-- Extended the D91 frontend seam with opt-in structured transcript primitives (`StructuredTranscriptSession`, `Toast`, `AssistantTurn`, `TurnUsage`, `FormCard`, `Env.SubmitForm`, `Env.Interrupt`, `Working.{StartedAt,Interruptible}`, `MessageID`/`Timestamp`) and extension inline form dialogs (`ui.formDialog` / `sdk.Context.FormDialog` with plain-terminal fallback).
-- Added opt-in extension tool argument hooks (`D665`: key-order-preserving `PrepareArguments` + `PrepareArgumentsRaw` + `PrepareArgumentsError.Details`, `LenientValidation`, `IntentField`, and throttled `OnPartialArgs` previews) and Piglet manifest UX defaults (`settings`, `themes`, `keybindings`, and `ShortcutDecl.{Action,Global}`).

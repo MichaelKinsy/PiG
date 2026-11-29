@@ -1,3 +1,0 @@
-### Fixed
-
-- Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)). <!-- fix: 54be9071a5 --> <!-- cause: tui/editor_autocomplete_request.go FlushAutocomplete returned early when e.forwards() was true even for delegated remotes whose base editor owns the buffer, and async autocomplete publish/accept did not notify the delegated remote to re-render -->
