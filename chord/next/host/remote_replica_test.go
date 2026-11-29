@@ -87,7 +87,7 @@ func TestReplicasFailReadsReturnTheErrorWatchesAndDerivesOverItGetOneFailureCall
 		t.Fatalf("source.Value error = %v, want %v", err, failure)
 	}
 	// A non-root op cannot apply to a failed member; its recovery is a root replacement.
-	if _, _, err := source.decode([]any{[]any{"s", []any{"n"}, 2.0}}); err == nil || err.Error() != "part: a failed member recovers with a root replacement" {
+	if _, _, err := source.decode([]any{[]any{"s", []any{"n"}, 2.0}}); err == nil || err.Error() != "part: a failed or fresh member starts with a root replacement" {
 		t.Fatalf("decode of a non-root op error = %v, want the root replacement refusal", err)
 	}
 	value, ops, err := source.decode([]any{[]any{"r", delta.JsonObjectOf("n", 3.0)}})

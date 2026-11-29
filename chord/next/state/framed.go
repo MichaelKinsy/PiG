@@ -21,6 +21,18 @@ type FramedOwner interface {
 	Report(err error)
 }
 
+// Demand is who runs a framed source while something follows it (ERNDL-1242): its reader, once its attempt armed it;
+// each is called a microtask after its followers changed, Resume when something follows it then, else Pause.
+type Demand interface {
+	Resume()
+	Pause()
+}
+
+type armedDemand struct {
+	reader   Demand
+	checking bool
+}
+
 // framedState is where a framed source stands: before its first value, with a value, failed (its last good value kept
 // for a watch opened meanwhile), or detached (its owner ended).
 type framedState uint8
@@ -52,6 +64,8 @@ type FramedSource struct {
 	framedVal delta.JsonValue
 	// failing is set from a failure until the next value: a failure episode is reported once.
 	failing bool
+	// demand is who resumes and pauses this source with its followers, once armed (nil when never armed).
+	demand *armedDemand
 }
 
 // Init makes the source of batch, owned by owner.
@@ -90,16 +104,72 @@ func (f *FramedSource) Value() (delta.JsonValue, error) {
 	}
 }
 
-// Start is its value, or while failed its failure and last good value (a detached one is a failure with none).
+// Start is its value; while failed its failure and last good value; StartNone before its first; detached, its owner's
+// error with nothing to start at.
 func (f *FramedSource) Start() WatchStart {
-	if f.state == framedFailed {
+	switch f.state {
+	case framedHasValue:
+		return WatchStart{Kind: StartValue, Value: f.value}
+	case framedFailed:
 		return WatchStart{Kind: StartFailed, Error: f.err, HasLast: f.hasLast, Last: f.value}
+	case framedLoading:
+		return NoneStart
+	default:
+		return WatchStart{Kind: StartFailed, Error: f.err}
 	}
-	value, err := f.Value()
-	if err != nil {
-		return WatchStart{Kind: StartFailed, Error: err}
+}
+
+// Arm makes demand run this source while something follows it (checked a microtask later).
+func (f *FramedSource) Arm(demand Demand) {
+	f.demand = &armedDemand{reader: demand}
+	f.queueCheck(f.demand)
+}
+
+// Followed queues a follower check when armed.
+func (f *FramedSource) Followed() {
+	if f.demand != nil {
+		f.queueCheck(f.demand)
 	}
-	return WatchStart{Kind: StartValue, Value: value}
+}
+
+// Unfollowed queues a follower check when armed.
+func (f *FramedSource) Unfollowed() {
+	if f.demand != nil {
+		f.queueCheck(f.demand)
+	}
+}
+
+func (f *FramedSource) queueCheck(demand *armedDemand) {
+	if demand.checking {
+		return
+	}
+	demand.checking = true
+	f.batch.QueueMicrotask(func() {
+		demand.checking = false
+		if f.state == framedDetached {
+			return
+		}
+		if f.Followers() > 0 {
+			demand.reader.Resume()
+			return
+		}
+		_ = f.batch.Within(func() error {
+			demand.reader.Pause()
+			return nil
+		}, context.Background())
+	})
+}
+
+// Vacate drops this source's value when its reader pauses (loading again, reads return not_ready, failure episode ends,
+// dependents invalidated).
+func (f *FramedSource) Vacate() {
+	if f.state == framedDetached {
+		return
+	}
+	f.state, f.value, f.hasLast, f.err = framedLoading, nil, false, nil
+	f.framed, f.framedVal = framedNone, nil
+	f.failing = false
+	f.markDependents()
 }
 
 // Quiet leaves its next failure unreported: whoever awaits its first value reports that failure itself.
@@ -149,15 +219,14 @@ func (f *FramedSource) Deliver(ctx context.Context) error {
 		// Listed by a change, so before was kept (a detach in the batch leaves no value).
 		after := f.value
 		ops := []delta.Op{{"r", after}}
-		if beforeKind != framedNoValue {
+		if beforeKind == framedValue {
 			ops = delta.DiffRevisions(before, after)
 		}
 		if len(ops) > 0 {
 			f.Publish(after, ops, false, ctx)
 		}
 	case framedFailed:
-		// Still failed since the last call: nothing new for the watches.
-		if beforeKind != framedNoValue {
+		if beforeKind != framedTold {
 			f.FailWatches(f.err, ctx)
 		}
 	}
@@ -178,9 +247,12 @@ func (f *FramedSource) End(err error) {
 // is the Source's impl here, as in Source.Changed.
 func (f *FramedSource) keep() {
 	if f.Watched() && f.framed == framedNone {
-		if f.state == framedHasValue {
+		switch f.state {
+		case framedHasValue:
 			f.framed, f.framedVal = framedValue, f.value
-		} else {
+		case framedFailed:
+			f.framed, f.framedVal = framedTold, nil
+		default:
 			f.framed, f.framedVal = framedNoValue, nil
 		}
 		f.batch.Changed(f.impl)

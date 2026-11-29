@@ -97,6 +97,16 @@ func (b *Batch) UseMicrotasks(queue func(job func())) *Batch {
 	return b
 }
 
+// QueueMicrotask queues job on the batch's microtask queue when wired, else runs job on a new goroutine inside Section
+// (standalone state tests without a host loop).
+func (b *Batch) QueueMicrotask(job func()) {
+	if b.microtasks != nil {
+		b.microtasks(job)
+		return
+	}
+	go b.Section(job)
+}
+
 // UseSection gives the batch the host's way to run work as one of its sections: what ends a watch from a goroutine of its
 // own (an aborted context's listener) runs its detach there, with the other code that touches the host's sources. It is
 // called once, right after NewBatch, and returns the batch. inSection tells whether the caller runs in a section already

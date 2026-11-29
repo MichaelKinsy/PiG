@@ -25,6 +25,7 @@ const (
 	deriveDirty deriveKind = iota
 	deriveClean
 	deriveFailed
+	deriveNone
 	deriveDetached
 )
 
@@ -35,6 +36,7 @@ type framedKind uint8
 const (
 	framedNone framedKind = iota
 	framedNoValue
+	framedTold
 	framedValue
 )
 
@@ -89,17 +91,25 @@ func (d *Derive) Value() (delta.JsonValue, error) {
 	}
 }
 
-// Start is its value, or while failed its failure and last good value. A detached derive (it throws) is a failure with no
-// last value, which no watch can start at.
+// Start is its value; while failed its failure and last good value; StartNone while a source has none; detached, its
+// object's error with nothing to start at.
 func (d *Derive) Start() WatchStart {
 	value, err := d.Value()
 	if err == nil {
 		return WatchStart{Kind: StartValue, Value: value}
 	}
+	if d.kind == deriveNone {
+		return NoneStart
+	}
 	if d.kind != deriveFailed {
 		return WatchStart{Kind: StartFailed, Error: err}
 	}
 	return WatchStart{Kind: StartFailed, Error: err, HasLast: d.hasGood, Last: d.good}
+}
+
+// Sources returns the sources this derive reads, once attached (the list rule walks them, ERNDL-1242).
+func (d *Derive) Sources() []DeriveInput {
+	return d.sources
 }
 
 // Attach starts reading its sources, as resolve maps the declared ones (at activation); the first read computes. report
@@ -122,11 +132,36 @@ func (d *Derive) Attach(resolve func(source any, index int) (DeriveInput, error)
 			dependents.Add(d)
 		}
 	}
+	if d.Followers() > 0 {
+		d.Followed()
+	}
 	return nil
+}
+
+// Followed is called when this derive gains its first follower: it follows each JSON source it reads.
+func (d *Derive) Followed() {
+	for _, source := range d.sources {
+		if handle, ok := source.(SourceHandle); ok {
+			handle.Follow()
+		}
+	}
+}
+
+// Unfollowed is called when this derive loses its last follower: it unfollows its JSON sources and clears its last good value.
+func (d *Derive) Unfollowed() {
+	for _, source := range d.sources {
+		if handle, ok := source.(SourceHandle); ok {
+			handle.Unfollow()
+		}
+	}
+	d.good, d.hasGood = nil, false
 }
 
 // Detach is its object ended: no source keeps it, its watches end ended, reads return err (the object's).
 func (d *Derive) Detach(err error) {
+	if d.Followers() > 0 {
+		d.Unfollowed()
+	}
 	for _, source := range d.sources {
 		if dependents := source.DependentSet(); dependents != nil {
 			dependents.Delete(d)
@@ -151,9 +186,12 @@ func (d *Derive) Invalidate() {
 		return
 	}
 	if d.Watched() && d.framed == framedNone {
-		if d.kind == deriveClean {
+		switch d.kind {
+		case deriveClean:
 			d.framed, d.framedVal = framedValue, d.value
-		} else {
+		case deriveFailed:
+			d.framed, d.framedVal = framedTold, nil
+		default:
 			d.framed, d.framedVal = framedNoValue, nil
 		}
 		d.batch.Changed(d)
@@ -191,8 +229,8 @@ func (d *Derive) Deliver(ctx context.Context) error {
 	d.framed, d.framedVal = framedNone, nil
 	after, err := d.Value()
 	if err != nil {
-		// Still failed since the last call: nothing new for the watches.
-		if beforeKind != framedNoValue {
+		// A failure its watches were not told yet, also a first one of a derive that never had a value; none: nothing to tell.
+		if beforeKind != framedTold && d.kind == deriveFailed {
 			d.FailWatches(err, ctx)
 		}
 		return nil
@@ -225,7 +263,11 @@ func (d *Derive) recompute() (delta.JsonValue, error) {
 		for i, source := range d.sources {
 			read, err := source.DeriveValue()
 			if err != nil {
-				d.kind, d.err = deriveFailed, err
+				if d.sourceless() {
+					d.kind, d.err = deriveNone, err
+				} else {
+					d.kind, d.err = deriveFailed, err
+				}
 				return err
 			}
 			values[i] = read
@@ -246,6 +288,16 @@ func (d *Derive) recompute() (delta.JsonValue, error) {
 		return nil
 	})
 	return value, err
+}
+
+// sourceless reports whether a JSON source this derive reads has no value (StartNone); asked only when a source failed.
+func (d *Derive) sourceless() bool {
+	for _, source := range d.sources {
+		if handle, ok := source.(SourceHandle); ok && handle.Start().Kind == StartNone {
+			return true
+		}
+	}
+	return false
 }
 
 // MapShared maps an array calling f only for elements that are objects not seen before (by identity), returning the

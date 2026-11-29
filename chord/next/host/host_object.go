@@ -95,6 +95,8 @@ type holder interface {
 	// contract is the consumer's contract version and fingerprint (its request's): the provider binds it or it waits
 	// unbound.
 	contract() contractRef
+	// contractVersion is the consumer's contract version number.
+	contractVersion() int
 	// listed is whether presence lists show it (§19): not a restart's readiness binding, which is no consumer of its own.
 	listed() bool
 	// retarget runs inside a batch, before moved: what it follows of the object changed (`chordObject.followed`): a
@@ -103,6 +105,8 @@ type holder interface {
 	retarget()
 	// following is whether retarget moves anything (a reference whose members or keys were used): it then runs in a batch.
 	following() bool
+	// followedMembers are the followed state members this holder currently follows, each once (ERNDL-1242).
+	followedMembers() []string
 	// moved: the object's state changed: an attempt started after a failure, it went live, or it failed.
 	moved()
 	// queriesChanged tells a holder that some of the object's re-exposed queries members moved or stopped serving (ERNDL-1290, D115).
@@ -297,6 +301,8 @@ type chordObject struct {
 	startSuccessorFn func()
 	// gateWaits are the objects whose gate its activation's opener waits at now: its wait edges for reload cycles.
 	gateWaits map[*chordObject]struct{}
+	// demand tracks holders' demand of followed members (ERNDL-1242); made by the first holder that has some.
+	demand *memberDemand
 }
 
 var (
@@ -421,9 +427,75 @@ func (o *chordObject) Activating() bool {
 // kind is where it is: an object on this host (a reference's target that is not held over a link).
 func (o *chordObject) kind() string { return "local" }
 
-// hydrated is whether its state members have values: once live (a local object stays live until it ends), and while a
-// restart's old attempt is open (its consumers check their version through `stateFor`).
-func (o *chordObject) hydrated() bool { return o.phase.kind == objectLive || o.openOldAttempt() != nil }
+// hydratedFor is whether its state members have values for a holder of version: live or open old attempt, and for a
+// version that has a member plain which the current version has followed, once that member has its first outcome.
+func (o *chordObject) hydratedFor(version int) bool {
+	raw := o.instance()
+	if raw == nil {
+		return false
+	}
+	if o.demand == nil {
+		return true
+	}
+	inst := raw.(*attempt)
+	return o.demand.hydratedFor(version, demandInstance{contract: inst.served.contract, stateMembers: inst.members.state})
+}
+
+func (o *chordObject) demandContract() *contracts.Contract { return o.served.contract }
+
+func (o *chordObject) demandAttempt() memberDemander {
+	if o.phase.kind == objectActivating || o.phase.kind == objectLive {
+		return o.phase.attempt
+	}
+	return nil
+}
+
+func (o *chordObject) holdersMoved() {
+	for _, h := range slices.Clone(o.holderList) {
+		h.moved()
+	}
+}
+
+func (o *chordObject) queueMicrotask(job func()) {
+	o.host.loop().Queue(job)
+}
+
+func (o *chordObject) ensureDemand() *memberDemand {
+	if o.demand == nil {
+		o.demand = newMemberDemand(o)
+	}
+	return o.demand
+}
+
+func (o *chordObject) memberFollowed(member string, followed bool) {
+	o.ensureDemand().followed(member, followed)
+}
+
+func (o *chordObject) memberDemand() *memberDemand { return o.demand }
+
+func (o *chordObject) countDemand(h holder) {
+	if o.demand != nil {
+		o.demand.held(h)
+		return
+	}
+	if len(h.followedMembers()) > 0 || len(impliedMembers(o.served.contract, h.contractVersion())) > 0 {
+		o.ensureDemand().held(h)
+	}
+}
+
+func (o *chordObject) reloadDemand() {
+	holders := slices.Clone(o.holderList)
+	if o.demand != nil {
+		o.demand.reloaded(holders)
+		return
+	}
+	for _, h := range holders {
+		if len(impliedMembers(o.served.contract, h.contractVersion())) > 0 {
+			o.ensureDemand().reloaded(holders)
+			return
+		}
+	}
+}
 
 // stateFor is the state a same-host consumer of version and fingerprint sees (rule 5): `live` while a restart's open old
 // attempt binds that version and its successor is not parked on a failure; otherwise `state`.
@@ -883,6 +955,7 @@ func (o *chordObject) hold(h holder) {
 	}
 	if !slices.Contains(o.holderList, h) {
 		o.holderList = append(o.holderList, h)
+		o.countDemand(h)
 	}
 	o.stopLingering()
 	// Last: a derive over the presence list may close a link synchronously, which may release this holder again.
@@ -898,6 +971,9 @@ func (o *chordObject) unhold(h holder) {
 		return
 	}
 	o.holderList = slices.Delete(o.holderList, at, at+1)
+	if o.demand != nil {
+		o.demand.released(h)
+	}
 	o.dropUnheld(h.contract().version)
 	o.idle()
 	// Last: a derive over the presence list may close a link synchronously, which releases other holders again.
@@ -1240,6 +1316,7 @@ func (o *chordObject) reloadFate() reloadFate {
 func (o *chordObject) reload(entry *served, fate reloadFate, requests []request) *attempt {
 	// Its members per version stay: the previous version's are mapped once the new attempt goes live.
 	o.served = entry
+	o.reloadDemand()
 	var next *attempt
 	if fate == reloadRestart {
 		next = o.restart(requests)
@@ -1574,6 +1651,9 @@ func (o *chordObject) unbindUnfit(a *attempt) bool {
 		left = append(left, each.holder)
 		if at := slices.Index(o.holderList, each.holder); at >= 0 {
 			o.holderList = slices.Delete(o.holderList, at, at+1)
+		}
+		if o.demand != nil {
+			o.demand.released(each.holder)
 		}
 	}
 	o.host.unreferenced(o, left, o.ctx)

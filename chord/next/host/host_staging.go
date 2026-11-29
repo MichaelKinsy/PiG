@@ -330,11 +330,25 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 	_, err := tryPlugin(func() (any, error) {
 		defer func() { recording.declaring = false }()
 		if entry.kind == servedLocal {
-			return entry.local(object.params, recording)
+			impl, err := entry.local(object.params, recording)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkListRule(implementationOf(impl)); err != nil {
+				return nil, err
+			}
+			return impl, nil
 		}
 		// A remote object's identity has its principal.
 		if entry.admission == nil {
-			return entry.remote(object.params, object.principal, recording)
+			impl, err := entry.remote(object.params, object.principal, recording)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkListRule(implementationOf(impl)); err != nil {
+				return nil, err
+			}
+			return impl, nil
 		}
 		// An admitted type (slice 14 §2.5): its new `admit` runs first, against what an admission declares with; its new factory
 		// is rehearsed with the object's admitted value only when it was decided under an admission schema of the new one's
@@ -348,7 +362,11 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 			if err != nil {
 				return nil, err
 			}
-			if _, err := grantedImplementation(entry.contract, implementationOf(impl), admitted.granted); err != nil {
+			grantedImpl, err := grantedImplementation(entry.contract, implementationOf(impl), admitted.granted)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkListRule(grantedImpl); err != nil {
 				return nil, err
 			}
 			return impl, nil
@@ -391,6 +409,44 @@ type recordingSelf struct {
 	// inert are the documents of the handles State returns and token their seal token; made by the first.
 	inert *documents.Documents
 	token *documents.SealToken
+	// graph records derive/reader/list/followed-reference nodes for checkListRule during staging.
+	graph map[any]*readNode
+}
+
+func (r *recordingSelf) recordedHandle(node *readNode) chord.Watchable[delta.JsonValue] {
+	h := state.ConstantOf[delta.JsonValue](nil)
+	if r.graph == nil {
+		r.graph = map[any]*readNode{}
+	}
+	r.graph[h] = node
+	return h
+}
+
+func (r *recordingSelf) checkListRule(impl implementation) error {
+	if impl == nil {
+		return nil
+	}
+	cur, err := contracts.CurrentVersion(r.served.contract)
+	if err != nil {
+		return err
+	}
+	stateEntries := make([]memberEntry, 0, cur.Members.State.Len())
+	for _, member := range cur.Members.State.Keys() {
+		stateEntries = append(stateEntries, memberEntry{name: member, source: impl.own(member)})
+	}
+	return checkListRule(stateEntries, cur.Followed, func(node any) *readNode {
+		if r.graph != nil {
+			if found, ok := r.graph[node]; ok {
+				return found
+			}
+		}
+		if rs, ok := unwrapMember(node).(*referenceSource); ok {
+			if fm := rs.followedMember(); fm != nil {
+				return followedMemberReadNode(fm.member, fm.reference.label())
+			}
+		}
+		return nil
+	})
 }
 
 var _ StoreSelf = (*recordingSelf)(nil)
@@ -553,20 +609,20 @@ func (r *recordingSelf) Queries(given store.Table, _ QueriesOptions, builders ma
 }
 
 // LiveQuery implements Self: the checks an attempt makes on its declaration (the page size, the query given), no read.
-func (r *recordingSelf) LiveQuery(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], _ any, first int64) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) LiveQuery(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], args any, first int64) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("liveQuery")
 	if err := firstOf(r.object.text, "liveQuery", first); err != nil {
 		panic(err)
 	}
 	r.checkNamed(query, "liveQuery")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: []any{args}})
 }
 
 // Count implements Self.
-func (r *recordingSelf) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], _ any) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], args any) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("count")
 	r.checkNamed(query, "count")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: []any{args}})
 }
 
 // List implements Self: the checks an attempt makes on its declaration (the page size, the one source, the name, the query
@@ -588,7 +644,8 @@ func (r *recordingSelf) List(name string, sources []ListSource, options ListOpti
 		panic(err)
 	}
 	r.checkNamed(source.Query, `list "`+name+`"`)
-	return &ListHandle{value: state.ConstantOf[delta.JsonValue](nil), more: func(context.Context) error { return errInert }}
+	val := r.recordedHandle(listReadNode(name, nil))
+	return &ListHandle{value: val, more: func(context.Context) error { return errInert }}
 }
 
 // checkNamed refuses what a reader was given when it cannot be a named query: a table, or no handle of this recording (a
@@ -602,9 +659,9 @@ func (r *recordingSelf) checkNamed(query contracts.NamedQuery[delta.JsonValue, d
 }
 
 // Derive implements Self.
-func (r *recordingSelf) Derive([]any, func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) Derive(sources []any, _ func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("derive")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: sources})
 }
 
 // Get implements Self.

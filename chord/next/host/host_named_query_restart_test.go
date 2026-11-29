@@ -43,7 +43,7 @@ var (
 	prGates  = exLocal("app.gates", contracts.Params{}, contracts.Mem("put", contracts.NewMethod(exInt())))
 	prView   = exLocal("app.view", contracts.Params{}, contracts.Mem("items", exObj(exProp("rows", exArr(prItem)), exProp("more", exBool()))))
 	prScreen = exLocal("app.screen", contracts.Params{},
-		contracts.Mem("items", exObj(exProp("rows", exArr(prItem)), exProp("moreAfter", exBool()))),
+		contracts.Mem("items", contracts.ListOf(prItem)),
 		contracts.Mem("more", contracts.NewMethod()))
 )
 
@@ -240,8 +240,9 @@ func TestNamedQueryProvidersRestartARemovedProvidersReadsLeaveTheIndexItsReaders
 	view := mustGet(t, h.Host, prView, jsonObject())
 	before, err := view.Member("items").Value()
 	must(t, err)
-	// Two reads over each table: the view's live query and the first page of the screen's list (an object of empty params
-	// lives from the load, the screen of `others` included, as in Pi).
+	// Under ERNDL-1242 prScreen.items is a followed listOf member (0 reads until followed); follow it so both reads are registered.
+	screen := following(t, mustGet(t, h.Host, prScreen, jsonObject()), "items")
+	_ = screen
 	for _, table := range []string{"app.provider:texts", "app.gates:gate"} {
 		if reads := chordStore.Reads.On(table); len(reads) != 2 {
 			t.Fatalf("the view's and the screen's reads are registered over %s %d times before the reload, want twice", table, len(reads))
@@ -355,7 +356,7 @@ func TestNamedQueryProvidersRestartAListsMoreDuringTheMigrationWaitsForTheSucces
 			t.Logf("host report: %s object=%q query=%q member=%q error=%v failure=%v/%v", report.Kind, report.Object, report.Query, report.Member, report.Error, report.Failure.Kind, report.Failure.Error)
 		}
 	})
-	screen := mustGet(t, h.Host, prScreen, jsonObject())
+	screen := following(t, mustGet(t, h.Host, prScreen, jsonObject()), "items")
 	qrWant(t, "items", qrValue(t, screen, "items"), `{"rows":[{"id":1,"text":"first"}],"moreAfter":true}`)
 	held := holdNextCommit()
 	reloaded := h.reload(prProviderPlugin(true, nil), prOthers)
@@ -402,7 +403,7 @@ func TestNamedQueryProvidersRestartAListsMoreDuringTheMigrationWaitsForTheSucces
 func TestNamedQueryProvidersRestartKeepsNothingOfTheOldCodesNamedQueryOnceItsReadersReadTheSuccessors(t *testing.T) {
 	h := prHost(t, memoryStore(t))
 	view := mustGet(t, h.Host, prView, jsonObject())
-	screen := mustGet(t, h.Host, prScreen, jsonObject())
+	screen := following(t, mustGet(t, h.Host, prScreen, jsonObject()), "items")
 	if err := <-h.reload(prProviderPlugin(true, nil), prOthers); err != nil {
 		t.Fatalf("reload: %v", err)
 	}

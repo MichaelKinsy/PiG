@@ -1861,3 +1861,14 @@ func serveMatch(host FacetHost, probe *matchProbe) error {
 		return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"ball", "bump", "paddle"})))), nil
 	}})
 }
+
+// following opens a watch on each named followed member of ref (stopping automatically on ref.Release/cleanup) so
+// tests reading a followed member's `.Value()` directly follow it first (mirrors Pi's test/support.ts `following`).
+func following(t *testing.T, ref *Reference, members ...string) *Reference {
+	t.Helper()
+	for _, member := range members {
+		_, err := ref.Member(member).Watch(background)
+		must(t, err)
+	}
+	return ref
+}

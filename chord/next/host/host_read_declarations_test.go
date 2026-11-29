@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
@@ -91,7 +92,23 @@ func (f *rdReading) Failure() error                                { return f.fa
 func (f *rdReading) Open(store.LiveTarget, context.Context) func() { return func() {} }
 func (f *rdReading) Fail(error, context.Context)                   {}
 func (f *rdReading) Retire()                                       {}
-func (f *rdReading) Detach(error)                                  {}
+func (f *rdReading) Pause()                                        {}
+func (f *rdReading) Arm(state.Demand)                              {}
+func (f *rdReading) Watched() bool                                 { return false }
+func (f *rdReading) Followers() int                                { return 0 }
+func (f *rdReading) Follow()                                       {}
+func (f *rdReading) Unfollow()                                     {}
+func (f *rdReading) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *rdReading) OpenWatch(context.Context) (*chord.Watch[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *rdReading) Start() state.WatchStart       { return state.NoneStart }
+func (f *rdReading) Subscribe(state.Subscriber)    {}
+func (f *rdReading) Unsubscribe(state.Subscriber)  {}
+func (f *rdReading) Deliver(context.Context) error { return nil }
+func (f *rdReading) Detach(error)                  {}
 
 // rdWake is the dependent a parked attempt follows its readers with.
 type rdWake struct{}
@@ -140,7 +157,7 @@ func (o *rdOpening) open() parkResult {
 	settled := make(chan parkResult, 1)
 	// A step runs in the host's section (a parked attempt's check).
 	o.host.enter(func() {
-		openReaders(o.host, o.readers, o.wake, o.blockers, "app.doc: a live query", background, func(result parkResult) { settled <- result })
+		openReaders(o.host, o.readers, o.wake, o.blockers, "app.doc: a live query", background, nil, func(result parkResult) { settled <- result })
 	})
 	return <-settled
 }

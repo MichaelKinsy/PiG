@@ -79,8 +79,26 @@ const RETRY_HOPS = 16
 // codec's letter).
 var CauseKinds = [4]string{"transient", "broken", "waiting", "denied"}
 
+// FollowSet is the followed members a hold's consumer follows and the number it gave that set (hold.follows, ERNDL-1242).
+type FollowSet struct {
+	Members []int
+	N       int
+}
+
+// FreshMember is a followed member a state entry starts anew, and the number of the follow set that started it (ERNDL-1242).
+type FreshMember struct {
+	Member int
+	N      int
+}
+
+// NoFollowSet is no follow set: a hold whose consumer follows nothing yet (number 0), shared; never written.
+var NoFollowSet = FollowSet{Members: []int{}, N: 0}
+
 // NoRetired is the `retired` list of a state entry without retirements, shared (no allocation per message).
 var NoRetired = []int{}
+
+// NoFresh is the `fresh` list of a state entry that starts no member anew, shared (no allocation per message).
+var NoFresh = []FreshMember{}
 
 // WireAddress is an address as a hold names it: its host kind and params (JSON), checked against the kind where it is
 // routed.
@@ -115,6 +133,7 @@ type BoundEntry struct {
 	Granted []int
 	Members []BoundMember
 	Failed  []FailedMember
+	Follows Optional[int]
 }
 
 // StateMember is one member's ops in a StateEntry.
@@ -131,6 +150,7 @@ type StateEntry struct {
 	Members []StateMember
 	Failed  []FailedMember
 	Retired []int
+	Fresh   []FreshMember
 }
 
 // HelloMessage opens a link. Calls is how many concurrent calls of one origin this side accepts (the call window); 0:
@@ -171,6 +191,18 @@ type HoldMessage struct {
 	// has none): encoding writes them in it again, so a relayed carrier is the one that arrived. Empty (or not exactly Trace's
 	// keys): the keys sorted.
 	TraceOrder []string
+	// Follows is the followed members its consumer follows (ERNDL-1242), as indexes into the version's sorted state
+	// members (grantable ones included), and the number its consumer gave that set; nil: none, number 0.
+	Follows *FollowSet
+}
+
+// FollowMessage is the followed members a hold's consumer follows now (ERNDL-1242), the whole set as HoldMessage.Follows
+// names it, and its number N. Control: outside the window. Relays forward it.
+type FollowMessage struct {
+	Origin  Optional[int]
+	Hold    int
+	Members []int
+	N       int
 }
 
 // ReleaseMessage releases a hold.
@@ -295,6 +327,7 @@ type GoneMessage struct {
 
 func (*HelloMessage) Kind() string   { return "hello" }
 func (*HoldMessage) Kind() string    { return "hold" }
+func (*FollowMessage) Kind() string  { return "follow" }
 func (*ReleaseMessage) Kind() string { return "release" }
 func (*CallMessage) Kind() string    { return "call" }
 func (*AbortMessage) Kind() string   { return "abort" }
@@ -314,6 +347,7 @@ func (*GoneMessage) Kind() string    { return "gone" }
 func (*EventMessage) Kind() string   { return "event" }
 
 func (message *HoldMessage) origin() Optional[int]    { return message.Origin }
+func (message *FollowMessage) origin() Optional[int]  { return message.Origin }
 func (message *ReleaseMessage) origin() Optional[int] { return message.Origin }
 func (message *CallMessage) origin() Optional[int]    { return message.Origin }
 func (message *AbortMessage) origin() Optional[int]   { return message.Origin }
@@ -330,6 +364,12 @@ func (message *GoneMessage) origin() Optional[int]    { return message.Origin }
 func (message *EventMessage) origin() Optional[int]   { return message.Origin }
 
 func (message *HoldMessage) withOrigin(origin Optional[int]) OriginMessage {
+	copied := *message
+	copied.Origin = origin
+	return &copied
+}
+
+func (message *FollowMessage) withOrigin(origin Optional[int]) OriginMessage {
 	copied := *message
 	copied.Origin = origin
 	return &copied
@@ -416,6 +456,7 @@ func (message *GoneMessage) withOrigin(origin Optional[int]) OriginMessage {
 }
 
 func (*HoldMessage) providerMessage()    {}
+func (*FollowMessage) providerMessage()  {}
 func (*ReleaseMessage) providerMessage() {}
 func (*CallMessage) providerMessage()    {}
 func (*AbortMessage) providerMessage()   {}
@@ -466,7 +507,10 @@ func conforms(message Message) bool {
 			jsstring.Length(typed.Type) <= NAME_LENGTH && jsstring.Length(typed.Address.Kind) <= NAME_LENGTH && validCarrier(typed.Trace) &&
 			(typed.Principal == nil || isString(typed.Principal.Value("kind"))) &&
 			(typed.Incarnation == "" || isUUID(typed.Incarnation)) && validIDs(typed.Chain) &&
-			(!typed.Limit.Ok || typed.Limit.Value >= 0)
+			(!typed.Limit.Ok || typed.Limit.Value >= 0) &&
+			(typed.Follows == nil || validFollowSet(*typed.Follows))
+	case *FollowMessage:
+		return validOrigin(typed.Origin) && typed.Hold >= 0 && validFollowSet(FollowSet{Members: typed.Members, N: typed.N})
 	case *ReleaseMessage:
 		return validOrigin(typed.Origin) && typed.Hold >= 0
 	case *CallMessage:
@@ -480,7 +524,7 @@ func conforms(message Message) bool {
 			return false
 		}
 		for _, entry := range typed.Holds {
-			if entry.Hold < 0 || !validFailed(entry.Failed) {
+			if entry.Hold < 0 || !validFailed(entry.Failed) || (entry.Follows.Ok && entry.Follows.Value < 0) {
 				return false
 			}
 			for _, g := range entry.Granted {
@@ -510,6 +554,11 @@ func conforms(message Message) bool {
 			}
 			for _, index := range entry.Retired {
 				if index < 0 {
+					return false
+				}
+			}
+			for _, fresh := range entry.Fresh {
+				if fresh.Member < 0 || fresh.N < 0 {
 					return false
 				}
 			}
@@ -659,4 +708,16 @@ func carrierValue(carrier map[string]string, order []string) any {
 		object.Set(key, carrier[key])
 	}
 	return object
+}
+
+func validFollowSet(set FollowSet) bool {
+	if set.N < 0 {
+		return false
+	}
+	for _, index := range set.Members {
+		if index < 0 {
+			return false
+		}
+	}
+	return true
 }

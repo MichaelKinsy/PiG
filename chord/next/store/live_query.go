@@ -134,6 +134,16 @@ func (query *LiveQuery) Retire() {
 	query.close()
 }
 
+// Pause is: nothing follows it (ERNDL-1242): its shared reads let go of it (the last reader closes one, leaving the
+// store's index) and its value goes; its next Read/Open runs again.
+func (query *LiveQuery) Pause() {
+	if query.Detached() {
+		return
+	}
+	query.close()
+	query.Vacate()
+}
+
 // Detach is: its attempt ended: its subscriptions end, reads return err (the object's), its watches end `ended`.
 func (query *LiveQuery) Detach(err error) {
 	query.close()

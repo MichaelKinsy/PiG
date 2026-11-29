@@ -18,12 +18,18 @@ import (
 // fingerprints by itself.
 const NormalFormVersion = 2
 
+// Marks is which members of a version carry a mark: grantable ones (a remote contract's) and followed state members.
+type Marks struct {
+	Grantable map[string]bool
+	Followed  map[string]bool
+}
+
 // Materialize materializes a version with its fingerprint: Hash64 of `JSON.stringify({ normalFormVersion, value })`
 // over the normal form `{ kind: "local", params, members }` or `{ kind: "remote", params, members, grantable, flags }`
-// (the grantable members and the flag names sorted; a flag's label is not in it).
-func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, grantable map[string]bool, flags []string, changes []Change) (VersionData, error) {
-	grantableNames := make([]string, 0, len(grantable))
-	for name, ok := range grantable {
+// (the grantable members and the flag names sorted; a flag's label is not in it; a followed state member's node says so).
+func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, marks Marks, flags []string, changes []Change) (VersionData, error) {
+	grantableNames := make([]string, 0, len(marks.Grantable))
+	for name, ok := range marks.Grantable {
 		if ok {
 			grantableNames = append(grantableNames, name)
 		}
@@ -32,7 +38,7 @@ func Materialize(kind Kind, params *ParamsData, version int, members *MembersDat
 	flagNames := slices.Clone(flags)
 	slices.SortFunc(flagNames, compare16)
 
-	fingerprint, err := FingerprintOf(NormalForm(kind, params, members, grantableNames, flagNames))
+	fingerprint, err := FingerprintOf(NormalFormWithFollowed(kind, params, members, grantableNames, flagNames, marks.Followed))
 	if err != nil {
 		return VersionData{}, err
 	}
@@ -42,24 +48,34 @@ func Materialize(kind Kind, params *ParamsData, version int, members *MembersDat
 	slices.SortFunc(grants, compare16)
 
 	grantableCopy := map[string]bool{}
-	if len(grantable) > 0 {
-		grantableCopy = maps.Clone(grantable)
+	if len(marks.Grantable) > 0 {
+		grantableCopy = maps.Clone(marks.Grantable)
+	}
+	followedCopy := map[string]bool{}
+	if len(marks.Followed) > 0 {
+		followedCopy = maps.Clone(marks.Followed)
 	}
 	return VersionData{
 		Version:     version,
 		Fingerprint: fingerprint,
 		Members:     members,
 		Grantable:   grantableCopy,
+		Followed:    followedCopy,
 		Grants:      grants,
 		Changes:     slices.Clone(changes),
 		cache:       &versionCache{grantedCache: map[string]*MembersData{}},
 	}, nil
 }
 
-// NormalForm is the normal form a version's fingerprint hashes: `{ kind: "local", params, members }` or
-// `{ kind: "remote", params, members, grantable, flags }`.
+// NormalForm is the normal form a version's fingerprint hashes without followed state members.
 func NormalForm(kind Kind, params *ParamsData, members *MembersData, grantableNames, flagNames []string) *delta.JsonObject {
-	normal := delta.JsonObjectOf("kind", string(kind), "params", params.Normal, "members", membersNormal(members))
+	return NormalFormWithFollowed(kind, params, members, grantableNames, flagNames, nil)
+}
+
+// NormalFormWithFollowed is the normal form a version's fingerprint hashes: `{ kind: "local", params, members }` or
+// `{ kind: "remote", params, members, grantable, flags }`, marking followed state members with `followed: true`.
+func NormalFormWithFollowed(kind Kind, params *ParamsData, members *MembersData, grantableNames, flagNames []string, followed map[string]bool) *delta.JsonObject {
+	normal := delta.JsonObjectOf("kind", string(kind), "params", params.Normal, "members", membersNormal(members, followed))
 	if kind == KindRemote {
 		g := make([]any, len(grantableNames))
 		for i, name := range grantableNames {
@@ -89,7 +105,7 @@ type normalEntry struct {
 	value any
 }
 
-func membersNormal(members *MembersData) delta.JsonValue {
+func membersNormal(members *MembersData, followed map[string]bool) delta.JsonValue {
 	entries := make([]normalEntry, 0, members.Queries.Len()+members.State.Len()+members.Events.Len()+members.Keyed.Len()+members.Methods.Len())
 	for member, queries := range members.Queries.All() {
 		named := make([]normalEntry, 0, queries.Args.Len())
@@ -99,7 +115,11 @@ func membersNormal(members *MembersData) delta.JsonValue {
 		entries = append(entries, normalEntry{member, delta.JsonObjectOf("queries", queries.Item.Normal, "args", sortedDict(named))})
 	}
 	for member, schema := range members.State.All() {
-		entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal)})
+		if followed[member] {
+			entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal, "followed", true)})
+		} else {
+			entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal)})
+		}
 	}
 	for member, schema := range members.Events.All() {
 		entries = append(entries, normalEntry{member, delta.JsonObjectOf("event", schema.Normal)})

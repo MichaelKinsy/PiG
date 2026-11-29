@@ -78,13 +78,22 @@ func (m *ListMemory) keep(signature string, bookmarks []store.Position, open boo
 	m.signature, m.bookmarks, m.open = signature, bookmarks, open
 }
 
+// clear forgets what was kept when a list pauses while its attempt still serves (ERNDL-1242).
+func (m *ListMemory) clear() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.signature, m.bookmarks, m.open = "", nil, false
+}
+
 // list is a list as a JSON source.
 type list struct {
 	state.FramedSource
-	site   store.ReadSite
-	first  int
-	memory *ListMemory
-	rows   store.DecodedRows
+	name    string
+	site    store.ReadSite
+	first   int
+	memory  *ListMemory
+	serving func() bool
+	rows    store.DecodedRows
 
 	// spawn runs a task of the host's loop (the reader site's Go): Pi's `void` calls and awaited chains of the list.
 	spawn func(task func())
@@ -112,8 +121,8 @@ func closedChannel() chan struct{} {
 	return done
 }
 
-func newList(site store.ReadSite, owner state.FramedOwner, first int, memory *ListMemory, spawn func(task func())) *list {
-	l := &list{site: site, first: first, memory: memory, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
+func newList(name string, site store.ReadSite, owner state.FramedOwner, first int, memory *ListMemory, serving func() bool, spawn func(task func())) *list {
+	l := &list{name: name, site: site, first: first, memory: memory, serving: serving, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
 	l.Init(site.Batch, owner)
 	return l
 }
@@ -168,6 +177,22 @@ func (l *list) Retire() {
 	l.retired = true
 	l.mu.Unlock()
 	l.closeAll()
+}
+
+// Pause is: nothing follows it (ERNDL-1242; list design D3): its tilings close, waiting `more` calls return, its
+// object forgets the kept end while its attempt still serves, and its value goes.
+func (l *list) Pause() {
+	if l.Detached() {
+		return
+	}
+	l.mu.Lock()
+	l.retired = false
+	l.mu.Unlock()
+	l.closeAll()
+	if l.serving == nil || l.serving() {
+		l.memory.clear()
+	}
+	l.Vacate()
 }
 
 // Detach is: its attempt ended: no commit runs its pages again, reads throw `err`, its watches end.

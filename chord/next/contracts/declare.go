@@ -86,7 +86,7 @@ func Remote(name string, declaration RemoteDeclaration) (*Contract, error) {
 	if declaration.HostAddress == nil {
 		return nil, fail("%s.hostAddress: expected a function of the params", name)
 	}
-	members, grantable, err := readRemoteMembers(declaration, name)
+	members, marks, err := readRemoteMembers(declaration, name)
 	if err != nil {
 		return nil, err
 	}
@@ -108,11 +108,20 @@ func Remote(name string, declaration RemoteDeclaration) (*Contract, error) {
 			return nil, err
 		}
 	}
-	return declare(KindRemote, name, declaration.Version, declaration.Params, members, grantable, declaration.HostAddress, admitted, flags)
+	return declare(KindRemote, name, declaration.Version, declaration.Params, members, marks, declaration.HostAddress, admitted, flags)
 }
 
-func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData, map[string]bool, error) {
+func unfollowed(value any, member string, followed map[string]bool) any {
+	if f, ok := value.(*Followed); ok && f != nil {
+		followed[member] = true
+		return f.Schema
+	}
+	return value
+}
+
+func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData, Marks, error) {
 	grantable := map[string]bool{}
+	followed := map[string]bool{}
 	unmarked := func(member string, value any) any {
 		if g, ok := value.(*Grantable); ok && g != nil {
 			grantable[member] = true
@@ -123,35 +132,35 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 
 	stateEntries, err := entriesOfOptional(declaration.State, name+".state")
 	if err != nil {
-		return nil, nil, err
+		return nil, Marks{}, err
 	}
 	state := NewNamedMap[*Snapshot](len(stateEntries))
 	for _, entry := range stateEntries {
 		path := name + ".state." + entry.Name
-		raw := unmarked(entry.Name, entry.Value)
+		raw := unfollowed(unmarked(entry.Name, entry.Value), entry.Name, followed)
 		switch v := raw.(type) {
 		case Schema:
 			snapshot, err := SnapshotSchema(v, path)
 			if err != nil {
-				return nil, nil, err
+				return nil, Marks{}, err
 			}
 			state.Set(entry.Name, snapshot)
 		case *Method:
-			return nil, nil, fail("%s: a method belongs in methods", path)
+			return nil, Marks{}, fail("%s: a method belongs in methods", path)
 		case *KeyedMember:
-			return nil, nil, fail("%s: keyed members are only in local contracts", path)
+			return nil, Marks{}, fail("%s: keyed members are only in local contracts", path)
 		case *EventDeclaration:
-			return nil, nil, fail("%s: an event belongs in events", path)
+			return nil, Marks{}, fail("%s: an event belongs in events", path)
 		case *QueriesMember:
-			return nil, nil, fail("%s: queries members are only in local contracts", path)
+			return nil, Marks{}, fail("%s: queries members are only in local contracts", path)
 		default:
-			return nil, nil, fail("%s: expected a schema", path)
+			return nil, Marks{}, fail("%s: expected a schema", path)
 		}
 	}
 
 	methodEntries, err := entriesOfOptional(declaration.Methods, name+".methods")
 	if err != nil {
-		return nil, nil, err
+		return nil, Marks{}, err
 	}
 	methods := NewNamedMap[*MethodData](len(methodEntries))
 	for _, entry := range methodEntries {
@@ -159,18 +168,18 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 		raw := unmarked(entry.Name, entry.Value)
 		m, ok := raw.(*Method)
 		if !ok || m == nil {
-			return nil, nil, fail("%s: expected method(...)", path)
+			return nil, Marks{}, fail("%s: expected method(...)", path)
 		}
 		md, err := readMethod(m, path)
 		if err != nil {
-			return nil, nil, err
+			return nil, Marks{}, err
 		}
 		methods.Set(entry.Name, md)
 	}
 
 	eventEntries, err := entriesOfOptional(declaration.Events, name+".events")
 	if err != nil {
-		return nil, nil, err
+		return nil, Marks{}, err
 	}
 	events := NewNamedMap[*Snapshot](len(eventEntries))
 	for _, entry := range eventEntries {
@@ -178,11 +187,11 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 		raw := unmarked(entry.Name, entry.Value)
 		s, ok := raw.(Schema)
 		if !ok {
-			return nil, nil, fail("%s: expected the schema of the event's values", path)
+			return nil, Marks{}, fail("%s: expected the schema of the event's values", path)
 		}
 		snapshot, err := eventSnapshot(s, path)
 		if err != nil {
-			return nil, nil, err
+			return nil, Marks{}, err
 		}
 		events.Set(entry.Name, snapshot)
 	}
@@ -193,7 +202,7 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 		Keyed:   NewNamedMap[*KeyedSnapshot](0),
 		Events:  events,
 		Queries: NewNamedMap[*QueriesData](0),
-	}, grantable, nil
+	}, Marks{Grantable: grantable, Followed: followed}, nil
 }
 
 // ReadAdmission is an admission schema as Chord-owned data, with its fingerprint: JSON only (no bytes()), an obj(...)
@@ -237,6 +246,7 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 		Events:  NewNamedMap[*Snapshot](0),
 		Queries: NewNamedMap[*QueriesData](0),
 	}
+	followed := map[string]bool{}
 	for _, entry := range entries {
 		path := name + ".members." + entry.Name
 		switch member := entry.Value.(type) {
@@ -276,6 +286,16 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 				return nil, err
 			}
 			members.Events.Set(entry.Name, snapshot)
+		case *Followed:
+			if member == nil {
+				return nil, notAMember(path)
+			}
+			followed[entry.Name] = true
+			snapshot, err := SnapshotSchema(member.Schema, path)
+			if err != nil {
+				return nil, err
+			}
+			members.State.Set(entry.Name, snapshot)
 		case Schema:
 			snapshot, err := SnapshotSchema(member, path)
 			if err != nil {
@@ -286,7 +306,7 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 			return nil, notAMember(path)
 		}
 	}
-	return declare(KindLocal, name, declaration.Version, declaration.Params, members, NoGrants, nil, nil, NewNamedMap[MessageData](0))
+	return declare(KindLocal, name, declaration.Version, declaration.Params, members, Marks{Grantable: NoGrants, Followed: followed}, nil, nil, NewNamedMap[MessageData](0))
 }
 
 func notAMember(path string) error {
@@ -367,7 +387,7 @@ func readMethod(method *Method, path string) (*MethodData, error) {
 	return &MethodData{Args: args, Result: result}, nil
 }
 
-func declare(kind Kind, name string, version float64, params Params, members *MembersData, grantable map[string]bool, hostAddress HostAddress, admission *AdmissionData, flags *NamedMap[MessageData]) (*Contract, error) {
+func declare(kind Kind, name string, version float64, params Params, members *MembersData, marks Marks, hostAddress HostAddress, admission *AdmissionData, flags *NamedMap[MessageData]) (*Contract, error) {
 	if version != math.Trunc(version) || math.Abs(version) > 1<<53-1 || version < 1 {
 		return nil, fail("%s.version: expected a positive integer", name)
 	}
@@ -395,7 +415,7 @@ func declare(kind Kind, name string, version float64, params Params, members *Me
 		return nil, err
 	}
 	//portlint:allow numbers version is checked a positive safe integer above, so int(version) is exact
-	first, err := Materialize(kind, paramsData, int(version), members, grantable, flags.Keys(), nil)
+	first, err := Materialize(kind, paramsData, int(version), members, marks, flags.Keys(), nil)
 	if err != nil {
 		return nil, err
 	}

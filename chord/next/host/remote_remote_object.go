@@ -90,6 +90,42 @@ type remoteObject struct {
 	firstHold telemetry.TelemetryCarrier
 	// holds is how many times it was held (on the links of its path).
 	holds int
+	// follows tracks what this remote object's references follow (ERNDL-1242); made by first follow.
+	follows *consumerFollows
+}
+
+type consumerFollows struct {
+	counts    map[string]int
+	told      []int
+	n         int
+	startedAt map[string]int
+	telling   bool
+}
+
+func sameIndexes(a, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func freshIndex(entry link.StateEntry) (map[int]int, error) {
+	if len(entry.Fresh) == 0 {
+		return nil, nil
+	}
+	index := make(map[int]int, len(entry.Fresh))
+	for _, f := range entry.Fresh {
+		if _, dup := index[f.Member]; dup {
+			return nil, fmt.Errorf("hold %d: member %d fresh twice in one state", entry.Hold, f.Member)
+		}
+		index[f.Member] = f.N
+	}
+	return index, nil
 }
 
 var (
@@ -204,8 +240,8 @@ func (r *remoteObject) granted() map[string]bool {
 	return r.bound.granted
 }
 
-// hydrated is whether its state members have values: bound once.
-func (r *remoteObject) hydrated() bool { return r.bound != nil }
+// hydratedFor is whether its state members have values: bound once.
+func (r *remoteObject) hydratedFor(int) bool { return r.bound != nil }
 
 // generationOf is how many values the replica of member took; false without one.
 func (r *remoteObject) generationOf(member string) (int, bool) {
@@ -240,7 +276,146 @@ func (r *remoteObject) hold(h holder) {
 	}
 	if !slices.Contains(r.bindings, b) {
 		r.bindings = append(r.bindings, b)
+		r.countFollows(b, true)
 	}
+}
+
+func (r *remoteObject) countFollows(b *binding, followed bool) {
+	for _, member := range b.followedMembers() {
+		r.memberFollowed(member, followed)
+	}
+}
+
+func (r *remoteObject) memberFollowed(member string, followed bool) {
+	if r.follows == nil {
+		r.follows = &consumerFollows{counts: map[string]int{}, startedAt: map[string]int{}}
+	}
+	follows := r.follows
+	count := follows.counts[member]
+	if followed {
+		count++
+	} else {
+		count--
+	}
+	if count <= 0 {
+		delete(follows.counts, member)
+		count = 0
+	} else {
+		follows.counts[member] = count
+	}
+	if (count == 1 && followed) || count == 0 {
+		r.queueFollow(follows)
+	}
+}
+
+func (r *remoteObject) queueFollow(follows *consumerFollows) {
+	if follows.telling {
+		return
+	}
+	follows.telling = true
+	r.host.loop().Queue(func() {
+		follows.telling = false
+		if r.held == nil {
+			return
+		}
+		now := r.followsNow(follows)
+		if sameIndexes(now, follows.told) {
+			return
+		}
+		r.tellFollows(follows, now)
+		r.held.side.follow(r.held.id, now, follows.n)
+	})
+}
+
+func (r *remoteObject) followsNow(follows *consumerFollows) []int {
+	if len(follows.counts) == 0 {
+		return []int{}
+	}
+	cur, err := contracts.CurrentVersion(r.contract)
+	if err != nil {
+		return []int{}
+	}
+	names := contracts.SortedState(cur)
+	var indexes []int
+	for idx, name := range names {
+		if follows.counts[name] > 0 {
+			indexes = append(indexes, idx)
+		}
+	}
+	if indexes == nil {
+		return []int{}
+	}
+	return indexes
+}
+
+func (r *remoteObject) tellFollows(follows *consumerFollows, now []int) {
+	before := follows.told
+	follows.n++
+	n := follows.n
+	follows.told = now
+	cur, err := contracts.CurrentVersion(r.contract)
+	if err != nil {
+		return
+	}
+	names := contracts.SortedState(cur)
+	var gone []int
+	at := 0
+	for _, idx := range now {
+		for at < len(before) && before[at] < idx {
+			gone = append(gone, before[at])
+			at++
+		}
+		if at < len(before) && before[at] == idx {
+			at++
+		} else {
+			follows.startedAt[names[idx]] = n
+		}
+	}
+	for at < len(before) {
+		gone = append(gone, before[at])
+		at++
+	}
+	if len(gone) == 0 {
+		return
+	}
+	for _, idx := range gone {
+		delete(follows.startedAt, names[idx])
+	}
+	if r.bound == nil {
+		return
+	}
+	replicas := r.bound.replicas
+	_ = r.host.batch.Within(func() error {
+		for _, idx := range gone {
+			if rep := replicas.byName[names[idx]]; rep != nil {
+				rep.vacate()
+			}
+		}
+		return nil
+	}, chordctx.Background())
+}
+
+func (r *remoteObject) holdFollows() *link.FollowSet {
+	follows := r.follows
+	if follows == nil {
+		return nil
+	}
+	now := r.followsNow(follows)
+	if !sameIndexes(now, follows.told) {
+		r.tellFollows(follows, now)
+	}
+	if follows.n == 0 {
+		return nil
+	}
+	return &link.FollowSet{Members: follows.told, N: follows.n}
+}
+
+func (r *remoteObject) startsAt(member string, n int) bool {
+	if r.follows == nil {
+		return false
+	}
+	started, ok := r.follows.startedAt[member]
+	return ok && n >= started
 }
 
 // unseen are the members a binding joining now has not seen, each with its replica's count of values now (0 without
@@ -280,6 +455,7 @@ func (r *remoteObject) unhold(h holder) {
 		return
 	}
 	r.bindings = slices.Delete(r.bindings, at, at+1)
+	r.countFollows(b, false)
 	if len(r.bindings) > 0 {
 		if r.held != nil {
 			r.held.side.cancelCalls(r.held.id, b, r.name)
@@ -563,6 +739,7 @@ func (r *remoteObject) retryAlone(b *binding) {
 	host.unplaced.attach(own)
 	if at := slices.Index(r.bindings, b); at >= 0 {
 		r.bindings = slices.Delete(r.bindings, at, at+1)
+		r.countFollows(b, false)
 	}
 	b.transfer(own)
 	if len(r.bindings) == 0 {
@@ -649,7 +826,22 @@ func (r *remoteObject) prepareBound(entry link.BoundEntry, hl *hostLink) (func()
 		return nil
 	}
 	// Fresh JSON from the link: state is JSON and never validated (§30).
+	followsN := 0
+	if entry.Follows.Ok {
+		followsN = entry.Follows.Value
+	}
 	for _, m := range entry.Members {
+		validName := m.Member >= 0 && m.Member < len(names.State)
+		name := ""
+		if validName {
+			name = names.State[m.Member]
+		}
+		if !r.takesSnapshot(name, validName, followsN) {
+			if err := add(m.Member, noSnapshot); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		opened, err := hl.openPart(m.Value, hl.limits, hl.context)
 		if err != nil {
 			return nil, err
@@ -663,6 +855,17 @@ func (r *remoteObject) prepareBound(entry link.BoundEntry, hl *hostLink) (func()
 		}
 	}
 	for _, m := range entry.Failed {
+		validName := m.Member >= 0 && m.Member < len(names.State)
+		name := ""
+		if validName {
+			name = names.State[m.Member]
+		}
+		if !r.takesSnapshot(name, validName, followsN) {
+			if err := add(m.Member, noSnapshot); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		received, err := link.ErrorFromWire(m.Error)
 		if err != nil {
 			return nil, err
@@ -672,7 +875,17 @@ func (r *remoteObject) prepareBound(entry link.BoundEntry, hl *hostLink) (func()
 		}
 	}
 	if len(members) != len(names.State) {
-		return nil, fmt.Errorf("hold %d: the snapshot misses a member", entry.Hold)
+		for idx, member := range names.State {
+			if _, present := members[member]; present {
+				continue
+			}
+			if !curVer.Followed[member] {
+				return nil, fmt.Errorf("hold %d: the snapshot misses a member", entry.Hold)
+			}
+			if err := add(idx, noSnapshot); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return func() {
 		var previous *replicaSet
@@ -748,6 +961,56 @@ func (r *remoteObject) loading() { r.startOver() }
 // prepare decodes and applies one entry of a state message (its members by index, each with its ops), without changing
 // anything yet: it returns what adopts it into the replicas, run inside the batch that applies the whole message. It fails
 // on an entry that does not fit (a protocol error), and `too_large/part` for ops past the link's limits.
+func (r *remoteObject) takesSnapshot(member string, valid bool, follows int) bool {
+	if !valid {
+		return true
+	}
+	cur, err := contracts.CurrentVersion(r.contract)
+	if err != nil || !cur.Followed[member] {
+		return true
+	}
+	return r.startsAt(member, follows)
+}
+
+func (r *remoteObject) boundNames(entry link.BoundEntry) []string {
+	cur, err := contracts.CurrentVersion(r.contract)
+	if err != nil {
+		return nil
+	}
+	granted := contracts.NoGrants
+	if len(entry.Granted) > 0 {
+		granted = make(map[string]bool, len(entry.Granted))
+		for _, idx := range entry.Granted {
+			if idx >= 0 && idx < len(cur.Grants) {
+				granted[cur.Grants[idx]] = true
+			}
+		}
+	}
+	return contracts.MemberOrder(contracts.GrantedMembers(cur, granted)).State
+}
+
+func (r *remoteObject) takesPart(entry link.StateEntry, index int, fresh map[int]int) bool {
+	bound := r.bound
+	if r.refState.Kind != RefStateLive || bound == nil {
+		return false
+	}
+	if index < 0 || index >= len(bound.names.State) {
+		return false
+	}
+	target, ok := bound.replicas.byName[bound.names.State[index]]
+	if !ok {
+		return false
+	}
+	return r.takesState(target, index, fresh)
+}
+
+func (r *remoteObject) takesState(target *replica, index int, fresh map[int]int) bool {
+	if n, ok := fresh[index]; ok {
+		return r.startsAt(r.bound.names.State[index], n)
+	}
+	return !target.empty()
+}
+
 func (r *remoteObject) prepare(entry link.StateEntry, hl *hostLink) (func(), error) {
 	bound := r.bound
 	if r.refState.Kind != RefStateLive || bound == nil {
@@ -761,12 +1024,28 @@ func (r *remoteObject) prepare(entry link.StateEntry, hl *hostLink) (func(), err
 		}
 		return nil, fmt.Errorf("hold %d: no state member %d", entry.Hold, index)
 	}
+	fresh, err := freshIndex(entry)
+	if err != nil {
+		return nil, err
+	}
+	for member := range fresh {
+		target, err := find(member)
+		if err != nil {
+			return nil, err
+		}
+		if r.takesState(target, member, fresh) {
+			target.restart()
+		}
+	}
 	// Made by the first retirement (rare): no allocation per message otherwise.
 	var retirements map[*replica]struct{}
 	for _, member := range entry.Retired {
 		target, err := find(member)
 		if err != nil {
 			return nil, err
+		}
+		if !r.takesState(target, member, fresh) {
+			continue
 		}
 		if retirements == nil {
 			retirements = map[*replica]struct{}{}
@@ -792,6 +1071,9 @@ func (r *remoteObject) prepare(entry link.StateEntry, hl *hostLink) (func(), err
 			return nil, fmt.Errorf("hold %d: member %d twice in one state", entry.Hold, m.Member)
 		}
 		changed[target] = struct{}{}
+		if !r.takesState(target, m.Member, fresh) {
+			continue
+		}
 		opened, err := hl.openPart(m.Ops, hl.limits, hl.context)
 		if err != nil {
 			return nil, err
@@ -815,6 +1097,9 @@ func (r *remoteObject) prepare(entry link.StateEntry, hl *hostLink) (func(), err
 		target, err := find(m.Member)
 		if err != nil {
 			return nil, err
+		}
+		if !r.takesState(target, m.Member, fresh) {
+			continue
 		}
 		received, err := link.ErrorFromWire(m.Error)
 		if err != nil {

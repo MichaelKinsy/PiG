@@ -326,6 +326,9 @@ func (d *Decision) declare(admit func(self AdmitSelf) (any, error), ctx context.
 	if dependents := source.DependentSet(); dependents != nil {
 		dependents.Add(d)
 	}
+	if handle, ok := source.(state.SourceHandle); ok && getsFollowed(d.references) {
+		handle.Follow()
+	}
 	return nil
 }
 
@@ -360,7 +363,7 @@ func (d *Decision) settle(long blocked, ctx context.Context) *keyedPromise[*verd
 			return
 		}
 		label := d.owner.label + ": a live query of its admission"
-		openReaders(d.owner.host, d.readers, d.readerWake, long, label, ctx, func(reading parkResult) {
+		openReaders(d.owner.host, d.readers, d.readerWake, long, label, ctx, nil, func(reading parkResult) {
 			if reading.kind != parkingReady {
 				// A live query whose read has not run yet keeps the last decision, as a source that only loads does.
 				loading := reading.kind == parkingParked && reading.shown.Kind == RefStateLoading
@@ -457,6 +460,9 @@ func (d *Decision) release() {
 		if dependents := d.source.DependentSet(); dependents != nil {
 			dependents.Delete(d)
 		}
+		if handle, ok := d.source.(state.SourceHandle); ok && getsFollowed(d.references) {
+			handle.Unfollow()
+		}
 	}
 	d.source = nil
 	for _, each := range d.readers {
@@ -521,6 +527,14 @@ func (d *Decision) unsettled(found check) *verdict {
 // `Allow(value)` nor `Deny(reason)` breaks.
 func (d *Decision) read(ctx context.Context) *verdict {
 	label := d.owner.label
+	if handle, ok := d.source.(state.SourceHandle); ok && handle.Start().Kind == state.StartNone {
+		if d.decided != nil {
+			return d.decided.verdict
+		}
+		loadingErr := data.NewChordError(data.ChordErrorInit{Code: data.CodeUnavailable, Message: label + ": its admission is loading"}, nil)
+		cause := data.WaitingFor(label, loadingErr)
+		return &verdict{kind: verdictParked, shown: refLoading, firstPass: false, cause: &cause}
+	}
 	var raw delta.JsonValue
 	var err error
 	if d.source != nil {

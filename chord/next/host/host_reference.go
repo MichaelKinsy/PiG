@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 	"weak"
 
@@ -151,8 +152,8 @@ type target interface {
 	// stateFor is its state as a reference of version and fingerprint sees it: on this host `live` also while a restart's
 	// open old attempt binds that version (decision "Reload restarts every affected object", rule 5); `state` over a link.
 	stateFor(version int, fingerprint string) *RefState
-	// hydrated is whether its state members have values: live once, for a remote object bound once.
-	hydrated() bool
+	// hydratedFor is whether its state members have values for a reference of version (ERNDL-1242).
+	hydratedFor(version int) bool
 	// granted is the set of names bound last (slice 15 §1.4): kept while loading or failed; contracts.NoGrants for a local
 	// object, before the first binding and while denied.
 	granted() map[string]bool
@@ -168,6 +169,8 @@ type target interface {
 	hold(holder holder)
 	// unhold: holder was released.
 	unhold(holder holder)
+	// memberFollowed tells the target when a followed state member is followed or unfollowed through a reference (ERNDL-1242).
+	memberFollowed(member string, followed bool)
 	// call calls a method of the live object for b (its caller, at its contract's version: an older one is mapped, Q10);
 	// over a link the call is the binding's own, cancelled with its release. The admission is the synchronous part of Pi's
 	// async call (in a section), the result settles later, in one.
@@ -459,7 +462,11 @@ func (b *binding) refState() *RefState {
 	switch b.state.kind {
 	case bindingBound:
 		// A bound reference keeps its contract until it is released.
-		return b.state.target.stateFor(b.consumer.Version, b.consumer.Fingerprint)
+		shown := b.state.target.stateFor(b.consumer.Version, b.consumer.Fingerprint)
+		if shown.Kind == RefStateLive && !b.state.target.hydratedFor(b.consumer.Version) {
+			return refLoading
+		}
+		return shown
 	case bindingWaiting:
 		if b.state.failure != nil {
 			return b.state.failure
@@ -479,9 +486,37 @@ func (b *binding) listed() bool { return !b.unlisted }
 // unlist keeps it out of presence lists, before it binds: a restart's readiness binding is no consumer of its own.
 func (b *binding) unlist() { b.unlisted = true }
 
+// contractVersion implements holder.
+func (b *binding) contractVersion() int { return b.consumer.Version }
+
 // hydratedNow is whether its members have values now: bound to an object that shows it live and has them.
 func (b *binding) hydratedNow() bool {
-	return b.state.kind == bindingBound && b.state.target.hydrated() && b.refState().Kind == RefStateLive
+	return b.state.kind == bindingBound && b.state.target.hydratedFor(b.consumer.Version) && b.refState().Kind == RefStateLive
+}
+
+// memberFollowed implements memberFollows.
+func (b *binding) memberFollowed(member string, followed bool) {
+	if b.state.kind == bindingBound {
+		b.state.target.memberFollowed(member, followed)
+	}
+}
+
+// followedMembers implements holder.
+func (b *binding) followedMembers() []string {
+	ver, err := contracts.CurrentVersion(b.consumer)
+	if err != nil || len(ver.Followed) == 0 || b.sources.len() == 0 {
+		return nil
+	}
+	var members []string
+	for member, isFollowed := range ver.Followed {
+		if !isFollowed {
+			continue
+		}
+		if src, ok := b.sources.get(member); ok && src.Followers() > 0 {
+			members = append(members, member)
+		}
+	}
+	return members
 }
 
 // untilState settles once done holds for the reference's state, checked now and at every change; rejects at its end or
@@ -791,6 +826,9 @@ func (b *binding) keepAll(attached attachable) {
 	}
 	granted := contracts.GrantedMembers(ver, attached.attachedGranted())
 	for _, member := range granted.State.Keys() {
+		if ver.Followed[member] {
+			continue
+		}
 		if _, err := b.memberSource(member); err != nil {
 			panic(err)
 		}
@@ -842,6 +880,9 @@ func (b *binding) refuse(cause data.FailureCause, bind func()) {
 // moved: the state may have changed: `ref.state`'s watches are told; live sends the parked calls in order, failed
 // rejects them with the cause; waits for a state decide; the object whose attempt declared it re-evaluates.
 func (b *binding) moved() {
+	if b.eventsOf != nil && b.state.kind == bindingBound {
+		b.retargetEvents(b.eventsOf, b.state.target.attachable())
+	}
 	current := b.refState()
 	b.settled(current)
 	if b.refStateOf != nil {
@@ -925,7 +966,11 @@ func (b *binding) memberSource(member string) (*referenceSource, error) {
 	if b.state.kind == bindingReleased {
 		return nil, b.state.ended.Error
 	}
-	source := newReferenceSource(b.state.batch, b.scheduler, b)
+	var followed *followedMemberInfo
+	if ver, err := contracts.CurrentVersion(b.consumer); err == nil && ver.Followed[member] {
+		followed = &followedMemberInfo{member: member, reference: b}
+	}
+	source := newReferenceSource(b.state.batch, b.scheduler, b, followed)
 	b.sources.set(member, source)
 	if _, is := b.unseen[member]; is {
 		source.unseen(func() bool { return b.seen(member) })
@@ -1124,7 +1169,12 @@ func (b *binding) watch(member string, ctx context.Context) (*chord.Watch[delta.
 			return
 		}
 		if !source.unbound() {
-			watch, err = b.openMemberWatch(source, ctx)
+			if !state.Valueless(source) {
+				watch, err = b.openMemberWatch(source, ctx)
+				return
+			}
+			opened = newKeyedPromise[*chord.Watch[delta.JsonValue]](b.loop)
+			b.openMemberWatchThen(source, ctx, opened.settle)
 			return
 		}
 		opened = newKeyedPromise[*chord.Watch[delta.JsonValue]](b.loop)
@@ -1150,7 +1200,7 @@ func (b *binding) watchThen(member string, ctx context.Context, then func(*chord
 		return
 	}
 	if !source.unbound() {
-		settled(b.openMemberWatch(source, ctx))
+		b.openMemberWatchThen(source, ctx, settled)
 		return
 	}
 	b.openWhenBound(source, ctx, settled)
@@ -1176,16 +1226,80 @@ func (b *binding) openMemberWatch(source *referenceSource, ctx context.Context) 
 	return b.follow(watch)
 }
 
+// openMemberWatchThen opens a watch once source has a value or failure (waiting while valueless for followed members).
+func (b *binding) openMemberWatchThen(source *referenceSource, ctx context.Context, then func(*chord.Watch[delta.JsonValue], error)) {
+	if !state.Valueless(source) {
+		then(b.openMemberWatch(source, ctx))
+		return
+	}
+	var waiting *watchValuelessSubscriber
+	waiting = &watchValuelessSubscriber{
+		done: make(chan struct{}),
+		onDone: func() {
+			b.loop.Queue(func() {
+				defer source.Unsubscribe(waiting)
+				if ctx.Err() != nil {
+					then(nil, ctx.Err())
+					return
+				}
+				then(b.openMemberWatch(source, ctx))
+			})
+		},
+	}
+	source.Subscribe(waiting)
+	if !state.Valueless(source) {
+		watch, err := b.openMemberWatch(source, ctx)
+		source.Unsubscribe(waiting)
+		then(watch, err)
+		return
+	}
+	if ctx.Done() != nil {
+		startTask(b.loop, func() {
+			select {
+			case <-ctx.Done():
+				waiting.trigger()
+			case <-waiting.done:
+			}
+		})
+	}
+}
+
+type watchValuelessSubscriber struct {
+	once   sync.Once
+	done   chan struct{}
+	onDone func()
+}
+
+func (w *watchValuelessSubscriber) init() {
+	if w.done == nil {
+		w.done = make(chan struct{})
+	}
+}
+
+func (w *watchValuelessSubscriber) trigger() {
+	w.once.Do(func() {
+		if w.done != nil {
+			close(w.done)
+		}
+		w.onDone()
+	})
+}
+
+func (w *watchValuelessSubscriber) Advance(chord.WatchCall[delta.JsonValue], context.Context) {
+	w.trigger()
+}
+func (w *watchValuelessSubscriber) End(chord.WatchEnd) { w.trigger() }
+func (w *watchValuelessSubscriber) EndAfterDelivery()  { w.trigger() }
+
 // openWhenBound is `if (source.unbound) await this.firstValues(context)` and the open after it, for a member that never had
-// a value: it waits for its object's, as before the first binding. The microtask that resumes after the wait opens the
-// watch and calls then with it (or with the wait's error), still in that turn.
+// a value: it waits for its object's, as before the first binding.
 func (b *binding) openWhenBound(source *referenceSource, ctx context.Context, then func(*chord.Watch[delta.JsonValue], error)) {
 	b.firstValues(ctx).then(func(_ struct{}, err error) {
 		if err != nil {
 			then(nil, err)
 			return
 		}
-		then(b.openMemberWatch(source, ctx))
+		b.openMemberWatchThen(source, ctx, then)
 	})
 }
 

@@ -60,7 +60,7 @@ var (
 	lsScreenContract = mustContract(contracts.Local("app.screen", contracts.LocalDeclaration{
 		Version: 1, Params: contracts.Params{contracts.Prop("view", contracts.Str())},
 		Members: []contracts.LocalEntry{
-			contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(lsItem)), contracts.Prop("moreAfter", contracts.Bool()))),
+			contracts.Mem("list", contracts.ListOf(lsItem)),
 			contracts.Mem("more", contracts.NewMethod()),
 			contracts.Mem("show", contracts.NewMethod(contracts.Str())),
 		},
@@ -70,7 +70,7 @@ var (
 		Version:     1,
 		Params:      contracts.Params{},
 		HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
-		State:       []contracts.RemoteStateEntry{contracts.StateEntry("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(lsItem)), contracts.Prop("moreAfter", contracts.Bool())))},
+		State:       []contracts.RemoteStateEntry{contracts.StateEntry("list", contracts.ListOf(lsItem))},
 		Methods:     []contracts.RemoteMethodEntry{contracts.Meth("more", contracts.NewMethod())},
 	}))
 )
@@ -231,7 +231,7 @@ func lsHosted(t *testing.T, first, seed int, probe *lsProbe, storeProbe *lsStore
 		}
 		mustCall(t, rows, "write", all)
 	}
-	screen := mustGet(t, host, lsScreenContract, jsonObject("view", "v"))
+	screen := following(t, mustGet(t, host, lsScreenContract, jsonObject("view", "v")), "list")
 	return &lsWorld{t: t, store: chordStore, host: host, rows: rows, screen: screen, plugins: plugins}
 }
 
@@ -507,7 +507,7 @@ func TestListPages(t *testing.T) {
 		up, down := link.MemoryLinkPair()
 		must(t, server.Accept(up, LinkOptions{Principal: ownerPrincipal(), Codec: testCodec()}, background))
 		must(t, client.Connect(down, LinkOptions{Principal: serverPrincipal(), Codec: testCodec()}, background))
-		held := mustGet(t, client, lsBoard, jsonObject())
+		held := following(t, mustGet(t, client, lsBoard, jsonObject()), "list")
 		mustCall(t, held, "more", nil)
 		transported(up, down)
 		shown, _ := mustListValue(t, held)

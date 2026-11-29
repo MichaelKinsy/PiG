@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
@@ -63,7 +64,23 @@ func (f *qqReading) Open(target store.LiveTarget, _ context.Context) func() {
 func (f *qqReading) Fail(error, context.Context) {}
 
 func (f *qqReading) Retire()          {}
-func (f *qqReading) Detach(err error) { f.detached.Store(&err) }
+func (f *qqReading) Pause()           {}
+func (f *qqReading) Arm(state.Demand) {}
+func (f *qqReading) Watched() bool    { return false }
+func (f *qqReading) Followers() int   { return 0 }
+func (f *qqReading) Follow()          {}
+func (f *qqReading) Unfollow()        {}
+func (f *qqReading) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *qqReading) OpenWatch(context.Context) (*chord.Watch[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *qqReading) Start() state.WatchStart       { return state.NoneStart }
+func (f *qqReading) Subscribe(state.Subscriber)    {}
+func (f *qqReading) Unsubscribe(state.Subscriber)  {}
+func (f *qqReading) Deliver(context.Context) error { return nil }
+func (f *qqReading) Detach(err error)              { f.detached.Store(&err) }
 
 // qqFixture is a reader of a table's query "all" for the arguments `{ n }`, over a host without a store.
 type qqFixture struct {
@@ -191,6 +208,7 @@ func TestQueryReaderQueueACloseDropsTheQueuedReadAndDetachesTheReading(t *testin
 
 func TestQueryReaderQueueAMoveBeforeTheFirstReadOnlyWakesItsAttempt(t *testing.T) {
 	f := newQQ(t)
+	f.host.batch.Section(func() { f.reader.begin(background) })
 	f.move(2)
 	f.settled()
 	if f.woken.Load() != 1 || f.reading.opens.Load() != 0 {
@@ -201,10 +219,31 @@ func TestQueryReaderQueueAMoveBeforeTheFirstReadOnlyWakesItsAttempt(t *testing.T
 // qqSourced is a followed source with a dependent set of its own: what the reader's given query registers with.
 type qqSourced struct {
 	*qqArguments
-	deps state.DependentSet
+	deps      state.DependentSet
+	followers atomic.Int64
 }
 
 func (s *qqSourced) DependentSet() *state.DependentSet { return &s.deps }
+func (s *qqSourced) Watched() bool                     { return false }
+func (s *qqSourced) Followers() int                    { return int(s.followers.Load()) }
+func (s *qqSourced) Follow()                           { s.followers.Add(1) }
+func (s *qqSourced) Unfollow()                         { s.followers.Add(-1) }
+func (s *qqSourced) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], error) {
+	return nil, nil
+}
+func (s *qqSourced) OpenWatch(context.Context) (*chord.Watch[delta.JsonValue], error) {
+	return nil, nil
+}
+func (s *qqSourced) Start() state.WatchStart {
+	v, err := s.Value()
+	if err != nil {
+		return state.WatchStart{Kind: state.StartFailed, Error: err}
+	}
+	return state.WatchStart{Kind: state.StartValue, Value: v}
+}
+func (s *qqSourced) Subscribe(state.Subscriber)    {}
+func (s *qqSourced) Unsubscribe(state.Subscriber)  {}
+func (s *qqSourced) Deliver(context.Context) error { return nil }
 
 // qqHandle counts the follows of the provider's other live instances the reader makes and releases.
 type qqHandle struct {
@@ -271,11 +310,20 @@ func TestQueryReaderArgumentsThatFailWithAnythingButNotReadyFailTheReadWithThatE
 			t.Fatalf("%s: value failed with %v, want %v as it is", name, got, err)
 		}
 	}
+	// ERNDL-1242 review round 5: value() returns errors as-is; openingFailure classifies by failure origin (dependency vs compute vs unattached followSource).
 	notReady := data.NewChordError(data.ChordErrorInit{Code: data.CodeNotReady, Message: "no value yet"}, nil)
-	_, got := given(notReady).value()
+	if _, got := given(notReady).value(); got != notReady { //nolint:errorlint // identity check
+		t.Fatalf("not_ready: value failed with %v, want %v as it is", got, notReady)
+	}
+	if opened := given(notReady).openingFailure(notReady); opened.Kind != OpenedWaiting {
+		t.Fatalf("dependency source openingFailure = %+v, want waiting", opened)
+	}
+	fs := &followSource{}
+	givenUnattached := NewGivenQuery(f.reader.given.Handle, GivenArguments{Kind: GivenFollowing, Source: fs}, f.host.batch)
+	opened := givenUnattached.openingFailure(notReady)
 	var refused *data.ChordError
-	if !errors.As(got, &refused) || refused.Code != data.CodeInvalid || refused.Reason != data.ReasonArgs {
-		t.Fatalf("not_ready: value failed with %v, want invalid/args", got)
+	if opened.Kind != OpenedBroken || !errors.As(opened.Err, &refused) || refused.Code != data.CodeInvalid || refused.Reason != data.ReasonArgs {
+		t.Fatalf("unattached followSource openingFailure = %+v, want broken invalid/args", opened)
 	}
 }
 

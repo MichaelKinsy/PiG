@@ -85,6 +85,8 @@ type VersionData struct {
 	Members     *MembersData
 	// Grantable is the set of grantable member names in this version (empty for local contracts).
 	Grantable map[string]bool
+	// Followed is the set of followed state member names in this version (ERNDL-1242: ListOf, WhileFollowed).
+	Followed map[string]bool
 	// Grants is the sorted list of grantable member names + flag names (indexed by wire `bound.granted`).
 	Grants []string
 	// Changes are the changes that produced this version; empty for a base.
@@ -272,6 +274,12 @@ type MemberNames struct {
 	Events  []string
 }
 
+// SortedState returns the names of version's state members, grantable ones included, sorted: what a hold's followed
+// members are indexes into (hold.follows, follow, ERNDL-1242).
+func SortedState(version *VersionData) []string {
+	return MemberOrder(version.Members).State
+}
+
 // MemberOrder returns members' names in the order links index them: each kind sorted (UTF-16 code unit order).
 func MemberOrder(members *MembersData) MemberNames {
 	members.orderOnce.Do(func() {
@@ -313,6 +321,9 @@ func CreateContract(data ContractData) *Contract {
 	for i := range data.Versions {
 		if data.Versions[i].Grantable != nil {
 			data.Versions[i].Grantable = maps.Clone(data.Versions[i].Grantable)
+		}
+		if data.Versions[i].Followed != nil {
+			data.Versions[i].Followed = maps.Clone(data.Versions[i].Followed)
 		}
 		data.Versions[i].Grants = slices.Clone(data.Versions[i].Grants)
 	}

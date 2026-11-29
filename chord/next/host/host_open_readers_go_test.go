@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/state"
@@ -38,7 +39,23 @@ func newRlReading(host *chordHost) *rlReading {
 }
 
 // Ready is the question whose section the adoption follows.
-func (f *rlReading) Retire() {}
+func (f *rlReading) Retire()          {}
+func (f *rlReading) Pause()           {}
+func (f *rlReading) Arm(state.Demand) {}
+func (f *rlReading) Watched() bool    { return false }
+func (f *rlReading) Followers() int   { return 0 }
+func (f *rlReading) Follow()          {}
+func (f *rlReading) Unfollow()        {}
+func (f *rlReading) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *rlReading) OpenWatch(context.Context) (*chord.Watch[delta.JsonValue], error) {
+	return nil, nil
+}
+func (f *rlReading) Start() state.WatchStart       { return state.NoneStart }
+func (f *rlReading) Subscribe(state.Subscriber)    {}
+func (f *rlReading) Unsubscribe(state.Subscriber)  {}
+func (f *rlReading) Deliver(context.Context) error { return nil }
 
 func (f *rlReading) Ready() bool {
 	if !f.asked {
@@ -88,7 +105,7 @@ func TestOpeningReadersFollowsAReaderInTheSectionThatFoundItNotReadyNotAfterAnAd
 	wake := &rlWake{}
 	settled := make(chan parkResult, 1)
 	host.enter(func() {
-		openReaders(host, readers, wake, &rdBlockers{}, "app.doc: a live query", background, func(found parkResult) { settled <- found })
+		openReaders(host, readers, wake, &rdBlockers{}, "app.doc: a live query", background, nil, func(found parkResult) { settled <- found })
 	})
 	got := receive(t, settled)
 	receive(t, late.adopted)

@@ -187,6 +187,11 @@ const (
 	activationEnded
 )
 
+type demandWait struct {
+	dropped *keyedPromise[struct{}]
+	current bool
+}
+
 // activation is how an attempt's activation ended; only the fields of its kind are set. Pi's `NotLive` is an activation
 // of kind failed or ended.
 type activation struct {
@@ -349,11 +354,17 @@ type attempt struct {
 	// tables are the tables it declared, by name.
 	tables     []declaredTable
 	tableNames map[string]struct{}
-	// queries are its own live queries with what each reads, run at activation (after the tables are prepared), detached at
-	// its end.
-	queries []ownQuery
+	// queries are its own live queries, run at activation (after the tables are prepared; with followed members at its
+	// reader step, and then only while followed, ERNDL-1242), detached at its end.
+	queries []*ownLiveQuery
 	// readers are its readers of named queries (`LiveQuery`, `Count`, `List`), opened once its dependencies are live.
 	readers []*reader
+	// demandWait is set while the reader step waits on followed reads/queries and ended when holders drop demand.
+	demandWait *demandWait
+	// lifeFollows are the plain state members and non-followed-only readers followed for this attempt's life (ERNDL-1242).
+	lifeFollows []state.SourceHandle
+	// demanded are the followed members currently demanded by this object's holders.
+	demanded map[string]state.SourceHandle
 	// listed are the names of the lists its factory declared: one list per name.
 	listed map[string]struct{}
 	// readerWake follows a reader this attempt is parked on: its next adoption (a good run heals it) checks again.
@@ -502,11 +513,6 @@ func (o *attemptTableOwner) Fail(err *data.ChordError) {
 }
 
 // ownQuery is one of an attempt's own live queries (`self.query`) and what it reads.
-type ownQuery struct {
-	live   *store.LiveQuery
-	target store.LiveTarget
-}
-
 // attemptQueryOwner is the attempt's object as the owner of a live query: failures after its activation are reported.
 type attemptQueryOwner struct {
 	attempt *attempt
@@ -537,7 +543,8 @@ func (a *attempt) Query(given store.Table, q *store.Query, limit int64) chord.Wa
 	}
 	definition := table.Definition
 	// The owner's window: its value the rows themselves.
-	live := store.NewLiveQuery(store.ReadSite{Store: table.Store, Batch: object.host.batch}, &attemptQueryOwner{attempt: a, query: definition.Name}, store.LiveShape{
+	owner := &attemptQueryOwner{attempt: a, query: definition.Name}
+	live := store.NewLiveQuery(store.ReadSite{Store: table.Store, Batch: object.host.batch}, owner, store.LiveShape{
 		Kind: "rows",
 		// Checked above: a positive integer.
 		Range:   store.Range{Limit: int(limit)},
@@ -551,7 +558,8 @@ func (a *attempt) Query(given store.Table, q *store.Query, limit int64) chord.Wa
 			return store.DecodedRowJSON(definition, stored, ctx)
 		},
 	}
-	a.queries = append(a.queries, ownQuery{live: live, target: target})
+	spawn := func(task func()) { goTask(a.loop(), task, task) }
+	a.queries = append(a.queries, newOwnLiveQuery(live, target, owner, spawn))
 	return Expose(live)
 }
 
@@ -626,7 +634,7 @@ func (a *attempt) List(name string, sources []ListSource, options ListOptions) *
 	if err := listName(at.Label, name, a.listed); err != nil {
 		panic(err)
 	}
-	reader, list, err := listReader(at, name, source, options.First, a.object.listMemory(name))
+	reader, list, err := listReader(at, name, source, options.First, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
 	if err != nil {
 		panic(err)
 	}
@@ -1569,11 +1577,12 @@ func (a *attempt) detach() {
 		each.detach(ended)
 	}
 	a.adapted = nil
+	a.unfollowMembers()
 	for _, derive := range a.derives {
 		derive.Detach(ended)
 	}
 	for _, each := range a.queries {
-		each.live.Detach(ended)
+		each.detach(ended)
 	}
 	for _, each := range a.readers {
 		each.Close(ended)
@@ -1742,6 +1751,10 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 				failedLoading(err)
 				return
 			}
+			if a.followsMembers() {
+				loaded()
+				return
+			}
 			a.loadQueries(0, func(err error) {
 				if err != nil {
 					failedLoading(err)
@@ -1796,7 +1809,8 @@ func (a *attempt) loadQueries(index int, done func(err error)) {
 		return
 	}
 	each := a.queries[index]
-	awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, each.live.Load(each.target, a.opening) }).then(
+	each.markReading()
+	awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, each.load(a.opening) }).then(
 		func(_ struct{}, err error) {
 			if err != nil {
 				done(err)
@@ -2018,8 +2032,17 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 		finish(activation{kind: activationFailed, cause: cause})
 	}
 	afterFollows := func() {
+		follows := a.followsMembers()
 		for _, derive := range a.derives {
-			// `void derive.value` throws a failing derive's error: the first one fails the attempt.
+			if follows {
+				// One whose compute throws breaks the attempt; StartNone over an unfollowed member computes once valued (ERNDL-1242).
+				if start := derive.Start(); start.Kind == state.StartFailed {
+					finish(a.broken(start.Error))
+					return
+				}
+				continue
+			}
+			// Without followed members, any failing read (including an unbound key's not_ready) breaks the attempt.
 			if _, err := derive.Value(); err != nil {
 				finish(a.broken(err))
 				return
@@ -2077,13 +2100,22 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 		finish(a.broken(err))
 		return
 	}
-	// Before the natives: an attempt that waits on a reader holds none (design §6), as one parked on a dependency. Awaited
-	// only with readers: an attempt without any takes no extra turn before its natives open.
+	// Before the natives: an attempt that waits on a reader holds none (design §6), as one parked on a dependency.
+	if a.followsMembers() {
+		a.followedSteps(dl, func(outcome *activation) {
+			if outcome != nil {
+				finish(*outcome)
+				return
+			}
+			openFrom(0)
+		})
+		return
+	}
 	if len(a.readers) == 0 {
 		openFrom(0)
 		return
 	}
-	a.awaitReaders(dl, func(outcome *activation) {
+	a.awaitReaders(a.readers, false, dl, func(outcome *activation) {
 		if outcome != nil {
 			finish(*outcome)
 			return
@@ -2098,13 +2130,229 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 // `failed { waiting }`): its next adoption (`readerWake`) or a move of what it reads checks again. Arguments its provider
 // refuses and a builder that throws fail the attempt `broken`. done gets nil once all have values, else how the attempt
 // ends.
-func (a *attempt) awaitReaders(dl *deadline, done func(*activation)) {
+func (a *attempt) followsMembers() bool {
+	cur, err := contracts.CurrentVersion(a.object.served.contract)
+	return err == nil && len(cur.Followed) > 0
+}
+
+func (a *attempt) newDemandWait() *demandWait {
+	wait := &demandWait{dropped: newKeyedPromise[struct{}](a.loop()), current: true}
+	a.demandWait = wait
+	return wait
+}
+
+func (a *attempt) demand(member string, followed bool) {
+	if a.members == nil {
+		return
+	}
+	src, ok := a.members.state.Get(member)
+	if !ok {
+		return
+	}
+	handle, ok := src.(state.SourceHandle)
+	if !ok {
+		return
+	}
+	cur, err := contracts.CurrentVersion(a.object.served.contract)
+	if err != nil || !cur.Followed[member] {
+		return
+	}
+	if followed {
+		if a.demanded[member] != nil {
+			return
+		}
+		if a.demanded == nil {
+			a.demanded = map[string]state.SourceHandle{}
+		}
+		a.demanded[member] = handle
+		handle.Follow()
+		return
+	}
+	if _, had := a.demanded[member]; !had {
+		return
+	}
+	delete(a.demanded, member)
+	handle.Unfollow()
+	if a.isLive {
+		return
+	}
+	a.dependencyMoved()
+	if wait := a.demandWait; wait != nil {
+		wait.current = false
+		wait.dropped.resolve(struct{}{})
+	}
+}
+
+func (a *attempt) unfollowMembers() {
+	life := a.lifeFollows
+	demanded := a.demanded
+	a.lifeFollows = nil
+	a.demanded = nil
+	for _, src := range life {
+		src.Unfollow()
+	}
+	for _, src := range demanded {
+		src.Unfollow()
+	}
+}
+
+func (a *attempt) followMembers(followed map[string]bool, followedReach map[any]struct{}) {
+	var follows []state.SourceHandle
+	for _, r := range a.readers {
+		if _, onlyFollowed := followedReach[r.sourceKey()]; !onlyFollowed {
+			follows = append(follows, r.source())
+		}
+	}
+	for _, q := range a.queries {
+		if _, onlyFollowed := followedReach[q.live]; !onlyFollowed {
+			follows = append(follows, q.live)
+		}
+	}
+	for member, src := range a.members.state.All() {
+		if followed[member] {
+			continue
+		}
+		if handle, ok := src.(state.SourceHandle); ok {
+			follows = append(follows, handle)
+		}
+	}
+	for _, src := range follows {
+		src.Follow()
+	}
+	a.lifeFollows = follows
+	if demand := a.object.memberDemand(); demand != nil {
+		for _, member := range demand.members() {
+			a.demand(member, true)
+		}
+	}
+}
+
+func (a *attempt) wantedReaders() []*reader {
+	var wanted []*reader
+	for i := len(a.readers) - 1; i >= 0; i-- {
+		if a.readers[i].wanted(a.opening) {
+			wanted = append(wanted, a.readers[i])
+		}
+	}
+	slices.Reverse(wanted)
+	return wanted
+}
+
+func (a *attempt) followedSteps(dl *deadline, done func(*activation)) {
+	var loadOwn func(index int)
+	loadOwn = func(index int) {
+		if index == len(a.queries) {
+			for _, q := range a.queries {
+				q.arm(a.opening)
+			}
+			if len(a.readers) == 0 {
+				done(nil)
+				return
+			}
+			wanted := a.wantedReaders()
+			if len(wanted) == 0 {
+				for _, r := range a.readers {
+					r.Arm(a.opening)
+				}
+				done(nil)
+				return
+			}
+			a.awaitReaders(wanted, true, dl, func(outcome *activation) {
+				if outcome != nil {
+					done(outcome)
+					return
+				}
+				for _, r := range a.readers {
+					r.Arm(a.opening)
+				}
+				done(nil)
+			})
+			return
+		}
+		q := a.queries[index]
+		if q.live.Followers() == 0 {
+			loadOwn(index + 1)
+			return
+		}
+		q.markReading()
+		loading := awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, q.load(a.opening) })
+		var waitLoad func()
+		waitLoad = func() {
+			wait := a.newDemandWait()
+			settled := false
+			loading.then(func(_ struct{}, err error) {
+				if settled {
+					return
+				}
+				settled = true
+				if a.demandWait == wait {
+					a.demandWait = nil
+				}
+				if err != nil {
+					broken := a.broken(err)
+					done(&broken)
+					return
+				}
+				loadOwn(index + 1)
+			})
+			wait.dropped.then(func(_ struct{}, _ error) {
+				if settled {
+					return
+				}
+				if a.demandWait == wait {
+					a.demandWait = nil
+				}
+				if q.live.Followers() > 0 {
+					waitLoad()
+					return
+				}
+				settled = true
+				loading.then(func(_ struct{}, err error) { q.reportAbandoned(err) })
+				loadOwn(index + 1)
+			})
+		}
+		waitLoad()
+	}
+	loadOwn(0)
+}
+
+func (a *attempt) awaitReaders(readers []*reader, followedMode bool, dl *deadline, done func(*activation)) {
 	label := a.object.text + ": a live query"
 	open := func(long *parkedLong, settle func(parkResult)) {
-		openReaders(a.object.host, a.readers, a.readerWake, long, label, a.opening, settle)
+		if !followedMode {
+			openReaders(a.object.host, readers, a.readerWake, long, label, a.opening, nil, settle)
+			return
+		}
+		for i := len(readers) - 1; i >= 0; i-- {
+			if readers[i].source().Followers() == 0 {
+				readers[i].Pause()
+			}
+		}
+		var active []*reader
+		for _, r := range readers {
+			if r.source().Followers() > 0 {
+				active = append(active, r)
+			}
+		}
+		wait := a.newDemandWait()
+		settled := false
+		finishStep := func(res parkResult) {
+			if settled {
+				return
+			}
+			settled = true
+			if a.demandWait == wait {
+				a.demandWait = nil
+			}
+			settle(res)
+		}
+		wait.dropped.then(func(_ struct{}, _ error) {
+			finishStep(parkResult{kind: parkingParked, shown: refLoading, firstPass: false})
+		})
+		openReaders(a.object.host, active, a.readerWake, long, label, a.opening, func() bool { return wait.current }, finishStep)
 	}
 	a.park(nil, open, dl, func(outcome *activation) {
-		for _, each := range a.readers {
+		for _, each := range readers {
 			each.source().DependentSet().Delete(a.readerWake)
 		}
 		done(outcome)
@@ -2153,7 +2401,31 @@ func (a *attempt) checkMembers(impl implementation) error {
 			host.report(failure)
 		}
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	cur, err := contracts.CurrentVersion(object.served.contract)
+	if err != nil {
+		return err
+	}
+	listRule := len(a.listed) > 0 || getsFollowed(a.references)
+	if !listRule && len(cur.Followed) == 0 {
+		return nil
+	}
+	entries := make([]memberEntry, 0, checked.state.Len())
+	for member, src := range checked.state.All() {
+		entries = append(entries, memberEntry{name: member, source: src})
+	}
+	nodes := attemptReadNodes(a.readers)
+	if listRule {
+		if err := checkListRule(entries, cur.Followed, nodes); err != nil {
+			return err
+		}
+	}
+	if len(cur.Followed) > 0 {
+		a.followMembers(cur.Followed, followedReads(entries, cur.Followed, nodes))
+	}
+	return nil
 }
 
 // resolveContributions are its declared contributions, as Chord follows them (its references are live now), by its plugin

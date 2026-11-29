@@ -75,7 +75,7 @@ func (noneOwner) none() error { return notReady("test: not live yet") }
 
 // member makes a reference source of the harness's batch bound to source (inside a batch, as a binding places one).
 func (h *memberHarness) member(source state.DeriveSource) *referenceSource {
-	m := newReferenceSource(h.batch, h.scheduler, noneOwner{})
+	m := newReferenceSource(h.batch, h.scheduler, noneOwner{}, nil)
 	h.loop.Run(func() { _ = h.batch.Within(func() error { m.bind(source); return nil }, memberBackground) })
 	return m
 }
@@ -1489,7 +1489,7 @@ func msUnseen(t *testing.T) (batch *state.Batch, source *referenceSource, seen *
 	x := newReplica(batch, memberSnapshot{kind: "value", value: 7.0})
 	replicaCommit(t, batch, func() { x.fail(errors.New("x threw")) })
 	seen = new(bool)
-	source = newReferenceSource(batch, nil, msNone{})
+	source = newReferenceSource(batch, nil, msNone{}, nil)
 	source.unseen(func() bool { return *seen })
 	replicaCommit(t, batch, func() { source.bind(x) })
 	return batch, source, seen
@@ -1569,7 +1569,7 @@ func TestReferenceSourceADenialIsComparedByIdentityAsPiDoes(t *testing.T) {
 // opened now has nothing to start at, the next bind is whole
 func TestHostReferenceSourceADeniedReferencesSourceKeepsNoValueReadsThrowTheDenialAWatchOpenedNowHasNothingToStartAtTheNextBindIsWhole(t *testing.T) {
 	batch := state.NewBatch(func(state.BatchError) {}, nil)
-	source := newReferenceSource(batch, nil, msNone{})
+	source := newReferenceSource(batch, nil, msNone{}, nil)
 	subscriber := &recorded{}
 	denial := data.NewChordError(data.ChordErrorInit{Code: data.CodeForbidden, Message: "no access"}, nil)
 	replicaCommit(t, batch, func() { source.bind(state.NewConstant(float64(1))) })

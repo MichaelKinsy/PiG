@@ -563,7 +563,7 @@ func (o *onRoutine) failing() (failingKind, state.SourceHandle) {
 	if start.Kind == state.StartValue {
 		return failingNone, nil
 	}
-	if !start.HasLast {
+	if start.Kind == state.StartNone || !start.HasLast {
 		return failingNoValue, source
 	}
 	return failingFailed, nil

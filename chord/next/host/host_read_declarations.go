@@ -104,7 +104,7 @@ func namedBuilders(label string, builders map[string]QueryBuilder) ([]namedBuild
 // its next adoption (its table ready, a good run after a failed one) checks again. A reader's Open blocks on the store's
 // first run: it runs on an owned task, and how it ended is read in the section that settles it (awaitTail), the same turn as
 // the follow below; settle is called in a section.
-func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long blocked, label string, ctx context.Context, settle func(parkResult)) {
+func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long blocked, label string, ctx context.Context, current func() bool, settle func(parkResult)) {
 	var open func(index int)
 	open = func(index int) {
 		if index == len(readers) {
@@ -118,6 +118,10 @@ func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long 
 		// followed, when the reader is not ready, in the same turn: an adoption between the two would make the reader ready and
 		// tell nobody, and the attempt would park on a ready reader for good.
 		awaitTail(host, func() func() Opened { return each.Open(ctx) }).then(func(opened Opened, _ error) {
+			if current != nil && !current() {
+				settle(parkResult{kind: parkingParked, shown: refLoading, firstPass: false})
+				return
+			}
 			if opened.Kind == OpenedReady {
 				open(index + 1)
 				return
@@ -201,12 +205,12 @@ func liveReader(at ReaderSite, declaration string, query contracts.NamedQuery[de
 }
 
 // listReader is the reader of `self.list(name, [[query, args]], { first })`; memory is what the object keeps of the list.
-func listReader(at ReaderSite, name string, source ListSource, first int, memory *ListMemory) (*reader, *list, error) {
+func listReader(at ReaderSite, name string, source ListSource, first int, memory *ListMemory, serving func() bool) (*reader, *list, error) {
 	given, err := givenQuery(at, `list "`+name+`"`, source.Query, source.Args)
 	if err != nil {
 		return nil, nil, err
 	}
-	l := newList(at.Site, readerOwnerOf(at, given), first, memory, at.Go)
+	l := newList(name, at.Site, readerOwnerOf(at, given), first, memory, serving, at.Go)
 	return newReader(given, l, at.Wake, at.Go), l, nil
 }
 

@@ -68,8 +68,8 @@ func (e *RemoteEditor) Admission(schema Schema) *RemoteEditor {
 	return e
 }
 
-// State changes a state member.
-func (e *RemoteEditor) State(member string, schema Schema) *RemoteEditor {
+// State changes a state member's schema; ListOf(row) or WhileFollowed(schema) makes it followed, a bare schema plain.
+func (e *RemoteEditor) State(member string, schema any) *RemoteEditor {
 	e.d.run(func() error { return e.d.state(member, schema) })
 	return e
 }
@@ -143,14 +143,14 @@ func (e *RemoteEditor) RemoveEvent(member string) *RemoteEditor {
 // LocalEditor edits a local contract.
 type LocalEditor struct{ d *draft }
 
-// State changes a state member.
-func (e *LocalEditor) State(member string, schema Schema) *LocalEditor {
+// State changes a state member's schema; ListOf(row) or WhileFollowed(schema) makes it followed, a bare schema plain.
+func (e *LocalEditor) State(member string, schema any) *LocalEditor {
 	e.d.run(func() error { return e.d.state(member, schema) })
 	return e
 }
 
-// AddState adds a state member.
-func (e *LocalEditor) AddState(member string, schema Schema) *LocalEditor {
+// AddState adds a state member (Schema or *Followed).
+func (e *LocalEditor) AddState(member string, schema any) *LocalEditor {
 	e.d.run(func() error { return e.d.addState(member, schema) })
 	return e
 }
@@ -242,6 +242,7 @@ type draft struct {
 	path      string
 	members   *MembersData
 	grantable map[string]bool
+	followed  map[string]bool
 	kinds     map[string]MemberKind
 	changes   []Change
 	admission *AdmissionData
@@ -264,6 +265,7 @@ func newDraft(data *ContractData) *draft {
 			Queries: current.Members.Queries,
 		},
 		grantable: maps.Clone(current.Grantable),
+		followed:  maps.Clone(current.Followed),
 		kinds:     maps.Clone(data.Kinds),
 		admission: data.Admission,
 	}
@@ -288,11 +290,11 @@ func (d *draft) setAdmission(schema Schema) error {
 	return nil
 }
 
-func (d *draft) state(member string, schema Schema) error {
+func (d *draft) state(member string, declared any) error {
 	if !d.members.State.Has(member) {
 		return fail("%s: no such state member", d.memberPath(member, MemberKindState))
 	}
-	return d.putState(member, schema)
+	return d.putState(member, declared)
 }
 
 func (d *draft) addState(member string, raw any) error {
@@ -303,11 +305,7 @@ func (d *draft) addState(member string, raw any) error {
 	if err != nil {
 		return err
 	}
-	schema, ok := unmarked.(Schema)
-	if !ok {
-		return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
-	}
-	return d.putState(member, schema)
+	return d.putState(member, unmarked)
 }
 
 func (d *draft) removeState(member string) error {
@@ -315,6 +313,7 @@ func (d *draft) removeState(member string) error {
 		return fail("%s: no such state member", d.memberPath(member, MemberKindState))
 	}
 	delete(d.grantable, member)
+	delete(d.followed, member)
 	return nil
 }
 
@@ -399,7 +398,7 @@ func (d *draft) removeEvent(member string) error {
 }
 
 func (d *draft) next() (ContractData, error) {
-	version, err := Materialize(d.kind, d.data.Params, d.version, d.members, d.grantable, d.data.Flags.Keys(), d.changes)
+	version, err := Materialize(d.kind, d.data.Params, d.version, d.members, Marks{Grantable: d.grantable, Followed: d.followed}, d.data.Flags.Keys(), d.changes)
 	if err != nil {
 		return ContractData{}, err
 	}
@@ -447,7 +446,24 @@ func (d *draft) unmarked(member string, declared any, kind MemberKind) (any, err
 	return g.Member, nil
 }
 
-func (d *draft) putState(member string, schema Schema) error {
+func (d *draft) putState(member string, declared any) error {
+	var schema Schema
+	switch v := declared.(type) {
+	case *Followed:
+		if v == nil {
+			return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
+		}
+		schema = v.Schema
+		if d.followed == nil {
+			d.followed = map[string]bool{}
+		}
+		d.followed[member] = true
+	case Schema:
+		schema = v
+		delete(d.followed, member)
+	default:
+		return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
+	}
 	snapshot, err := SnapshotSchema(schema, d.memberPath(member, MemberKindState))
 	if err != nil {
 		return err

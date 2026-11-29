@@ -39,16 +39,25 @@ type holdRequest struct {
 	Trace map[string]string
 	// TraceOrder is the order of Trace's keys as it arrived (a relay sends the carrier on as it came).
 	TraceOrder []string
+	// Follows is the follow set carried when relayed (ERNDL-1242).
+	Follows *link.FollowSet
 }
 
 // holdFollowed is a state member a bound hold follows: its index in the bound version, its source and subscription (which
 // feeds this record), its own encoder (R1, path interning) and the ops waiting for a slot of the window.
 type holdFollowed struct {
 	index      int
-	source     state.SourceHandle
+	source     state.DeriveSource
 	subscriber *followedSubscriber
 	encoder    *delta.Encoder
 	pending    delta.PendingOps
+}
+
+type holdFollows struct {
+	set   link.FollowSet
+	names []string
+	named map[string]bool
+	fresh map[*holdFollowed]int
 }
 
 // followedSubscriber feeds one followed member's calls into its hold's batch.
@@ -83,6 +92,7 @@ type holdState struct {
 	cause   data.FailureCause
 	// told is the failure a pending hold's consumer was told.
 	told    *data.ChordError
+	version *contracts.VersionData
 	members *contracts.MembersData
 	// names are the bound version's granted member names, which the wire's indexes point into.
 	names contracts.MemberNames
@@ -154,6 +164,8 @@ type hold struct {
 	// for a variant without event members, and once its object no longer shows it live (state may still follow its
 	// instance then).
 	taps []heldTap
+	// follows tracks what its consumer follows (ERNDL-1242).
+	follows holdFollows
 }
 
 // heldTap is a tap of a bound hold on one event member's node.
@@ -172,8 +184,14 @@ var (
 	_ holder         = (*hold)(nil)
 )
 
-func newHold(id int, provider *providerSide, from caller, limits link.Limits) *hold {
-	h := &hold{id: id, provider: provider, from: from, limits: limits, state: holdState{kind: holdPending}, counted: true}
+func newHold(id int, provider *providerSide, from caller, limits link.Limits, follows link.FollowSet) *hold {
+	h := &hold{
+		id: id, provider: provider, from: from, limits: limits,
+		state:   holdState{kind: holdPending},
+		retired: link.NoRetired,
+		follows: holdFollows{set: follows},
+		counted: true,
+	}
 	provider.link.host.count("references", 1)
 	provider.link.host.metrics.UpDownCounter("chord.holds.active").Add(1, nil)
 	return h
@@ -274,7 +292,12 @@ func (h *hold) start(request holdRequest) {
 		if placed.kind == placedPath {
 			// Counted where it is served: a relayed hold is not this host's reference.
 			h.drop()
-			newRelayedHold(h.id, h.provider, request, h.from, placed.path).start()
+			relayed := request
+			if h.follows.set.N > 0 || len(h.follows.set.Members) > 0 {
+				setCopy := h.follows.set
+				relayed.Follows = &setCopy
+			}
+			newRelayedHold(h.id, h.provider, relayed, h.from, placed.path).start()
 			handled = true
 			return
 		}
@@ -309,6 +332,20 @@ func (h *hold) start(request holdRequest) {
 	if served.Kind == ServingWaiting {
 		h.refuse(request, served.Cause)
 		return
+	}
+	if len(h.follows.set.Members) > 0 {
+		v, err := contracts.VersionAt(served.Object.served.contract, request.Version)
+		if err != nil {
+			h.protocolError(fmt.Sprintf("follows %v", h.follows.set.Members))
+			return
+		}
+		names, named, ok := followedNamesFor(v, h.follows.set.Members)
+		if !ok {
+			h.protocolError(fmt.Sprintf("follows %v", h.follows.set.Members))
+			return
+		}
+		h.follows.names = names
+		h.follows.named = named
 	}
 	own := owned(request)
 	h.request = &own
@@ -442,6 +479,9 @@ func (h *hold) pending(object *chordObject) {
 	shown := h.shown(object)
 	switch shown.Kind {
 	case RefStateLive:
+		if !object.hydratedFor(h.contract().version) {
+			return
+		}
 		h.state = holdState{kind: holdBinding}
 		h.provider.bind(h, h.provider.link.context)
 	case RefStateFailed:
@@ -512,56 +552,73 @@ func (h *hold) boundEntry(ctx context.Context) link.BoundEntry {
 	// It binds the instance its object shows it (`shown` live): the live one, or a restart's open old attempt; the object
 	// tells its holds at that attempt's seal (`moved`), so a hold waiting for a slot never binds it later.
 	instance := object.instance().(*attempt)
-	contract := instance.served.contract
 	granted := instance.grantedSet()
 	bound := h.bindTo(instance)
 	var snapshot []link.BoundMember
 	var failures []link.FailedMember
+	var oversized map[*holdFollowed]struct{}
 	version := h.contract().version
-	current := version == contract.Version
-	var objectMembers map[string]state.DeriveSource
-	if current {
-		list, err := object.stateMembers()
-		if err != nil {
-			// The object is live (a binding is taken only then).
-			panic(err)
-		}
-		objectMembers = make(map[string]state.DeriveSource, len(list))
-		for _, m := range list {
-			objectMembers[m.name] = m.source
-		}
-	}
+	at := bound.version
 	for index, member := range bound.names.State {
-		// An older version's members are its instance's mapping (its refusals unbound it before: `ChordObject`).
-		var source state.DeriveSource
-		if current {
-			source = objectMembers[member]
+		followedMember := at.Followed[member]
+		if followedMember && !h.follows.named[member] {
+			continue
+		}
+		source := h.sourceOf(object, member)
+		var followed *holdFollowed
+		if followedMember {
+			followed = h.followMember(bound, index, source)
+		}
+		var value delta.JsonValue
+		if followed != nil {
+			start := startOfSource(source)
+			if start.Kind == state.StartNone {
+				h.markFresh(followed)
+				continue
+			}
+			if start.Kind == state.StartFailed {
+				failures = append(failures, link.FailedMember{Member: index, Error: wireError(start.Error)})
+				continue
+			}
+			value = start.Value
 		} else {
 			var err error
-			if source, err = object.liveMember(member, version); err != nil {
-				panic(err)
+			value, err = source.Value()
+			if err != nil {
+				failures = append(failures, link.FailedMember{Member: index, Error: wireError(err)})
+				if _, ok := source.(state.SourceHandle); ok {
+					h.followMember(bound, index, source)
+				}
+				continue
 			}
-		}
-		value, err := source.Value()
-		if err != nil {
-			// A failed member (a derive whose compute throws) is followed: it recovers with a root replacement.
-			failures = append(failures, link.FailedMember{Member: index, Error: wireError(err)})
-			if handle, ok := source.(state.SourceHandle); ok {
-				h.follow(bound, index, handle)
-			}
-			continue
 		}
 		part, err := h.encodePart(value, ctx)
 		if err != nil {
-			// A value past the link's limits: failed for this hold, which takes no more of it.
 			failures = append(failures, link.FailedMember{Member: index, Error: wireError(err)})
+			if followed != nil {
+				h.dropFollowed(followed)
+				if oversized == nil {
+					oversized = map[*holdFollowed]struct{}{}
+				}
+				oversized[followed] = struct{}{}
+			}
 			continue
 		}
 		snapshot = append(snapshot, link.BoundMember{Member: index, Value: part})
-		// A constant never changes: nothing to follow.
-		if handle, ok := source.(state.SourceHandle); ok {
-			h.follow(bound, index, handle)
+		if followed == nil {
+			if _, ok := source.(state.SourceHandle); ok {
+				h.followMember(bound, index, source)
+			}
 		}
+	}
+	if len(oversized) > 0 {
+		kept := bound.followed[:0]
+		for _, f := range bound.followed {
+			if _, drop := oversized[f]; !drop {
+				kept = append(kept, f)
+			}
+		}
+		bound.followed = kept
 	}
 	// A variant without event members taps nothing (no cost per binding for contracts without events).
 	if len(bound.names.Events) > 0 {
@@ -571,11 +628,193 @@ func (h *hold) boundEntry(ctx context.Context) link.BoundEntry {
 	h.failures = nil
 	h.retired = link.NoRetired
 	countEncode(ctx)
-	v, err := contracts.VersionAt(contract, version)
+	entry := link.BoundEntry{Hold: h.id, Granted: contracts.GrantIndexes(at, granted), Members: snapshot, Failed: failures}
+	if h.follows.set.N > 0 {
+		entry.Follows = link.Some(h.follows.set.N)
+	}
+	return entry
+}
+
+func (h *hold) follow(members []int, n int) {
+	set := link.FollowSet{Members: members, N: n}
+	object := h.object
+	if object == nil {
+		h.follows.set = set
+		h.follows.names = nil
+		h.follows.named = nil
+		return
+	}
+	v, err := contracts.VersionAt(object.served.contract, h.contract().version)
+	if err != nil {
+		h.protocolError(fmt.Sprintf("follows %v", members))
+		return
+	}
+	names, named, ok := followedNamesFor(v, members)
+	if !ok {
+		h.protocolError(fmt.Sprintf("follows %v", members))
+		return
+	}
+	beforeNames := h.follows.names
+	beforeNamed := h.follows.named
+	h.follows.set = set
+	h.follows.names = names
+	h.follows.named = named
+	for _, member := range beforeNames {
+		if !named[member] {
+			object.memberFollowed(member, false)
+		}
+	}
+	for _, member := range names {
+		if !beforeNamed[member] {
+			object.memberFollowed(member, true)
+		}
+	}
+	if h.state.kind == holdBound {
+		h.refollow(&h.state, object)
+	}
+}
+
+func (h *hold) refollow(bound *holdState, object *chordObject) {
+	at := bound.version
+	names := bound.names.State
+	named := h.follows.named
+	var kept []*holdFollowed
+	subscribed := map[int]bool{}
+	var stopped map[int]bool
+	for _, followed := range bound.followed {
+		member := names[followed.index]
+		if !at.Followed[member] || named[member] {
+			kept = append(kept, followed)
+			subscribed[followed.index] = true
+			continue
+		}
+		h.dropFollowed(followed)
+		if stopped == nil {
+			stopped = map[int]bool{}
+		}
+		stopped[followed.index] = true
+	}
+	if len(stopped) > 0 {
+		bound.followed = kept
+		if len(h.retired) > 0 {
+			var nextRetired []int
+			for _, idx := range h.retired {
+				if !stopped[idx] {
+					nextRetired = append(nextRetired, idx)
+				}
+			}
+			if len(nextRetired) == 0 {
+				h.retired = link.NoRetired
+			} else {
+				h.retired = nextRetired
+			}
+		}
+	}
+	hl := h.provider.link
+	_ = hl.host.batch.Within(func() error {
+		for index, member := range names {
+			if !named[member] || subscribed[index] {
+				continue
+			}
+			h.startFollowing(bound, index, h.sourceOf(object, member))
+		}
+		return nil
+	}, hl.context)
+}
+
+func (h *hold) protocolError(what string) {
+	hl := h.provider.link
+	hl.host.report(HostError{Kind: ErrProtocolError, Error: fmt.Errorf("hold %d: %s: no followed member", h.id, what)})
+	hl.close()
+}
+
+func (h *hold) sourceOf(object *chordObject, member string) state.DeriveSource {
+	version := h.contract().version
+	if version == object.served.contract.Version {
+		list, err := object.stateMembers()
+		if err != nil {
+			panic(err)
+		}
+		for _, m := range list {
+			if m.name == member {
+				return m.source
+			}
+		}
+		panic("hold: missing state member " + member)
+	}
+	src, err := object.liveMember(member, version)
 	if err != nil {
 		panic(err)
 	}
-	return link.BoundEntry{Hold: h.id, Granted: contracts.GrantIndexes(v, granted), Members: snapshot, Failed: failures}
+	return src
+}
+
+func (h *hold) startFollowing(bound *holdState, index int, source state.DeriveSource) {
+	followed := h.followMember(bound, index, source)
+	h.markFresh(followed)
+	start := startOfSource(source)
+	switch start.Kind {
+	case state.StartValue:
+		followed.subscriber.Advance(chord.WatchCall[delta.JsonValue]{
+			Kind:  chord.WatchCallValue,
+			Value: start.Value,
+			Ops:   []delta.Op{{"r", start.Value}},
+		}, h.provider.link.context)
+	case state.StartFailed:
+		followed.subscriber.Advance(chord.WatchCall[delta.JsonValue]{
+			Kind:  chord.WatchCallFailed,
+			Error: start.Error,
+		}, h.provider.link.context)
+	}
+}
+
+func (h *hold) dropFollowed(followed *holdFollowed) {
+	if handle, ok := followed.source.(state.SourceHandle); ok {
+		handle.Unsubscribe(followed.subscriber)
+	}
+	delete(h.follows.fresh, followed)
+	h.memberHealed(followed.index)
+}
+
+func (h *hold) markFresh(followed *holdFollowed) {
+	if h.follows.fresh == nil {
+		h.follows.fresh = map[*holdFollowed]int{}
+	}
+	h.follows.fresh[followed] = h.follows.set.N
+}
+
+func startOfSource(source state.DeriveSource) state.WatchStart {
+	if handle, ok := source.(state.SourceHandle); ok {
+		return handle.Start()
+	}
+	v, err := source.Value()
+	if err != nil {
+		return state.WatchStart{Kind: state.StartFailed, Error: err}
+	}
+	return state.WatchStart{Kind: state.StartValue, Value: v}
+}
+
+func followedNamesFor(version *contracts.VersionData, indexes []int) ([]string, map[string]bool, bool) {
+	if len(indexes) == 0 {
+		return nil, nil, true
+	}
+	names := contracts.SortedState(version)
+	named := map[string]bool{}
+	var list []string
+	for _, index := range indexes {
+		if index < 0 || index >= len(names) {
+			return nil, nil, false
+		}
+		member := names[index]
+		if !version.Followed[member] {
+			return nil, nil, false
+		}
+		if !named[member] {
+			named[member] = true
+			list = append(list, member)
+		}
+	}
+	return list, named, true
 }
 
 // encodePart is a member value as a part of its link, within its limits.
@@ -685,7 +924,7 @@ func (h *hold) bindTo(instance *attempt) *holdState {
 	}
 	membersData := contracts.GrantedMembers(v, instance.grantedSet())
 	names := contracts.MemberOrder(membersData)
-	h.state = holdState{kind: holdBound, members: membersData, names: names, instance: instance}
+	h.state = holdState{kind: holdBound, version: v, members: membersData, names: names, instance: instance}
 	if h.latest != nil {
 		h.fences = append(h.fences, holdFence{until: h.provider.nextOwn(), before: h.latest})
 		h.provider.fenced(h)
@@ -700,8 +939,14 @@ func (*hold) retarget() {}
 // queriesChanged is a no-op: a hold over a link holds a remote object, which has no queries member (ERNDL-1290).
 func (*hold) queriesChanged(QueriesChange) {}
 
+// contractVersion implements holder.
+func (h *hold) contractVersion() int { return h.contract().version }
+
 // following: it moves nothing in `retarget`.
 func (*hold) following() bool { return false }
+
+// followedMembers implements holder (ERNDL-1242).
+func (h *hold) followedMembers() []string { return h.follows.names }
 
 // removed: its object left it (slice 7b §6): its type was removed (`not_served`) or its provider no longer binds the
 // hold's version (`version`): no longer subscribed, its calls in flight rejected, it waits refused with removal.cause in
@@ -725,7 +970,9 @@ func (h *hold) removed(r removal) {
 // unfollow stops following every member of a bound hold.
 func unfollow(bound *holdState) {
 	for _, member := range bound.followed {
-		member.source.Unsubscribe(member.subscriber)
+		if handle, ok := member.source.(state.SourceHandle); ok {
+			handle.Unsubscribe(member.subscriber)
+		}
 	}
 }
 
@@ -762,13 +1009,15 @@ func (h *hold) tapEvents(bound *holdState, instance *attempt, version int) {
 	h.taps = taps
 }
 
-// follow follows member index from its snapshot on (a failed one too: it may recover in this hold): its own encoder and
-// pending queue, and a subscription feeding its calls into this hold's batch.
-func (h *hold) follow(bound *holdState, index int, source state.SourceHandle) {
+// followMember follows member index from its snapshot on (a failed one too: it may recover in this hold).
+func (h *hold) followMember(bound *holdState, index int, source state.DeriveSource) *holdFollowed {
 	member := &holdFollowed{index: index, source: source, encoder: delta.NewEncoder()}
 	member.subscriber = &followedSubscriber{hold: h, followed: member}
-	source.Subscribe(member.subscriber)
+	if handle, ok := source.(state.SourceHandle); ok {
+		handle.Subscribe(member.subscriber)
+	}
 	bound.followed = append(bound.followed, member)
+	return member
 }
 
 // Advance feeds the member's call of this batch into its hold. Failures fold per member: a failure drops what was pending
@@ -833,8 +1082,28 @@ func (h *hold) entryOf(members []link.StateMember, ctx context.Context) link.Sta
 			}
 		}
 	}
+	fresh := link.NoFresh
+	if len(h.follows.fresh) > 0 {
+		carried := make(map[int]bool, len(members)+len(failures))
+		for _, m := range members {
+			carried[m.Member] = true
+		}
+		for _, f := range failures {
+			carried[f.Member] = true
+		}
+		var out []link.FreshMember
+		for followed, n := range h.follows.fresh {
+			if carried[followed.index] {
+				out = append(out, link.FreshMember{Member: followed.index, N: n})
+				delete(h.follows.fresh, followed)
+			}
+		}
+		if len(out) > 0 {
+			fresh = out
+		}
+	}
 	countEncode(ctx)
-	return link.StateEntry{Hold: h.id, Members: members, Failed: failures, Retired: retired}
+	return link.StateEntry{Hold: h.id, Members: members, Failed: failures, Retired: retired, Fresh: fresh}
 }
 
 func (h *hold) touch() {

@@ -425,6 +425,29 @@ func NewGrantable(member any) *Grantable {
 	return &Grantable{Member: member}
 }
 
+// Followed is a followed state member's declaration (ERNDL-1242; decisions 138, 141): a state schema whose member has a
+// value, and runs the reads behind it, only while some holder follows it (a watch, self.on, a hold that follows it, a
+// derive someone follows). Made by ListOf(Row) and WhileFollowed(schema); only a state member takes it.
+type Followed struct {
+	Schema Schema
+}
+
+func (*Followed) localMember()       {}
+func (*Followed) remoteStateMember() {}
+
+// WhileFollowed marks a state member followed (decision 141): its value exists on a holder only while something follows
+// it there, and the reads its implementation declares run only then; for members costly to keep live. ListOf(Row) implies it.
+func WhileFollowed(schema Schema) *Followed {
+	refuseOptional("WhileFollowed", schema)
+	return &Followed{Schema: schema}
+}
+
+// ListOf declares a list member (decision 138): its value is `{ rows, moreAfter }` of row, and it is followed
+// (WhileFollowed). A self.list value may back only a followed member.
+func ListOf(row Schema) *Followed {
+	return WhileFollowed(Obj(Prop("rows", Arr(row)), Prop("moreAfter", Bool())))
+}
+
 type LocalMember interface {
 	localMember()
 }

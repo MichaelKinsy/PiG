@@ -72,10 +72,7 @@ func TestQueryFacadeERNDL1290(t *testing.T) {
 		Members: []contracts.LocalEntry{
 			contracts.Mem("rows", contracts.Obj(contracts.Prop("rows", contracts.Arr(itemSchema)), contracts.Prop("moreAfter", contracts.Bool()))),
 			contracts.Mem("total", contracts.Int()),
-			contracts.Mem("list", contracts.Obj(
-				contracts.Prop("rows", contracts.Arr(itemSchema)),
-				contracts.Prop("moreAfter", contracts.Bool()),
-			)),
+			contracts.Mem("list", contracts.ListOf(itemSchema)),
 			contracts.Mem("more", contracts.NewMethod()),
 		},
 	}))
@@ -259,7 +256,7 @@ func TestQueryFacadeERNDL1290(t *testing.T) {
 
 		owner := mustGet(t, h, ownerContract, jsonObject())
 		outer := mustGet(t, h, outerFacadeContract, jsonObject())
-		reader := mustGet(t, h, readerContract, jsonObject())
+		reader := following(t, mustGet(t, h, readerContract, jsonObject()), "list")
 		defer owner.Release()
 		defer outer.Release()
 		defer reader.Release()
