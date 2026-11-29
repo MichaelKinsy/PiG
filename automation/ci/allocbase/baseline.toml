@@ -2296,7 +2296,7 @@ allocs = 133
 [[benchmark]]
 package = "./coding/extension/host/subprocess"
 benchmark = "BenchmarkDuplicateGoFolderStartup"
-allocs = 14148
+allocs = 12740
 
 [[benchmark]]
 package = "./coding/extension/host/subprocess"
@@ -2566,7 +2566,7 @@ allocs = 38
 [[benchmark]]
 package = "./coding/extension/host/subprocess"
 benchmark = "BenchmarkNodeAdmissionStartup/node-go-node"
-allocs = 6672
+allocs = 5697
 
 [[benchmark]]
 package = "./coding/extension/host/subprocess"
@@ -2781,7 +2781,7 @@ allocs = 120
 [[benchmark]]
 package = "./coding/extension/host/subprocess"
 benchmark = "BenchmarkReload_PackedCellWarmCache/checkout-per-100-sdk-files"
-allocs = 1103
+allocs = 801
 
 [[benchmark]]
 package = "./coding/extension/host/subprocess"

@@ -1139,7 +1139,7 @@ func validateThemes(themes []ThemeEntry, packageAliases map[string]struct{}, all
 				return fmt.Errorf("themes[%d].origins[%d] duplicates %q", i, j, origin)
 			}
 			seenOrigins[origin] = struct{}{}
-			if err := validateOrigin(fmt.Sprintf("themes[%d].origins[%d]", i, j), origin, packageAliases, allowInheritedPackage, allowResolvedLocal); err != nil {
+			if err := validateOrigin(fmt.Sprintf("themes[%d].origins[%d]", i, j), origin, packageAliases, allowInheritedPackage, allowResolvedLocal); err != nil { //perf:ok cold manifest validation for a handful of theme entries
 				return err
 			}
 		}
