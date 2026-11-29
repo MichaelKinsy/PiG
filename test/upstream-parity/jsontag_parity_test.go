@@ -77,7 +77,11 @@ func TestJSONTags_AllEventFieldsAreCamelCase(t *testing.T) {
 
 // allowedExtraJSONFieldDivergences names wire members PiG writes that Pi's interface does not declare. Each value is the
 // divergence that records it.
-var allowedExtraJSONFieldDivergences = map[string]map[string]string{}
+var allowedExtraJSONFieldDivergences = map[string]map[string]string{
+	"ToolExecutionStartEvent": {
+		"intent": "D665: opt-in extracted tool intent string (omitted unless a tool declares IntentField)",
+	},
+}
 
 // TestJSONTags_NoExtraGoFieldsBeyondUpstream asserts that every JSON-tagged
 // field on a Go event struct has a corresponding upstream TS field.

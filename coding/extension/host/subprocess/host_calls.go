@@ -44,11 +44,12 @@ func startsAsync(method string) bool {
 	case "ui.addAutocompleteProvider", "ui.autocomplete.invoke":
 		// The public call remains synchronous in its SDK. A reverse factory/provider callback can reenter the host, so release its call lane at callback initiation.
 		return true
-	case "ui.select", "ui.confirm", "ui.input", "ui.editor", CallUICustom,
+	case "ui.select", "ui.confirm", "ui.input", "ui.editor", CallUICustom, CallUIFormDialog,
 		CallSetModel, CallResolveModel, "registerProvider", "exec", CallLoadingExec, "complete", "modelStream", CallProviderObject, "getModelAuth", "getProviderAuth", "getAvailableOfType", "classify", "generateImages", "refreshModelRegistry", "compact",
 		"waitForIdle", "newSession", "fork", "navigateTree", "switchSession", "reload", CallExecuteTool, CallBuiltinToolExecute, CallBuiltinToolLocalExec, CallSessionGraphAsync,
 		CallChildSessionCreate, CallChildSessionPrompt, CallChildSessionQueue, CallChildSessionAbort, CallChildSessionBindExtensions, CallChildSessionEmit, CallChildSessionOpAsync,
-		CallOAuthOnPrompt, CallOAuthOnSelect, CallOAuthOnManualCodeInput:
+		CallOAuthOnPrompt, CallOAuthOnSelect, CallOAuthOnManualCodeInput,
+		CallListMcpResources, CallListMcpResourceTemplates, CallReadMcpResource:
 		return true
 	default:
 		return false
@@ -521,6 +522,12 @@ func (h *Host) runCallWithContext(me *managedExt, conn *Conn, callID string, cal
 		result, err = h.handleMcpServersRead()
 	case call.Method == CallCheckMcpServer:
 		result, err = h.handleMcpServerCheck(me, call)
+	case call.Method == CallListMcpResources:
+		result, err = h.handleListMcpResources(callCtx, call)
+	case call.Method == CallListMcpResourceTemplates:
+		result, err = h.handleListMcpResourceTemplates(callCtx, call)
+	case call.Method == CallReadMcpResource:
+		result, err = h.handleReadMcpResource(callCtx, call)
 	case call.Method == CallParseFrontmatter:
 		result, err = h.handleParseFrontmatter(call)
 	case call.Method == CallParseDate:

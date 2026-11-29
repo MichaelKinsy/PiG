@@ -328,16 +328,16 @@ func extensionToolResult(result agent.AgentToolResult) map[string]any {
 
 // emitToolExecutionStart dispatches a tool_execution_start event.
 // upstream: agent-session.ts:654-661
-func emitToolExecutionStart(runner *inproc.Runner, toolCallID, toolName string, args json.RawMessage, parentToolCallID string) {
+func emitToolExecutionStart(runner *inproc.Runner, toolCallID, toolName string, args json.RawMessage, parentToolCallID, intent string) {
 	if runner != nil && runner.HasHandlers(EventToolExecutionStart) {
 		_, _ = runner.Emit(context.Background(), extension.ToolExecutionStartEvent{
-			Type:       EventToolExecutionStart,
-			ToolCallID: toolCallID,
-			ToolName:   toolName,
-			Args:       toolExecutionArgs(args),
-			WireArgs:   toolExecutionWireArgs(args),
-
+			Type:             EventToolExecutionStart,
+			ToolCallID:       toolCallID,
+			ToolName:         toolName,
+			Args:             toolExecutionArgs(args),
+			WireArgs:         toolExecutionWireArgs(args),
 			ParentToolCallID: parentToolCallID,
+			Intent:           intent,
 		})
 	}
 }
@@ -419,7 +419,7 @@ func DispatchAgentLoopEvent(runner *inproc.Runner, ev agent.AgentEvent, currentM
 	case agent.MessageEndEvent:
 		emitMessageEnd(runner, ev, e.Message, sequence)
 	case agent.ToolExecutionStartEvent:
-		emitToolExecutionStart(runner, e.ToolCallID, e.ToolName, e.Args, e.ParentToolCallID)
+		emitToolExecutionStart(runner, e.ToolCallID, e.ToolName, e.Args, e.ParentToolCallID, e.Intent)
 	case agent.ToolExecutionUpdateEvent:
 		emitToolExecutionUpdate(runner, e.ToolCallID, e.ToolName, e.PartialResult, e.Args, e.ParentToolCallID)
 	case agent.ToolExecutionEndEvent:

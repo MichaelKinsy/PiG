@@ -21,10 +21,12 @@ import (
 // replicatedReadyOnly names the replicated fields that are written outside a state snapshot, with the reason: they never change within a connection or
 // have their own notify.
 var replicatedReadyOnly = map[string]string{
-	"cwd":    "fixed for the connection: the ready payload's working directory",
-	"mode":   "fixed for the connection: the ready payload's run mode",
-	"width":  "width_change notifies",
-	"height": "height_change notifies",
+	"cwd":                  "fixed for the connection: the ready payload's working directory",
+	"mode":                 "fixed for the connection: the ready payload's run mode",
+	"childSessionDepth":    "fixed for the connection: nesting depth stamped once in the ready payload (D664)",
+	"maxChildSessionDepth": "fixed for the connection: recursion ceiling stamped once in the ready payload (D664)",
+	"width":                "width_change notifies",
+	"height":               "height_change notifies",
 	// Fields the OnLoaded and subscription machinery keep beside the replicated state: no snapshot carries them.
 	"sourceInfo":        "the loader's provenance, stamped once in the ready payload and fixed for the connection",
 	"sourceInfoKnown":   "set with sourceInfo from the ready payload",

@@ -468,6 +468,32 @@ type ArgumentPreparer interface {
 	PrepareArguments(raw json.RawMessage) (json.RawMessage, error)
 }
 
+// DetailedError is an optional interface an error returned by ArgumentPreparer.PrepareArguments
+// may implement to attach structured Details to the resulting error AgentToolResult instead
+// of the default empty map[string]any{}.
+// pig additive (D665): opt-in tool hooks (DetailedError, LenientArgumentValidator, IntentFieldProvider).
+type DetailedError interface {
+	error
+	ToolResultDetails() any
+}
+
+// LenientArgumentValidator is an optional interface tools may implement to opt out of hard
+// host-side JSON Schema rejection in prepareToolCall. When LenientValidation() returns true,
+// validation still attempts type coercion/defaults, and if schema validation fails the
+// prepared raw arguments are passed through to hooks and Execute unchanged.
+type LenientArgumentValidator interface {
+	LenientValidation() bool
+}
+
+// IntentFieldProvider is an optional interface tools may implement to declare a top-level
+// string argument key (e.g. "i") that carries a human-readable call intent. When non-empty,
+// the agent loop extracts that string into ToolExecutionStartEvent.Intent and strips it from
+// the emitted ToolExecutionStartEvent.Args and the args passed to PrepareArguments, validation,
+// hooks, and Execute (preserving JSON key order).
+type IntentFieldProvider interface {
+	IntentField() string
+}
+
 // ─── Agent Events ─────────────────────────────────────────────────────────────
 
 // AgentEvent is emitted by the agent loop to notify observers.
@@ -611,6 +637,9 @@ type ToolExecutionStartEvent struct {
 	Args       json.RawMessage
 	// ParentToolCallID is set on the events of a call another tool made through `ctx.executeTool()`. upstream: agent-session.ts:182-189 (WithParentToolCallId)
 	ParentToolCallID string
+	// Intent is the extracted intent string when the tool declares an IntentField.
+	// Empty on stock PiG tools (omitted on wire).
+	Intent string
 }
 type ToolExecutionUpdateEvent struct {
 	ToolCallID string
@@ -2099,6 +2128,7 @@ type pendingToolCall struct {
 	name             string
 	args             toolCallArguments
 	thoughtSignature string // encrypted reasoning context for replay
+	intent           string // extracted intent when tool declares IntentFieldProvider
 }
 
 // Ports packages/agent/src/agent-loop.ts (the stream consumption of streamAssistantResponse).

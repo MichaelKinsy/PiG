@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
 
@@ -533,10 +534,14 @@ func (m *InteractiveMode) suggestBugReport() {
 // showError appends an error line to the chat. Mirrors upstream showError:
 // "Error: <message>" in the theme's error color.
 func (m *InteractiveMode) showError(msg string) {
+	m.showErrorFrom(msg, "host")
+}
+
+func (m *InteractiveMode) showErrorFrom(msg, source string) {
 	if m.chatContainer == nil {
 		return
 	}
-	m.appendChatBlock(themedNotice("error", "Error: "+msg, m.outputPad))
+	m.appendNoticeBlock(themedToastNotice(frontend.ToastError, source, msg, "error", "Error: "+msg, m.outputPad))
 	if m.tuiInst != nil {
 		m.tuiInst.RequestRender()
 	}
@@ -581,6 +586,10 @@ func (m *InteractiveMode) showManagedToolStatus(status tools.ToolStatus) {
 }
 
 func (m *InteractiveMode) showStatus(msg string) {
+	m.showStatusFrom(msg, "host")
+}
+
+func (m *InteractiveMode) showStatusFrom(msg, source string) {
 	if m.chatContainer == nil {
 		return
 	}
@@ -589,9 +598,15 @@ func (m *InteractiveMode) showStatus(msg string) {
 		m.lastStatusMessage = msg
 		m.lastStatusText.Invalidate()
 	} else {
-		spacer := tui.NewSpacer(1)
+		spacer := tui.NewNoticeSpacer(1)
 		m.lastStatusMessage = msg
-		text := tui.NewThemedText(func() string { return tui.ActiveTheme().Fg("dim", m.lastStatusMessage) }, 1, 0)
+		text := tui.NewNoticeText(
+			frontend.ToastInfo,
+			source,
+			func() string { return m.lastStatusMessage },
+			func() string { return tui.ActiveTheme().Fg("dim", m.lastStatusMessage) },
+			1, 0,
+		)
 		m.chatContainer.Add(spacer)
 		m.chatContainer.Add(text)
 		m.lastStatusSpacer = spacer
@@ -622,4 +637,19 @@ func (m *InteractiveMode) setWorkingVisible(visible bool) {
 // themedNotice is a chat notice whose color follows theme changes: ThemedText rebuilds it after the UI invalidates the chat (interactive-mode.ts ThemedText call sites).
 func themedNotice(token, message string, paddingX int) *tui.ThemedText {
 	return tui.NewThemedText(func() string { return tui.ActiveTheme().Fg(token, message) }, paddingX, 0)
+}
+
+func themedToastNotice(level frontend.ToastLevel, source, rawMessage, token, styledMessage string, paddingX int) *tui.ThemedText {
+	return tui.NewNoticeText(
+		level,
+		source,
+		func() string { return rawMessage },
+		func() string { return tui.ActiveTheme().Fg(token, styledMessage) },
+		paddingX, 0,
+	)
+}
+
+func (m *InteractiveMode) appendNoticeBlock(comp tui.Component) {
+	m.chatContainer.Add(tui.NewNoticeSpacer(1))
+	m.chatContainer.Add(comp)
 }

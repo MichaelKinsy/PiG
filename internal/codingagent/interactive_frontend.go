@@ -83,6 +83,14 @@ func (m *InteractiveMode) openFrontend() {
 		Wheel: func(wheel frontend.Wheel) {
 			m.postFrontendAction(func() { m.surface.Wheel(wheel) })
 		},
+		// pig additive (D91): abort active operation without triggering idle Esc /tree.
+		Interrupt: func() {
+			m.postFrontendAction(func() { m.interruptFromFrontend() })
+		},
+		// pig additive (D91): resolve an inline FormCard mounted in RegionMain.
+		SubmitForm: func(submit frontend.FormSubmit) {
+			m.postFrontendAction(func() { m.resolveFrontendForm(submit) })
+		},
 	})
 	if err != nil || session == nil {
 		// No session draws: the process terminal shows the program status,
@@ -238,9 +246,11 @@ func (m *InteractiveMode) frontendWorking() (frontend.Working, bool) {
 		return frontend.Working{}, false
 	}
 	working := frontend.Working{
-		Kind:     frontend.WorkingKind(indicator.Kind),
-		Message:  indicator.Message,
-		Interval: m.statusFrameInterval(),
+		Kind:          frontend.WorkingKind(indicator.Kind),
+		Message:       indicator.Message,
+		Interval:      m.statusFrameInterval(),
+		StartedAt:     indicator.StartedAt,
+		Interruptible: m.canInterruptActiveOperation(),
 	}
 	if indicator.IndicatorVerbatim {
 		working.Frames = indicator.Frames
@@ -263,6 +273,30 @@ func (s *FooterComponent) frontendFooter() (frontend.Footer, bool) {
 // footerNode is the data renderFooter draws, without the layout: the provider
 // only while more than one is available, and the thinking level only for a
 // model that reasons.
+
+func frontendContextUsage(d footerData, contextWindow int, pct float64) frontend.ContextUsage {
+	cu := frontend.ContextUsage{
+		Tokens:        d.contextTokens,
+		Percent:       pct,
+		Unknown:       d.contextUnknown,
+		ContextWindow: contextWindow,
+	}
+	if !d.contextUnknown && d.promptContextTokens > 0 {
+		cu.PromptTokens = d.promptContextTokens
+		if contextWindow > 0 {
+			cu.PromptPercent = float64(d.promptContextTokens) / float64(contextWindow) * 100
+		}
+	}
+	if d.autoCompactEnabled && contextWindow > 0 && d.compactionReserveTokens > 0 {
+		threshold := float64(contextWindow-d.compactionReserveTokens) / float64(contextWindow) * 100
+		if threshold < 0 {
+			threshold = 0
+		}
+		cu.AutoCompactThresholdPercent = threshold
+	}
+	return cu
+}
+
 func footerNode(d footerData) frontend.Footer {
 	contextWindow, pct := footerContextUsage(d)
 	model, provider, thinkingLevel := footerModel(d)
@@ -282,18 +316,13 @@ func footerNode(d footerData) frontend.Footer {
 		},
 		LatestCacheHitRate: d.usage.latestCacheHitRate,
 		UsingSubscription:  d.usingSubscription,
-		ContextUsage: frontend.ContextUsage{
-			Tokens:        d.contextTokens,
-			Percent:       pct,
-			Unknown:       d.contextUnknown,
-			ContextWindow: contextWindow,
-		},
-		AutoCompact:       d.autoCompactEnabled,
-		Experimental:      experimentalFeaturesEnabled(),
-		Model:             model,
-		Provider:          provider,
-		ThinkingLevel:     thinkingLevel,
-		ExtensionStatuses: footerStatusesWithText(d.extensionStatuses),
+		ContextUsage:       frontendContextUsage(d, contextWindow, pct),
+		AutoCompact:        d.autoCompactEnabled,
+		Experimental:       experimentalFeaturesEnabled(),
+		Model:              model,
+		Provider:           provider,
+		ThinkingLevel:      thinkingLevel,
+		ExtensionStatuses:  footerStatusesWithText(d.extensionStatuses),
 	}
 	if d.routed != nil && d.routed.Model != nil {
 		footer.Routed = frontend.RoutedModel{Model: d.routed.Model.ID, ThinkingLevel: string(d.routed.ThinkingLevel)}

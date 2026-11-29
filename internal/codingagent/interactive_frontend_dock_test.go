@@ -178,8 +178,20 @@ func TestFrontendDockReportsTheWorkingIndicator(t *testing.T) {
 	m.handleAgentEvent(agent.TurnStartEvent{})
 	m.tuiInst.Render()
 	working, ok := dockNode(t, session, "working")
-	if want := (frontend.Working{Kind: frontend.WorkingAgent, Message: "Working", Interval: 80 * time.Millisecond}); !ok || !reflect.DeepEqual(working, want) {
-		t.Fatalf("working = %#v, want %#v", working, want)
+	if !ok {
+		t.Fatal("missing working dock node during turn")
+	}
+	gotWorking, ok := working.(frontend.Working)
+	if !ok {
+		t.Fatalf("working = %T, want frontend.Working", working)
+	}
+	if gotWorking.StartedAt.IsZero() {
+		t.Fatalf("working.StartedAt is zero: %#v", gotWorking)
+	}
+	gotWithoutTime := gotWorking
+	gotWithoutTime.StartedAt = time.Time{}
+	if want := (frontend.Working{Kind: frontend.WorkingAgent, Message: "Working", Interval: 80 * time.Millisecond}); !reflect.DeepEqual(gotWithoutTime, want) {
+		t.Fatalf("working = %#v, want %#v", gotWithoutTime, want)
 	}
 	ids := []string{}
 	for _, entry := range dockTree(t, session) {

@@ -92,12 +92,15 @@ func LoadThemeFromPath(path string, mode TerminalColorMode) (*Theme, error) {
 	return theme, nil
 }
 
-// loadThemeLabeled reads the theme JSON file at path and resolves it in mode. label names the theme in a syntax or schema error (theme.ts parseThemeJsonContent's label): the path for a file loaded by path, the name for one looked up by name.
-func loadThemeLabeled(path, label string, mode TerminalColorMode) (*Theme, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, fmt.Errorf("read theme %s: %w", path, err)
-	}
+// BundledTheme is an in-memory theme supplied by a Piglet manifest or Piglet Binary.
+type BundledTheme struct {
+	Name string
+	JSON []byte
+	Path string
+}
+
+// LoadThemeFromBytes parses, validates, and resolves a theme JSON payload in mode without writing a file to disk.
+func LoadThemeFromBytes(raw []byte, label string, mode TerminalColorMode) (*Theme, error) {
 	data := text.StripBomBytes(raw)
 	if err := jsonparse.Validate(data); err != nil {
 		return nil, fmt.Errorf("Failed to parse theme %s: SyntaxError: %w", label, err)
@@ -112,6 +115,15 @@ func loadThemeLabeled(path, label string, mode TerminalColorMode) (*Theme, error
 	}
 	tj.colorKeys = extractColorKeyOrder(data)
 	return resolveThemeWithMode(&tj, mode)
+}
+
+// loadThemeLabeled reads the theme JSON file at path and resolves it in mode. label names the theme in a syntax or schema error (theme.ts parseThemeJsonContent's label): the path for a file loaded by path, the name for one looked up by name.
+func loadThemeLabeled(path, label string, mode TerminalColorMode) (*Theme, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read theme %s: %w", path, err)
+	}
+	return LoadThemeFromBytes(raw, label, mode)
 }
 
 // loadUnregisteredTheme mirrors theme.ts loadTheme for a name that is neither built in nor registered (loadThemeJson): the theme of <custom themes directory>/<name>.json.

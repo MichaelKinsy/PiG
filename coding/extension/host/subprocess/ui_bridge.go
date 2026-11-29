@@ -143,6 +143,9 @@ type UIBridge struct {
 	// actions holds agent-loop callbacks (sendMessage, setModel, etc.).
 	// Set via [SetActions] after the agent session is created.
 	actions *HostCallbacks
+	// childDepth and maxChildDepth bound recursive child-session creation (0 = root, <= 0 = DefaultMaxChildSessionDepth).
+	childDepth    int
+	maxChildDepth int
 	// resolveFlag enforces registration scope and supplies host-owned defaults after CLI overrides.
 	resolveFlag func(extName, name string, override any) any
 	// extensionPath names a loaded extension by the path it was selected from, as its ExtensionError does. Set by the Host.
@@ -1122,6 +1125,27 @@ func (b *UIBridge) hostCallbacks() *HostCallbacks {
 
 // SetActions sets the agent-loop callbacks. Thread-safe.
 // Called after the agent session is fully initialized.
+// SetChildSessionDepth records the nesting depth of the session this bridge serves (0 for top-level)
+// and the maximum child-session depth allowed under it (<= 0 uses [DefaultMaxChildSessionDepth]).
+func (b *UIBridge) SetChildSessionDepth(depth, maxDepth int) {
+	b.mu.Lock()
+	b.childDepth = depth
+	b.maxChildDepth = maxDepth
+	b.mu.Unlock()
+}
+
+// ChildSessionDepth returns the session nesting depth and the effective maximum child depth.
+func (b *UIBridge) ChildSessionDepth() (depth, maxDepth int) {
+	b.mu.RLock()
+	depth = b.childDepth
+	maxDepth = b.maxChildDepth
+	b.mu.RUnlock()
+	if maxDepth <= 0 {
+		maxDepth = DefaultMaxChildSessionDepth
+	}
+	return depth, maxDepth
+}
+
 func (b *UIBridge) SetActions(actions *HostCallbacks) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -1586,6 +1610,8 @@ func (b *UIBridge) handleCall(ctx context.Context, extName string, owner *Conn, 
 		return b.handleConfirm(ctx, ui, call.Args)
 	case "ui.input":
 		return b.handleInput(ctx, ui, call.Args)
+	case CallUIFormDialog:
+		return b.handleFormDialog(ctx, ui, call.Args)
 	case CallUICustomControl:
 		return b.handleCustomControl(ctx, extName, owner, call.Args)
 	case CallTuiAlt:
@@ -3114,6 +3140,32 @@ func (b *UIBridge) handleInput(ctx context.Context, ui extension.UIContext, args
 		text, err = stringDialogValue(ui.Input(ctx, p.Title, stringOrEmpty(p.Placeholder), p.Opts))
 	}
 	return dialogValueResult("text", text, err)
+}
+
+func (b *UIBridge) handleFormDialog(ctx context.Context, ui extension.UIContext, args json.RawMessage) (*CallResultPayload, error) {
+	var req extension.FormDialogRequest
+	if err := json.Unmarshal(args, &req); err != nil {
+		return nil, fmt.Errorf("parse formDialog args: %w", err)
+	}
+	if ui == nil || ui == extension.NoopUIContext {
+		result, err := json.Marshal(extension.FormDialogResponse{Submitted: false})
+		return &CallResultPayload{Result: result}, err
+	}
+	formUI, ok := ui.(extension.FormDialogUI)
+	if !ok {
+		result, err := json.Marshal(extension.FormDialogResponse{Submitted: false})
+		return &CallResultPayload{Result: result}, err
+	}
+	resp, err := formUI.FormDialog(ctx, req)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			resp = extension.FormDialogResponse{Submitted: false, TimedOut: errors.Is(err, context.DeadlineExceeded)}
+		} else {
+			return nil, err
+		}
+	}
+	result, err := json.Marshal(resp)
+	return &CallResultPayload{Result: result}, err
 }
 
 func (b *UIBridge) handleCustom(ctx context.Context, extName string, owner *Conn, ui extension.UIContext, args json.RawMessage) (*CallResultPayload, error) {

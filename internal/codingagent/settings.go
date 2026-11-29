@@ -1966,6 +1966,7 @@ type SettingsManager struct {
 	// mu guards the settings layers: a cache-warming refresh reads the mode
 	// from its own goroutine while /settings writes it.
 	mu             sync.RWMutex
+	baseDefaults   *Settings
 	global         Settings
 	project        Settings
 	merged         Settings
@@ -2006,9 +2007,37 @@ func (sm *SettingsManager) ObserveChange(observe func()) func() {
 	return sm.changeObservers.Add(observe)
 }
 
-// remergeLocked makes deepMergeSettings(global, project) the merged settings, as Pi's setters and reload do. The caller holds sm.mu for writing.
+// SetBaseDefaults sets lowest-precedence Piglet defaults merged beneath global and project settings.
+// Base defaults are never persisted when Save() writes settings.json.
+func (sm *SettingsManager) SetBaseDefaults(defaults *Settings) {
+	if sm == nil {
+		return
+	}
+	sm.mu.Lock()
+	if defaults == nil {
+		sm.baseDefaults = nil
+	} else {
+		cp := cloneSettings(*defaults)
+		if cp.QuietStartup != QuietStartupFalse {
+			cp.quietStartupSet = true
+		}
+		sm.baseDefaults = &cp
+	}
+	sm.remergeLocked()
+	sm.mu.Unlock()
+}
+
+// globalWithBaseDefaultsLocked returns sm.global layered over Piglet base defaults when configured.
+func (sm *SettingsManager) globalWithBaseDefaultsLocked() Settings {
+	if sm.baseDefaults == nil {
+		return sm.global
+	}
+	return mergeSettings(*sm.baseDefaults, sm.global)
+}
+
+// remergeLocked makes deepMergeSettings(baseDefaults, global, project) the merged settings, as Pi's setters and reload do. The caller holds sm.mu for writing.
 func (sm *SettingsManager) remergeLocked() {
-	sm.setMergedLocked(mergeSettings(sm.global, sm.project), mergeSettingsObjects(sm.globalObject, sm.projectObject))
+	sm.setMergedLocked(mergeSettings(sm.globalWithBaseDefaultsLocked(), sm.project), mergeSettingsObjects(sm.globalObject, sm.projectObject))
 }
 
 // SettingsStorage is Pi's SettingsStorage (settings-manager.ts:166): the backend of SettingsManager.fromStorage. WithLock runs fn on the current text of the scope's settings ("global" or "project", nil when there is none); fn returns the text to store, nil to leave it, or an error that WithLock returns.
@@ -2209,7 +2238,11 @@ func (sm *SettingsManager) Load() {
 			sm.project = Settings{}
 			sm.projectObject = orderedjson.New()
 			sm.projectLoadErr = nil
-			sm.setMergedLocked(cloneSettings(sm.global), cloneSettingsObject(sm.globalObject))
+			base := sm.globalWithBaseDefaultsLocked()
+			if sm.baseDefaults == nil {
+				base = cloneSettings(base)
+			}
+			sm.setMergedLocked(base, cloneSettingsObject(sm.globalObject))
 			return
 		}
 		projectPath := filepath.Join(ProjectConfigDir(sm.cwd), "settings.json")
@@ -2226,7 +2259,7 @@ func (sm *SettingsManager) Load() {
 		}
 	}
 	// settings-manager.ts reload ends in this.settings = deepMergeSettings(this.globalSettings, this.projectSettings): the reviewed Load→mergeSettings edge.
-	sm.setMergedLocked(mergeSettings(sm.global, sm.project), mergeSettingsObjects(sm.globalObject, sm.projectObject))
+	sm.setMergedLocked(mergeSettings(sm.globalWithBaseDefaultsLocked(), sm.project), mergeSettingsObjects(sm.globalObject, sm.projectObject))
 }
 
 // Get returns the merged settings.

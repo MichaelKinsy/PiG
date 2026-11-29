@@ -118,6 +118,20 @@ func (tool *sessionBoundTool) PrepareArguments(args json.RawMessage) (json.RawMe
 	return args, nil
 }
 
+func (tool *sessionBoundTool) LenientValidation() bool {
+	if lenient, ok := tool.AgentTool.(agent.LenientArgumentValidator); ok {
+		return lenient.LenientValidation()
+	}
+	return false
+}
+
+func (tool *sessionBoundTool) IntentField() string {
+	if provider, ok := tool.AgentTool.(agent.IntentFieldProvider); ok {
+		return provider.IntentField()
+	}
+	return ""
+}
+
 func (tool *sessionBoundTool) ReserveMutationOrder(args json.RawMessage) (*agent.MutationTicket, bool) {
 	if ordered, ok := tool.AgentTool.(agent.QueueOrderable); ok {
 		return ordered.ReserveMutationOrder(args)
@@ -206,6 +220,12 @@ func toolDefinition(tool agent.AgentTool) (extension.ToolDefinition, error) {
 	}}
 	if preparer, ok := tool.(agent.ArgumentPreparer); ok {
 		definition.PrepareArguments = preparer.PrepareArguments
+	}
+	if lenient, ok := tool.(agent.LenientArgumentValidator); ok {
+		definition.LenientValidation = lenient.LenientValidation()
+	}
+	if provider, ok := tool.(agent.IntentFieldProvider); ok {
+		definition.IntentField = provider.IntentField()
 	}
 	// upstream: tool-definition-wrapper.ts:52 (createToolDefinitionFromAgentTool copies outputSchema)
 	// upstream: bash.ts:262 (outputSchema: bashOutputSchema); codemode resolves a nested call of such a tool to its structuredContent, also for a returned isError (codemode/execute.ts:201-209).
@@ -563,6 +583,7 @@ func (s *Session) refreshTools(includeAllExtensionTools bool) error {
 		return err
 	}
 	s.tools = s.toolRegistry.tools()
+	s.refreshPartialArgToolsLocked()
 	// upstream: agent-session.ts:3507-3510: a reload without an allowlist activates every extension or SDK tool that activates on registration.
 	var reactivated map[string]struct{}
 	if includeAllExtensionTools && !s.toolRegistry.filter.HasAllowlist() {

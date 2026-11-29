@@ -219,7 +219,7 @@ func (a *api) RegisterCommand(name string, options extension.CommandOptions) {
 
 func (a *api) RegisterShortcut(shortcut extension.KeyID, options extension.ShortcutOptions) {
 	a.assertActive()
-	a.ext.SetRegisteredShortcut(shortcut, extension.ExtensionShortcut{Shortcut: shortcut, Description: options.Description, Handler: options.Handler, ExtensionPath: a.ext.Path})
+	a.ext.SetRegisteredShortcut(shortcut, extension.ExtensionShortcut{Shortcut: shortcut, Description: options.Description, Handler: options.Handler, ExtensionPath: a.ext.Path, Action: options.Action, Global: options.Global})
 }
 
 func (a *api) RegisterFlag(name string, options extension.FlagOptions) {
@@ -510,6 +510,13 @@ func (a *api) UnregisterMcpServer(name string) {
 func (a *api) GetMcpServers() []extension.RegisteredMcpServer {
 	a.assertActive()
 	return a.runtime.McpServers().List()
+}
+
+// RegisterMcpResourceClient records client on the shared runtime so host-bound extensions
+// can list and read MCP resources from connected servers.
+func (a *api) RegisterMcpResourceClient(client extension.McpResourceClient) {
+	a.assertActive()
+	a.applyRuntimeChange(func() { a.runtime.SetMcpResourceClient(client) })
 }
 
 func (a *api) RegisterVirtualModel(model extension.ExtensionVirtualModel) {

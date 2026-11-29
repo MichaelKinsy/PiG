@@ -5,8 +5,9 @@ package tui
 // ThemedText is Text whose content applies theme colors: the string is rebuilt from build after every invalidation.
 type ThemedText struct {
 	*Text
-	build func() string
-	stale bool
+	build  func() string
+	stale  bool
+	notice *noticeMeta
 }
 
 // NewThemedText builds lazily; build must return the same content each time, apart from colors.

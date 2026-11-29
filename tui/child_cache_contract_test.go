@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 )
 
 // Pi has no per-child render cache: Container.render calls child.render(width) for every child on every frame (packages/tui/src/tui.ts Container.render),
@@ -183,6 +184,9 @@ func contractFixtures() map[string]contractFixture {
 			return NewExtensionSelectorComponent("Title", []string{"one", "two", "three"}, func(string) {}, noop)
 		}},
 		"FilterableList": {build: func(*testing.T) Component { return NewFilterableList("Items", []string{"alpha", "beta", "gamma"}) }},
+		"FormCardComponent": {build: func(*testing.T) Component {
+			return NewFormCardComponent(frontend.FormCard{FormID: "f1", Title: "Confirm"})
+		}},
 		"HStack": {build: func(*testing.T) Component {
 			return NewHStack([]StackChild{{Component: NewText("left")}, {Component: NewText("right")}}, StackOptions{})
 		}},
@@ -219,6 +223,7 @@ func contractFixtures() map[string]contractFixture {
 			return NewSettingsList([]SettingItem{{ID: "a", Label: "A", CurrentValue: "on", Values: []string{"on", "off"}}, {ID: "b", Label: "B", CurrentValue: "x", Values: []string{"x", "y"}}}, 5, SettingsListThemeFor(ActiveTheme()), func(string, string) {}, noop)
 		}},
 		"ShowImagesSelectorComponent": {build: func(*testing.T) Component { return NewShowImagesSelectorComponent(true, func(bool) {}, noop) }},
+		"NoticeSpacer":                {build: func(*testing.T) Component { return NewNoticeSpacer(1) }},
 		"Spacer":                      {build: func(*testing.T) Component { return NewSpacer(1) }},
 		"StaticText":                  {build: func(*testing.T) Component { return NewStaticText([]string{"fixed"}) }},
 		"Text":                        {build: func(*testing.T) Component { return NewText("hello") }},
@@ -265,6 +270,7 @@ func contractFixtures() map[string]contractFixture {
 // reason; the walk still requires the parent to match for every call, and fails when a type on the list starts to change.
 var contractStatic = map[string]string{
 	"DynamicBorder":     "a rule of the terminal's width with no state",
+	"FormCardComponent": "immutable structured form card data rendered as empty lines in plain terminal mode",
 	"MouseRegion":       "forwards to a child it does not expose",
 	"ScrollView":        "its offset is clamped to a viewport that only a surface's layout pass sets",
 	"StaticText":        "fixed lines",

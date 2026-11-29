@@ -203,16 +203,19 @@ func EstimateContextTokens(messages []agent.AgentMessage) agent.ContextUsageEsti
 			continue
 		}
 		usageTokens := agent.CalculateContextTokens(*usage)
+		promptUsageTokens := agent.CalculatePromptTokens(*usage)
 		trailing := estimateMessagesTokens(messages[i+1:])
 		return agent.ContextUsageEstimate{
-			Tokens:         usageTokens + trailing,
-			UsageTokens:    usageTokens,
-			TrailingTokens: trailing,
-			LastUsageIndex: i,
+			Tokens:            usageTokens + trailing,
+			UsageTokens:       usageTokens,
+			TrailingTokens:    trailing,
+			LastUsageIndex:    i,
+			PromptTokens:      promptUsageTokens + trailing,
+			PromptUsageTokens: promptUsageTokens,
 		}
 	}
 	estimated := estimateMessagesTokens(messages)
-	return agent.ContextUsageEstimate{Tokens: estimated, TrailingTokens: estimated, LastUsageIndex: -1}
+	return agent.ContextUsageEstimate{Tokens: estimated, TrailingTokens: estimated, LastUsageIndex: -1, PromptTokens: estimated}
 }
 
 // EstimateProjectedContextTokens estimates a projected context without
@@ -268,7 +271,7 @@ func EstimateProjectedContextTokens(projection codingagent.SessionProjection, br
 			tokens += EstimateTokens(message)
 		}
 	}
-	return agent.ContextUsageEstimate{Tokens: tokens, TrailingTokens: tokens, LastUsageIndex: -1}
+	return agent.ContextUsageEstimate{Tokens: tokens, TrailingTokens: tokens, LastUsageIndex: -1, PromptTokens: tokens}
 }
 
 // providerTokenRatio is the ratio of the provider's real token count to this package's four-characters-per-token estimate, measured on the span the

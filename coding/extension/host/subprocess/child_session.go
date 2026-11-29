@@ -15,6 +15,11 @@ import (
 	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
 )
 
+// DefaultMaxChildSessionDepth bounds recursive child-session nesting (root=0, child=1, ...).
+// pig additive (D19): bounds cross-process recursive createAgentSession nesting across the SDK wire.
+// pig additive (D664): recursive child sessions bounded by DefaultMaxChildSessionDepth.
+const DefaultMaxChildSessionDepth = 8
+
 // ChildSession is a child agent session the host owns for one extension connection. It is the part of Pi's AgentSession an extension reaches over the wire; the process that builds sessions (the coding package's CreateAgentSession) implements it.
 //
 // Prompt, Queue, Abort and BindExtensions are awaited as Pi's Promises are: each returns when its work settled, and ctx ends it early. Subscribe's listener runs synchronously with the session's emission, in order, as AgentSession.subscribe's does.
@@ -56,6 +61,12 @@ type ChildSessionRequest struct {
 	ToolDefinitions []extension.ToolDefinition
 	// SessionManager, SettingsManager, ResourceLoader and ModelRuntime are the session graph objects the create call named (nil when it named none), resolved on the creating connection.
 	SessionManager, SettingsManager, ResourceLoader, ModelRuntime SessionGraphObject
+	// Depth is the nesting depth of the child session being created (1 for a root session's child).
+	Depth int
+	// MaxDepth is the nesting depth limit for the child tree (<= 0 uses DefaultMaxChildSessionDepth).
+	MaxDepth int
+	// ParentDone closes when the creating extension connection closes, allowing immediate abort propagation.
+	ParentDone <-chan struct{}
 }
 
 // ChildSessionFactory builds a child session. ctx ends the creation only: the session outlives it and ends with Dispose.
@@ -422,6 +433,14 @@ func (h *Host) createChildSession(ctx context.Context, conn *Conn, call *CallPay
 	if factory == nil {
 		return nil, errors.New("child agent sessions are not available in this host")
 	}
+	currentDepth, maxDepth := 0, DefaultMaxChildSessionDepth
+	if h.uiBridge != nil {
+		currentDepth, maxDepth = h.uiBridge.ChildSessionDepth()
+	}
+	nextDepth := currentDepth + 1
+	if nextDepth > maxDepth {
+		return nil, fmt.Errorf("%s (%d)", ChildSessionMaxDepthMessage, maxDepth)
+	}
 	tools, err := h.childSessionTools(conn, create)
 	if err != nil {
 		return nil, err
@@ -431,7 +450,7 @@ func (h *Host) createChildSession(ctx context.Context, conn *Conn, call *CallPay
 	}
 	// Creation loads resources, which can take as long as a prompt: the call's lane advances.
 	extension.CallInitiated(ctx)
-	request := ChildSessionRequest{ChildSessionCreate: create, ToolDefinitions: tools}
+	request := ChildSessionRequest{ChildSessionCreate: create, ToolDefinitions: tools, Depth: nextDepth, MaxDepth: maxDepth, ParentDone: conn.Done()}
 	unhold, err := h.resolveChildSessionObjects(conn, &request)
 	if err != nil {
 		h.childSessions.release(conn, create.ID)
@@ -481,6 +500,9 @@ func (h *Host) childSessionTools(conn *Conn, create ChildSessionCreate) ([]exten
 			Namespace:           tool.Namespace,
 			Annotations:         tool.Annotations,
 			DefaultActive:       tool.DefaultActive,
+			LenientValidation:   tool.LenientValidation,
+			IntentField:         tool.IntentField,
+			StreamsPartialArgs:  tool.StreamsPartialArgs,
 			ReserveCallOrder: func(json.RawMessage) *extension.CallOrder {
 				place := conn.toolOrder.Reserve()
 				return &extension.CallOrder{Wait: place.Wait, Release: place.Release}
@@ -488,6 +510,17 @@ func (h *Host) childSessionTools(conn *Conn, create ChildSessionCreate) ([]exten
 		}
 		if tool.PreparesArguments {
 			definition.PrepareArguments = childToolPrepareArguments(conn, create.ID, tool.Name)
+		}
+		if tool.StreamsPartialArgs {
+			childID := create.ID
+			definition.OnPartialArgs = func(_ context.Context, evt extension.ToolPartialArgsEvent) {
+				evt.ChildSession = childID
+				raw, err := json.Marshal(evt)
+				if err != nil {
+					return
+				}
+				_ = conn.Send(&Envelope{Type: MsgNotify, Notify: &NotifyPayload{Method: NotifyToolPartialArgs, Args: raw}})
+			}
 		}
 		definitions = append(definitions, definition)
 	}

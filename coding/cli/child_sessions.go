@@ -41,6 +41,7 @@ type childSession struct {
 	// services are the child's own: the session's settings, resource loader and extension host, over the parent's model runtime. Dispose closes them.
 	services *coding.AgentSessionServices
 	info     subprocess.ChildSessionInfo
+	closedCh chan struct{}
 	disposed sync.Once
 }
 
@@ -85,14 +86,26 @@ func newChildSession(ctx context.Context, parent *coding.AgentSessionServices, r
 			options.CWD = shared.Session().CWD()
 		}
 	}
+	depth := request.Depth
+	if depth <= 0 {
+		depth = 1
+	}
 	if request.ResourceLoader != nil {
 		shared, ok := request.ResourceLoader.(*coding.GraphResourceLoader)
 		if !ok {
 			return nil, errors.New("option resourceLoader does not name a DefaultResourceLoader")
 		}
 		options.ResourceLoader = shared.Loader()
-	} else if request.Resources != nil {
-		options.ResourceLoaderOptions = childResourceLoaderOptions(request.Resources)
+	} else {
+		var loaderOpts *coding.DefaultResourceLoaderOptions
+		if request.Resources != nil {
+			loaderOpts = childResourceLoaderOptions(request.Resources)
+		} else {
+			loaderOpts = &coding.DefaultResourceLoaderOptions{}
+		}
+		loaderOpts.ChildSessionDepth = depth
+		loaderOpts.MaxChildSessionDepth = request.MaxDepth
+		options.ResourceLoaderOptions = loaderOpts
 	}
 	services, err := coding.CreateAgentSessionServices(options)
 	if err != nil {
@@ -108,12 +121,23 @@ func newChildSession(ctx context.Context, parent *coding.AgentSessionServices, r
 }
 
 func createChildSession(ctx context.Context, services *coding.AgentSessionServices, runtime *coding.ModelRuntime, request subprocess.ChildSessionRequest) (*childSession, error) {
+	depth := request.Depth
+	if depth <= 0 {
+		depth = 1
+	}
 	create := coding.CreateAgentSessionFromServicesOptions{
-		Services:      services,
-		ThinkingLevel: ai.ModelThinkingLevel(request.ThinkingLevel),
-		ExcludeTools:  request.ExcludeTools,
-		NoTools:       request.NoTools,
-		CustomTools:   request.ToolDefinitions,
+		Services:            services,
+		ThinkingLevel:       ai.ModelThinkingLevel(request.ThinkingLevel),
+		ExcludeTools:        request.ExcludeTools,
+		NoTools:             request.NoTools,
+		CustomTools:         request.ToolDefinitions,
+		ChildSessionFactory: ChildSessionFactory(services),
+	}
+	// Only stamp depth onto the child's own loader bridge; a caller-supplied shared ResourceLoader
+	// belongs to the parent session and must keep its own nesting depth.
+	if request.ResourceLoader == nil {
+		create.ChildSessionDepth = depth
+		create.MaxChildSessionDepth = request.MaxDepth
 	}
 	if event := request.SessionStartEvent; event != nil {
 		create.SessionStartEvent = &extension.SessionStartEvent{Type: "session_start", Reason: event.Reason, PreviousSessionFile: event.PreviousSessionFile}
@@ -152,7 +176,16 @@ func createChildSession(ctx context.Context, services *coding.AgentSessionServic
 		return nil, err
 	}
 	session := result.Session
-	child := &childSession{session: session}
+	child := &childSession{session: session, closedCh: make(chan struct{})}
+	if request.ParentDone != nil {
+		go func(parentDone, closed <-chan struct{}, s *coding.Session) {
+			select {
+			case <-parentDone:
+				s.RequestAbort()
+			case <-closed:
+			}
+		}(request.ParentDone, child.closedCh, session)
+	}
 	child.info = child.snapshotInfo()
 	child.info.ModelFallbackMessage = result.ModelFallbackMessage
 	for _, loadErr := range result.ExtensionsResult.Errors {
@@ -352,6 +385,9 @@ func (c *childSession) Dispose() { c.session.Dispose() }
 // Close ends the run and releases the session and the services the child started.
 func (c *childSession) Close() {
 	c.disposed.Do(func() {
+		if c.closedCh != nil {
+			close(c.closedCh)
+		}
 		c.session.Dispose()
 		_ = c.session.Close()
 		if c.services != nil {

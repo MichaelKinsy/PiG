@@ -174,10 +174,12 @@ type Extension struct {
 	// toolPublishMu orders the registerTool calls to the host with the table changes they publish (lock order: toolPublishMu, then toolMu). toolMu is released before the host call: the host asks the tool's hooks (tool_prepare_loadout, tool_reaches_tools) while it answers the call, and those read the tables under toolMu.
 	toolPublishMu sync.Mutex
 	// footer is the host's footer data (guarded by mu).
-	footer           footerSnapshot
-	toolFuncs        map[string]ToolFunc
-	toolPrepareFuncs map[string]ToolPrepareArgumentsFunc
-	toolBatches      toolBatchOrders
+	footer              footerSnapshot
+	toolFuncs           map[string]ToolFunc
+	toolPrepareFuncs    map[string]ToolPrepareArgumentsFunc
+	toolPrepareRawFuncs map[string]ToolPrepareArgumentsRawFunc
+	toolPartialFuncs    map[string]ToolPartialArgsFunc
+	toolBatches         toolBatchOrders
 	// requestStarts keeps the handlers of the requests that run extension code (startsInArrivalOrder) starting in the order the requests arrive: the tool_call requests of a parallel batch (agent-loop.ts:619-647, 820-837) and the event and command requests of concurrent emits (runner.ts:1096-1125).
 	requestStarts jsloop.Lane
 	// startObserver is set by tests of this package before the extension serves, never while it runs. It is called with the method and id of each request that takes a place, after the earlier places were released and before this one is.
@@ -296,8 +298,10 @@ type Extension struct {
 	expandedKnown bool
 
 	// sourceInfo is the provenance the host stamped on this extension (ExtensionSourceInfo); sourceInfoKnown reports that the host sent one. Guarded by mu.
-	sourceInfo      SourceInfo
-	sourceInfoKnown bool
+	sourceInfo           SourceInfo
+	sourceInfoKnown      bool
+	childSessionDepth    int
+	maxChildSessionDepth int
 
 	// loadedMu guards loadedFuncs, the OnLoaded handlers waiting for Run.
 	loadedMu    sync.Mutex
@@ -769,6 +773,8 @@ func New(name string) *Extension {
 		viewAbilitiesFeed:        stateFeed[*ViewAbilities]{what: "view abilities"},
 		toolFuncs:                make(map[string]ToolFunc),
 		toolPrepareFuncs:         make(map[string]ToolPrepareArgumentsFunc),
+		toolPrepareRawFuncs:      make(map[string]ToolPrepareArgumentsRawFunc),
+		toolPartialFuncs:         make(map[string]ToolPartialArgsFunc),
 		commandFuncs:             make(map[string]CommandFunc),
 		commandCompletions:       make(map[string]ArgumentCompletionsFunc),
 		eventFuncs:               make(map[int]EventFunc),
@@ -871,9 +877,24 @@ func (e *Extension) Command(name, description string, handler CommandFunc) {
 	})
 }
 
+// ShortcutOptions configures an extension keyboard shortcut registered via [Extension.ShortcutWithOptions].
+type ShortcutOptions struct {
+	Description string
+	// Action is an optional logical keybinding action ID (e.g. "tasks.toggle")
+	// that Piglet defaults and user keybindings.json can rebind.
+	Action string
+	// Global lets the shortcut fire while non-text modals or D91 frontends hold focus.
+	Global bool
+}
+
 // Shortcut registers a keyboard shortcut handler (e.g. "ctrl+shift+s").
 func (e *Extension) Shortcut(key, description string, handler ShortcutFunc) {
-	decl := shortcutDef{Key: key, Description: description}
+	e.ShortcutWithOptions(key, ShortcutOptions{Description: description}, handler)
+}
+
+// ShortcutWithOptions registers a keyboard shortcut handler with optional Action and Global flags.
+func (e *Extension) ShortcutWithOptions(key string, options ShortcutOptions, handler ShortcutFunc) {
+	decl := shortcutDef{Key: key, Description: options.Description, Action: options.Action, Global: options.Global}
 	e.declare(registerMsg{Shortcuts: []shortcutDef{decl}}, func() {
 		e.shortcuts = append(e.shortcuts, decl)
 		e.shortcutFuncs[key] = handler
@@ -1326,6 +1347,8 @@ func (e *Extension) runWithConn(nc net.Conn, started *conn, sockPath string) err
 	if env.Ready.SourceInfo != nil {
 		e.sourceInfo, e.sourceInfoKnown = *env.Ready.SourceInfo, true
 	}
+	e.childSessionDepth = env.Ready.ChildSessionDepth
+	e.maxChildSessionDepth = env.Ready.MaxChildSessionDepth
 	e.mu.Unlock()
 
 	// Process the initial State snapshot embedded in the Ready message.
@@ -1654,20 +1677,36 @@ func (e *Extension) handleArmedRequest(id string, req *requestMsg, ctx Context) 
 
 	case "tool_prepare_arguments":
 		// agent-loop.ts:707-716: prepareToolCall runs the hook on the model's arguments and validates what it returns, so the host asks for it before tool_call.
+		if prepareRaw := e.toolPrepareRaw(req); prepareRaw != nil {
+			prepared, err := prepareRaw(req.Args)
+			_ = e.conn.respond(id, prepared, err)
+			return
+		}
 		prepare := e.toolPrepare(req)
 		if prepare == nil {
 			_ = e.conn.respond(id, nil, fmt.Errorf("tool %s has no prepareArguments", req.Tool))
 			return
 		}
 		var params map[string]any
+		var order *json.ObjectOrder
 		if len(req.Args) > 0 {
-			if err := unmarshalFrameMember(req.Args, &params); err != nil {
+			var err error
+			params, order, err = unmarshalFrameObject(req.Args)
+			if err != nil {
 				_ = e.conn.respond(id, nil, fmt.Errorf("decode tool arguments: %w", err))
 				return
 			}
 		}
 		prepared, err := prepare(params)
-		_ = e.conn.respond(id, prepared, err)
+		if err != nil {
+			_ = e.conn.respond(id, nil, err)
+			return
+		}
+		if order != nil && prepared != nil {
+			_ = e.conn.respond(id, orderedReply{value: prepared, order: order}, nil)
+			return
+		}
+		_ = e.conn.respond(id, prepared, nil)
 
 	case requestWithSession:
 		_ = e.conn.respond(id, nil, e.dispatchWithSession(ctx, req.Args))
@@ -2058,6 +2097,17 @@ func (e *Extension) handleNotifyAt(env envelope, at uint64) {
 		}
 	case notifyEventsRelease:
 		e.releaseEventListener(env.Notify.Args)
+	case "tool_partial_args":
+		var evt ToolPartialArgsEvent
+		if err := unmarshalFrameMember(env.Notify.Args, &evt); err != nil {
+			return
+		}
+		if fn := e.toolPartial(evt); fn != nil {
+			_ = callbackError("a tool partial-args callback", func() error {
+				fn(Context{ext: e}, evt)
+				return nil
+			})
+		}
 	case "tool_render_release":
 		e.releaseToolRenderCard(env.Notify.Args)
 	case notifyRenderRelease:

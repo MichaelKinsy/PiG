@@ -454,7 +454,7 @@ type InteractiveMode struct {
 
 	modelSelectionGeneration uint64 // owner-loop generation for pending post-login selection
 
-	lastStatusSpacer *tui.Spacer
+	lastStatusSpacer *tui.NoticeSpacer
 	lastStatusText   *tui.ThemedText
 	// lastStatusMessage is the text lastStatusText renders (interactive-mode.ts lastStatusMessage).
 	lastStatusMessage string
@@ -559,6 +559,10 @@ type InteractiveMode struct {
 	// per-stream locals), only ever touched on the main goroutine.
 	eventCh            <-chan agent.AgentEvent
 	evCurrentBlock     *tui.AssistantMessageComponent
+	evLastUserBlock    *tui.UserMessageComponent
+	evTurnStartedAt    time.Time
+	activeForms        map[string]*pendingFrontendForm
+	formSeq            uint64
 	bugReportHintShown bool
 	// installChanges holds what this process recorded at startup; nil records nothing.
 	installChanges            *installchange.Tracker
@@ -593,10 +597,11 @@ type InteractiveMode struct {
 	// terminalInputListeners: extension-registered raw input handlers.
 	// Mirrors upstream extensionTerminalInputUnsubscribers.
 	// Each handler receives raw keystrokes and may consume them.
-	terminalInputMu           sync.Mutex
-	terminalInputListenerID   uint64
-	terminalInputListeners    []terminalInputListener
-	extensionShortcutListener func(data string) (consume bool)
+	terminalInputMu                 sync.Mutex
+	terminalInputListenerID         uint64
+	terminalInputListeners          []terminalInputListener
+	extensionShortcutListener       func(data string) (consume bool)
+	globalExtensionShortcutListener func(data string) (consume bool)
 	// remoteEditor is the extension editor component installed in place of
 	// the editor (ctx.ui.setEditorComponent), or nil.
 	remoteEditor *remoteEditor
@@ -1279,6 +1284,10 @@ type InteractiveModeOptions struct {
 	SessionID string
 	// ThemePaths lists resolved theme files/directories in resource precedence order.
 	ThemePaths []string
+	// BundledThemes are in-memory themes bundled by a Piglet manifest or Binary (loaded before disk themes so user themes win).
+	BundledThemes []tui.BundledTheme
+	// KeybindingDefaults are Piglet-level default keybindings applied beneath user keybindings.json (never persisted).
+	KeybindingDefaults map[string][]KeyID
 	// NoPromptTemplates disables prompt template discovery.
 	NoPromptTemplates bool
 	// NoThemes disables custom theme discovery from disk.
@@ -1306,6 +1315,8 @@ type InteractiveModeOptions struct {
 
 	// ContextUsage returns the live Session projection estimate for stock footer and extension usage reads.
 	ContextUsage func() (tokens *int, contextWindow int)
+	// ContextUsageDetail, when non-nil, also returns prompt-only tokens for D91 frontend.ContextUsage.
+	ContextUsageDetail func() (tokens, promptTokens *int, contextWindow int)
 
 	// ModelBuilder constructs an *ai.Model from a "<provider>/<id>"
 	// spec. Wired by main.go to coding.BuildModel: the public SDK
@@ -1962,6 +1973,9 @@ func (m *InteractiveMode) Init(ctx context.Context) (err error) {
 	// extension host goroutine's invalidation only requests a frame (m.requestRender),
 	// because only the owner loop may render the component tree.
 	m.keybindings = NewKeybindingsManager(m.opts.AgentDir)
+	if len(m.opts.KeybindingDefaults) > 0 {
+		m.keybindings.SetPigletDefaults(m.opts.KeybindingDefaults)
+	}
 	m.publishExtensionKeybindings()
 	m.extHeader = newSpecialLinesComponent(m.repaintSpecialLines)
 	m.startupHeaderPending = true

@@ -232,6 +232,19 @@ func (e *Extension) toolHandler(req *requestMsg) (ToolFunc, bool) {
 	return handler, ok
 }
 
+// toolPartial finds the OnPartialArgs handler of a notification: a registered tool, or a customTool of the child session evt names.
+func (e *Extension) toolPartial(evt ToolPartialArgsEvent) ToolPartialArgsFunc {
+	if evt.ChildSession != "" {
+		if session := e.children.lookup(evt.ChildSession); session != nil {
+			return session.partials[evt.ToolName]
+		}
+		return nil
+	}
+	e.toolMu.RLock()
+	defer e.toolMu.RUnlock()
+	return e.toolPartialFuncs[evt.ToolName]
+}
+
 // toolPrepare finds the prepareArguments of a request; see toolHandler.
 func (e *Extension) toolPrepare(req *requestMsg) ToolPrepareArgumentsFunc {
 	if req.ChildSession != "" {
@@ -243,6 +256,18 @@ func (e *Extension) toolPrepare(req *requestMsg) ToolPrepareArgumentsFunc {
 	e.toolMu.RLock()
 	defer e.toolMu.RUnlock()
 	return e.toolPrepareFuncs[req.Tool]
+}
+
+func (e *Extension) toolPrepareRaw(req *requestMsg) ToolPrepareArgumentsRawFunc {
+	if req.ChildSession != "" {
+		if session := e.children.lookup(req.ChildSession); session != nil {
+			return session.preparesRaw[req.Tool]
+		}
+		return nil
+	}
+	e.toolMu.RLock()
+	defer e.toolMu.RUnlock()
+	return e.toolPrepareRawFuncs[req.Tool]
 }
 
 func (t *childSessions) lookup(id string) *AgentSession {
@@ -342,11 +367,13 @@ func (s *AgentSession) applyUpdate(stream *eventStreamMsg, keyframe json.RawMess
 
 // AgentSession is a child agent session: Pi's AgentSession as an extension holds it.
 type AgentSession struct {
-	ext      *Extension
-	conn     *conn
-	id       string
-	tools    map[string]ToolFunc
-	prepares map[string]ToolPrepareArgumentsFunc
+	ext         *Extension
+	conn        *conn
+	id          string
+	tools       map[string]ToolFunc
+	prepares    map[string]ToolPrepareArgumentsFunc
+	preparesRaw map[string]ToolPrepareArgumentsRawFunc
+	partials    map[string]ToolPartialArgsFunc
 
 	// SessionID is `session.sessionId` as it was when CreateAgentSession returned.
 	//
@@ -432,7 +459,7 @@ func (c Context) CreateAgentSession(options CreateAgentSessionOptions) (*AgentSe
 	}
 	create.ScopedModels = options.ScopedModels
 	create.SessionStartEvent = options.SessionStartEvent
-	session := &AgentSession{ext: e, conn: conn, id: create.ID, tools: map[string]ToolFunc{}, prepares: map[string]ToolPrepareArgumentsFunc{}}
+	session := &AgentSession{ext: e, conn: conn, id: create.ID, tools: map[string]ToolFunc{}, prepares: map[string]ToolPrepareArgumentsFunc{}, preparesRaw: map[string]ToolPrepareArgumentsRawFunc{}, partials: map[string]ToolPartialArgsFunc{}}
 	session.cond = sync.NewCond(&session.mu)
 	for _, definition := range options.CustomTools {
 		if definition.Parameters == nil {
@@ -446,11 +473,21 @@ func (c Context) CreateAgentSession(options CreateAgentSessionOptions) (*AgentSe
 			PromptGuidelines: definition.PromptGuidelines, PromptSnippet: definition.PromptSnippet, ExecutionMode: definition.ExecutionMode,
 			ConstrainedSampling: constrainedSamplingWire(definition.ConstrainedSampling),
 			OutputSchema:        definition.OutputSchema, Exposure: definition.Exposure, Namespace: definition.Namespace, Annotations: definition.Annotations,
-			DefaultActive: definition.DefaultActive, PreparesArguments: definition.PrepareArguments != nil,
+			DefaultActive:      definition.DefaultActive,
+			PreparesArguments:  definition.PrepareArguments != nil || definition.PrepareArgumentsRaw != nil,
+			LenientValidation:  definition.LenientValidation,
+			IntentField:        definition.IntentField,
+			StreamsPartialArgs: definition.OnPartialArgs != nil,
 		})
 		session.tools[definition.Name] = definition.Execute
 		if definition.PrepareArguments != nil {
 			session.prepares[definition.Name] = definition.PrepareArguments
+		}
+		if definition.PrepareArgumentsRaw != nil {
+			session.preparesRaw[definition.Name] = definition.PrepareArgumentsRaw
+		}
+		if definition.OnPartialArgs != nil {
+			session.partials[definition.Name] = definition.OnPartialArgs
 		}
 	}
 	// The tools are served from the moment the host knows the session, which can be before the call returns.

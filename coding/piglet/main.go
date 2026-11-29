@@ -29,6 +29,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -1824,6 +1825,9 @@ func buildExtensionWithOwner(initial *Piglet, owner func(extension.ToolInfo) str
 		if activePiglet == nil || shared == nil {
 			return
 		}
+		if !quietHiddenNoticeVerbose(ctx) && shouldSuppressHiddenNotice(activePiglet) {
+			return
+		}
 		notice := ToolScopeNotice(activePiglet, shared.Hidden())
 		if notice == "" || notice == reported {
 			return
@@ -2028,4 +2032,39 @@ func narrowSelection(currentActive, pigletScoped []string) []string {
 		}
 	}
 	return active
+}
+
+// SuppressHiddenNoticeOverride lets the CLI tell the piglet extension whether the effective
+// settings (accounting for user settings.json and --verbose) suppress the hidden-tools notice.
+var quietHiddenNoticeMu sync.RWMutex
+var quietHiddenNoticeActive bool
+
+// SetSuppressHiddenNotice configures whether the piglet extension suppresses the hidden-tools notice.
+func SetSuppressHiddenNotice(suppress bool) {
+	quietHiddenNoticeMu.Lock()
+	quietHiddenNoticeActive = suppress
+	quietHiddenNoticeMu.Unlock()
+}
+
+func quietHiddenNoticeVerbose(ctx *extension.Context) bool {
+	if ctx == nil {
+		return false
+	}
+	v, ok := ctx.GetFlagValue("verbose").(bool)
+	return ok && v
+}
+
+func shouldSuppressHiddenNotice(p *Piglet) bool {
+	quietHiddenNoticeMu.RLock()
+	active := quietHiddenNoticeActive
+	quietHiddenNoticeMu.RUnlock()
+	if active {
+		return true
+	}
+	if v, ok := p.QuietStartupDefault(); ok {
+		if b, isBool := v.(bool); isBool && b {
+			return true
+		}
+	}
+	return false
 }

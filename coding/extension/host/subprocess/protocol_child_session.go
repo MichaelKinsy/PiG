@@ -39,6 +39,8 @@ const (
 	ChildSessionClosedWhileCreatingMessage = "Extension connection closed while creating a Session"
 	// ChildSessionUnknownMessage answers a call that names no live session of the connection.
 	ChildSessionUnknownMessage = "Unknown or disposed child session"
+	// ChildSessionMaxDepthMessage answers a create call that exceeds the host recursion limit.
+	ChildSessionMaxDepthMessage = "Maximum child session nesting depth exceeded"
 )
 
 // ChildSessionRef names a session of the connection.

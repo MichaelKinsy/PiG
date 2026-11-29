@@ -10,6 +10,7 @@ import (
 
 	"github.com/MichaelKinsy/PiG/ai"
 	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
 	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
 )
 
@@ -35,6 +36,13 @@ type CreateAgentSessionFromServicesOptions struct {
 	CustomTools []extension.ToolDefinition
 	// SessionStartEvent is the session_start metadata the extension runtime starts with.
 	SessionStartEvent *extension.SessionStartEvent
+	// ChildSessionFactory, when non-nil, is bound onto the session's loader extension host so extensions
+	// loaded inside this session can create nested child sessions.
+	ChildSessionFactory subprocess.ChildSessionFactory
+	// ChildSessionDepth records this session's nesting depth (0 for top-level), and MaxChildSessionDepth
+	// bounds recursion (<= 0 uses subprocess.DefaultMaxChildSessionDepth).
+	ChildSessionDepth    int
+	MaxChildSessionDepth int
 }
 
 // CreateAgentSessionResult mirrors sdk.ts CreateAgentSessionResult.
@@ -146,7 +154,13 @@ func createAgentSessionOver(options CreateAgentSessionFromServicesOptions, resou
 	extensions := session.resourceLoader.Load().loader.GetExtensions()
 	// upstream: agent-session.ts _bindExtensionCore binds the Session to its extensions in every mode; the extensions this loader started run headless.
 	if bridge := extensions.UIBridge(); bridge != nil {
+		if options.ChildSessionDepth > 0 || options.MaxChildSessionDepth > 0 {
+			bridge.SetChildSessionDepth(options.ChildSessionDepth, options.MaxChildSessionDepth)
+		}
 		session.bindLoaderExtensionHost(bridge)
+		if options.ChildSessionFactory != nil {
+			bridge.SetHostAction("createChildSession", options.ChildSessionFactory)
+		}
 	}
 	return CreateAgentSessionResult{Session: session, ExtensionsResult: extensions, ModelFallbackMessage: fallback}, nil
 }

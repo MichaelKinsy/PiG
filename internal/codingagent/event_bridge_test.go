@@ -283,7 +283,7 @@ func TestEmitHelpers_NilRunnerIsNoOp(t *testing.T) {
 	emitTurnEnd(nil, agent.TurnEndEvent{}, nil)
 	emitMessageStart(nil, agent.MessageStartEvent{}, agent.AgentMessage{}, nil)
 	emitMessageEnd(nil, agent.MessageEndEvent{}, agent.AgentMessage{}, nil)
-	emitToolExecutionStart(nil, "id", "bash", nil, "")
+	emitToolExecutionStart(nil, "id", "bash", nil, "", "")
 	emitToolExecutionUpdate(nil, "id", "bash", agent.AgentToolResult{Content: []ai.ToolResultMessageContent{ai.TextContent{Text: "partial"}}}, nil, "")
 	emitToolExecutionEnd(nil, agent.ToolExecutionEndEvent{ToolCallID: "id", ToolName: "bash", Result: agent.AgentToolResult{Content: []ai.ToolResultMessageContent{ai.TextContent{Text: "ok"}}}})
 	emitMessageUpdate(nil, agent.MessageUpdateEvent{}, agent.AgentMessage{}, nil)
@@ -445,7 +445,7 @@ func TestEmitMessageEnd_BridgesToRunner(t *testing.T) {
 func TestEmitToolExecutionStart_BridgesToRunner(t *testing.T) {
 	var fired atomic.Int32
 	fresh := makeFreshWithHandler(t, EventToolExecutionStart, func() { fired.Add(1) })
-	emitToolExecutionStart(fresh, "tc-1", "bash", []byte(`{"command":"ls"}`), "")
+	emitToolExecutionStart(fresh, "tc-1", "bash", []byte(`{"command":"ls"}`), "", "")
 	if got := fired.Load(); got != 1 {
 		t.Errorf("tool_execution_start handler fired %d times, want 1", got)
 	}

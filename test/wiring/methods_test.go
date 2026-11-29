@@ -188,6 +188,10 @@ func init() {
 	undeliveredHostFrames["request tui.alt.cb by node"] = "Node runs Pi's own TuiAltScreen in the extension process; its callbacks never cross the wire"
 	// view_wire.go: a Node frame carries the lines Pi's components rendered, so the host routes every key to ui.custom.input.
 	undeliveredHostFrames["notify ui.view.event by node"] = "a Node view frame is rendered lines; keys go to ui.custom.input (TestEverySDKReceivesEveryHostNotifyCapability)"
+	// tool_partial_args (D665): only sent for tools that explicitly declare streamsPartialArgs, currently realized in the Go SDK only (D19).
+	for _, sdk := range []string{"node", "py", "rust"} {
+		undeliveredHostFrames["notify tool_partial_args by "+sdk] = "sent only to tools opting into streamsPartialArgs, currently Go SDK only (D665)"
+	}
 }
 
 // TestHostFramesHaveSDKHandlers: every request and notify the host sends is

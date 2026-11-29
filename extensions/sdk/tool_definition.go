@@ -2,7 +2,11 @@
 
 package sdk
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+)
 
 // ToolConstrainedSampling is Pi's tool-level false-or-configuration union
 // (ToolDefinition.constrainedSampling). A [ConstrainedSampling] value or
@@ -53,8 +57,19 @@ type ToolDefinition struct {
 	// renderers draw their own framing, else the default tool card.
 	RenderShell ToolRenderShell
 	// PrepareArguments transforms raw arguments before schema validation and
-	// execution.
+	// execution, preserving JSON key order for surviving keys.
 	PrepareArguments ToolPrepareArgumentsFunc
+	// PrepareArgumentsRaw, when non-nil, takes precedence over PrepareArguments
+	// and transforms raw JSON bytes directly without map decode/re-encode.
+	PrepareArgumentsRaw ToolPrepareArgumentsRawFunc
+	// LenientValidation opts this tool out of hard host-side JSON Schema rejection.
+	LenientValidation bool
+	// IntentField names a top-level string argument key (e.g. "i") extracted into
+	// ToolExecutionStartEvent.Intent and stripped from args before execution.
+	IntentField string
+	// OnPartialArgs receives fire-and-forget coalesced partial JSON tool arguments
+	// while the assistant is streaming a call to this tool.
+	OnPartialArgs ToolPartialArgsFunc
 	// ExecutionMode is upstream executionMode: "sequential" or "parallel";
 	// empty uses the agent default.
 	ExecutionMode string
@@ -108,15 +123,20 @@ func (e *Extension) RegisterTool(def ToolDefinition) {
 
 		ConstrainedSampling: constrainedSamplingWire(def.ConstrainedSampling),
 
-		OutputSchema:    def.OutputSchema,
-		Exposure:        def.Exposure,
-		Namespace:       def.Namespace,
-		Annotations:     def.Annotations,
-		DefaultActive:   def.DefaultActive,
-		PreparesLoadout: def.PrepareLoadout != nil,
-		prepareLoadout:  def.PrepareLoadout,
-		ReachesTools:    def.ReachesTools != nil,
-		reachesTools:    def.ReachesTools,
+		OutputSchema:       def.OutputSchema,
+		Exposure:           def.Exposure,
+		Namespace:          def.Namespace,
+		Annotations:        def.Annotations,
+		DefaultActive:      def.DefaultActive,
+		PreparesLoadout:    def.PrepareLoadout != nil,
+		prepareLoadout:     def.PrepareLoadout,
+		ReachesTools:       def.ReachesTools != nil,
+		reachesTools:       def.ReachesTools,
+		LenientValidation:  def.LenientValidation,
+		IntentField:        def.IntentField,
+		StreamsPartialArgs: def.OnPartialArgs != nil,
+		prepareRaw:         def.PrepareArgumentsRaw,
+		onPartialArgs:      def.OnPartialArgs,
 	}
 	e.registerTool(decl, def.Execute, def.PrepareArguments, ToolRenderers{Shell: def.RenderShell, Call: def.RenderCall, Result: def.RenderResult, CallView: def.RenderCallView, ResultView: def.RenderResultView})
 }
@@ -127,7 +147,7 @@ func (e *Extension) registerTool(decl toolDef, handler ToolFunc, prepare ToolPre
 		decl.RenderShell = string(ToolRenderShellSelf)
 	}
 	decl.RendersCall, decl.RendersResult = renderers.rendersCall(), renderers.rendersResult()
-	decl.PreparesArguments = prepare != nil
+	decl.PreparesArguments = prepare != nil || decl.prepareRaw != nil
 	e.changeTools(func() []toolDef {
 		replaced := false
 		for i := range e.tools {
@@ -142,6 +162,22 @@ func (e *Extension) registerTool(decl toolDef, handler ToolFunc, prepare ToolPre
 		}
 		e.toolFuncs[decl.Name] = handler
 		e.toolPrepareFuncs[decl.Name] = prepare
+		if decl.prepareRaw != nil {
+			if e.toolPrepareRawFuncs == nil {
+				e.toolPrepareRawFuncs = make(map[string]ToolPrepareArgumentsRawFunc)
+			}
+			e.toolPrepareRawFuncs[decl.Name] = decl.prepareRaw
+		} else {
+			delete(e.toolPrepareRawFuncs, decl.Name)
+		}
+		if decl.onPartialArgs != nil {
+			if e.toolPartialFuncs == nil {
+				e.toolPartialFuncs = make(map[string]ToolPartialArgsFunc)
+			}
+			e.toolPartialFuncs[decl.Name] = decl.onPartialArgs
+		} else {
+			delete(e.toolPartialFuncs, decl.Name)
+		}
 		if decl.prepareLoadout != nil {
 			e.toolLoadoutFuncs[decl.Name] = decl.prepareLoadout
 		} else {
@@ -184,3 +220,29 @@ func (e *Extension) changeTools(change func() []toolDef) {
 		}
 	}
 }
+
+// ToolPrepareArgumentsRawFunc transforms raw JSON tool arguments directly without map decoding.
+type ToolPrepareArgumentsRawFunc func(raw json.RawMessage) (json.RawMessage, error)
+
+// PrepareArgumentsError is an error returned by PrepareArguments or PrepareArgumentsRaw that
+// carries structured Details into the resulting error AgentToolResult.Details.
+type PrepareArgumentsError struct {
+	Message string
+	Details any
+}
+
+func (e *PrepareArgumentsError) Error() string          { return e.Message }
+func (e *PrepareArgumentsError) ToolResultDetails() any { return e.Details }
+
+// ToolPartialArgsEvent carries coalesced partial JSON tool arguments streamed from the model.
+type ToolPartialArgsEvent struct {
+	ToolCallID   string          `json:"toolCallId"`
+	ToolName     string          `json:"toolName"`
+	ContentIndex int             `json:"contentIndex"`
+	PartialArgs  json.RawMessage `json:"partialArgs"`
+	Complete     bool            `json:"complete,omitempty"`
+	ChildSession string          `json:"childSession,omitempty"`
+}
+
+// ToolPartialArgsFunc receives fire-and-forget partial tool argument previews during streaming.
+type ToolPartialArgsFunc func(ctx Context, evt ToolPartialArgsEvent)

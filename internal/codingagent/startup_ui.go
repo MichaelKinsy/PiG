@@ -68,10 +68,12 @@ type StartupTerminal interface {
 }
 
 type StartupUIOptions struct {
-	AgentDir    string
-	Settings    Settings
-	ThemePaths  []string
-	BlockedKind tui.ProgramStatusKind
+	AgentDir           string
+	Settings           Settings
+	ThemePaths         []string
+	BundledThemes      []tui.BundledTheme
+	KeybindingDefaults map[string][]KeyID
+	BlockedKind        tui.ProgramStatusKind
 	// Terminal overrides the stdio terminal when non-nil (for tests).
 	Terminal StartupTerminal
 	// Output overrides stdout rendering target when non-nil (for tests).
@@ -374,6 +376,15 @@ func configureStartupTui(opts StartupUIOptions) *KeybindingsManager {
 	settings, paths := opts.Settings, opts.ThemePaths
 	tui.SetCapabilityOverrides(settings.GetTerminalCapabilityOverrides())
 	registry := tui.NewThemeRegistry()
+	mode := tui.GetTerminalColorMode(tui.ApplyCapabilityOverrides(tui.DetectCapabilities(func() bool { return false }), settings.GetTerminalCapabilityOverrides()))
+	for _, bt := range opts.BundledThemes {
+		if theme, err := tui.LoadThemeFromBytes(bt.JSON, bt.Name, mode); err == nil {
+			if bt.Name != "" && theme.Name == "" {
+				theme.Name = bt.Name
+			}
+			registry.Add(theme)
+		}
+	}
 	// paths are in upstream precedence order, the first theme of a name
 	// winning; the registry keeps the last one added.
 	for _, path := range slices.Backward(paths) {
@@ -399,5 +410,9 @@ func configureStartupTui(opts StartupUIOptions) *KeybindingsManager {
 	// The system theme starts in grayscale until the terminal reports its colors.
 	tui.MarkTerminalColorsPending()
 	tui.SetThemeSettingPresence(settings.themeSetting())
-	return NewKeybindingsManager(opts.AgentDir)
+	km := NewKeybindingsManager(opts.AgentDir)
+	if len(opts.KeybindingDefaults) > 0 {
+		km.SetPigletDefaults(opts.KeybindingDefaults)
+	}
+	return km
 }

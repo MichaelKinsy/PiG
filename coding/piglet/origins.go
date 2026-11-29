@@ -186,6 +186,27 @@ func ResolveSkills(p *Piglet) ([]ResolvedSkill, []error) {
 	return resolved, errs
 }
 
+// ResolveThemes resolves all theme origins to concrete filesystem paths.
+func ResolveThemes(p *Piglet) ([]ResolvedTheme, []error) {
+	var resolved []ResolvedTheme
+	var errs []error
+	if p == nil {
+		return nil, nil
+	}
+	for _, th := range p.Themes {
+		if th.Content != "" {
+			continue
+		}
+		path, origin, err := resolveOrigins(p, packagecontent.Themes, th.Name, th.Origins)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("theme %q: %w", th.Name, err))
+			continue
+		}
+		resolved = append(resolved, ResolvedTheme{Entry: th, Path: path, Origin: origin})
+	}
+	return resolved, errs
+}
+
 func (p *Piglet) resolvePackage(alias string) packageResolution {
 	p.packageMu.Lock()
 	defer p.packageMu.Unlock()

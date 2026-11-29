@@ -113,6 +113,25 @@
     },
     "strip": {
       "$ref": "#/$defs/stripSpec"
+    },
+    "settings": {
+      "$ref": "#/$defs/settingsDefaults"
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/themeEntry"
+      }
+    },
+    "keybindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "$defs": {
@@ -227,6 +246,12 @@
         },
         "strip": {
           "$ref": "#/$defs/stripLists"
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -720,6 +745,77 @@
           "description": "Semantic Version; the Go parser also accepts the short forms 1 and 1.2."
         }
       }
+    },
+    "settingsDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quietStartup": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "header"
+              ]
+            }
+          ]
+        },
+        "tuiMode": {
+          "type": "string",
+          "enum": [
+            "regular",
+            "fullscreen"
+          ]
+        },
+        "theme": {
+          "type": "string"
+        },
+        "markdown": {
+          "$ref": "#/$defs/markdownDefaults"
+        }
+      }
+    },
+    "markdownDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "codeBlockIndent": {
+          "type": "string"
+        }
+      }
+    },
+    "themeEntry": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "origins": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*:\\S+$"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
     }
   }
 }

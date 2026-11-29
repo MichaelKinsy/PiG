@@ -174459,7 +174459,7 @@
         "shape": "complete"
       },
       "production": [
-        "call:coding/session.go#Session.projectedContextUsage"
+        "call:coding/session.go#Session.projectedContextUsageDetail"
       ],
       "evidence": [
         "test:coding/session_stats_upstream_test.go#TestUpstreamAgentSessionStatsContext",
@@ -196691,7 +196691,8 @@
         "call:internal/codingagent/status_line.go#FooterComponent.SetAutoCompactEnabled"
       ],
       "evidence": [
-        "test:internal/codingagent/footer_component_oracle_test.go#TestFooterComponentMatchesPi"
+        "test:internal/codingagent/footer_component_oracle_test.go#TestFooterComponentMatchesPi",
+        "test:internal/codingagent/footer_prompt_tokens_test.go#TestFooterNodePopulatesPromptTokensAndAutoCompactThreshold"
       ]
     },
     {
@@ -196711,7 +196712,8 @@
         "call:internal/codingagent/status_line.go#FooterComponent.SetAutoCompactEnabled"
       ],
       "evidence": [
-        "test:internal/codingagent/footer_component_oracle_test.go#TestFooterComponentMatchesPi"
+        "test:internal/codingagent/footer_component_oracle_test.go#TestFooterComponentMatchesPi",
+        "test:internal/codingagent/footer_prompt_tokens_test.go#TestFooterNodePopulatesPromptTokensAndAutoCompactThreshold"
       ]
     },
     {
@@ -285746,14 +285748,15 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:mcp/types.go#Resource.Description"
+        "call:coding/mcpext/resources_client.go#convertMcpResource"
       ],
       "evidence": [
-        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability"
+        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability",
+        "test:mcp/wire_types_test.go#TestResourceResultsKeepEveryOptionalMember"
       ]
     },
     {
@@ -285806,14 +285809,15 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:mcp/types.go#Resource.Size"
+        "call:coding/mcpext/resources_client.go#convertMcpResource"
       ],
       "evidence": [
-        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability"
+        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability",
+        "test:mcp/wire_types_test.go#TestResourceResultsKeepEveryOptionalMember"
       ]
     },
     {
@@ -285826,14 +285830,15 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:mcp/types.go#Resource.Title"
+        "call:coding/mcpext/resources_client.go#convertMcpResource"
       ],
       "evidence": [
-        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability"
+        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability",
+        "test:mcp/wire_types_test.go#TestResourceResultsKeepEveryOptionalMember"
       ]
     },
     {
@@ -286138,14 +286143,16 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:mcp/types.go#ResourceTemplate.Description"
+        "call:coding/mcpext/resources_client.go#convertMcpResourceTemplate"
       ],
       "evidence": [
-        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability"
+        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability",
+        "test:mcp/resource_template_test.go#TestResourceTemplateReadsAndWritesEveryDeclaredMember",
+        "test:mcp/wire_types_test.go#TestResourceResultsKeepEveryOptionalMember"
       ]
     },
     {
@@ -286200,14 +286207,16 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:mcp/types.go#ResourceTemplate.Title"
+        "call:coding/mcpext/resources_client.go#convertMcpResourceTemplate"
       ],
       "evidence": [
-        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability"
+        "test:mcp/meta_title_test.go#TestClientDecodesEveryListedMemberAndServerCapability",
+        "test:mcp/resource_template_test.go#TestResourceTemplateReadsAndWritesEveryDeclaredMember",
+        "test:mcp/wire_types_test.go#TestResourceResultsKeepEveryOptionalMember"
       ]
     },
     {

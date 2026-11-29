@@ -13,6 +13,7 @@ import (
 
 	"github.com/MichaelKinsy/PiG/agent"
 	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 	"github.com/MichaelKinsy/PiG/internal/jsonopts"
 	"github.com/MichaelKinsy/PiG/tui"
 )
@@ -401,7 +402,11 @@ func (m *InteractiveMode) applyAgentEvent(ev agent.AgentEvent) {
 		if e.Message.User != nil {
 			text := extractAgentMessageText(e.Message)
 			if text != "" {
-				m.addUserMessageToChat(e.Message, text, messageMeta{})
+				var meta messageMeta
+				if e.Message.User.Timestamp > 0 {
+					meta.Timestamp = time.UnixMilli(e.Message.User.Timestamp).UTC().Format(time.RFC3339Nano)
+				}
+				m.addUserMessageToChat(e.Message, text, meta)
 				m.tuiInst.RequestRender()
 			}
 			// A queued steering/follow-up message that just got injected as a
@@ -420,7 +425,12 @@ func (m *InteractiveMode) applyAgentEvent(ev agent.AgentEvent) {
 		}
 		if e.Message.Assistant != nil {
 			// One block per assistant message: handles thinking + text.
-			m.evCurrentBlock = m.newAssistantMessageBlock(messageMeta{})
+			m.evTurnStartedAt = time.Now() //portlint:allow clock D91 per-turn wall-clock duration for AssistantTurn.TurnUsage
+			var meta messageMeta
+			if e.Message.Assistant.Timestamp > 0 {
+				meta.Timestamp = time.UnixMilli(e.Message.Assistant.Timestamp).UTC().Format(time.RFC3339Nano)
+			}
+			m.evCurrentBlock = m.newAssistantMessageBlock(meta)
 			updateAssistantMessageBlock(m.evCurrentBlock, e.Message.Assistant)
 			m.appendToChat(m.evCurrentBlock)
 			m.assistantBlocks = append(m.assistantBlocks, m.evCurrentBlock)
@@ -522,6 +532,10 @@ func (m *InteractiveMode) applyAgentEvent(ev agent.AgentEvent) {
 	case agent.MessageEndEvent:
 		// Pi ends message_end for a user message without rendering or touching the pending tools (interactive-mode.ts handleEvent).
 		if e.Message.User != nil {
+			if m.evLastUserBlock != nil {
+				entryID, ts := m.latestLeafMeta(e.Message.User.Timestamp)
+				m.evLastUserBlock.SetMessageMeta(entryID, ts)
+			}
 			// pig: the footer holds a stored context estimate (Pi's footer recomputes it on every render), so the user message_end refreshes it here: the prompt counts as soon as the message is recorded.
 			m.refreshFooterContextUsage()
 			break
@@ -538,6 +552,24 @@ func (m *InteractiveMode) applyAgentEvent(ev agent.AgentEvent) {
 		// An aborted message already carries the text the mode's Session listener gave it before the Session persisted and published it (handleSessionEvent).
 		finished := e.Message.Assistant
 		updateAssistantMessageBlock(m.evCurrentBlock, finished)
+		{
+			entryID, ts := m.latestLeafMeta(finished.Timestamp)
+			m.evCurrentBlock.SetMessageMeta(entryID, ts)
+			if finished.Usage != nil {
+				var dur time.Duration
+				if !m.evTurnStartedAt.IsZero() {
+					dur = time.Since(m.evTurnStartedAt)
+				}
+				m.evCurrentBlock.SetTurnUsage(&frontend.TurnUsage{
+					Input:      finished.Usage.Input,
+					Output:     finished.Usage.Output,
+					CacheRead:  finished.Usage.CacheRead,
+					CacheWrite: finished.Usage.CacheWrite,
+					Cost:       finished.Usage.Cost.Total,
+					Duration:   dur,
+				})
+			}
+		}
 		// Mirrors upstream message_end (interactive-mode.ts:2774-2793):
 		// On abort/error → push the error into every pending tool component
 		// (the assistant message block's own error is suppressed when
@@ -924,4 +956,23 @@ func (args streamedToolCallArgs) JSON() json.RawMessage {
 		raw = append(raw, member.JSON...)
 	}
 	return append(raw, '}')
+}
+
+func (m *InteractiveMode) latestLeafMeta(fallbackMillis int64) (string, time.Time) {
+	var id string
+	var ts time.Time
+	if fallbackMillis > 0 {
+		ts = time.UnixMilli(fallbackMillis).UTC()
+	}
+	if sess := m.currentSession(); sess != nil {
+		if leafID := sess.GetLeafID(); leafID != nil && *leafID != "" {
+			id = *leafID
+			if entry, ok := sess.GetEntry(*leafID); ok {
+				if parsed, err := time.Parse(time.RFC3339Nano, entry.Base().Timestamp); err == nil {
+					ts = parsed
+				}
+			}
+		}
+	}
+	return id, ts
 }

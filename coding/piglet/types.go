@@ -65,6 +65,46 @@ func knownYAMLKeys(t reflect.Type) map[string]bool {
 	return out
 }
 
+// SettingsDefaults declares safe Piglet-level UX/display defaults applied beneath
+// global/project settings.json and CLI flags (never persisted).
+// pig additive (D665): Piglet manifest UX/display defaults, bundled themes, and keybindings.
+type SettingsDefaults struct {
+	QuietStartup any               `yaml:"quietStartup,omitempty"` // bool | "header"
+	TuiMode      string            `yaml:"tuiMode,omitempty"`      // "regular" | "fullscreen"
+	Theme        string            `yaml:"theme,omitempty"`
+	Markdown     *MarkdownDefaults `yaml:"markdown,omitempty"`
+}
+
+// MarkdownDefaults declares Piglet-level default markdown settings.
+type MarkdownDefaults struct {
+	CodeBlockIndent *string `yaml:"codeBlockIndent,omitempty"`
+}
+
+// ThemeEntry represents a bundled theme with an origin file/package or inlined JSON content.
+type ThemeEntry struct {
+	Name    string   `yaml:"name"`
+	Origins []string `yaml:"origins,omitempty"` // file path or package:alias
+	Content string   `yaml:"content,omitempty"` // inlined theme JSON when baked
+}
+
+// UnmarshalYAML enforces strict known keys on ThemeEntry.
+func (t *ThemeEntry) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind == yaml.ScalarNode {
+		t.Name = node.Value
+		return nil
+	}
+	if err := checkKnownKeys(node, ThemeEntry{}); err != nil {
+		return err
+	}
+	type raw ThemeEntry
+	var r raw
+	if err := node.Decode(&r); err != nil {
+		return err
+	}
+	*t = ThemeEntry(r)
+	return nil
+}
+
 // SkillEntry represents a skill with an origin.
 type SkillEntry struct {
 	Name        string   `yaml:"name"`
@@ -111,7 +151,10 @@ type Piglet struct {
 	Build            *BuildSpec          `yaml:"build,omitempty"`
 	Release          *ReleaseSpec        `yaml:"release,omitempty"`
 	Secrets          []SecretDeclaration `yaml:"secrets,omitempty"`
-	Strip            *StripSpec          `yaml:"strip,omitempty"` // pig additive (D92): built-ins this Piglet disables at runtime.
+	Strip            *StripSpec          `yaml:"strip,omitempty"`       // pig additive (D92): built-ins this Piglet disables at runtime.
+	Settings         *SettingsDefaults   `yaml:"settings,omitempty"`    // Piglet-level UX/display default settings beneath user/project settings.json.
+	Themes           []ThemeEntry        `yaml:"themes,omitempty"`      // Themes bundled with this Piglet (inlined on piglet build, like Skills).
+	Keybindings      map[string][]string `yaml:"keybindings,omitempty"` // Piglet-level default keybinding overrides beneath user keybindings.json.
 	sourceDir        string              // Parse(path) anchor for relative origins; never serialized.
 	sourcePath       string              // Canonical parsed Piglet path; never serialized.
 	installScripts   bool                // lets the package manager run lifecycle scripts while the Packages install; never serialized.
@@ -144,6 +187,7 @@ type RemoveSpec struct {
 	Packages   []string `yaml:"packages,omitempty"`
 	Extensions []string `yaml:"extensions,omitempty"`
 	Skills     []string `yaml:"skills,omitempty"`
+	Themes     []string `yaml:"themes,omitempty"`
 	// Slots names inherited slots whose member is removed, so PiG's own
 	// part applies again.
 	// pig additive (D91): a Piglet frontend member draws the interactive mode.
@@ -631,6 +675,15 @@ func (p *Piglet) Validate() error {
 	if err := validateReleaseSpec(p.Release); err != nil {
 		return err
 	}
+	if err := validateSettingsDefaults(p.Settings); err != nil {
+		return err
+	}
+	if err := validateThemes(p.Themes, packageAliases, p.Extends != nil, p.sourcePath != ""); err != nil {
+		return err
+	}
+	if err := validateKeybindingsDefaults(p.Keybindings); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -1040,4 +1093,78 @@ func validateOrigin(location, origin string, packageAliases map[string]struct{},
 
 func validateTypedSource(raw string, bare sourceref.BarePolicy) (sourceref.Ref, error) {
 	return sourceref.Parse(raw, sourceref.Options{Bare: bare, AllowContributed: true})
+}
+
+// ResolvedTheme pairs a ThemeEntry with its resolved filesystem path.
+type ResolvedTheme struct {
+	Entry  ThemeEntry
+	Path   string
+	Origin string
+}
+
+func validateSettingsDefaults(sd *SettingsDefaults) error {
+	if sd == nil {
+		return nil
+	}
+	if sd.QuietStartup != nil {
+		switch v := sd.QuietStartup.(type) {
+		case bool:
+		case string:
+			if v != "header" {
+				return fmt.Errorf(`settings.quietStartup: invalid value %q (must be bool or "header")`, v)
+			}
+		default:
+			return fmt.Errorf(`settings.quietStartup: invalid type %T (must be bool or "header")`, sd.QuietStartup)
+		}
+	}
+	if sd.TuiMode != "" && sd.TuiMode != "regular" && sd.TuiMode != "fullscreen" {
+		return fmt.Errorf(`settings.tuiMode: invalid value %q (must be "regular" or "fullscreen")`, sd.TuiMode)
+	}
+	return nil
+}
+
+func validateThemes(themes []ThemeEntry, packageAliases map[string]struct{}, allowInheritedPackage, allowResolvedLocal bool) error {
+	seen := make(map[string]struct{}, len(themes))
+	for i, th := range themes {
+		if th.Name == "" {
+			return fmt.Errorf("themes[%d]: name is required", i)
+		}
+		if _, dup := seen[th.Name]; dup {
+			return fmt.Errorf("themes[%d]: duplicate name %q", i, th.Name)
+		}
+		seen[th.Name] = struct{}{}
+		seenOrigins := make(map[string]struct{}, len(th.Origins))
+		for j, origin := range th.Origins {
+			if _, dup := seenOrigins[origin]; dup {
+				return fmt.Errorf("themes[%d].origins[%d] duplicates %q", i, j, origin)
+			}
+			seenOrigins[origin] = struct{}{}
+			if err := validateOrigin(fmt.Sprintf("themes[%d].origins[%d]", i, j), origin, packageAliases, allowInheritedPackage, allowResolvedLocal); err != nil { //perf:ok cold manifest validation for a handful of theme entries
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func validateKeybindingsDefaults(bindings map[string][]string) error {
+	for action, keys := range bindings {
+		if strings.TrimSpace(action) == "" {
+			return fmt.Errorf("keybindings: action name must not be empty")
+		}
+		for i, key := range keys {
+			if strings.TrimSpace(key) == "" {
+				return fmt.Errorf("keybindings[%q][%d]: key must not be empty", action, i)
+			}
+		}
+	}
+	return nil
+}
+
+// QuietStartupDefault reports the Piglet's declared quietStartup setting if any.
+func (p *Piglet) QuietStartupDefault() (any, bool) {
+	if p == nil || p.Settings == nil || p.Settings.QuietStartup == nil {
+		return nil, false
+	}
+	return p.Settings.QuietStartup, true
 }

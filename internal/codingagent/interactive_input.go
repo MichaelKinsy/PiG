@@ -1003,21 +1003,7 @@ func (m *InteractiveMode) handleEditorAction(ctx context.Context, action keyActi
 	// that table. It comes after the autocomplete intercept: CustomEditor calls
 	// onEscape only while no autocomplete is showing (custom-editor.ts:106-113),
 	// so Escape over an open autocomplete closes it and compaction continues.
-	if action == actionInterrupt && m.isCompacting && m.branchSummaryCancel == nil && m.opts.SessionHandle != nil {
-		m.opts.SessionHandle.AbortCompaction()
-		return nil
-	}
-
-	if action == actionInterrupt && m.branchSummaryCancel != nil {
-		m.branchSummaryCancel()
-		m.opts.SessionHandle.AbortBranchSummary()
-		return nil
-	}
-
-	// Upstream onEscape aborts the running `!` command (session.abortBash) when no agent run streams, and asks nothing
-	// else to abort. A deferred command can outlive the run that was streaming when it started.
-	if action == actionInterrupt && m.bashCancel != nil && !m.retryEscapeHandler && !m.runStreaming() {
-		m.bashCancel()
+	if action == actionInterrupt && m.interruptPreOutcome() {
 		return nil
 	}
 
@@ -1027,34 +1013,7 @@ func (m *InteractiveMode) handleEditorAction(ctx context.Context, action keyActi
 		return nil
 
 	case outcomeAbort:
-		// Esc while working. During an automatic-retry countdown upstream
-		// swaps in an Escape handler that only cancels the retry delay, so
-		// the run itself settles with the failed attempt.
-		if m.retryEscapeHandler && m.opts.SessionHandle != nil {
-			m.opts.SessionHandle.AbortRetry()
-			return nil
-		}
-		// Otherwise upstream's onEscape calls
-		// restoreQueuedMessagesToEditor({ abort: true }): queued steering
-		// and follow-up messages go back to the editor before the abort, so
-		// they cannot leak into the next, unrelated prompt.
-		m.restoreQueuedMessagesToEditor(true)
-		// Freeze any tool still mid-execution right now, at abort time,
-		// instead of waiting for agent_end. A hung tool (e.g. an ssh that
-		// ignores the cancelled context) does not return promptly, so its
-		// component would stay ToolStateRunning and keep recomputing the
-		// live "Elapsed X.Xs" footer on every keystroke and agent chunk -
-		// and once it has scrolled above the viewport that forces a full
-		// clearing repaint each time (the flicker users saw after pressing
-		// Esc). Mirrors upstream, where an aborted tool result is isError
-		// so bash.ts renderResult freezes endedAt and clears its interval.
-		m.finalizeRunningTools()
-		// Upstream does not render a separate abort banner: the
-		// assistant message block's SetTerminalError("aborted", ...)
-		// handles the visual feedback ("Operation aborted" in error
-		// color). Removed the Pig-specific "⚠  aborted by user" text
-		// block to match upstream.
-		m.tuiInst.Render()
+		m.interruptRunningAgent()
 
 	case outcomeClearEditor:
 		// Mirror upstream handleCtrlC (interactive-mode.ts:3262): a second
@@ -1537,4 +1496,69 @@ func closedChannel(done <-chan struct{}) bool {
 	default:
 		return false
 	}
+}
+
+// interruptPreOutcome runs the Escape-while-working aborts that take priority
+// over the idle/working outcome table (compaction, branch summary, running bash).
+func (m *InteractiveMode) interruptPreOutcome() bool {
+	if m.isCompacting && m.branchSummaryCancel == nil && m.opts.SessionHandle != nil {
+		m.opts.SessionHandle.AbortCompaction()
+		return true
+	}
+	if m.branchSummaryCancel != nil {
+		m.branchSummaryCancel()
+		if m.opts.SessionHandle != nil {
+			m.opts.SessionHandle.AbortBranchSummary()
+		}
+		return true
+	}
+	// Upstream onEscape aborts the running `!` command (session.abortBash) when no agent run streams, and asks nothing
+	// else to abort. A deferred command can outlive the run that was streaming when it started.
+	if m.bashCancel != nil && !m.retryEscapeHandler && !m.runStreaming() {
+		m.bashCancel()
+		return true
+	}
+	return false
+}
+
+// interruptRunningAgent aborts the active retry countdown or running agent turn.
+func (m *InteractiveMode) interruptRunningAgent() {
+	if m.retryEscapeHandler && m.opts.SessionHandle != nil {
+		m.opts.SessionHandle.AbortRetry()
+		return
+	}
+	m.restoreQueuedMessagesToEditor(true)
+	m.finalizeRunningTools()
+	if m.tuiInst != nil {
+		m.tuiInst.Render()
+	}
+}
+
+// interruptFromFrontend aborts the active operation when a D91 frontend invokes
+// Env.Interrupt(). When idle with no active compaction/branch-summary/bash, it
+// is a strict no-op (never triggers double-Esc /tree or clears editor draft).
+// pig additive (D91).
+func (m *InteractiveMode) interruptFromFrontend() bool {
+	if m.interruptPreOutcome() {
+		return true
+	}
+	if !m.isIdle {
+		m.interruptRunningAgent()
+		return true
+	}
+	return false
+}
+
+// canInterruptActiveOperation reports whether interruptFromFrontend would act now.
+func (m *InteractiveMode) canInterruptActiveOperation() bool {
+	if m.isCompacting && m.branchSummaryCancel == nil && m.opts.SessionHandle != nil {
+		return true
+	}
+	if m.branchSummaryCancel != nil {
+		return true
+	}
+	if m.bashCancel != nil && !m.retryEscapeHandler && !m.runStreaming() {
+		return true
+	}
+	return !m.isIdle
 }

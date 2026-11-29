@@ -217,9 +217,10 @@ func (b *cliRuntimeBuilder) buildResources(ctx context.Context, in cliBuildInput
 	traceSDKLockWaits()
 	trace.Mark("pre-services")
 	services, err := coding.CreateAgentSessionServices(coding.CreateAgentSessionServicesOptions{
-		CWD:            cwd,
-		AgentDir:       b.agentDir,
-		ProjectTrusted: new(projectTrusted),
+		CWD:                  cwd,
+		AgentDir:             b.agentDir,
+		ProjectTrusted:       new(projectTrusted),
+		BaseSettingsDefaults: pigletBaseSettingsDefaults(b.activePiglet),
 		// main.ts:753-754: the model runtime lives as long as the run; extension flags are checked once the extensions load.
 		ModelRuntimeSignal:  ctx,
 		ExtensionFlagValues: flags.extensionFlagValues(),
@@ -560,6 +561,7 @@ func (b *cliRuntimeBuilder) buildResources(ctx context.Context, in cliBuildInput
 	if activePiglet != nil {
 		// The Piglet's tool scope bounds the Session's tool registry, not only its active tools (pig additive, D23).
 		build.ToolScope = piglet.CompileToolScope(activePiglet, owner)
+		piglet.SetSuppressHiddenNotice(services.SettingsManager().Get().GetQuietStartup() == codingagent.QuietStartupTrue && !flags.Verbose)
 	}
 	withPiglet := func(builtins []extension.Extension) []extension.Extension {
 		if activePiglet == nil {
