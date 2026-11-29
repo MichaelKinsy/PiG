@@ -150,10 +150,13 @@ func watched(t *testing.T) *watcherFixture {
 		return model.BuiltFacet{Kind: model.BuiltFacetScript, Plugin: plugin, Facet: facet, Inputs: inputs, Copied: []string{contract}, Assets: []model.Asset{}}
 	}
 	f.run(func() {
-		f.watcher.used([]model.BuiltFacet{
+		for _, facet := range []model.BuiltFacet{
 			used("@test/a", "worker", filepath.Join(root, "a", "worker.ts"), contract),
 			used("@test/b", "server", filepath.Join(root, "b", "server.ts"), contract),
-		})
+		} {
+			since := f.watcher.building()
+			f.watcher.built(&facet, since)
+		}
 	})
 	// The fixture's own files were written, and discovery read them, as the watcher started: what the file system reports
 	// of that arrives on its own time (Windows reports a directory's last-write time, and a file's, lazily), and must not

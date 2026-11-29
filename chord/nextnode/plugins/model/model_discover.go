@@ -97,8 +97,8 @@ type RootContext struct {
 // package), and the error of a directory it cannot read.
 func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.Context) (Discovery, error) {
 	plugins := map[string]Plugin{}
-	paths := map[string]string{}
 	problems := []DiscoveryProblem{}
+	owners := newPathOwners()
 	for _, each := range roots {
 		listed, err := listRoot(each.Path, each.Required, options.Kinds, ctx)
 		if err != nil {
@@ -106,14 +106,14 @@ func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.C
 		}
 		problems = append(problems, listed.problems...)
 		for i, plugin := range listed.plugins {
-			if other, ok := plugins[plugin.Name]; ok {
+			if msg := duplicatePlugin(plugin, plugins, owners); msg != "" {
 				problems = append(problems, DiscoveryProblem{
-					Path: listed.paths[i], Error: `plugin "` + plugin.Name + `" is in ` + other.Dir + " already", Root: plugin.Root, Required: plugin.Required,
+					Path: listed.paths[i], Error: msg, Root: plugin.Root, Required: plugin.Required,
 				})
 				continue
 			}
 			plugins[plugin.Name] = plugin
-			paths[plugin.Name] = listed.paths[i]
+			owners.add(plugin)
 		}
 	}
 	sorted := make([]Plugin, 0, len(plugins))
@@ -122,6 +122,109 @@ func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.C
 	}
 	slices.SortFunc(sorted, func(a, b Plugin) int { return CompareUTF16(a.Name, b.Name) })
 	return Discovery{Plugins: sorted, Problems: problems}, nil
+}
+
+// FacetKey is the key of plugin's facet of kind: `plugin\x00kind`, how builds and their records of a facet are keyed (ERNDL-1292/1305).
+func FacetKey(plugin, kind string) string {
+	return plugin + "\x00" + kind
+}
+
+// FacetKeys returns the set of all FacetKeys discovered in discovery.
+func FacetKeys(discovery Discovery) map[string]struct{} {
+	keys := make(map[string]struct{})
+	for _, plugin := range discovery.Plugins {
+		for kind := range plugin.Facets {
+			keys[FacetKey(plugin.Name, kind)] = struct{}{}
+		}
+	}
+	return keys
+}
+
+// duplicatePlugin reports why plugin loses to an already kept plugin (duplicate name or overlapping paths), or "".
+func duplicatePlugin(plugin Plugin, plugins map[string]Plugin, owners *pathOwners) string {
+	if other, ok := plugins[plugin.Name]; ok {
+		return `plugin "` + plugin.Name + `" is in ` + other.Dir + " already"
+	}
+	if overlapped, ok := owners.overlapping(plugin); ok {
+		return `plugin "` + plugin.Name + `" overlaps plugin "` + overlapped.Name + `" (` + pluginPathOf(overlapped) + "): plugins never lie inside one another"
+	}
+	return ""
+}
+
+// pathOwners tracks the paths of kept plugins: a directory plugin's Dir, a single-file plugin's facet files.
+type pathOwners struct {
+	directories map[string]Plugin
+	above       map[string]Plugin
+}
+
+func newPathOwners() *pathOwners {
+	return &pathOwners{
+		directories: map[string]Plugin{},
+		above:       map[string]Plugin{},
+	}
+}
+
+func (o *pathOwners) overlapping(plugin Plugin) (Plugin, bool) {
+	for _, p := range pluginPathsOf(plugin) {
+		if plugin.Layout == LayoutDirectory {
+			if below, ok := o.above[p]; ok {
+				return below, true
+			}
+		}
+		for at := p; ; {
+			if owner, ok := o.directories[at]; ok {
+				return owner, true
+			}
+			parent := filepath.Dir(at)
+			if parent == at {
+				break
+			}
+			at = parent
+		}
+	}
+	return Plugin{}, false
+}
+
+func (o *pathOwners) add(plugin Plugin) {
+	if plugin.Layout == LayoutDirectory {
+		o.directories[plugin.Dir] = plugin
+	}
+	for _, p := range pluginPathsOf(plugin) {
+		for at := filepath.Dir(p); ; {
+			if _, exists := o.above[at]; exists {
+				break
+			}
+			o.above[at] = plugin
+			parent := filepath.Dir(at)
+			if parent == at {
+				break
+			}
+			at = parent
+		}
+	}
+}
+
+func pluginPathsOf(plugin Plugin) []string {
+	if plugin.Layout == LayoutDirectory {
+		return []string{plugin.Dir}
+	}
+	files := make([]string, 0, len(plugin.Facets))
+	for _, file := range plugin.Facets {
+		files = append(files, file)
+	}
+	slices.Sort(files)
+	return files
+}
+
+func pluginPathOf(plugin Plugin) string {
+	if plugin.Layout == LayoutDirectory {
+		return plugin.Dir
+	}
+	files := pluginPathsOf(plugin)
+	if len(files) > 0 {
+		return files[0]
+	}
+	return plugin.Dir
 }
 
 // DiscoverPackage is the plugins of the package in dir (its manifest's folders, or by convention) and its problems,

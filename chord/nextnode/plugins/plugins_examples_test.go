@@ -1598,9 +1598,9 @@ func TestExample51SingleFilePlugin(t *testing.T) {
 		return marks.Set && slices.Contains(marks.Dirty, "hello")
 	})
 	marks := plugins.Marks()
-	// Pi's run on macOS prints `bad` and `clock` dirty too: FSEvents delivers, late, the events of the example's own copy of
-	// `plugins/` made just before the watch began. Only the files the example changes are marked here (inotify, kqueue).
-	exMarks(t, plugins, PluginsState{Dirty: []string{"hello"}, Set: true})
+	// ERNDL-1292/1305 (D122): `bad` failed its first build and holds a retry mark until an apply ships a successful build,
+	// so `bad` stays dirty alongside `hello`.
+	exMarks(t, plugins, PluginsState{Dirty: []string{"bad", "hello"}, Set: true})
 	printed = append(printed, "3. marks: "+exMarksJSON(marks))
 
 	// 3. A build discovers again; the reload changes `hello` (the same plugin, its object restarted), a holder sees the
@@ -1629,7 +1629,7 @@ func TestExample51SingleFilePlugin(t *testing.T) {
 		"1. hello (file): hello.server.ts, hello.web.ts",
 		`   bad refused: bad.server.ts:4:24: "./helper.ts": a single-file plugin imports only host packages (the app's API); make it a directory "bad/" with a package.json`,
 		"2. hello: hello from one file | clock: ticking on the acme server",
-		`3. marks: {"dirty":["hello"],"install":[],"set":true,"base":false}`,
+		`3. marks: {"dirty":["bad","hello"],"install":[],"set":true,"base":false}`,
 		`4. reload: {"added":[],"changed":["hello"],"removed":[]} | hello: hello from a directory`,
 		"   hello is now: directory",
 	}

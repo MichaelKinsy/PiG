@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -111,6 +110,8 @@ type Built struct {
 	self *Built
 	// snapshot is the marks the build started from.
 	snapshot MarkSnapshot
+	// buildSeqs records the build sequence number of each facet in Facets (by index) so Apply skips superseded facets (ERNDL-1292/1305).
+	buildSeqs []uint64
 }
 
 // RolloutHostKind tags a RolloutHost.
@@ -232,6 +233,7 @@ func CreatePlugins(options PluginsOptions, ctx context.Context) *Plugins {
 		mappings:  newMappingEvaluator(options.Node),
 		loop:      host.NewLoop(),
 		built:     map[string]model.BuiltFacet{},
+		latest:    map[string]uint64{},
 		current:   map[string]*scriptSet{},
 		making:    map[string]*makingSet{},
 		applyTail: closedChan(),
@@ -308,11 +310,16 @@ type Plugins struct {
 	// loop is where the state below and the watcher are touched: one section at a time.
 	loop    *host.Loop
 	watcher *pluginWatcher
-	// discovery is the last one; discovered whether there was one.
-	discovery  model.Discovery
-	discovered bool
-	// built is the latest build of every (plugin, kind) built so far, by `plugin\x00kind`.
+	// discovery is the last one; discovered whether there was one; discoverySeq increments on each discover().
+	discovery    model.Discovery
+	discovered   bool
+	discoverySeq uint64
+	// built is the latest build of every (plugin, kind) built so far, by FacetKey.
 	built map[string]model.BuiltFacet
+	// latest is the build sequence number of the latest build started per FacetKey (ERNDL-1292/1305, D122).
+	latest map[string]uint64
+	// builds is the monotonically increasing counter for started builds.
+	builds uint64
 	// current is the current set of each kind used so far.
 	current map[string]*scriptSet
 	// making is each kind's first set while it is made: every first use meanwhile waits for the same builds.
@@ -450,10 +457,19 @@ func (c *Plugins) Build(names []string, ctx context.Context) (*Built, error) {
 				removed = append(removed, name)
 			}
 		}
+		var readers []string
+		if needs {
+			beforePlugins := make([]model.Plugin, 0, len(before))
+			for _, name := range before {
+				beforePlugins = append(beforePlugins, previous[name])
+			}
+			// What copied a file of a removed plugin builds again (ERNDL-1292/1305).
+			readers = c.watcher.markReaders(beforePlugins, plugins)
+		}
 		// A plugin whose files moved (a single file became a directory, a facet file came or went) is built again too.
 		for _, plugin := range plugins {
 			prior, known := previous[plugin.Name]
-			if slices.Contains(names, plugin.Name) || !known || !model.SameFiles(prior, plugin) {
+			if slices.Contains(names, plugin.Name) || slices.Contains(readers, plugin.Name) || !known || !model.SameFiles(prior, plugin) {
 				wanted = append(wanted, plugin)
 			}
 		}
@@ -471,7 +487,7 @@ func (c *Plugins) Build(names []string, ctx context.Context) (*Built, error) {
 			}
 		}
 	}
-	facets, err := c.buildAll(jobs, plugins, ctx)
+	facets, seqs, err := c.buildAll(jobs, plugins, ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -479,7 +495,7 @@ func (c *Plugins) Build(names []string, ctx context.Context) (*Built, error) {
 	for _, plugin := range wanted {
 		byName[plugin.Name] = plugin
 	}
-	built := &Built{Facets: facets, Plugins: byName, Removed: removed, snapshot: snapshot}
+	built := &Built{Facets: facets, Plugins: byName, Removed: removed, snapshot: snapshot, buildSeqs: seqs}
 	built.self = built
 	return built, nil
 }
@@ -618,12 +634,21 @@ func (c *Plugins) Step(name string, h *NodeHost) (RolloutStep, error) {
 // built plugins applied on every host of every step (not failed on any, every built kind of theirs shipped by a step) that
 // did not change since the build; given a copy of a build (not the pointer Build returned), it clears none.
 func (c *Plugins) Rollout(steps []RolloutStep, built *Built, ctx context.Context) (RolloutResult, error) {
+	return c.rolloutFiltered(steps, built, nil, ctx)
+}
+
+// rolloutFiltered is Rollout leaving out at each step any facet for which superseded(index, facet) is true
+// (used by Apply to avoid shipping facets replaced by a newer build, ERNDL-1292/1305).
+func (c *Plugins) rolloutFiltered(steps []RolloutStep, built *Built, superseded func(int, model.BuiltFacet) bool, ctx context.Context) (RolloutResult, error) {
 	done := []RolloutStepResult{}
 	failed := map[string]struct{}{}
 	shipped := map[string]struct{}{}
+	left := map[string]model.BuiltFacet{}
 	for _, step := range steps {
-		result, err := c.rollStep(step, built, ctx)
+		result, err := c.rollStepFiltered(step, built, superseded, left, ctx)
 		if err != nil {
+			// Stopped: no mark clears, but a facet left out so far still needs its retry mark.
+			c.retryLeft(left)
 			return RolloutResult{Steps: done, Stopped: &StoppedStep{Step: step.Name, Error: err}}, nil
 		}
 		for _, kind := range step.Kinds {
@@ -643,11 +668,15 @@ func (c *Plugins) Rollout(steps []RolloutStep, built *Built, ctx context.Context
 		}
 		done = append(done, RolloutStepResult{Name: step.Name, Hosts: result.Hosts})
 	}
-	// A plugin with a built kind no step shipped is not applied everywhere it runs: it stays dirty.
+	// A plugin with a built kind no step shipped is not applied everywhere it runs: it stays dirty (a failed build
+	// holds the watcher's retry mark). So does one whose facet a newer build superseded, while discovered.
 	for _, facet := range built.Facets {
 		if _, ok := shipped[facet.Facet]; !ok {
 			failed[facet.Plugin] = struct{}{}
 		}
+	}
+	for _, plugin := range c.retryLeft(left) {
+		failed[plugin] = struct{}{}
 	}
 	// A copy of a build carries no snapshot of its own: it clears no marks.
 	if built.self == built {
@@ -660,6 +689,24 @@ func (c *Plugins) Rollout(steps []RolloutStep, built *Built, ctx context.Context
 		c.section(func() { c.watcher.applied(names, built.snapshot) })
 	}
 	return RolloutResult{Steps: done}, nil
+}
+
+// retryLeft returns the plugins of facets left out as superseded that discovery still has, giving each a retry mark.
+func (c *Plugins) retryLeft(left map[string]model.BuiltFacet) []string {
+	if len(left) == 0 {
+		return nil
+	}
+	var plugins []string
+	c.section(func() {
+		facets := model.FacetKeys(c.discovery)
+		for key, facet := range left {
+			if _, exists := facets[key]; exists {
+				plugins = append(plugins, facet.Plugin)
+			}
+		}
+		c.watcher.retry(plugins)
+	})
+	return plugins
 }
 
 // Apply builds the dirty plugins and rolls them out with steps, one apply at a time: a call starts once the previous one
@@ -686,7 +733,18 @@ func (c *Plugins) ApplyWith(
 		rolloutFn = c.applyRollout
 	}
 	if rolloutFn == nil {
-		rolloutFn = c.Rollout
+		rolloutFn = func(steps []RolloutStep, built *Built, ctx context.Context) (RolloutResult, error) {
+			// A facet of this build that a newer build replaced meanwhile (a worker's first use) is not the latest (ERNDL-1292/1305).
+			superseded := func(index int, facet model.BuiltFacet) bool {
+				if built.self != built || index >= len(built.buildSeqs) {
+					return false
+				}
+				key := model.FacetKey(facet.Plugin, facet.Facet)
+				latest, ok := c.latest[key]
+				return !ok || latest != built.buildSeqs[index]
+			}
+			return c.rolloutFiltered(steps, built, superseded, ctx)
+		}
 	}
 	done := make(chan struct{})
 	c.applyMu.Lock()
@@ -719,9 +777,8 @@ func (c *Plugins) ApplyWith(
 	return rolloutFn(steps, built, ctx)
 }
 
-// rollStep applies built to the current set of step's kinds (all of them in one section, with no wait between the ship and
-// the step), then runs step with the sets it applied: an error from either stops the rollout.
-func (c *Plugins) rollStep(step RolloutStep, built *Built, ctx context.Context) (StepResult, error) {
+// rollStepFiltered applies built (without superseded facets) to the current set of step's kinds, then runs step.
+func (c *Plugins) rollStepFiltered(step RolloutStep, built *Built, superseded func(int, model.BuiltFacet) bool, left map[string]model.BuiltFacet, ctx context.Context) (StepResult, error) {
 	sets := make(map[string]*scriptSet, len(step.Kinds))
 	for _, kind := range step.Kinds {
 		set, err := c.set(kind, ctx)
@@ -731,13 +788,34 @@ func (c *Plugins) rollStep(step RolloutStep, built *Built, ctx context.Context) 
 		sets[kind] = set
 	}
 	applied := make(map[string][]PluginScript, len(step.Kinds))
+	shipping := built
 	c.section(func() {
+		if superseded != nil {
+			shipping = withoutSuperseded(built, superseded, left)
+		}
 		for _, kind := range step.Kinds {
-			ship(sets[kind], kind, built)
+			ship(sets[kind], kind, shipping)
 			applied[kind] = sets[kind].values()
 		}
 	})
-	return step.Reload(built, applied, ctx)
+	return step.Reload(shipping, applied, ctx)
+}
+
+func withoutSuperseded(built *Built, superseded func(int, model.BuiltFacet) bool, left map[string]model.BuiltFacet) *Built {
+	kept := make([]model.BuiltFacet, 0, len(built.Facets))
+	for i, facet := range built.Facets {
+		if superseded(i, facet) {
+			left[model.FacetKey(facet.Plugin, facet.Facet)] = facet
+			continue
+		}
+		kept = append(kept, facet)
+	}
+	if len(kept) == len(built.Facets) {
+		return built
+	}
+	copyBuilt := *built
+	copyBuilt.Facets = kept
+	return &copyBuilt
 }
 
 // InstallDependencies installs plugin name's dependencies (InstallDependencies): its install mark clears, and it is dirty.
@@ -821,11 +899,17 @@ func (c *Plugins) discover(ctx context.Context) error {
 	c.section(func() {
 		c.discovery = discovery
 		c.discovered = true
-		// A plugin no longer discovered loses its builds: a name added again is built anew, never served an old build.
+		c.discoverySeq++
+		// A facet no longer discovered (its plugin gone, or only its file) loses its builds, those under way too (ERNDL-1292/1305).
+		facets := model.FacetKeys(discovery)
 		for key := range c.built {
-			name := key[:strings.IndexByte(key, 0)]
-			if !slices.ContainsFunc(discovery.Plugins, func(plugin model.Plugin) bool { return plugin.Name == name }) {
+			if _, exists := facets[key]; !exists {
 				delete(c.built, key)
+			}
+		}
+		for key := range c.latest {
+			if _, exists := facets[key]; !exists {
+				delete(c.latest, key)
 			}
 		}
 		c.watcher.know(discovery, seen)
@@ -913,7 +997,7 @@ func (c *Plugins) makeSet(kind string, ctx context.Context) (*scriptSet, error) 
 			at = append(at, i)
 		}
 	}
-	built, err := c.buildAll(jobs, all, ctx)
+	built, _, err := c.buildAll(jobs, all, ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -949,44 +1033,68 @@ type buildJob struct {
 }
 
 // buildKey is the key of a plugin's facet of a kind in c.built.
-func buildKey(plugin, kind string) string { return plugin + "\x00" + kind }
+func buildKey(plugin, kind string) string { return model.FacetKey(plugin, kind) }
 
-// buildAll builds jobs concurrently (Promise.all), each with plugins as the discovered ones, and returns the results in the
-// order of jobs; the error of the first job that failed, once every build ended.
-func (c *Plugins) buildAll(jobs []buildJob, plugins []model.Plugin, ctx context.Context) ([]model.BuiltFacet, error) {
+// buildAll builds jobs concurrently (Promise.all), each with plugins as the discovered ones, and returns the results and
+// build sequence numbers in the order of jobs; the error of the first job that failed, once every build ended.
+func (c *Plugins) buildAll(jobs []buildJob, plugins []model.Plugin, ctx context.Context) ([]model.BuiltFacet, []uint64, error) {
 	results := make([]model.BuiltFacet, len(jobs))
+	seqs := make([]uint64, len(jobs))
 	errs := make([]error, len(jobs))
 	var group sync.WaitGroup
 	for i, job := range jobs {
-		group.Go(func() { results[i], errs[i] = c.buildOne(job.plugin, job.kind, plugins, ctx) })
+		group.Go(func() { results[i], seqs[i], errs[i] = c.buildOne(job.plugin, job.kind, plugins, ctx) })
 	}
 	group.Wait()
 	for _, err := range errs {
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
-	return results, nil
+	return results, seqs, nil
 }
 
-// buildOne builds plugin's facet of kind and keeps it as the latest; the watcher learns what it read. A build that fails is a
-// failed result; an error is the abort of ctx only.
-func (c *Plugins) buildOne(plugin model.Plugin, kind string, plugins []model.Plugin, ctx context.Context) (model.BuiltFacet, error) {
+// buildOne builds plugin's facet of kind. While it is the latest build started of that facet (ERNDL-1292/1305, D122),
+// it is kept as the latest and the watcher learns what it used; built against a discovery that changed meanwhile, it is
+// marked dirty when it copied a file of a plugin that discovery no longer has.
+func (c *Plugins) buildOne(plugin model.Plugin, kind string, plugins []model.Plugin, ctx context.Context) (model.BuiltFacet, uint64, error) {
 	// Discovery finds facet files of the app's kinds only.
 	definition := c.kinds[kind]
 	options := model.BuildOptions{
 		HostPackages: definition.HostPackages, Platform: definition.Platform, Kinds: c.kindNames, Plugins: plugins,
 		Api: c.options.Api, PublicPath: c.options.PublicPath, Mappings: c.mappings,
 	}
-	built, err := c.options.Build(plugin, kind, options, ctx)
-	if err != nil {
-		return model.BuiltFacet{}, err
-	}
+	key := buildKey(plugin.Name, kind)
+	var seq uint64
+	var discoverySeq uint64
+	var discoveryPlugins []model.Plugin
+	var since int
 	c.section(func() {
-		c.built[buildKey(plugin.Name, kind)] = built
-		c.watcher.used([]model.BuiltFacet{built})
+		c.builds++
+		seq = c.builds
+		c.latest[key] = seq
+		discoverySeq = c.discoverySeq
+		discoveryPlugins = c.discovery.Plugins
+		since = c.watcher.building()
 	})
-	return built, nil
+	built, err := c.options.Build(plugin, kind, options, ctx)
+	c.section(func() {
+		latest := c.latest[key] == seq
+		var published *model.BuiltFacet
+		if latest && err == nil {
+			published = &built
+			c.built[key] = built
+		}
+		c.watcher.built(published, since)
+		if latest && err == nil && discoverySeq != c.discoverySeq {
+			// A discovery ran while it built: a plugin it copied a file of may be gone already.
+			c.watcher.markReaders(discoveryPlugins, c.discovery.Plugins)
+		}
+	})
+	if err != nil {
+		return model.BuiltFacet{}, seq, err
+	}
+	return built, seq, nil
 }
 
 // ship applies built to set, kind's current set: its removed plugins and those rebuilt without a facet of kind leave it, its

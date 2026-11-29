@@ -174,10 +174,27 @@ type pluginWatcher struct {
 	// manifest is the latest change of a known plugin's `package.json` since the last discovery (0: none).
 	manifest  int
 	discovery model.Discovery
-	// usedBy is the files each built facet read (its inputs and copies), by plugin and kind.
-	usedBy    map[string]usedFiles
+	// usedBy is the files each built facet's last successful build used (its inputs and copies), by FacetKey.
+	usedBy map[string]usedFiles
+	// starts is the start generation of each build under way (building to built), oldest first.
+	starts []int
+	// pending is the plugin file/directory changes since the oldest build under way started, oldest first.
+	pending   []watcherChange
 	value     delta.JsonValue
 	scheduled bool
+}
+
+type watcherChangeKind uint8
+
+const (
+	changeFile watcherChangeKind = iota
+	changeBeneath
+)
+
+type watcherChange struct {
+	kind       watcherChangeKind
+	path       string
+	generation int
 }
 
 var _ state.SourceImpl = (*pluginWatcher)(nil)
@@ -285,9 +302,10 @@ func (w *pluginWatcher) know(discovery model.Discovery, seen DiscoverySnapshot) 
 			w.dirty[plugin.Name] = generation
 		}
 	}
-	// A plugin no longer discovered: what its builds read no longer dirties anything.
-	for key, user := range w.usedBy {
-		if !slices.ContainsFunc(discovery.Plugins, func(plugin model.Plugin) bool { return plugin.Name == user.plugin }) {
+	// A facet no longer discovered (its plugin gone, or only its file): what its builds used no longer dirties anything.
+	facets := model.FacetKeys(discovery)
+	for key := range w.usedBy {
+		if _, exists := facets[key]; !exists {
 			delete(w.usedBy, key)
 		}
 	}
@@ -323,12 +341,23 @@ func (w *pluginWatcher) know(discovery model.Discovery, seen DiscoverySnapshot) 
 	w.marksChanged()
 }
 
-// used is what built facets read: a later change of one of these files dirties their plugins.
-func (w *pluginWatcher) used(built []model.BuiltFacet) {
-	for _, facet := range built {
-		if facet.Kind != model.BuiltFacetScript {
-			continue
-		}
+// building records that a build has started: changes of plugin files are kept until built() is called.
+func (w *pluginWatcher) building() int {
+	since := w.generation
+	w.starts = append(w.starts, since)
+	return since
+}
+
+// built records the end of a build started at since (ERNDL-1292/1305, D122).
+// If facet is nil (build errored, superseded, or forgotten), no usedBy record is updated.
+// A failed build keeps the last successful build's usedBy and sets a dirty retry mark.
+// A script build replaces its facet's usedBy and replays matching pending changes since its start.
+func (w *pluginWatcher) built(facet *model.BuiltFacet, since int) {
+	if facet != nil && facet.Kind == model.BuiltFacetFailed {
+		w.dirty[facet.Plugin] = w.nextGeneration()
+		w.marksChanged()
+	}
+	if facet != nil && facet.Kind == model.BuiltFacetScript {
 		files := make(map[string]struct{}, len(facet.Inputs)+len(facet.Copied))
 		for _, input := range facet.Inputs {
 			files[input.File] = struct{}{}
@@ -336,8 +365,119 @@ func (w *pluginWatcher) used(built []model.BuiltFacet) {
 		for _, file := range facet.Copied {
 			files[file] = struct{}{}
 		}
-		w.usedBy[facet.Plugin+"\x00"+facet.Facet] = usedFiles{plugin: facet.Plugin, files: files}
+		w.usedBy[model.FacetKey(facet.Plugin, facet.Facet)] = usedFiles{plugin: facet.Plugin, files: files}
+		changed := false
+		for _, ch := range w.pending {
+			if ch.generation < since || !changeTouches(ch, files) {
+				continue
+			}
+			if w.dirty[facet.Plugin] < ch.generation {
+				w.dirty[facet.Plugin] = ch.generation
+			}
+			changed = true
+		}
+		if changed {
+			w.marksChanged()
+		}
 	}
+	if idx := slices.Index(w.starts, since); idx >= 0 {
+		w.starts = slices.Delete(w.starts, idx, idx+1)
+	}
+	oldest := w.generation
+	if len(w.starts) > 0 {
+		oldest = w.starts[0]
+	}
+	kept := 0
+	for kept < len(w.pending) && w.pending[kept].generation < oldest {
+		kept++
+	}
+	if kept > 0 {
+		w.pending = slices.Delete(w.pending, 0, kept)
+	}
+}
+
+// markReaders marks dirty and returns plugins whose last successful build copied a file from a plugin directory
+// present in before and absent in now (ERNDL-1292/1305).
+func (w *pluginWatcher) markReaders(before, now []model.Plugin) []string {
+	dirs := make(map[string]struct{}, len(now))
+	for _, plugin := range now {
+		if dir, ok := pluginDirOf(plugin); ok {
+			dirs[dir] = struct{}{}
+		}
+	}
+	var gone []string
+	for _, plugin := range before {
+		if dir, ok := pluginDirOf(plugin); ok {
+			if _, exists := dirs[dir]; !exists {
+				gone = append(gone, dir)
+			}
+		}
+	}
+	if len(gone) == 0 {
+		return nil
+	}
+	readers := map[string]struct{}{}
+	for _, user := range w.usedBy {
+		if _, already := readers[user.plugin]; already {
+			continue
+		}
+		if filesReadIn(user.files, gone) {
+			readers[user.plugin] = struct{}{}
+		}
+	}
+	if len(readers) == 0 {
+		return nil
+	}
+	generation := w.nextGeneration()
+	out := make([]string, 0, len(readers))
+	for name := range readers {
+		w.dirty[name] = generation
+		out = append(out, name)
+	}
+	w.marksChanged()
+	slices.Sort(out)
+	return out
+}
+
+// retry gives each of names a retry mark unless it already has a dirty mark (ERNDL-1292/1305).
+func (w *pluginWatcher) retry(names []string) {
+	changed := false
+	for _, name := range names {
+		if _, exists := w.dirty[name]; exists {
+			continue
+		}
+		w.dirty[name] = w.nextGeneration()
+		changed = true
+	}
+	if changed {
+		w.marksChanged()
+	}
+}
+
+func changeTouches(ch watcherChange, files map[string]struct{}) bool {
+	if ch.kind == changeFile {
+		_, ok := files[ch.path]
+		return ok
+	}
+	return filesReadIn(files, []string{ch.path})
+}
+
+func filesReadIn(files map[string]struct{}, dirs []string) bool {
+	for file := range files {
+		for _, dir := range dirs {
+			if model.Inside(dir, file) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func pluginDirOf(plugin model.Plugin) (string, bool) {
+	if plugin.Layout == model.LayoutDirectory {
+		return plugin.Dir, true
+	}
+	return "", false
 }
 
 // snapshot is the marks a build of names starts from: each one's latest change.
@@ -451,6 +591,9 @@ func (w *pluginWatcher) markPlugin(path string, generation int) {
 		if _, ok := user.files[path]; ok {
 			w.dirty[user.plugin] = generation
 		}
+	}
+	if len(w.starts) > 0 {
+		w.pending = append(w.pending, watcherChange{kind: changeFile, path: path, generation: generation})
 	}
 }
 
@@ -636,15 +779,35 @@ func (w *pluginWatcher) changedIn(path string, op fsnotify.Op) {
 		_, watched := w.watched[path]
 		if watched && op&(fsnotify.Remove|fsnotify.Rename) != 0 {
 			w.unwatchDirs(path)
+			w.markBeneath(path)
 			watched = false
 		}
 		if isDirectory(path) {
 			w.watchDirs(path)
 		} else if watched {
 			w.unwatchDirs(path)
+			w.markBeneath(path)
 		}
 	}
 	w.mark(path)
+}
+
+// markBeneath dirties every facet that used a file beneath a watched directory that was removed or replaced (ERNDL-1292/1305).
+func (w *pluginWatcher) markBeneath(path string) {
+	if hasIgnoredPart(path) {
+		return
+	}
+	generation := w.nextGeneration()
+	ch := watcherChange{kind: changeBeneath, path: path, generation: generation}
+	for _, user := range w.usedBy {
+		if changeTouches(ch, user.files) {
+			w.dirty[user.plugin] = generation
+		}
+	}
+	if len(w.starts) > 0 {
+		w.pending = append(w.pending, ch)
+	}
+	w.marksChanged()
 }
 
 // unwatchDirs stops watching dir and the directories under it (it was removed, or its tree is not watched any more).
