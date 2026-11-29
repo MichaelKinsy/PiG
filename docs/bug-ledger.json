@@ -20598,6 +20598,31 @@
       ]
     },
     {
+      "id": "BF-54be907",
+      "title": "Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host…",
+      "symptom": "Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)).",
+      "rootCause": "tui/editor_autocomplete_request.go FlushAutocomplete returned early when e.forwards() was true even for delegated remotes whose base editor owns the buffer, and async autocomplete publish/accept did not notify the delegated remote to re-render",
+      "rootCauseSource": "release note",
+      "userImpact": "Wrong display",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "Native-SDK custom editors (`ctx.SetEditorComponent` in Go, Python, Rust, and Lisp) that delegate to the host editor now open and render the slash-command autocomplete dropdown when typing `/` and complete on `Tab`, instead of dropping queued autocomplete flushes under `Editor.forwards()` ([#588](https://github.com/MichaelKinsy/PiG/issues/588)).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "54be9071a5",
+          "date": "2026-11-28",
+          "pr": "588"
+        }
+      ],
+      "tests": [
+        "coding/cli/extension_delegated_editor_autocomplete_pty_test.go::TestGoDelegatedEditorKeepsSlashAutocompleteDropdown",
+        "internal/codingagent/remote_editor_delegated_autocomplete_test.go::TestDelegatedEditorOpensAndCompletesSlashAutocomplete",
+        "tui/editor_delegated_autocomplete_test.go::TestDelegatedEditorFlushAutocompleteAndRefreshesRemote"
+      ]
+    },
+    {
       "id": "BF-54bf1a5",
       "title": "Two clients that a mount's content does not fit, one shown the fallback and one shown no view, were sent the…",
       "symptom": "Two clients that a mount's content does not fit, one shown the fallback and one shown no view, were sent the same digest (D614).",
