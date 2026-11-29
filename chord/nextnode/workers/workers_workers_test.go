@@ -501,8 +501,10 @@ func TestCloseLandingAtTheEntryOfAStartsForkSectionForksNothingTheStartFailsClos
 	case <-time.After(30 * time.Second):
 		t.Fatal("Close did not return once the start was released")
 	}
-	if armed := fake.armed(); armed != 0 {
-		t.Fatalf("%d timers armed: the start forked a worker after Close began", armed)
+	// Under ERNDL-1296 (D151) the single start timer is armed before options.Start (and stopped before Close returns);
+	// no idle timer is armed because nothing forked.
+	if armed := fake.armed(); armed != 1 {
+		t.Fatalf("%d timers armed, want 1 (start timer only, no idle timer from a fork)", armed)
 	}
 	if text := f.stateText(); text != `{"v":{}}` {
 		t.Fatalf("state = %s, want {}", text)

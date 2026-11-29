@@ -41,7 +41,6 @@ func TestRolloutDoesNotReloadARetriedWorkerThatForkedBeforeTheReloadLoop(t *test
 		defer release()
 
 		var s3Child *child
-		var s3ReloadingAfterFork chan struct{}
 		origLock := f.workers.options.Lock
 		f.workers.options.Lock = func(address contracts.Address) (string, error) {
 			if address.Key == session("S3").Key {
@@ -49,9 +48,6 @@ func TestRolloutDoesNotReloadARetriedWorkerThatForkedBeforeTheReloadLoop(t *test
 					f.workers.loop.Run(func() {
 						if record := f.workers.addresses[address.Key]; record != nil {
 							s3Child = record.child
-							if s3Child != nil {
-								s3ReloadingAfterFork = s3Child.reloading
-							}
 						}
 					})
 					close(inLock)
@@ -99,7 +95,7 @@ func TestRolloutDoesNotReloadARetriedWorkerThatForkedBeforeTheReloadLoop(t *test
 
 		var reloaded bool
 		f.workers.loop.Run(func() {
-			reloaded = s3Child != nil && s3Child.reloading != s3ReloadingAfterFork
+			reloaded = s3Child != nil && s3Child.reloaded != nil
 		})
 		release()
 		got := <-finished
@@ -144,7 +140,6 @@ func TestRolloutDoesNotReloadAStartingWorkerWaitingInClearStaleLockWithSameScrip
 	defer release()
 
 	var s2Child *child
-	var s2ReloadingAfterFork chan struct{}
 	origLock := f.workers.options.Lock
 	f.workers.options.Lock = func(address contracts.Address) (string, error) {
 		if address.Key == session("S2").Key {
@@ -152,9 +147,6 @@ func TestRolloutDoesNotReloadAStartingWorkerWaitingInClearStaleLockWithSameScrip
 				f.workers.loop.Run(func() {
 					if record := f.workers.addresses[address.Key]; record != nil {
 						s2Child = record.child
-						if s2Child != nil {
-							s2ReloadingAfterFork = s2Child.reloading
-						}
 					}
 				})
 				close(inLock)
@@ -191,14 +183,14 @@ func TestRolloutDoesNotReloadAStartingWorkerWaitingInClearStaleLockWithSameScrip
 		}
 		var queued bool
 		f.workers.loop.Run(func() {
-			queued = s2Child != nil && s2Child.reloading != s2ReloadingAfterFork
+			queued = s2Child != nil && s2Child.reloaded != nil
 		})
 		return queued
 	})
 
 	var reloaded bool
 	f.workers.loop.Run(func() {
-		reloaded = s2Child != nil && s2Child.reloading != s2ReloadingAfterFork
+		reloaded = s2Child != nil && s2Child.reloaded != nil
 	})
 	release()
 	got := <-finished

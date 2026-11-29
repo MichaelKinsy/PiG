@@ -498,10 +498,8 @@ type child struct {
 	idleSince int64
 	// idleStop: an idle stop is queued (checked again when it runs).
 	idleStop bool
-	// shipped is the set its start message or its last reload that applied without failures carried.
-	shipped string
-	// reloading is closed when its outstanding reload settled; reloads queue behind it, one outstanding at a time.
-	reloading chan struct{}
+	// runs is what the child runs, as a rollout's turn decides from it (ERNDL-1296).
+	runs childRuns
 	// gone is closed once its exit was published (left): its address's next start may go on.
 	gone     chan struct{}
 	goneOnce sync.Once
@@ -515,12 +513,30 @@ type child struct {
 	lock string
 }
 
+type childRunsKind uint8
+
+const (
+	childRunsReading childRunsKind = iota
+	childRunsStarting
+	childRunsSaid
+)
+
+type childRuns struct {
+	kind    childRunsKind
+	digests Runs
+	failed  map[*model.BuiltFacet]struct{}
+	said    Runs
+}
+
 // starting is a start queued and not settled, and the stop state the route decides for it (ERNDL-1293, D120, D131).
 type starting struct {
-	started   *outcome[host.ResolvedLink]
-	stopAsked bool
-	refused   bool
-	child     *child
+	started *outcome[host.ResolvedLink]
+	// scripts is the set it loads when a rollout recovered its address (D150); nil reads the newest at fork.
+	scripts    []plugins.PluginScript
+	hasScripts bool
+	stopAsked  bool
+	refused    bool
+	child      *child
 	// routeDecided is closed once the route has handled the resolved link (taken or refused) or once the start failed
 	// without returning a link, mirroring Pi's microtask ordering where route's await continuation runs before stopMarked.
 	routeDecided chan struct{}
@@ -535,12 +551,17 @@ func (s *starting) markRouteDecided() {
 type routed struct {
 	address contracts.Address
 	// queue is closed when the last queued operation (and its bookkeeping) is done.
-	queue   chan struct{}
+	queue chan struct{}
+	// turns is closed when the last rollout turn for this address settled (ERNDL-1296).
+	turns   chan struct{}
 	pending int
 	child   *child
 	failure *failure
 	// starting is a start queued and not settled.
 	starting *starting
+	// recovering is set only while a rollout recovers this address: the set that recovery's start loads (D150).
+	recovering    []plugins.PluginScript
+	hasRecovering bool
 	// recovered is when it last recovered from a lost link (recovers); nil: never.
 	recovered *int64
 }
@@ -678,7 +699,7 @@ func (c *Workers) resolve(address contracts.Address, routing context.Context) (h
 		}
 		// The start has settled when its address's bookkeeping is done, before whoever awaits it resumes (the first reaction
 		// Pi registers on it).
-		startRec := &starting{routeDecided: make(chan struct{})}
+		startRec := &starting{routeDecided: make(chan struct{}), scripts: record.recovering, hasScripts: record.hasRecovering}
 		started = enqueue(c, record, func() (host.ResolvedLink, error) {
 			link, err := c.start(record, startRec, routing)
 			if err != nil {
@@ -883,7 +904,9 @@ func (c *Workers) routedOf(address contracts.Address) *routed {
 	if record == nil {
 		queue := make(chan struct{})
 		close(queue)
-		record = &routed{address: address, queue: queue}
+		turns := make(chan struct{})
+		close(turns)
+		record = &routed{address: address, queue: queue, turns: turns}
 		c.addresses[address.Key] = record
 		c.order = append(c.order, address.Key)
 	}
@@ -974,18 +997,28 @@ func (c *Workers) start(record *routed, startRec *starting, routing context.Cont
 	if failed, ok := built.(WorkersBuiltFailed); ok {
 		return host.ResolvedLink{}, c.failLocked(record, cause{err: failed.Error, public: &startFailed}, "")
 	}
-	// The start's context ends with the route's or with Close, and its registrations on both end with the start.
+	// One start timer covers the app's Start hook, fork, lock, and connect (ERNDL-1296, D151).
+	expiredCtx, expire := chordctx.WithCancel(chordctx.Background())
+	defer expire(nil)
+	var timer host.Timer
+	c.loop.Run(func() {
+		timer = c.timer(startTimeout, func() {
+			expire(fmt.Errorf("worker %s: did not start within %d s", address.Key, int(startTimeout/time.Second)))
+		})
+	})
+	defer c.loop.Run(func() { timer.Stop() })
+	startSignal := chordctx.WithAbortSignal(c.closingCtx, expiredCtx)
 	own, release := chordctx.WithCancel(routing)
 	defer release(nil)
-	ctx := chordctx.WithAbortSignal(own, c.closingCtx)
+	ctx := chordctx.WithAbortSignal(own, startSignal)
 	work := make(chan chordctx.Settled[delta.JsonValue], 1)
-	// The app's start may ignore ctx and never return: it is not joined, its outcome is dropped once Close aborts the wait.
-	//portlint:allow golifetime a call into the app's start hook, which may never return; the wait is bounded by closingCtx
+	// The app's start may ignore ctx and never return: it is not joined, its outcome is dropped once startSignal aborts.
+	//portlint:allow golifetime a call into the app's start hook, which may never return; the wait is bounded by startSignal
 	go func() {
 		data, err := c.options.Start(address, ctx)
 		work <- chordctx.Settled[delta.JsonValue]{Value: data, Err: err}
 	}()
-	data, err := chordctx.Await(c.closingCtx, work)
+	data, err := chordctx.Await(startSignal, work)
 	if err != nil {
 		if c.isClosing() {
 			return host.ResolvedLink{}, closed()
@@ -1018,17 +1051,9 @@ func (c *Workers) start(record *routed, startRec *starting, routing context.Cont
 		return host.ResolvedLink{}, c.failLocked(record, cause{err: forkErr, public: &startFailed}, "")
 	}
 	spawned := forked
-	timer := c.timer(startTimeout, func() {
-		err := fmt.Errorf("worker %s: did not start within %d s", address.Key, int(startTimeout/time.Second))
-		if spawned.cause == nil {
-			spawned.cause = &cause{err: err, killed: true}
-		}
-		spawned.process.Kill()
-	})
-	defer c.loop.Run(func() { timer.Stop() })
 	// Every app hook of the start runs in here: what one fails with stays private (`worker_failed`), its holders and
 	// `State` get the fixed public message (Astra's recheck R3: `principal` threw through to a guest).
-	link, err := c.startChild(record, startRec, spawned, data, ctx)
+	link, err := c.startChild(record, startRec, spawned, data, ctx, startSignal)
 	if err == nil {
 		return link, nil
 	}
@@ -1055,13 +1080,19 @@ func (c *Workers) start(record *routed, startRec *starting, routing context.Cont
 
 // startChild is the app hooks and the waits of a start after the fork: the shipped scripts, the lock, the start message,
 // `started`, the principal.
-func (c *Workers) startChild(record *routed, startRec *starting, spawned *child, data delta.JsonValue, ctx context.Context) (host.ResolvedLink, error) {
+func (c *Workers) startChild(record *routed, startRec *starting, spawned *child, data delta.JsonValue, ctx, startSignal context.Context) (host.ResolvedLink, error) {
 	address := record.address
-	scripts, err := c.options.Plugins.Scripts(c.options.Kind, ctx)
-	if err != nil {
-		return host.ResolvedLink{}, err
+	var scripts []plugins.PluginScript
+	var err error
+	if startRec.hasScripts {
+		scripts = startRec.scripts
+	} else {
+		scripts, err = c.options.Plugins.Scripts(c.options.Kind, ctx)
+		if err != nil {
+			return host.ResolvedLink{}, err
+		}
 	}
-	c.loop.Run(func() { spawned.shipped = keyOf(scripts) })
+	c.loop.Run(func() { spawned.runs = startingOf(scripts) })
 	lock, err := c.options.Lock(address)
 	if err != nil {
 		return host.ResolvedLink{}, err
@@ -1077,7 +1108,7 @@ func (c *Workers) startChild(record *routed, startRec *starting, spawned *child,
 		spawned.lock = lock
 		spawned.process.Send(ToWorker{Kind: ToWorkerStart, Address: address, Start: data, Scripts: scripts, Lock: lock})
 	})
-	if _, err := spawned.started.await(c.closingCtx); err != nil {
+	if _, err := spawned.started.await(startSignal); err != nil {
 		return host.ResolvedLink{}, err
 	}
 	principal, err := c.options.Principal(address)
@@ -1136,17 +1167,15 @@ func (c *Workers) fork(record *routed, startRec *starting, entry string) (*child
 	if err != nil {
 		return nil, err
 	}
-	reloading := make(chan struct{})
-	close(reloading)
 	spawned = &child{
 		process: process,
 		status:  WorkerStarting,
 		// A stop asked while its start ran (before this fork): the child's end is that stop (ERNDL-1293).
-		stopping:  startRec.stopAsked,
-		started:   newOutcome[struct{}](),
-		ready:     newOutcome[CrossedReport](),
-		reloading: reloading,
-		gone:      make(chan struct{}),
+		stopping: startRec.stopAsked,
+		started:  newOutcome[struct{}](),
+		ready:    newOutcome[CrossedReport](),
+		runs:     childRuns{kind: childRunsReading},
+		gone:     make(chan struct{}),
 	}
 	startRec.child = spawned
 	record.child = spawned
@@ -1185,6 +1214,7 @@ func (c *Workers) control(record *routed, child *child, message FromWorker) {
 		if message.Idle {
 			child.idleSince = c.clock.Now()
 		}
+		child.runs = childRuns{kind: childRunsSaid, said: message.Runs}
 		child.ready.resolve(*message.Report)
 		if record.child == child {
 			c.state.refresh()
@@ -1206,6 +1236,7 @@ func (c *Workers) control(record *routed, child *child, message FromWorker) {
 		child.started.reject(uncrossed(*message.Error))
 		child.process.Kill()
 	case FromWorkerReloaded, FromWorkerReloadFailed:
+		child.runs = childRuns{kind: childRunsSaid, said: message.Runs}
 		if child.reloaded != nil {
 			child.reloaded(message)
 		}
@@ -1487,69 +1518,154 @@ func (c *Workers) idleFor() time.Duration {
 // failures recorded before it cleared and the held ones retried (listed once ready or failed); the set shipped to every
 // worker whose last applied set differs, in parallel. ctx's abort ends only this wait: the entries still waiting are listed
 // with its error.
+type rolloutTarget struct {
+	child    *child
+	starting *starting
+}
+
+func targetOf(record *routed) *rolloutTarget {
+	if record.child != nil {
+		if record.child.status == WorkerStopping {
+			return nil
+		}
+		return &rolloutTarget{child: record.child}
+	}
+	if record.starting != nil && record.starting.hasScripts {
+		return &rolloutTarget{starting: record.starting}
+	}
+	return nil
+}
+
+func endedEntry(hostName string, e *ended) plugins.RolloutHost {
+	if e.stopped {
+		return plugins.RolloutHost{Kind: plugins.RolloutStopped, Host: hostName}
+	}
+	return plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: e.err}
+}
+
 func (c *Workers) Rollout(scripts []plugins.PluginScript, ctx context.Context) ([]plugins.RolloutHost, error) {
-	key := keyOf(scripts)
 	type entry struct {
 		host  string
-		entry *outcome[plugins.RolloutHost]
+		entry *outcome[*plugins.RolloutHost]
 	}
 	var entries []entry
-	// The failures recorded before this rollout clear; the route is called outside the section, as a resolve it starts enters
-	// the component's loop itself.
-	var failed []*routed
+	// Collect addresses with failures (either immediately recoverable or waiting on an unwinding failing start)
+	// and non-recovered active/starting targets.
+	type failedItem struct {
+		record  *routed
+		failing *starting
+	}
+	var failed []failedItem
+	recovered := map[*routed]bool{}
 	c.loop.Run(func() {
 		for _, name := range slices.Clone(c.order) {
 			record := c.addresses[name]
 			if record == nil || record.failure == nil {
 				continue
 			}
-			record.failure = nil
-			c.state.refresh()
-			failed = append(failed, record)
+			recovered[record] = true
+			failed = append(failed, failedItem{record: record, failing: record.starting})
 		}
 	})
-	// A retried address lists the start it has once Retry returns (Pi: `routed.starting` after `retry`, workers.ts:598-601),
-	// whoever began it: Retry starts none when a resolve of the address already runs (the route starts one itself when a
-	// worker's link closes), and that resolve's start is the one the address waits for. Retry's answer is not asked.
-	for _, record := range failed {
-		c.route.Recover(record.address)
+	for _, item := range failed {
+		if item.failing == nil {
+			if e := c.recover(item.record, scripts); e != nil {
+				entries = append(entries, entry{item.record.address.Key, e})
+			}
+		} else {
+			entries = append(entries, entry{item.record.address.Key, c.recoverAfter(item.record, item.failing, scripts)})
+		}
 	}
 	c.loop.Run(func() {
-		retried := map[string]struct{}{}
-		for _, record := range failed {
-			if startRec := record.starting; startRec != nil {
-				retried[record.address.Key] = struct{}{}
-				entries = append(entries, entry{record.address.Key, c.retried(record, startRec.started)})
-			} else {
-				c.forget(record)
-			}
-		}
-		for _, name := range c.order {
-			if _, listed := retried[name]; listed {
-				continue
-			}
+		for _, name := range slices.Clone(c.order) {
 			record := c.addresses[name]
-			child := record.child
-			if child == nil || child.status == WorkerStopping || child.shipped == key {
+			if record == nil || recovered[record] {
 				continue
 			}
-			entries = append(entries, entry{record.address.Key, c.reload(record.address.Key, child, scripts, key)})
+			target := targetOf(record)
+			if target == nil {
+				continue
+			}
+			entries = append(entries, entry{record.address.Key, c.turn(record, target, scripts)})
 		}
 	})
-	hosts := make([]plugins.RolloutHost, len(entries))
-	for index, each := range entries {
-		hosts[index] = bounded(each.host, each.entry, ctx)
+	hosts := make([]plugins.RolloutHost, 0, len(entries))
+	for _, each := range entries {
+		if hostEntry := boundedOptional(each.host, each.entry, ctx); hostEntry != nil {
+			hosts = append(hosts, *hostEntry)
+		}
 	}
 	return hosts, nil
 }
 
+// recover clears record's failure and recovers it: the start the route resolves loads scripts (D150).
+func (c *Workers) recover(record *routed, scripts []plugins.PluginScript) *outcome[*plugins.RolloutHost] {
+	c.loop.Run(func() {
+		record.failure = nil
+		c.state.refresh()
+		record.recovering = scripts
+		record.hasRecovering = true
+	})
+	c.route.Recover(record.address)
+	var started *outcome[host.ResolvedLink]
+	c.loop.Run(func() {
+		record.recovering = nil
+		record.hasRecovering = false
+		if record.starting != nil {
+			started = record.starting.started
+		} else {
+			c.forget(record)
+		}
+	})
+	if started == nil {
+		return nil
+	}
+	return c.retried(record, started)
+}
+
+// recoverAfter waits for failing's start (and route rejection) to settle before recovering record, or taking a turn
+// if another rollout recovered it meanwhile (ERNDL-1296).
+func (c *Workers) recoverAfter(record *routed, failing *starting, scripts []plugins.PluginScript) *outcome[*plugins.RolloutHost] {
+	result := newOutcome[*plugins.RolloutHost]()
+	c.task(func() {
+		_, _ = failing.started.wait()
+		<-failing.routeDecided
+		var hasFailure bool
+		var target *rolloutTarget
+		c.loop.Run(func() {
+			hasFailure = record.failure != nil
+			if !hasFailure {
+				target = targetOf(record)
+			}
+		})
+		var next *outcome[*plugins.RolloutHost]
+		if hasFailure {
+			next = c.recover(record, scripts)
+		} else if target != nil {
+			c.loop.Run(func() { next = c.turn(record, target, scripts) })
+		}
+		if next == nil {
+			result.resolve(nil)
+			return
+		}
+		val, err := next.wait()
+		if err != nil {
+			result.reject(err)
+			return
+		}
+		result.resolve(val)
+	})
+	return result
+}
+
 // retried is a retried address's entry: its start's load report once ready, or its error.
-func (c *Workers) retried(record *routed, started *outcome[host.ResolvedLink]) *outcome[plugins.RolloutHost] {
-	entry := newOutcome[plugins.RolloutHost]()
+func (c *Workers) retried(record *routed, started *outcome[host.ResolvedLink]) *outcome[*plugins.RolloutHost] {
+	entry := newOutcome[*plugins.RolloutHost]()
 	hostName := record.address.Key
 	c.task(func() {
 		if _, err := started.wait(); err != nil {
-			entry.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: unrejected(err)})
+			h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: unrejected(err)}
+			entry.resolve(&h)
 			return
 		}
 		var ready *outcome[CrossedReport]
@@ -1559,61 +1675,102 @@ func (c *Workers) retried(record *routed, started *outcome[host.ResolvedLink]) *
 			}
 		})
 		if ready == nil {
-			entry.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: errors.New("worker: exited")})
+			h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: errors.New("worker: exited")}
+			entry.resolve(&h)
 			return
 		}
 		report, err := ready.wait()
 		if err != nil {
-			entry.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: err})
+			h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: err}
+			entry.resolve(&h)
 			return
 		}
-		entry.resolve(plugins.RolloutHost{Kind: plugins.RolloutReloaded, Host: hostName, Report: uncrossedReport(report)})
+		h := plugins.RolloutHost{Kind: plugins.RolloutReloaded, Host: hostName, Report: uncrossedReport(report)}
+		entry.resolve(&h)
 	})
 	return entry
 }
 
-// reload ships scripts to child after its outstanding reload; it settles on `reloaded` or `reload_failed`, its link's loss or its exit. Only a
-// reload that applied without failures marks the set shipped (a failed plugin is shipped again next time). It runs in a
-// section.
-func (c *Workers) reload(hostName string, child *child, scripts []plugins.PluginScript, key string) *outcome[plugins.RolloutHost] {
-	reload := newOutcome[plugins.RolloutHost]()
-	previous := child.reloading
+// turn reserves record's next rollout turn in arrival order; must be called in a section (ERNDL-1296).
+func (c *Workers) turn(record *routed, target *rolloutTarget, scripts []plugins.PluginScript) *outcome[*plugins.RolloutHost] {
+	result := newOutcome[*plugins.RolloutHost]()
+	previous := record.turns
 	next := make(chan struct{})
-	child.reloading = next
+	record.turns = next
+	hostName := record.address.Key
 	c.task(func() {
+		defer close(next)
 		<-previous
-		c.loop.Run(func() {
-			settle := func(ended *ended) {
-				if ended.stopped {
-					reload.resolve(plugins.RolloutHost{Kind: plugins.RolloutStopped, Host: hostName})
-				} else {
-					reload.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: ended.err})
-				}
-			}
-			if child.ended != nil {
-				settle(child.ended)
-				return
-			}
-			child.reloaded = func(reply FromWorker) {
-				child.reloaded = nil
-				switch {
-				case reply.Kind == FromWorkerReloaded:
-					if len(reply.Report.Failed) == 0 {
-						child.shipped = key
-					}
-					reload.resolve(plugins.RolloutHost{Kind: plugins.RolloutReloaded, Host: hostName, Report: uncrossedReport(*reply.Report)})
-				case child.ended != nil:
-					settle(child.ended)
-				default:
-					reload.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: uncrossed(*reply.Error)})
-				}
-			}
-			child.process.Send(ToWorker{Kind: ToWorkerReload, Scripts: scripts})
-		})
-		<-reload.done
-		close(next)
+		result.resolve(c.decide(hostName, target, scripts))
 	})
-	return reload
+	return result
+}
+
+// decide runs at this address's rollout turn: ships scripts only if the worker does not already run them (ERNDL-1296, D144/D164).
+func (c *Workers) decide(hostName string, target *rolloutTarget, scripts []plugins.PluginScript) *plugins.RolloutHost {
+	var ch *child
+	if target.starting != nil {
+		if _, err := target.starting.started.wait(); err != nil {
+			h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: unrejected(err)}
+			return &h
+		}
+		c.loop.Run(func() { ch = target.starting.child })
+	} else {
+		ch = target.child
+	}
+	var reading bool
+	var started *outcome[struct{}]
+	c.loop.Run(func() {
+		reading = ch.runs.kind == childRunsReading
+		started = ch.started
+	})
+	if reading {
+		if _, err := started.wait(); err != nil {
+			var end *ended
+			c.loop.Run(func() { end = ch.ended })
+			if end == nil {
+				h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: err}
+				return &h
+			}
+		}
+	}
+	var (
+		endedState *ended
+		already    bool
+		shipped    *outcome[plugins.RolloutHost]
+	)
+	c.loop.Run(func() {
+		if ch.ended != nil {
+			endedState = ch.ended
+			return
+		}
+		if runsSet(ch.runs, scripts) {
+			already = true
+			return
+		}
+		shipped = newOutcome[plugins.RolloutHost]()
+		ch.reloaded = func(reply FromWorker) {
+			ch.reloaded = nil
+			switch {
+			case reply.Kind == FromWorkerReloaded:
+				shipped.resolve(plugins.RolloutHost{Kind: plugins.RolloutReloaded, Host: hostName, Report: uncrossedReport(*reply.Report)})
+			case ch.ended != nil:
+				shipped.resolve(endedEntry(hostName, ch.ended))
+			default:
+				shipped.resolve(plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: uncrossed(*reply.Error)})
+			}
+		}
+		ch.process.Send(ToWorker{Kind: ToWorkerReload, Scripts: scripts})
+	})
+	if endedState != nil {
+		h := endedEntry(hostName, endedState)
+		return &h
+	}
+	if already {
+		return nil
+	}
+	res, _ := shipped.wait()
+	return &res
 }
 
 // closed is what new starts reject with once the component closes.
@@ -1632,7 +1789,8 @@ func lostLink(child *child) *cause {
 		public := linkLostPublic
 		return &cause{err: err, public: &public, lost: true}
 	}
-	return &cause{err: err}
+	public := startFailed
+	return &cause{err: err, public: &public}
 }
 
 // exitError is the full error of an exit nobody asked for (the app's logs).
@@ -1668,21 +1826,82 @@ func publicExit(exit Exit, child *child) CrossedError {
 	return CrossedError{Message: fmt.Sprintf("worker exited (%s)", how), Code: "unavailable"}
 }
 
-// keyOf is a set's identity: its plugins and digests.
-func keyOf(scripts []plugins.PluginScript) string {
-	keys := make([]string, len(scripts))
-	for index, script := range scripts {
-		keys[index] = scriptKey(script)
+// startingOf records a start message's script digests and failed builds (ERNDL-1296).
+func startingOf(scripts []plugins.PluginScript) childRuns {
+	digests := make(Runs, len(scripts))
+	failed := map[*model.BuiltFacet]struct{}{}
+	for i := range scripts {
+		script := &scripts[i]
+		if script.Built.Kind == model.BuiltFacetScript {
+			digests[script.Plugin.Name] = script.Built.Digest
+		} else {
+			failed[&script.Built] = struct{}{}
+		}
 	}
-	slices.Sort(keys)
-	return strings.Join(keys, "\n")
+	return childRuns{kind: childRunsStarting, digests: digests, failed: failed}
 }
 
-// bounded is entry, or host listed with the abort's error once ctx aborts first (the entry goes on).
-func bounded(hostName string, entry *outcome[plugins.RolloutHost], ctx context.Context) plugins.RolloutHost {
+func runsSet(runs childRuns, scripts []plugins.PluginScript) bool {
+	switch runs.kind {
+	case childRunsSaid:
+		return runsAll(runs.said, scripts)
+	case childRunsStarting:
+		return sameStart(runs.digests, runs.failed, scripts)
+	default:
+		return false
+	}
+}
+
+func sameStart(digests Runs, failed map[*model.BuiltFacet]struct{}, scripts []plugins.PluginScript) bool {
+	if len(digests)+len(failed) != len(scripts) {
+		return false
+	}
+	for i := range scripts {
+		script := &scripts[i]
+		if script.Built.Kind == model.BuiltFacetScript {
+			if d, ok := digests[script.Plugin.Name]; !ok || d != script.Built.Digest {
+				return false
+			}
+		} else {
+			if _, ok := failed[&script.Built]; !ok {
+				// Compare by plugin + error list when BuiltFacet values were copied across slice values.
+				found := false
+				for f := range failed {
+					if f.Plugin == script.Built.Plugin && f.Facet == script.Built.Facet && slices.Equal(f.Errors, script.Built.Errors) {
+						found = true
+						break
+					}
+				}
+				if !found {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
+func runsAll(runs Runs, scripts []plugins.PluginScript) bool {
+	if len(runs) != len(scripts) {
+		return false
+	}
+	for _, script := range scripts {
+		if script.Built.Kind != model.BuiltFacetScript {
+			return false
+		}
+		if d, ok := runs[script.Plugin.Name]; !ok || d != script.Built.Digest {
+			return false
+		}
+	}
+	return true
+}
+
+// boundedOptional is entry (nil: nothing shipped), or host listed with the abort's error once ctx aborts first.
+func boundedOptional(hostName string, entry *outcome[*plugins.RolloutHost], ctx context.Context) *plugins.RolloutHost {
 	result, err := entry.await(ctx)
 	if err != nil {
-		return plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: err}
+		h := plugins.RolloutHost{Kind: plugins.RolloutFailed, Host: hostName, Error: err}
+		return &h
 	}
 	return result
 }
@@ -1757,13 +1976,4 @@ func stateOf(component *Workers) delta.JsonValue {
 		}
 	}
 	return result
-}
-
-// scriptKey is one script's identity: its plugin and its digest.
-func scriptKey(script plugins.PluginScript) string {
-	digest := "failed"
-	if script.Built.Kind == model.BuiltFacetScript {
-		digest = script.Built.Digest
-	}
-	return script.Plugin.Name + "@" + digest
 }

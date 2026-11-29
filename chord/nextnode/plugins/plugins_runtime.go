@@ -378,7 +378,10 @@ func (r *PluginRuntime) Load(options RuntimeLoad, ctx context.Context) (*NodeHos
 		if reply, err = h.await(call, ctx); err == nil {
 			var report host.LoadReport
 			var required []host.PluginFailure
-			if report, required, err = loadReport(reply.Result); err == nil {
+			var runs map[string]string
+			if report, required, runs, err = loadReport(reply.Result); err == nil {
+				h.runtime = r
+				h.setRuns(runs)
 				h.link.delivered(ctx)
 				if len(required) > 0 {
 					// The host's load settled (the others are loaded): the host is the caller's, as upstream's `host` is, to
@@ -399,6 +402,9 @@ func (r *PluginRuntime) Load(options RuntimeLoad, ctx context.Context) (*NodeHos
 // is the loaded set, also when the reload returns `aborted` after its commit (a *NodeError wrapping the ChordError, whose
 // details.committed says what the commit applied). It blocks until the report, and then until the frames the reload caused have been delivered to the Go host the link is attached to (NodeHost.Link): the process wrote them before its reply, the reader handed each to the host before it decoded the reply, and the host's deliveries have entered their listeners when Reload returns, as a host's own Reload leaves its watchers' listeners entered. ctx ends that last wait, not the report.
 func (r *PluginRuntime) Reload(h *NodeHost, scripts []PluginScript, ctx context.Context) (host.ReloadReport, error) {
+	if h == nil {
+		return host.ReloadReport{}, errors.New("plugins.reload: the host was not loaded by this runtime")
+	}
 	if err := h.refuseSyncCallback(ctx); err != nil {
 		return host.ReloadReport{}, err
 	}
@@ -407,6 +413,15 @@ func (r *PluginRuntime) Reload(h *NodeHost, scripts []PluginScript, ctx context.
 		return host.ReloadReport{}, err
 	}
 	return h.reloaded(call, ctx)
+}
+
+// Runs returns what h (loaded by Load) runs as of this runtime's last settled load or reload: each loaded plugin's name
+// and the digest of the script its facet came from (a new map per call). Returns an error if h was not loaded by r (ERNDL-1296).
+func (r *PluginRuntime) Runs(h *NodeHost) (map[string]string, error) {
+	if h == nil || h.runtime != r {
+		return nil, errors.New("plugins.runs: the host was not loaded by this runtime")
+	}
+	return h.runsSnapshot(), nil
 }
 
 // reloadRequest is the `reload` control request of host.mjs.
@@ -429,13 +444,23 @@ func (h *NodeHost) reload(scripts []PluginScript) (*nodeCall, error) {
 // is attached to (nodeLink.delivered). A process that ended is no reply to wait after.
 func (h *NodeHost) reloaded(call *nodeCall, ctx context.Context) (host.ReloadReport, error) {
 	reply, err := h.await(call, ctx)
+	if reply.Runs != nil {
+		h.setRuns(reply.Runs)
+	}
 	if _, ended := errors.AsType[*NodeExit](err); !ended {
 		h.link.delivered(ctx)
 	}
 	if err != nil {
 		return host.ReloadReport{}, err
 	}
-	return reloadReport(reply.Result)
+	report, runs, err := reloadReport(reply.Result)
+	if err != nil {
+		return host.ReloadReport{}, err
+	}
+	if runs != nil {
+		h.setRuns(runs)
+	}
+	return report, nil
 }
 
 // failureWire is a host.PluginFailure as host.mjs sends it.
@@ -454,18 +479,19 @@ func failures(wire []failureWire) []host.PluginFailure {
 
 // loadReport is the host's report of a load and, when plugins of a required root failed (the vendored runtime threw its
 // PluginError after the host's load settled), those failures.
-func loadReport(result json.RawMessage) (host.LoadReport, []host.PluginFailure, error) {
+func loadReport(result json.RawMessage) (host.LoadReport, []host.PluginFailure, map[string]string, error) {
 	var wire struct {
-		Failed   []failureWire `json:"failed"`
-		Required []failureWire `json:"required"`
+		Failed   []failureWire     `json:"failed"`
+		Required []failureWire     `json:"required"`
+		Runs     map[string]string `json:"runs"`
 	}
 	if err := json.Unmarshal(result, &wire); err != nil {
-		return host.LoadReport{}, nil, err
+		return host.LoadReport{}, nil, nil, err
 	}
-	return host.LoadReport{Failed: failures(wire.Failed)}, failures(wire.Required), nil
+	return host.LoadReport{Failed: failures(wire.Failed)}, failures(wire.Required), wire.Runs, nil
 }
 
-func reloadReport(result json.RawMessage) (host.ReloadReport, error) {
+func reloadReport(result json.RawMessage) (host.ReloadReport, map[string]string, error) {
 	var wire struct {
 		Plugins struct {
 			Added   []string `json:"added"`
@@ -478,9 +504,10 @@ func reloadReport(result json.RawMessage) (host.ReloadReport, error) {
 			Kind   string          `json:"kind"`
 			Cause  json.RawMessage `json:"cause"`
 		} `json:"objects"`
+		Runs map[string]string `json:"runs"`
 	}
 	if err := json.Unmarshal(result, &wire); err != nil {
-		return host.ReloadReport{}, err
+		return host.ReloadReport{}, nil, err
 	}
 	report := host.ReloadReport{
 		Plugins: host.PluginChanges{Added: nonNil(wire.Plugins.Added), Changed: nonNil(wire.Plugins.Changed), Removed: nonNil(wire.Plugins.Removed)},
@@ -497,13 +524,13 @@ func reloadReport(result json.RawMessage) (host.ReloadReport, error) {
 			Error json.RawMessage  `json:"error"`
 		}
 		if err := json.Unmarshal(object.Cause, &cause); err != nil {
-			return host.ReloadReport{}, err
+			return host.ReloadReport{}, nil, err
 		}
 		chord, ok := chordErrorOf(cause.Error)
 		if !ok {
-			return host.ReloadReport{}, errors.New("a reload's parked object has a cause that is no ChordError")
+			return host.ReloadReport{}, nil, errors.New("a reload's parked object has a cause that is no ChordError")
 		}
 		report.Objects[i].Cause = data.FailureCause{Kind: cause.Kind, Error: chord}
 	}
-	return report, nil
+	return report, wire.Runs, nil
 }

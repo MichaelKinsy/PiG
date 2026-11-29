@@ -245,7 +245,7 @@ var Schema = pitelemetry.DefineTelemetrySchema(&pitelemetry.TelemetrySchemaDefin
 			),
 			EndAttributes: endAttributes(
 				"outcome", outcome("linked", "failed", "refused"),
-				"error", end(str("A rejection its route refused (its address still suspended): its message, at most 500 characters.", false, false)),
+				"error", end(str("A rejection its route refused (it ran under a suspension, still in force or lifted since): its message, at most 500 characters.", false, false)),
 			),
 			Status: spanStatus,
 		},

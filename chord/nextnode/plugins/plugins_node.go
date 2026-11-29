@@ -12,10 +12,12 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -555,8 +557,9 @@ type NodeHost struct {
 	// attaches it to a Go host.
 	link *nodeLink
 	// kind is the facet kind the host was loaded with; owner is the component that loaded it (nil for a PluginRuntime's).
-	kind  string
-	owner *Plugins
+	kind    string
+	owner   *Plugins
+	runtime *PluginRuntime
 
 	// life is the context of the work the process asked of this side (the bridged proxies' requests, NodeMember.Value): it
 	// ends once the process ended and its pending requests settled. It carries the values of the context that started the
@@ -576,6 +579,8 @@ type NodeHost struct {
 	exit     error
 	fatal    *NodeError
 	activity host.ActivityCounts
+	// runs is what the host runs as of its last settled load or reload (ERNDL-1296): plugin name -> script digest.
+	runs map[string]string
 	// closeTimeout is how long the host's own close may take once it began (RuntimeLoad.CloseTimeout); closeBegun is closed
 	// when the process reported that it began it (`closing`).
 	closeTimeout time.Duration
@@ -618,6 +623,28 @@ func (h *NodeHost) Activity() host.ActivityCounts {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return h.activity
+}
+
+func (h *NodeHost) setRuns(runs map[string]string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.runs = maps.Clone(runs)
+}
+
+func (h *NodeHost) runsSnapshot() map[string]string {
+	h.bridge.mu.Lock()
+	bridged := h.bridge.bridged
+	h.bridge.mu.Unlock()
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := make(map[string]string, len(h.runs))
+	for name, digest := range h.runs {
+		if slices.ContainsFunc(bridged, func(facet BridgedFacet) bool { return facet.Name == name }) {
+			continue
+		}
+		out[name] = digest
+	}
+	return out
 }
 
 // Err is why the process ended before Close asked it to (a *NodeExit), or nil.
@@ -913,9 +940,10 @@ func (h *NodeHost) afterChannelEnded(cause error) error {
 
 // nodeReply is a control reply.
 type nodeReply struct {
-	OK     bool            `json:"ok"`
-	Result json.RawMessage `json:"result"`
-	Error  *wireError      `json:"error"`
+	OK     bool              `json:"ok"`
+	Result json.RawMessage   `json:"result"`
+	Error  *wireError        `json:"error"`
+	Runs   map[string]string `json:"runs"`
 }
 
 // nodeCall is a control request sent and not answered yet.

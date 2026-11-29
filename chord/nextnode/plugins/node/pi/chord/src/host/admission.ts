@@ -11,7 +11,7 @@ import type { Context } from "../context/index.ts";
 import type { AllowedOf, Contract, NamedQuery, ParamsOf } from "../contracts/index.ts";
 import { isMessageData, NO_GRANTS } from "../contracts/internal.ts";
 import { ChordError, forbidden, type MessageData, type Principal } from "../data/index.ts";
-import { asChordError, checkParams, sameJson, stackless } from "../data/internal.ts";
+import { asChordError, checkParams, sameJson, stackless, waitingFor } from "../data/internal.ts";
 import type { JsonValue } from "../json.ts";
 import { appended, NO_ITEMS } from "../lists.ts";
 import type { Registry, RegistryValue } from "../registries/index.ts";
@@ -32,10 +32,12 @@ import {
 	waitingOn,
 } from "./dependencies.ts";
 import type { AnyHost } from "./host.ts";
+import { getsFollowed } from "./member-reads.ts";
 import { attachDerives } from "./members.ts";
 import type { ChordObject, Served } from "./object.ts";
 import type { Reader } from "./query-reader.ts";
 import { openReaders, readerSite, rowsReader } from "./read-declarations.ts";
+import { LOADING } from "./ref-state.ts";
 import { type Binding, type CheckedParams, type Reference, resolveWatchable } from "./reference.ts";
 
 /**
@@ -269,7 +271,11 @@ export class Decision implements AdmitSelf, Dependent, RegistryWaiter {
 		attachDerives(this.#derives, NO_MEMBERS, () => (error) => {
 			host.report({ kind: "derive_failed", object: label, error });
 		});
-		if (source instanceof Source) source.dependents.add(this);
+		if (!(source instanceof Source)) return;
+		source.dependents.add(this);
+		// Followed for the decision's life (ERNDL-1242) when it can read a followed member (one of a contract it got): that
+		// member has its value while it decides. Any other decision follows nothing (no cost, D134).
+		if (getsFollowed(this.#references)) source.follow();
 	}
 
 	/**
@@ -334,7 +340,10 @@ export class Decision implements AdmitSelf, Dependent, RegistryWaiter {
 			this.#decided = { kind: "released", verdict: decided.verdict };
 		}
 		const source = this.#source;
-		if (source instanceof Source) source.dependents.delete(this);
+		if (source instanceof Source) {
+			source.dependents.delete(this);
+			if (getsFollowed(this.#references)) source.unfollow();
+		}
 		this.#source = undefined;
 		const wake = this.#readerWake;
 		for (const reader of this.#readers) {
@@ -416,9 +425,13 @@ export class Decision implements AdmitSelf, Dependent, RegistryWaiter {
 	 */
 	#read(context: Context): Verdict {
 		const { label } = this.#owner;
+		const source = this.#source;
+		// A followed member it reads has no value yet (ERNDL-1242: it runs now, followed through it): it loads, keeping
+		// the last decision, as a source that only loads does.
+		if (source instanceof Source && source.start().kind === "none") return this.#decided?.verdict ?? loading(label);
 		let decision: unknown;
 		try {
-			decision = this.#source?.value;
+			decision = source?.value;
 		} catch (error) {
 			const shown = waitingOn(`${label}: its admission`, asChordError(error, label));
 			return { kind: "parked", shown, firstPass: true, cause: shown.cause };
@@ -712,4 +725,10 @@ export function refuseAdmittedJob(served: Served, label: string): void {
 export function revoked(label: string, denial: ChordError): ChordError {
 	const { details } = denial;
 	return new ChordError({ code: "forbidden", reason: "revoked", message: `${label}: ${denial.message}`, details });
+}
+
+/** A decision that loads: parked `loading` on its admission (a followed member it reads has no value yet). */
+function loading(label: string): Verdict {
+	const error = new ChordError({ code: "unavailable", message: `${label}: its admission is loading` });
+	return { kind: "parked", shown: LOADING, firstPass: false, cause: waitingFor(label, error) };
 }
