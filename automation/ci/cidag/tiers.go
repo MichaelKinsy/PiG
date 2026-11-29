@@ -149,6 +149,12 @@ type SingleRun struct {
 // intersected with the DAG-selected lanes while preserving global gates and
 // fail-closed non-empty Linux matrix invariants.
 func RenderCIPlan(rows []TierRow, event, lightMode string, fullRequested bool, dagPlan *Plan) (CIPlanOutput, error) {
+	return RenderCIPlanWithOptions(rows, event, lightMode, fullRequested, true, dagPlan)
+}
+
+// RenderCIPlanWithOptions is [RenderCIPlan] with an explicit portmapRequested toggle matching ci-plan.sh's PORTMAP_REQUESTED.
+// Non-pull_request events always include portmap-1..12 regardless of portmapRequested.
+func RenderCIPlanWithOptions(rows []TierRow, event, lightMode string, fullRequested, portmapRequested bool, dagPlan *Plan) (CIPlanOutput, error) {
 	switch lightMode {
 	case "", "queue", "label":
 	default:
@@ -205,6 +211,9 @@ func RenderCIPlan(rows []TierRow, event, lightMode string, fullRequested bool, d
 				// on light PRs, and prune known lanes outside the allowlist.
 				runs = allowedLanes[lane]
 			}
+		}
+		if event == "pull_request" && !portmapRequested && row.Job == "linux" && strings.HasPrefix(row.Shard, "portmap-") {
+			runs = false
 		}
 		if row.Job == "single" {
 			out.Singles = append(out.Singles, SingleRun{Name: row.Shard, Run: runs})

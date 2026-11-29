@@ -41,6 +41,7 @@ func run(args []string) error {
 	event := fs.String("event", "pull_request", "GitHub Actions event name")
 	lightMode := fs.String("light-mode", "", "PIG_PR_CI_LIGHT value: empty, queue or label")
 	fullRequested := fs.Bool("full-requested", false, "treat as full run requested (ci:full label, ready_for_review, or os-specific)")
+	portmapRequested := fs.Bool("portmap-requested", true, "include portmap-1..12 on pull_request runs (false skips portmap shards on pull_request, matching static ci-plan.sh)")
 	tiersFile := fs.String("tiers-file", "", "path to automation/ci/ci-tiers.txt (with -github-output)")
 	githubOutput := fs.Bool("github-output", false, "emit ci-plan.sh GITHUB_OUTPUT key=value lines")
 	planOut := fs.String("plan-out", "", "write JSON plan artifact to this file (ci-plan.json)")
@@ -168,7 +169,7 @@ func run(args []string) error {
 		if mode == cidag.ModeOn {
 			activePlan = &plan
 		}
-		rendered, err := cidag.RenderCIPlan(rows, *event, *lightMode, *fullRequested, activePlan)
+		rendered, err := cidag.RenderCIPlanWithOptions(rows, *event, *lightMode, *fullRequested, *portmapRequested, activePlan)
 		if err != nil {
 			return err
 		}

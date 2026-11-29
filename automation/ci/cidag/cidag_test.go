@@ -892,3 +892,50 @@ func TestEmbeddedGoAssetPropagatesCompileOwnership(t *testing.T) {
 		t.Fatalf("expected embedding package ./ai in AffectedPackages, got %v", p.AffectedPackages)
 	}
 }
+
+func TestRenderCIPlanHonorsPortmapRequestedOnlyOnPullRequest(t *testing.T) {
+	rows := []TierRow{
+		{Job: "linux", Shard: "preflight", Tier: TierPR},
+		{Job: "linux", Shard: "portmap-1", Tier: TierQueue},
+		{Job: "linux", Shard: "portmap-2", Tier: TierQueue},
+		{Job: "windows", Shard: "native-1", Tier: TierQueue},
+		{Job: "macos", Shard: "native", Tier: TierQueue},
+	}
+	hasPortmap := func(out CIPlanOutput) bool {
+		for _, m := range out.Linux {
+			if strings.HasPrefix(m.Shard, "portmap-") {
+				return true
+			}
+		}
+		return false
+	}
+
+	// pull_request full run with portmapRequested=false skips portmap-1..N
+	outPRFull, err := RenderCIPlanWithOptions(rows, "pull_request", "label", true, false, &Plan{Full: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hasPortmap(outPRFull) {
+		t.Fatalf("pull_request with portmapRequested=false unexpectedly included portmap shards: %+v", outPRFull.Linux)
+	}
+
+	// pull_request with portmapRequested=true keeps portmap-1..N
+	outPRTrue, err := RenderCIPlanWithOptions(rows, "pull_request", "label", true, true, &Plan{Full: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !hasPortmap(outPRTrue) {
+		t.Fatalf("pull_request with portmapRequested=true omitted portmap shards: %+v", outPRTrue.Linux)
+	}
+
+	// Non-pull_request events (merge_group, push, schedule) ALWAYS include portmap even when portmapRequested=false
+	for _, ev := range []string{"merge_group", "push", "schedule"} {
+		out, err := RenderCIPlanWithOptions(rows, ev, "label", true, false, &Plan{Full: true})
+		if err != nil {
+			t.Fatalf("%s: %v", ev, err)
+		}
+		if !hasPortmap(out) {
+			t.Fatalf("%s unexpectedly dropped portmap shards when portmapRequested=false", ev)
+		}
+	}
+}
