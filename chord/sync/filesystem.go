@@ -54,10 +54,10 @@ func CheckSessionID(sessionID string) (string, error) {
 //	{root}/{session}/head.json              { head }: where the history ends, or a little before it
 //	{root}/{session}/meta.json              the host's description, last write wins
 type FileSystemSyncRemote struct {
-	fs       SyncFileSystem
-	root     string
-	mu       stdsync.Mutex
-	creating map[string]chan struct{}
+	fs      SyncFileSystem
+	root    string
+	mu      stdsync.Mutex
+	writing map[string]chan struct{}
 }
 
 var _ SessionSyncMaintenance = (*FileSystemSyncRemote)(nil)
@@ -81,26 +81,30 @@ type headFile struct {
 	Head Seq `json:"head"`
 }
 
-func (remote *FileSystemSyncRemote) PutBatch(ctx context.Context, sessionID string, after, to Seq, device string, body SyncBody, options PutBatchOptions) (PutBatchResult, error) {
+func (remote *FileSystemSyncRemote) queued(sessionID string) func() {
 	next := make(chan struct{})
 	remote.mu.Lock()
-	if remote.creating == nil {
-		remote.creating = map[string]chan struct{}{}
+	if remote.writing == nil {
+		remote.writing = map[string]chan struct{}{}
 	}
-	previous := remote.creating[sessionID]
-	remote.creating[sessionID] = next
+	previous := remote.writing[sessionID]
+	remote.writing[sessionID] = next
 	remote.mu.Unlock()
 	if previous != nil {
 		<-previous
 	}
-	defer func() {
+	return func() {
 		remote.mu.Lock()
-		if remote.creating[sessionID] == next {
-			delete(remote.creating, sessionID)
+		if remote.writing[sessionID] == next {
+			delete(remote.writing, sessionID)
 		}
 		remote.mu.Unlock()
 		close(next)
-	}()
+	}
+}
+
+func (remote *FileSystemSyncRemote) PutBatch(ctx context.Context, sessionID string, after, to Seq, device string, body SyncBody, options PutBatchOptions) (PutBatchResult, error) {
+	defer remote.queued(sessionID)()
 	return remote.create(ctx, sessionID, after, to, device, body, options)
 }
 
@@ -177,10 +181,12 @@ func (remote *FileSystemSyncRemote) GetSnapshot(ctx context.Context, sessionID s
 }
 
 func (remote *FileSystemSyncRemote) PutSnapshot(ctx context.Context, sessionID string, to Seq, body SyncBody) error {
+	defer remote.queued(sessionID)()
 	return remote.write(ctx, sessionID, []string{"snapshots"}, pad(to)+".batch", body)
 }
 
 func (remote *FileSystemSyncRemote) FoldBatches(ctx context.Context, sessionID string, afters []Seq) error {
+	defer remote.queued(sessionID)()
 	for _, after := range afters {
 		slot, err := remote.slot(ctx, sessionID, after)
 		if err != nil {
@@ -206,6 +212,7 @@ func (remote *FileSystemSyncRemote) FoldBatches(ctx context.Context, sessionID s
 }
 
 func (remote *FileSystemSyncRemote) DeleteSnapshots(ctx context.Context, sessionID string, snapshots []Seq) error {
+	defer remote.queued(sessionID)()
 	for _, to := range snapshots {
 		path, err := remote.path(ctx, sessionID, "snapshots", pad(to)+".batch")
 		if err != nil {
@@ -286,6 +293,7 @@ func (remote *FileSystemSyncRemote) PutMeta(ctx context.Context, sessionID strin
 	if err != nil {
 		return err
 	}
+	defer remote.queued(sessionID)()
 	return remote.write(ctx, sessionID, nil, "meta.json", once(text))
 }
 

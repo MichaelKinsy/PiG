@@ -180,8 +180,8 @@ func TestFileSyncStateStoreKeepsEachSessionsStateUntilDeleted(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(directory, "s3.json"), []byte("{not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.Get(ctx, "s3"); err == nil {
-		t.Fatal("Get of a corrupt state file did not fail")
+	if got, err := store.Get(ctx, "s3"); err != nil || got != nil {
+		t.Fatalf("Get of a corrupt state file = %+v, %v; want nil, nil (torn file reads as lost, ERNDL-1155)", got, err)
 	}
 	// packages/chord/src/sync/client.ts:68 SyncStateStore.delete
 	var iface SyncStateStore = store

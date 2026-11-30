@@ -3,14 +3,15 @@ package sync
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"math"
 )
 
-// Ports packages/chord/src/sync/state.ts
+// Ports packages/chord/src/sync/state.ts (ERNDL-1155, Pi 11296003c0).
 
-// FileSyncStateStore is sync state in a directory, one JSON file per session, replaced through a temporary file and a
-// rename. Losing the directory loses nothing that matters: a copy without commits of its own takes the remote's head, and
-// one with commits finds out by uploading.
+// FileSyncStateStore is sync state in a directory, one JSON file per session, replaced through a temporary file
+// flushed to disk and a rename. Losing the directory loses nothing that matters: a copy without commits of its own
+// takes the remote's head, and one with commits finds out by uploading. So a file it cannot read (torn by a power
+// loss) reads as lost too.
 type FileSyncStateStore struct {
 	fs        SyncFileSystem
 	directory string
@@ -41,11 +42,41 @@ func (store *FileSyncStateStore) Get(ctx context.Context, sessionID string) (*Sy
 	if err != nil {
 		return nil, err
 	}
-	var stored stateFile
-	if err := json.Unmarshal([]byte(text), &stored); err != nil {
-		return nil, fmt.Errorf("sync: the state of session %s: %w", sessionID, err)
+	return syncStateOf(text), nil
+}
+
+// syncStateOf parses a sync state file, returning nil for torn/malformed/invalid content (trust boundary, Pi 11296003c0).
+func syncStateOf(text string) *SyncState {
+	var raw any
+	if err := json.Unmarshal([]byte(text), &raw); err != nil {
+		return nil
 	}
-	return &SyncState{SyncedHead: stored.SyncedHead, Pulling: stored.Pulling}, nil
+	obj, ok := raw.(map[string]any)
+	if !ok || obj == nil {
+		return nil
+	}
+	syncedHead, ok := seqOrAbsent(obj, "syncedHead")
+	if !ok {
+		return nil
+	}
+	pulling, ok := seqOrAbsent(obj, "pulling")
+	if !ok {
+		return nil
+	}
+	return &SyncState{SyncedHead: syncedHead, Pulling: pulling}
+}
+
+func seqOrAbsent(obj map[string]any, key string) (*Seq, bool) {
+	v, exists := obj[key]
+	if !exists {
+		return nil, true
+	}
+	f, ok := v.(float64)
+	if !ok || f < 0 || math.Trunc(f) != f || f > (1<<53-1) {
+		return nil, false
+	}
+	seq := Seq(f) //portlint:allow numbers verified non-negative safe integer above
+	return &seq, true
 }
 
 func (store *FileSyncStateStore) Set(ctx context.Context, sessionID string, state SyncState) error {
@@ -65,6 +96,10 @@ func (store *FileSyncStateStore) Set(ctx context.Context, sessionID string, stat
 		return err
 	}
 	if err := store.fs.WriteFile(ctx, temporary, text); err != nil {
+		return err
+	}
+	// Renamed before its content reached the disk, a power loss could leave the file empty under its name.
+	if err := store.fs.FlushFile(ctx, temporary); err != nil {
 		return err
 	}
 	return store.fs.RenameFile(ctx, temporary, path)

@@ -230,10 +230,11 @@ func TestFileSyncStateStoreReadsATextFileAndWritesAThroughATemporaryOne(t *testi
 	want := []string{
 		"CreateDir /state recursive=true",
 		"WriteFile /state/s1.json.tmp bytes=",
+		"FlushFile /state/s1.json.tmp",
 		"RenameFile /state/s1.json.tmp -> /state/s1.json",
 	}
 	got := operations(&log)
-	if len(got) != 3 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] {
+	if len(got) != 4 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] || got[3] != want[3] {
 		t.Fatalf("Set called %v, want %v", got, want)
 	}
 	state, err := store.Get(ctx, "s1")
