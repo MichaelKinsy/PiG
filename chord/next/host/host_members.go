@@ -43,6 +43,8 @@ type members struct {
 	events *contracts.NamedMap[*memberEvent]
 	// queries is the `queries` members (slice 14 §3.1): the object's own named queries or a reference's re-exposed (a facade).
 	queries map[string]*queriesImplementation
+	// ordered is the ordered members (ERNDL-1317): the attempt's own sources (self.Ordered).
+	ordered map[string]*OrderedSource
 }
 
 // memberEvent is an event member's node: the attempt's own source (own), or a node fed by the reference it re-exposes
@@ -57,6 +59,42 @@ var noEvents = contracts.NewNamedMap[*memberEvent](0)
 
 // noQueries is the queries members of a variant without any: shared, never written.
 var noQueries = map[string]*queriesImplementation{}
+
+// noOrdered is the ordered members of a variant without any: shared, never written.
+var noOrdered = map[string]*OrderedSource{}
+
+func reexposedOrdered(member string) error {
+	return errors.New(member + ": an ordered member is what self.ordered returned, not a reference's ordered member")
+}
+
+func notOwnOrdered(member string) error {
+	return errors.New(member + ": an ordered member is what this factory's self.ordered returned")
+}
+
+func checkOrdered(ordered *contracts.NamedMap[*contracts.OrderedData], own func(member string) any, sources []*OrderedSource) (map[string]*OrderedSource, error) {
+	checked := make(map[string]*OrderedSource, ordered.Len())
+	for member := range ordered.All() {
+		value := own(member)
+		if _, isRef := value.(*ReferenceOrdered); isRef {
+			return nil, reexposedOrdered(member)
+		}
+		src, ok := value.(*OrderedSource)
+		if !ok || src == nil || !containsOrderedSource(sources, src) {
+			return nil, notOwnOrdered(member)
+		}
+		checked[member] = src
+	}
+	return checked, nil
+}
+
+func containsOrderedSource(sources []*OrderedSource, target *OrderedSource) bool {
+	for _, s := range sources {
+		if s == target {
+			return true
+		}
+	}
+	return false
+}
 
 // checkQueries checks the `queries` members: each is what `self.queries` returned, with a builder for every query the
 // contract lists, or a reference's `queries` member re-exposed with the schemas of the queries it lists (ERNDL-1290).
@@ -243,13 +281,14 @@ func checkImplementation(
 	contract *contracts.Contract,
 	impl implementation,
 	sources *eventSourceOwner,
+	orderedSources []*OrderedSource,
 	granted map[string]bool,
 ) (*members, error) {
 	version, err := contracts.CurrentVersion(contract)
 	if err != nil {
 		return nil, err
 	}
-	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources)
+	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources, orderedSources)
 }
 
 // lacking is the error of a use of member (what: "method" or "state member") that the object label lacks: `forbidden`
@@ -285,9 +324,10 @@ func checkMembers(
 	variant *contracts.MembersData,
 	given implementation,
 	sources *eventSourceOwner,
+	orderedSources []*OrderedSource,
 ) (*members, error) {
 	for _, each := range given {
-		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) {
+		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) && !variant.Ordered.Has(each.name) {
 			return nil, errors.New(each.name + ": not a member")
 		}
 	}
@@ -297,6 +337,7 @@ func checkMembers(
 		keyed:   contracts.NewNamedMap[*keyedBinding](variant.Keyed.Len()),
 		events:  noEvents,
 		queries: noQueries,
+		ordered: noOrdered,
 	}
 	for member := range variant.Methods.All() {
 		method, ok := asMethod(given.own(member))
@@ -360,6 +401,13 @@ func checkMembers(
 			return nil, err
 		}
 		checked.queries = queries
+	}
+	if variant.Ordered.Len() > 0 {
+		ordered, err := checkOrdered(variant.Ordered, given.own, orderedSources)
+		if err != nil {
+			return nil, err
+		}
+		checked.ordered = ordered
 	}
 	return checked, nil
 }

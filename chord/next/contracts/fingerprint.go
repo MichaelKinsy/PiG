@@ -107,13 +107,25 @@ type normalEntry struct {
 }
 
 func membersNormal(members *MembersData, followed map[string]bool) delta.JsonValue {
-	entries := make([]normalEntry, 0, members.Queries.Len()+members.State.Len()+members.Events.Len()+members.Keyed.Len()+members.Methods.Len())
+	entries := make([]normalEntry, 0, members.Queries.Len()+members.Ordered.Len()+members.State.Len()+members.Events.Len()+members.Keyed.Len()+members.Methods.Len())
 	for member, queries := range members.Queries.All() {
 		named := make([]normalEntry, 0, queries.Args.Len())
 		for query, schema := range queries.Args.All() {
 			named = append(named, normalEntry{query, schema.Normal})
 		}
 		entries = append(entries, normalEntry{member, delta.JsonObjectOf("queries", queries.Item.Normal, "args", sortedDict(named))})
+	}
+	for member, ord := range members.Ordered.All() {
+		keyVals := make([]any, len(ord.Key))
+		for i, k := range ord.Key {
+			keyVals[i] = k
+		}
+		orderVals := make([]any, len(ord.Order))
+		for i, o := range ord.Order {
+			orderVals[i] = o
+		}
+		node := delta.JsonObjectOf("ordered", delta.JsonObjectOf("item", ord.Item.Normal, "key", keyVals, "order", orderVals, "direction", ord.Direction))
+		entries = append(entries, normalEntry{member, node})
 	}
 	for member, schema := range members.State.All() {
 		if followed[member] {

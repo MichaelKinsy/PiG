@@ -84,20 +84,20 @@ type rdReading struct {
 	deps    state.DependentSet
 }
 
-func (f *rdReading) Value() (delta.JsonValue, error)               { return nil, nil }
-func (f *rdReading) DeriveValue() (any, error)                     { return nil, nil }
-func (f *rdReading) DependentSet() *state.DependentSet             { return &f.deps }
-func (f *rdReading) Ready() bool                                   { return f.ready }
-func (f *rdReading) Failure() error                                { return f.failure }
-func (f *rdReading) Open(store.LiveTarget, context.Context) func() { return func() {} }
-func (f *rdReading) Fail(error, context.Context)                   {}
-func (f *rdReading) Retire()                                       {}
-func (f *rdReading) Pause()                                        {}
-func (f *rdReading) Arm(state.Demand)                              {}
-func (f *rdReading) Watched() bool                                 { return false }
-func (f *rdReading) Followers() int                                { return 0 }
-func (f *rdReading) Follow()                                       {}
-func (f *rdReading) Unfollow()                                     {}
+func (f *rdReading) Value() (delta.JsonValue, error)   { return nil, nil }
+func (f *rdReading) DeriveValue() (any, error)         { return nil, nil }
+func (f *rdReading) DependentSet() *state.DependentSet { return &f.deps }
+func (f *rdReading) Ready() bool                       { return f.ready }
+func (f *rdReading) Failure() error                    { return f.failure }
+func (f *rdReading) Open(any, context.Context) func()  { return func() {} }
+func (f *rdReading) Fail(error, context.Context)       {}
+func (f *rdReading) Retire()                           {}
+func (f *rdReading) Pause()                            {}
+func (f *rdReading) Arm(state.Demand)                  {}
+func (f *rdReading) Watched() bool                     { return false }
+func (f *rdReading) Followers() int                    { return 0 }
+func (f *rdReading) Follow()                           {}
+func (f *rdReading) Unfollow()                         {}
 func (f *rdReading) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], error) {
 	return nil, nil
 }

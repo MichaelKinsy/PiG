@@ -248,3 +248,51 @@ func (o readerOwner) Report(err error) { o.at.Report(o.given.Handle.Label(), err
 func readerOwnerOf(at ReaderSite, given *GivenQuery) state.FramedOwner {
 	return readerOwner{at: at, given: given}
 }
+
+// ownOrderedRefused is the refusal of a list over its object's own ordered source (D232 6c).
+func ownOrderedRefused(label string) error {
+	return declarationError("%s: self.list reads a reference's ordered member, not this object's own self.ordered source", label)
+}
+
+// orderedSite is where a list over an ordered member lives (ERNDL-1317): no store (its rows are its source's).
+type orderedSite struct {
+	batch  *state.Batch
+	loop   sectionLoop
+	label  string
+	report func(member string, err error)
+	wake   func()
+	spawn  func(task func())
+}
+
+func orderedSiteOf(host *chordHost, label string, wake func(), spawn func(task func())) orderedSite {
+	return orderedSite{
+		batch: host.batch,
+		loop:  host.loop(),
+		label: label,
+		report: func(member string, err error) {
+			host.report(HostError{Kind: ErrQueryFailed, Object: label, Query: member, Error: err})
+		},
+		wake:  wake,
+		spawn: spawn,
+	}
+}
+
+type orderedListOwner struct {
+	at     orderedSite
+	member *ReferenceOrdered
+}
+
+func (o orderedListOwner) Label() string    { return o.at.label }
+func (o orderedListOwner) Report(err error) { o.at.report(o.member.Label(), err) }
+
+func orderedListReader(
+	at orderedSite,
+	name string,
+	member *ReferenceOrdered,
+	first int,
+	memory *ListMemory,
+	serving func() bool,
+) (*reader, *orderedList) {
+	ol := newOrderedList(name, at.batch, at.loop, orderedListOwner{at: at, member: member}, member, first, memory, serving)
+	return newReader(newGivenOrdered(member, at.batch), ol, at.wake, at.spawn), ol
+}

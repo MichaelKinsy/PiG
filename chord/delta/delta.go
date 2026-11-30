@@ -71,6 +71,22 @@ func PathOf(op Op) Path {
 	return path
 }
 
+// OpAt rebases op under a non-empty prefix path (Pi's delta.opAt).
+func OpAt(prefix Path, op Op) Op {
+	verb := Verb(op)
+	if verb == "r" {
+		return Op{"s", append(Path(nil), prefix...), op[1]}
+	}
+	sub := PathOf(op)
+	full := make(Path, 0, len(prefix)+len(sub))
+	full = append(full, prefix...)
+	full = append(full, sub...)
+	out := make(Op, len(op))
+	copy(out, op)
+	out[1] = full
+	return out
+}
+
 // WireOp is what crosses a boundary. It adds two compressions to Op and nothing else: ["#", id, path] defines an id on a path's second use, a numeric path reference points at a defined id, and a shortened tuple reuses the previous operation's path (arity disambiguates). ["r", value] carries no path, so it encodes to itself.
 type WireOp []any
 

@@ -699,6 +699,14 @@ func (r *remoteObject) resolveQuery(member, _ string, _ *contracts.Contract) Res
 	}
 }
 
+// resolveOrdered: ordered members are only in local contracts, as queries members (ERNDL-1317).
+func (r *remoteObject) resolveOrdered(member string, _ *contracts.Contract) ResolvedOrdered {
+	return ResolvedOrdered{
+		Kind: resolvedOrderedFailed,
+		Err:  memberInvalid(fmt.Sprintf("%s has no ordered member %q: ordered members are local", r.name, member)),
+	}
+}
+
 // activationId: an object over a link activates on another host: it is in no chain here (Q5).
 func (*remoteObject) activationId() string { return "" }
 

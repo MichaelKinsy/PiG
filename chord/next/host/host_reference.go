@@ -74,6 +74,9 @@ func (r *Reference) Queries(member string) map[string]*ReferenceQuery {
 	return r.binding.queriesOf(member)
 }
 
+// Ordered is the ordered member `name`, nil when the contract has none (ERNDL-1317).
+func (r *Reference) Ordered(name string) *ReferenceOrdered { return r.binding.ordered[name] }
+
 // Events is the event member `name`, nil when the contract has none.
 func (r *Reference) Events(name string) *ReferenceEvents { return r.binding.events[name] }
 
@@ -191,6 +194,8 @@ type target interface {
 	// resolveQuery reports where the named query `name` of queries member `member` stands for a consumer of contract
 	// (slice 14 §3.1, ERNDL-1290; only local objects have any).
 	resolveQuery(member, name string, contract *contracts.Contract) ResolvedQuery
+	// resolveOrdered reports where ordered member `member` stands for a consumer of contract (ERNDL-1317; local only).
+	resolveOrdered(member string, contract *contracts.Contract) ResolvedOrdered
 	// keyedMapping is how a consumer of version reads keyed member's documents: mapped back to its version when older
 	// (slice 7b §7), nil when as they are; `contract_mismatch` when the provider refuses it.
 	keyedMapping(member string, version int) (contracts.Mapping, error)
@@ -384,6 +389,7 @@ type binding struct {
 	methods map[string]struct{}
 	// querySpecs are the queries members' declared query names (lazy materialization on first Queries(member) call).
 	querySpecs map[string]*contracts.QueriesData
+	ordered    map[string]*ReferenceOrdered
 	// queries are its queries members' named queries, by member and name; made lazily on first use (slice 15 §5).
 	queries map[string]map[string]*ReferenceQuery
 	// wasLive is whether this reference last settled live (slice 15 §1.5, Pi's WAS_LIVE).
@@ -438,6 +444,12 @@ func newBinding(
 			b.querySpecs = map[string]*contracts.QueriesData{}
 		}
 		b.querySpecs[member] = listed
+	}
+	for member, ord := range curMembers.Ordered.All() {
+		if b.ordered == nil {
+			b.ordered = map[string]*ReferenceOrdered{}
+		}
+		b.ordered[member] = &ReferenceOrdered{binding: b, Member: member, Data: ord}
 	}
 	for _, member := range curMembers.Methods.Keys() {
 		b.methods[member] = struct{}{}
@@ -1054,6 +1066,17 @@ func (b *binding) resolveQuery(member, name string) ResolvedQuery {
 		return ResolvedQuery{Kind: ResolvedQueryFailed, Err: s.err}
 	}
 	return s.target.resolveQuery(member, name, b.consumer)
+}
+
+func (b *binding) resolveOrdered(member string) ResolvedOrdered {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedOrdered{Kind: resolvedOrderedLoading, Err: s.err}
+	}
+	if s.kind == boundFailed {
+		return ResolvedOrdered{Kind: resolvedOrderedFailed, Err: s.err}
+	}
+	return s.target.resolveOrdered(member, b.consumer)
 }
 
 // keyedMapping is how this reference reads keyed member's documents (`target.keyedMapping`), as keyedSlot resolves.

@@ -54,10 +54,13 @@ func (h *ListHandle) More(ctx context.Context) error { return h.more(ctx) }
 // page was open at its end, and the order they are positions of. It goes with the object. Go form: a lock guards it (a
 // tiling's read starts on a goroutine of its own while an adoption writes it; Pi's one thread).
 type ListMemory struct {
-	mu        sync.Mutex
-	signature string
-	bookmarks []store.Position
-	open      bool
+	mu          sync.Mutex
+	signature   string
+	bookmarks   []store.Position
+	open        bool
+	hasOrdered  bool
+	orderedRead OrderedRead
+	orderedEnd  contracts.OrderedEnd
 }
 
 // opening is the bookmarks and the openness a tiling of `signature` starts with: the memory's when they are positions of its
@@ -76,6 +79,25 @@ func (m *ListMemory) keep(signature string, bookmarks []store.Position, open boo
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.signature, m.bookmarks, m.open = signature, bookmarks, open
+	m.hasOrdered, m.orderedRead, m.orderedEnd = false, OrderedRead{}, nil
+}
+
+// openingOrdered returns the kept end when it is a position of read (same provider, member, and effective order).
+func (m *ListMemory) openingOrdered(read OrderedRead) (contracts.OrderedEnd, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.hasOrdered && sameOrderedRead(m.orderedRead, read) {
+		return m.orderedEnd, true
+	}
+	return nil, false
+}
+
+// keepOrdered keeps end (nil means the whole order) as what its object restores for read.
+func (m *ListMemory) keepOrdered(read OrderedRead, end contracts.OrderedEnd) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.signature, m.bookmarks, m.open = "", nil, false
+	m.hasOrdered, m.orderedRead, m.orderedEnd = true, read, end
 }
 
 // clear forgets what was kept when a list pauses while its attempt still serves (ERNDL-1242).
@@ -83,6 +105,7 @@ func (m *ListMemory) clear() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.signature, m.bookmarks, m.open = "", nil, false
+	m.hasOrdered, m.orderedRead, m.orderedEnd = false, OrderedRead{}, nil
 }
 
 // list is a list as a JSON source.
@@ -131,7 +154,11 @@ func newList(name string, site store.ReadSite, owner state.FramedOwner, first in
 // the list has (when they are positions of its order: another order starts again with a first page), and the previous
 // pending tiling closes. It returns the load: the list shows its previous rows until every page of the new tiling ran,
 // then switches in one frame; the load returns once every page's load settled. Called inside a section; the load is not.
-func (l *list) Open(target store.LiveTarget, ctx context.Context) (load func()) {
+func (l *list) Open(target any, ctx context.Context) (load func()) {
+	return l.openTarget(target.(store.LiveTarget), ctx)
+}
+
+func (l *list) openTarget(target store.LiveTarget, ctx context.Context) (load func()) {
 	load = func() {}
 	// `if (this.detached) return Promise.resolve(); this.#next?.close(); ... this.#next = tiling` (list.ts:57-61): the check of
 	// `detached` and the installation of the tiling are one turn.
@@ -276,7 +303,7 @@ func (l *list) rebound(tiling *tiling) {
 		}
 		// The read opens now, as Pi's `void this.read` runs up to its first await when it is called: the new tiling is the
 		// pending one at once. A failed page fails the list, as any read's failure does; nothing awaits the loads.
-		return func() { load = l.Open(tiling.target, tiling.context()) }
+		return func() { load = l.openTarget(tiling.target, tiling.context()) }
 	})
 	if load != nil {
 		l.spawn(load)

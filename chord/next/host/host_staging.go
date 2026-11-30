@@ -330,7 +330,7 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 			if err != nil {
 				return nil, err
 			}
-			if err := recording.checkListRule(implementationOf(impl)); err != nil {
+			if err := recording.checkReturned(implementationOf(impl)); err != nil {
 				return nil, err
 			}
 			return impl, nil
@@ -341,7 +341,7 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 			if err != nil {
 				return nil, err
 			}
-			if err := recording.checkListRule(implementationOf(impl)); err != nil {
+			if err := recording.checkReturned(implementationOf(impl)); err != nil {
 				return nil, err
 			}
 			return impl, nil
@@ -362,7 +362,7 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 			if err != nil {
 				return nil, err
 			}
-			if err := recording.checkListRule(grantedImpl); err != nil {
+			if err := recording.checkReturned(grantedImpl); err != nil {
 				return nil, err
 			}
 			return impl, nil
@@ -407,6 +407,8 @@ type recordingSelf struct {
 	token *documents.SealToken
 	// graph records derive/reader/list/followed-reference nodes for checkListRule during staging.
 	graph map[any]*readNode
+	// ownOrdered is what this recording's self.Ordered returned (one per recording; D232 6a/6c).
+	ownOrdered *OrderedSource
 }
 
 func (r *recordingSelf) recordedHandle(node *readNode) chord.Watchable[delta.JsonValue] {
@@ -418,7 +420,7 @@ func (r *recordingSelf) recordedHandle(node *readNode) chord.Watchable[delta.Jso
 	return h
 }
 
-func (r *recordingSelf) checkListRule(impl implementation) error {
+func (r *recordingSelf) checkReturned(impl implementation) error {
 	if impl == nil {
 		return nil
 	}
@@ -430,7 +432,7 @@ func (r *recordingSelf) checkListRule(impl implementation) error {
 	for _, member := range cur.Members.State.Keys() {
 		stateEntries = append(stateEntries, memberEntry{name: member, source: impl.own(member)})
 	}
-	return checkListRule(stateEntries, cur.Followed, func(node any) *readNode {
+	if err := checkListRule(stateEntries, cur.Followed, func(node any) *readNode {
 		if r.graph != nil {
 			if found, ok := r.graph[node]; ok {
 				return found
@@ -442,7 +444,20 @@ func (r *recordingSelf) checkListRule(impl implementation) error {
 			}
 		}
 		return nil
-	})
+	}); err != nil {
+		return err
+	}
+	for member := range cur.Members.Ordered.All() {
+		value := impl.own(member)
+		if _, isRef := value.(*ReferenceOrdered); isRef {
+			return reexposedOrdered(member)
+		}
+		src, ok := value.(*OrderedSource)
+		if r.ownOrdered == nil || !ok || src != r.ownOrdered {
+			return notOwnOrdered(member)
+		}
+	}
+	return nil
 }
 
 var _ StoreSelf = (*recordingSelf)(nil)
@@ -642,6 +657,40 @@ func (r *recordingSelf) List(name string, sources []ListSource, options ListOpti
 	r.checkNamed(source.Query, `list "`+name+`"`)
 	val := r.recordedHandle(listReadNode(name, nil))
 	return &ListHandle{value: val, more: func(context.Context) error { return errInert }}
+}
+
+// ListOrdered implements Self (ERNDL-1317).
+func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle {
+	r.assertDeclaring("list")
+	label := r.object.text
+	if err := firstOf(label, "list", int64(options.First)); err != nil {
+		panic(err)
+	}
+	if r.ownOrdered != nil {
+		if src, ok := rows.(*OrderedSource); ok && src == r.ownOrdered {
+			panic(ownOrderedRefused(label))
+		}
+	}
+	if _, isRef := rows.(*ReferenceOrdered); !isRef {
+		panic(declarationError("%s: self.list: a reference's ordered member, or one source, [[namedQuery, args]]", label))
+	}
+	if r.listed == nil {
+		r.listed = map[string]struct{}{}
+	}
+	if err := listName(label, name, r.listed); err != nil {
+		panic(err)
+	}
+	val := r.recordedHandle(listReadNode(name, nil))
+	return &ListHandle{value: val, more: func(context.Context) error { return errInert }}
+}
+
+// Ordered implements Self (ERNDL-1317).
+func (r *recordingSelf) Ordered(_ FollowAttach[[]delta.JsonValue]) *OrderedSource {
+	r.assertDeclaring("ordered")
+	if r.ownOrdered == nil {
+		r.ownOrdered = &OrderedSource{}
+	}
+	return r.ownOrdered
 }
 
 // checkNamed refuses what a reader was given when it cannot be a named query: a table, or no handle of this recording (a

@@ -172,6 +172,8 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 			return nil, nil, fail("%s: an event belongs in events", path)
 		case *QueriesMember:
 			return nil, nil, fail("%s: queries members are only in local contracts", path)
+		case *OrderedMember:
+			return nil, nil, fail("%s: ordered members are only in local contracts", path)
 		default:
 			return nil, nil, fail("%s: expected a schema", path)
 		}
@@ -214,6 +216,7 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 		Keyed:   NewNamedMap[*KeyedSnapshot](0),
 		Events:  events,
 		Queries: NewNamedMap[*QueriesData](0),
+		Ordered: NewNamedMap[*OrderedData](0),
 	}, followed, nil
 }
 
@@ -257,6 +260,7 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 		Keyed:   NewNamedMap[*KeyedSnapshot](0),
 		Events:  NewNamedMap[*Snapshot](0),
 		Queries: NewNamedMap[*QueriesData](0),
+		Ordered: NewNamedMap[*OrderedData](0),
 	}
 	followed := map[string]bool{}
 	for _, entry := range entries {
@@ -280,6 +284,11 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 				return nil, err
 			}
 			members.Queries.Set(entry.Name, queries)
+		case *OrderedMember:
+			if member == nil || member.Data == nil {
+				return nil, notAMember(path)
+			}
+			members.Ordered.Set(entry.Name, member.Data)
 		case *KeyedMember:
 			if member == nil {
 				return nil, notAMember(path)
@@ -474,6 +483,11 @@ func checkMembers(members *MembersData, kinds map[string]NameKind, path func(mem
 			return err
 		}
 	}
+	for member := range members.Ordered.All() {
+		if err := record(member, MemberKindOrdered); err != nil {
+			return err
+		}
+	}
 	for member := range members.State.All() {
 		if err := record(member, MemberKindState); err != nil {
 			return err
@@ -517,7 +531,7 @@ func describeKind(kind NameKind) string {
 		return "a tick"
 	}
 	article := "a"
-	if kind == NameKindEvent {
+	if kind == NameKindEvent || kind == NameKindOrdered {
 		article = "an"
 	}
 	return article + " " + string(kind) + " member"
@@ -538,7 +552,7 @@ func memberPath(base string, kind Kind, member string, memberKind MemberKind) st
 // sectionOf is the section of a remote contract a member of each kind is declared in.
 func sectionOf(kind MemberKind) string {
 	switch kind {
-	case MemberKindState, MemberKindKeyed, MemberKindQueries:
+	case MemberKindState, MemberKindKeyed, MemberKindQueries, MemberKindOrdered:
 		return "state"
 	case MemberKindEvent:
 		return "events"

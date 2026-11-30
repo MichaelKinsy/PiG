@@ -138,6 +138,12 @@ type Self interface {
 	// duplicate. name is the list's within this object: its bookmarks survive a reload by it. One source; its arguments may
 	// be a watchable of them.
 	List(name string, sources []ListSource, options ListOptions) *ListHandle
+	// ListOrdered is a list over a reference's ordered member (ERNDL-1317): rows from the start of its order through the
+	// list's end, read from its provider's rows in memory. Refuses this object's own self.Ordered source.
+	ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle
+	// Ordered is the implementation of an ordered member (ERNDL-1317): another runtime's rows in the member's order,
+	// attached only while a list reads it.
+	Ordered(attach FollowAttach[[]delta.JsonValue]) *OrderedSource
 	// Job is this object's job definition (§15), once per job name: Run runs each started run outside transactions, Finish
 	// records its outcome in one. Starts are taken once the object is live.
 	Job(definition *JobDefinition, implementation JobImplementation) JobHandle
@@ -399,7 +405,8 @@ type attempt struct {
 	// registry are its registry reads, contributions, wake signals and writables, made by the first: most attempts have none.
 	registry *registryDeclarations
 	// sourceOwner is what its own event sources check (its seal) and count with, made by the first `self.events()`.
-	sourceOwner *eventSourceOwner
+	sourceOwner    *eventSourceOwner
+	orderedSources []*OrderedSource
 	// sources are its own event sources, detached at its end; made by the first.
 	sources []*ownEventSource
 	// check is its first dependency check; nil is Pi's undefined.
@@ -641,6 +648,49 @@ func (a *attempt) List(name string, sources []ListSource, options ListOptions) *
 	a.readers = append(a.readers, reader)
 	// Its value is `{ rows, moreAfter }` of the query's items.
 	return &ListHandle{value: Expose(list), more: list.more, list: list}
+}
+
+// ListOrdered implements Self (ERNDL-1317).
+func (a *attempt) ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle {
+	a.assertDeclaring("list")
+	host := a.object.host
+	label := a.object.text
+	if err := firstOf(label, "list", int64(options.First)); err != nil {
+		panic(err)
+	}
+	member, ok := rows.(*ReferenceOrdered)
+	if !ok || member == nil {
+		if _, isOwn := rows.(*OrderedSource); isOwn {
+			panic(ownOrderedRefused(label))
+		}
+		panic(declarationError("%s: self.list: a reference's ordered member, or one source, [[namedQuery, args]]", label))
+	}
+	if err := listName(label, name, a.listed); err != nil {
+		panic(err)
+	}
+	spawn := func(task func()) { goTask(a.loop(), task, task) }
+	site := orderedSiteOf(host, label, a.dependencyMoved, spawn)
+	reader, ol := orderedListReader(site, name, member, options.First, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
+	a.readers = append(a.readers, reader)
+	return &ListHandle{value: Expose(ol), more: ol.more}
+}
+
+// Ordered implements Self (ERNDL-1317).
+func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue]) *OrderedSource {
+	a.assertDeclaring("ordered")
+	host := a.object.host
+	label := a.object.text
+	liveCtx := chordctx.WithAbortSignal(a.ctx, a.opening)
+	source := newOrderedSource(attach, orderedOwner{
+		label:   label,
+		ctx:     liveCtx,
+		loop:    host.loop(),
+		metrics: host.telemetry.Metrics(),
+		batch:   host.batch,
+		report:  func(err error) { host.report(HostError{Kind: ErrFollowFailed, Object: label, Error: err}) },
+	})
+	a.orderedSources = append(a.orderedSources, source)
+	return source
 }
 
 // readerSite is where this attempt's readers live. A reader's drain is `void this.#reading.read(...)` (query-reader.ts:123): a
@@ -1358,6 +1408,21 @@ func (a *attempt) resolveQuery(member, name string) ResolvedQuery {
 	return query.Resolve()
 }
 
+// resolveOrdered reports where its ordered member `member` stands (ERNDL-1317).
+func (a *attempt) resolveOrdered(member string) ResolvedOrdered {
+	var source *OrderedSource
+	if a.members != nil {
+		source = a.members.ordered[member]
+	}
+	if source == nil {
+		return ResolvedOrdered{
+			Kind: resolvedOrderedFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no ordered member "`+member+`"`),
+		}
+	}
+	return ResolvedOrdered{Kind: resolvedOrderedSource, Source: source}
+}
+
 // memberAt is state member `member` as a consumer of version follows it: its own member at its version, else its shared
 // mapping for that version (`adaptedMembers`); `invalid/member` outside the variant, `contract_mismatch` for a version or
 // member its provider refuses.
@@ -1596,6 +1661,9 @@ func (a *attempt) detach() {
 		follow.detach()
 	}
 	for _, source := range a.sources {
+		source.detach()
+	}
+	for _, source := range a.orderedSources {
 		source.detach()
 	}
 	if a.members != nil {
@@ -2364,7 +2432,7 @@ func (a *attempt) awaitReaders(readers []*reader, followedMode bool, dl *deadlin
 // alone).
 func (a *attempt) checkMembers(impl implementation) error {
 	object := a.object
-	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.grantedSet())
+	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.orderedSources, a.grantedSet())
 	if err != nil {
 		return err
 	}
@@ -2574,6 +2642,9 @@ func implementationOf(members contracts.MembersImplementation) implementation {
 	}
 	for _, name := range sortedKeys(members.Queries) {
 		add(name, members.Queries[name])
+	}
+	for _, name := range sortedKeys(members.Ordered) {
+		add(name, members.Ordered[name])
 	}
 	return result
 }

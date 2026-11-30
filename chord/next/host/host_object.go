@@ -939,6 +939,21 @@ func (o *chordObject) resolveQuery(member, name string, contract *contracts.Cont
 	return s.attempt.resolveQuery(member, name)
 }
 
+// resolveOrdered reports where ordered member `member` stands for a consumer of contract (ERNDL-1317).
+func (o *chordObject) resolveOrdered(member string, contract *contracts.Contract) ResolvedOrdered {
+	if o.phase.kind == objectActivating && contract != nil && !o.oldServes(contract.Version, contract.Fingerprint) {
+		return ResolvedOrdered{Kind: resolvedOrderedLoading, Err: o.notLiveYet()}
+	}
+	s := o.serving()
+	if s.kind == servingLoading {
+		return ResolvedOrdered{Kind: resolvedOrderedLoading, Err: s.err}
+	}
+	if s.kind == servingFailed {
+		return ResolvedOrdered{Kind: resolvedOrderedFailed, Err: s.err}
+	}
+	return s.attempt.resolveOrdered(member)
+}
+
 // queriesChanged tells each holder that some of its re-exposed `queries` members moved or stopped serving (ERNDL-1290, D115).
 func (o *chordObject) queriesChanged(change QueriesChange) {
 	for _, each := range slices.Clone(o.holderList) {

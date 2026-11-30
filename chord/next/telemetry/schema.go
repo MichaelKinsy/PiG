@@ -347,8 +347,16 @@ var Schema = pitelemetry.DefineTelemetrySchema(&pitelemetry.TelemetrySchemaDefin
 				"reason": str("Why it attached.", true, false, "value", "retry"),
 			},
 		},
-		"chord.events.emitted": counter("Event values this host's sources emitted."),
-		"chord.events.sent":    counter("Event entries this host sent of its own in `event` messages (one per hold)."),
+		"chord.ordered.attaches": {
+			Kind:        pitelemetry.TelemetryMetricKindCounter,
+			Description: "Attachments an ordered source made (`self.ordered`, ERNDL-1317): for its first window (`demand`), or again after a failure (`retry`).",
+			Attributes: map[string]pitelemetry.TelemetryMetricAttributeDefinition{
+				"reason": str("Why it attached.", true, false, "demand", "retry"),
+			},
+		},
+		"chord.ordered.rows_copied": counter("Rows lists over ordered sources copied into new row arrays (D70's one flat copy per changed list): what a change of a window, a `more` or a first value made."),
+		"chord.events.emitted":      counter("Event values this host's sources emitted."),
+		"chord.events.sent":         counter("Event entries this host sent of its own in `event` messages (one per hold)."),
 		"chord.events.dropped": {
 			Kind:        pitelemetry.TelemetryMetricKindCounter,
 			Description: "Event entries dropped: an origin's event window full at a flush (`window`, at the emitting host), a value past a part limit where parsed (`too_large`), an older version's mapping that threw (`mapping`, one per emit and version).",

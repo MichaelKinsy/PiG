@@ -140,6 +140,9 @@ func attemptReadNodes(readers []*reader) func(node any) *readNode {
 		if l, ok := node.(*list); ok {
 			return listReadNode(l.name, sources)
 		}
+		if l, ok := node.(*orderedList); ok {
+			return listReadNode(l.name, sources)
+		}
 		if len(sources) > 0 {
 			return &readNode{kind: readNodeReads, sources: sources}
 		}

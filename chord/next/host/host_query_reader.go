@@ -48,7 +48,7 @@ type Reading interface {
 	state.SourceHandle
 	Ready() bool
 	Failure() error
-	Open(target store.LiveTarget, ctx context.Context) (load func())
+	Open(target any, ctx context.Context) (load func())
 	Fail(err error, ctx context.Context)
 	Retire()
 	Pause()
@@ -56,13 +56,26 @@ type Reading interface {
 	Detach(err error)
 }
 
+// givenSource is what a reader was given (*GivenQuery or *GivenOrdered).
+type givenSource interface {
+	batchOf() *state.Batch
+	argumentsSource() state.DeriveSource
+	opening(ctx context.Context) (any, *Opened)
+	now(ctx context.Context) (any, targetOutcome, error)
+	argumentsPending() bool
+	follow(follower givenFollower)
+	demand()
+	undemand()
+	Release()
+}
+
 // liveReading adapts *store.LiveQuery to Reading.
 type liveReading struct{ *store.LiveQuery }
 
 func newLiveReading(live *store.LiveQuery) Reading { return liveReading{live} }
 
-func (r liveReading) Open(target store.LiveTarget, ctx context.Context) func() {
-	load := r.LiveQuery.Open(target, ctx)
+func (r liveReading) Open(target any, ctx context.Context) func() {
+	load := r.LiveQuery.Open(target.(store.LiveTarget), ctx)
 	return func() { load() }
 }
 
@@ -93,7 +106,7 @@ const (
 // reader is one reader of an attempt: opened before the attempt goes live when something follows it, armed afterwards
 // to run only while followed (ERNDL-1242), and closed at its end.
 type reader struct {
-	given    *GivenQuery
+	given    givenSource
 	reading  Reading
 	wake     func()
 	spawn    func(task func())
@@ -109,7 +122,7 @@ var (
 	_ givenFollower = (*reader)(nil)
 )
 
-func newReader(given *GivenQuery, reading Reading, wake func(), spawn func(task func())) *reader {
+func newReader(given givenSource, reading Reading, wake func(), spawn func(task func())) *reader {
 	return &reader{given: given, reading: reading, wake: wake, spawn: spawn, state: readerDeclared}
 }
 
@@ -139,7 +152,7 @@ func (r *reader) wanted(ctx context.Context) bool {
 func (r *reader) Open(ctx context.Context) (opened func() Opened) {
 	var refused *Opened
 	var done chan struct{}
-	r.given.batch.Section(func() {
+	r.given.batchOf().Section(func() {
 		switch r.state {
 		case readerDeclared:
 			r.begin(ctx)
@@ -147,7 +160,7 @@ func (r *reader) Open(ctx context.Context) (opened func() Opened) {
 			r.reopen()
 		}
 		if r.state == readerOpening {
-			target, notTarget := r.openingTarget(ctx)
+			target, notTarget := r.given.opening(ctx)
 			if notTarget != nil {
 				refused = notTarget
 				return
@@ -172,26 +185,6 @@ func (r *reader) Open(ctx context.Context) (opened func() Opened) {
 			return Opened{Kind: OpenedWaiting, Err: failure}
 		}
 	}
-}
-
-func (r *reader) openingTarget(ctx context.Context) (store.LiveTarget, *Opened) {
-	resolved := r.given.Handle.Resolve()
-	if resolved.Kind != ResolvedQueryFound {
-		return store.LiveTarget{}, &Opened{Kind: OpenedWaiting, Err: resolved.Err}
-	}
-	if r.given.argumentsPending() {
-		return store.LiveTarget{}, &Opened{Kind: OpenedLoading}
-	}
-	args, err := r.given.readArguments()
-	if err != nil {
-		opened := r.given.openingFailure(err)
-		return store.LiveTarget{}, &opened
-	}
-	target, err := r.given.targetAt(resolved.Query, args, ctx)
-	if err != nil {
-		return store.LiveTarget{}, &Opened{Kind: OpenedBroken, Err: err}
-	}
-	return target, nil
 }
 
 // Arm arms this reader after its attempt's reader step so it reads only while followed. Inside a section.
@@ -294,23 +287,14 @@ func (r *reader) reread() {
 	}
 }
 
-func (r *reader) targetNow(ctx context.Context) (store.LiveTarget, targetOutcome) {
-	resolved := r.given.Handle.Resolve()
-	if resolved.Kind == ResolvedQueryLoading {
-		return store.LiveTarget{}, targetGap
-	}
-	if resolved.Kind == ResolvedQueryFailed {
-		r.drop()
-		r.reading.Fail(resolved.Err, ctx)
-		return store.LiveTarget{}, targetFailed
-	}
-	target, err := r.given.targetOf(resolved.Query, ctx)
-	if err != nil {
+func (r *reader) targetNow(ctx context.Context) (any, targetOutcome) {
+	target, outcome, err := r.given.now(ctx)
+	if outcome == targetFailed {
 		r.drop()
 		r.reading.Fail(err, ctx)
-		return store.LiveTarget{}, targetFailed
+		return nil, targetFailed
 	}
-	return target, targetOK
+	return target, outcome
 }
 
 func (r *reader) enqueue(load func()) chan struct{} {
@@ -342,7 +326,7 @@ func (r *reader) drain() {
 	defer r.drains.Done()
 	for {
 		var next *pendingRead
-		r.given.batch.Section(func() {
+		r.given.batchOf().Section(func() {
 			next = r.pending
 			r.pending = nil
 			if next == nil {
@@ -385,6 +369,45 @@ var (
 
 func NewGivenQuery(handle NamedQueryHandle, args GivenArguments, batch *state.Batch) *GivenQuery {
 	return &GivenQuery{Handle: handle, args: args, batch: batch}
+}
+
+var _ givenSource = (*GivenQuery)(nil)
+
+func (g *GivenQuery) batchOf() *state.Batch { return g.batch }
+
+func (g *GivenQuery) opening(ctx context.Context) (any, *Opened) {
+	resolved := g.Handle.Resolve()
+	if resolved.Kind != ResolvedQueryFound {
+		return nil, &Opened{Kind: OpenedWaiting, Err: resolved.Err}
+	}
+	if g.argumentsPending() {
+		return nil, &Opened{Kind: OpenedLoading}
+	}
+	args, err := g.readArguments()
+	if err != nil {
+		opened := g.openingFailure(err)
+		return nil, &opened
+	}
+	target, err := g.targetAt(resolved.Query, args, ctx)
+	if err != nil {
+		return nil, &Opened{Kind: OpenedBroken, Err: err}
+	}
+	return target, nil
+}
+
+func (g *GivenQuery) now(ctx context.Context) (any, targetOutcome, error) {
+	resolved := g.Handle.Resolve()
+	if resolved.Kind == ResolvedQueryLoading {
+		return nil, targetGap, nil
+	}
+	if resolved.Kind == ResolvedQueryFailed {
+		return nil, targetFailed, resolved.Err
+	}
+	target, err := g.targetOf(resolved.Query, ctx)
+	if err != nil {
+		return nil, targetFailed, err
+	}
+	return target, targetOK, nil
 }
 
 func (g *GivenQuery) argumentsSource() state.DeriveSource {

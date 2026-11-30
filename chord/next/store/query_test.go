@@ -55,6 +55,18 @@ func TestQueries(t *testing.T) {
 		_ = rejected(t, NewQuery(T).OrderBy(func(e, _ ColumnRefs) *ColumnRef { return e["note"] }, "").Err(), data.CodeInvalid, data.ReasonArgs)
 	})
 
+	t.Run("refuse a bool() column in orderBy, which an index may take (ERNDL-1317)", func(t *testing.T) {
+		flags := qDefine(t, "flags", TableOptions{
+			Version: 1,
+			Columns: []ColumnProp{Col("id", Str()), Col("shown", Bool())},
+			Key:     []string{"id"},
+			Indexes: IndexRecords{{Name: "by_shown", Columns: []string{"shown"}}},
+		})
+		err := NewQuery(flags).OrderBy(func(f, _ ColumnRefs) *ColumnRef { return f["shown"] }, "").Err()
+		_ = rejected(t, err, data.CodeInvalid, data.ReasonArgs)
+		qFails(t, err, "expected a non-opt str() or int() column")
+	})
+
 	t.Run("a failed where is kept: the chain returns its first error", func(t *testing.T) {
 		failed := NewQuery(T).
 			Where(func(e, _ ColumnRefs) Condition { return Eq(e["at"], "x") }).

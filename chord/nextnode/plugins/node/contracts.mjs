@@ -3,7 +3,7 @@
 // its name, version and fingerprint, and `contractOf` declares the Pi contract of it with Pi's own `local`/`remote`.
 // The rebuilt contract hashes to the fingerprint it crossed with, or `contractOf` throws: a type that differs from what
 // the other side declared is refused as Pi refuses a contract of another fingerprint.
-import { event, keyed, local, method, queries, remote, whileFollowed } from "@earendil-works/chord";
+import { event, keyed, local, method, ordered, queries, remote, whileFollowed } from "@earendil-works/chord";
 
 /**
  * A local contract's members as its declaration: `{ state }` is a state schema (wrapped in `whileFollowed` when
@@ -17,6 +17,10 @@ function localMembers(members) {
 			if (Object.hasOwn(node, "event")) return [name, event(node.event)];
 			if (Object.hasOwn(node, "keyed")) return [name, keyed(node.keyed)];
 			if (Object.hasOwn(node, "queries")) return [name, queries(node.queries, node.args)];
+			if (Object.hasOwn(node, "ordered")) {
+				const { item, key, order, direction } = node.ordered;
+				return [name, ordered(item, { key, order, direction })];
+			}
 			return [name, method(node.args, node.result)];
 		}),
 	);

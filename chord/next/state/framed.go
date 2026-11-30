@@ -62,6 +62,9 @@ type FramedSource struct {
 	// replaces the value whole).
 	framed    framedKind
 	framedVal delta.JsonValue
+	// ops is the ops from framedVal to value now, while every change of the batch said its ops (Update); nil: Deliver diffs.
+	ops    []delta.Op
+	hasOps bool
 	// failing is set from a failure until the next value: a failure episode is reported once.
 	failing bool
 	// demand is who resumes and pauses this source with its followers, once armed (nil when never armed).
@@ -167,7 +170,7 @@ func (f *FramedSource) Vacate() {
 		return
 	}
 	f.state, f.value, f.hasLast, f.err = framedLoading, nil, false, nil
-	f.framed, f.framedVal = framedNone, nil
+	f.framed, f.framedVal, f.ops, f.hasOps = framedNone, nil, nil, false
 	f.failing = false
 	f.markDependents()
 }
@@ -183,6 +186,30 @@ func (f *FramedSource) Set(value delta.JsonValue) {
 	f.failing = false
 	f.keep()
 	f.state, f.value, f.hasLast, f.err = framedHasValue, value, false, nil
+	f.ops, f.hasOps = nil, false
+	f.markDependents()
+}
+
+// Update takes value, which ops make of its value now, inside a batch: the frame sends the ops of the batch's changes
+// instead of diffing (no walk of the value). After a failure, or a Set in the batch, the frame is made as for Set.
+func (f *FramedSource) Update(value delta.JsonValue, ops []delta.Op) {
+	if f.state == framedDetached {
+		return
+	}
+	f.failing = false
+	changedInBatch := f.framed != framedNone
+	allSaidOps := f.state == framedHasValue && (!changedInBatch || f.hasOps)
+	f.keep()
+	f.state, f.value, f.hasLast, f.err = framedHasValue, value, false, nil
+	switch {
+	case f.framed == framedNone || !allSaidOps:
+		f.ops, f.hasOps = nil, false
+	case changedInBatch:
+		f.ops = append(f.ops, ops...)
+	default:
+		f.ops = append([]delta.Op(nil), ops...)
+		f.hasOps = true
+	}
 	f.markDependents()
 }
 
@@ -198,6 +225,7 @@ func (f *FramedSource) FailWith(err error) {
 	f.failing = true
 	f.keep()
 	f.state, f.err = framedFailed, err
+	f.ops, f.hasOps = nil, false
 	switch before {
 	case framedHasValue:
 		f.value, f.hasLast = last, true
@@ -212,15 +240,19 @@ func (f *FramedSource) FailWith(err error) {
 // Deliver delivers the batch's one frame, of the state the batch left: the diff from the value its watches had before the
 // batch, or one failure call when they had a value.
 func (f *FramedSource) Deliver(ctx context.Context) error {
-	beforeKind, before := f.framed, f.framedVal
-	f.framed, f.framedVal = framedNone, nil
+	beforeKind, before, said, hasSaid := f.framed, f.framedVal, f.ops, f.hasOps
+	f.framed, f.framedVal, f.ops, f.hasOps = framedNone, nil, nil, false
 	switch f.state {
 	case framedHasValue:
 		// Listed by a change, so before was kept (a detach in the batch leaves no value).
 		after := f.value
 		ops := []delta.Op{{"r", after}}
 		if beforeKind == framedValue {
-			ops = delta.DiffRevisions(before, after)
+			if hasSaid {
+				ops = said
+			} else {
+				ops = delta.DiffRevisions(before, after)
+			}
 		}
 		if len(ops) > 0 {
 			f.Publish(after, ops, false, ctx)
@@ -236,7 +268,7 @@ func (f *FramedSource) Deliver(ctx context.Context) error {
 // End is its owner ended: reads return err, its watches end ended.
 func (f *FramedSource) End(err error) {
 	f.state, f.err, f.value, f.hasLast = framedDetached, err, nil, false
-	f.framed, f.framedVal = framedNone, nil
+	f.framed, f.framedVal, f.ops, f.hasOps = framedNone, nil, nil, false
 	f.EndWatches()
 }
 

@@ -51,10 +51,10 @@ type qqReading struct {
 func (f *qqReading) Ready() bool    { return true }
 func (f *qqReading) Failure() error { return nil }
 
-func (f *qqReading) Open(target store.LiveTarget, _ context.Context) func() {
+func (f *qqReading) Open(target any, _ context.Context) func() {
 	f.opens.Add(1)
 	return func() {
-		read := &qqRead{target: target, release: make(chan struct{})}
+		read := &qqRead{target: target.(store.LiveTarget), release: make(chan struct{})}
 		f.count.Add(1)
 		f.reads <- read
 		<-read.release
@@ -270,7 +270,7 @@ func (h *qqHandle) UnfollowQueries(QueryFollower) {
 func TestQueryReaderQueueACloseReleasesTheSourceItFollowedAndTheProvidersInstances(t *testing.T) {
 	f := newQQ(t)
 	source := &qqSourced{qqArguments: f.args}
-	handle := &qqHandle{NamedQueryHandle: f.reader.given.Handle}
+	handle := &qqHandle{NamedQueryHandle: f.reader.given.(*GivenQuery).Handle}
 	reader := newReader(NewGivenQuery(handle, GivenArguments{Kind: GivenFollowing, Source: source}, f.host.batch), f.reading, func() {}, f.host.loop().Go)
 	f.args.n.Store(1)
 	opened := make(chan Opened, 1)
@@ -300,7 +300,7 @@ func TestQueryReaderQueueACloseReleasesTheSourceItFollowedAndTheProvidersInstanc
 func TestQueryReaderArgumentsThatFailWithAnythingButNotReadyFailTheReadWithThatErrorAsItIs(t *testing.T) {
 	f := newQQ(t)
 	given := func(err error) *GivenQuery {
-		return NewGivenQuery(f.reader.given.Handle, GivenArguments{Kind: GivenFollowing, Source: &qqFailing{err: err}}, f.host.batch)
+		return NewGivenQuery(f.reader.given.(*GivenQuery).Handle, GivenArguments{Kind: GivenFollowing, Source: &qqFailing{err: err}}, f.host.batch)
 	}
 	for name, err := range map[string]error{
 		"another code": data.NewChordError(data.ChordErrorInit{Code: data.CodeUnavailable, Message: "the source is down"}, nil),
@@ -319,7 +319,7 @@ func TestQueryReaderArgumentsThatFailWithAnythingButNotReadyFailTheReadWithThatE
 		t.Fatalf("dependency source openingFailure = %+v, want waiting", opened)
 	}
 	fs := &followSource{}
-	givenUnattached := NewGivenQuery(f.reader.given.Handle, GivenArguments{Kind: GivenFollowing, Source: fs}, f.host.batch)
+	givenUnattached := NewGivenQuery(f.reader.given.(*GivenQuery).Handle, GivenArguments{Kind: GivenFollowing, Source: fs}, f.host.batch)
 	opened := givenUnattached.openingFailure(notReady)
 	var refused *data.ChordError
 	if opened.Kind != OpenedBroken || !errors.As(opened.Err, &refused) || refused.Code != data.CodeInvalid || refused.Reason != data.ReasonArgs {

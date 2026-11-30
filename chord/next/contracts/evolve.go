@@ -301,6 +301,7 @@ func newDraft(data *ContractData) *draft {
 			Keyed:   current.Members.Keyed.Clone(),
 			Events:  current.Members.Events.Clone(),
 			Queries: current.Members.Queries,
+			Ordered: current.Members.Ordered,
 		},
 		ticks:     ticks,
 		images:    sameTicks(current.Ticks),
@@ -703,7 +704,7 @@ func (d *draft) changeMethod(member string, args, result *Schema) error {
 
 func (d *draft) refuseDeclared(name, path string) error {
 	if d.members.State.Has(name) || d.members.Methods.Has(name) || d.members.Keyed.Has(name) ||
-		d.members.Events.Has(name) || d.members.Queries.Has(name) || d.ticks.Has(name) {
+		d.members.Events.Has(name) || d.members.Queries.Has(name) || d.members.Ordered.Has(name) || d.ticks.Has(name) {
 		return fail("%s: already declared", path)
 	}
 	return nil
