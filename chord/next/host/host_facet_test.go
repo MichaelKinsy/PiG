@@ -18,7 +18,7 @@ import (
 
 // scopeFacet is `loaded(setup)`: the facet "@test/app" set up with a host whose references are none.
 func scopeFacet(setup func(host FacetHost, self FacetSelf) error) (facetSetUp, error) {
-	return setUp("@test/app", DefineFacet(setup), func(*contracts.Contract) state.SourceHandle { return nil })
+	return setUp("@test/app", DefineFacet(setup), func(*contracts.Contract) state.SourceHandle { return nil }, nil)
 }
 
 func scopeInfo(t testing.TB) *contracts.Contract {
@@ -60,8 +60,8 @@ func TestFacetsOnlyDeclareASetupTakesTheHostAndASelfThatOnlyContributes(t *testi
 	if got := names(reflect.TypeFor[FacetSelf]()); !reflect.DeepEqual(got, []string{"Contribute"}) {
 		t.Fatalf("FacetSelf members = %v, want only Contribute", got)
 	}
-	if got := names(reflect.TypeFor[FacetHost]()); !reflect.DeepEqual(got, []string{"References", "Serve"}) {
-		t.Fatalf("FacetHost members = %v, want References and Serve (no state, on or onLive)", got)
+	if got := names(reflect.TypeFor[FacetHost]()); !reflect.DeepEqual(got, []string{"PrincipalKey", "References", "Serve"}) {
+		t.Fatalf("FacetHost members = %v, want PrincipalKey, References and Serve (no state, on or onLive)", got)
 	}
 	setup, ok := reflect.TypeFor[facetDefinition]().FieldByName("setup")
 	if !ok || reflect.TypeFor[facetDefinition]().NumField() != 1 ||
@@ -161,7 +161,7 @@ func TestFacetsAreTypedByExactlyTheAppsPrincipalType(t *testing.T) {
 	if reflect.TypeOf(facet) != reflect.TypeFor[Facet]() {
 		t.Fatalf("DefineFacet returned %T", facet)
 	}
-	if _, err := setUp("@test/app", facet, nil); err != nil || !called {
+	if _, err := setUp("@test/app", facet, nil, nil); err != nil || !called {
 		t.Fatalf("setUp = %v, called %v", err, called)
 	}
 }
@@ -201,7 +201,7 @@ func TestSetUpReturnsServedEntriesAndContributionsInOrderByKind(t *testing.T) {
 	}), func(*contracts.Contract) state.SourceHandle {
 		references++
 		return nil
-	})
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

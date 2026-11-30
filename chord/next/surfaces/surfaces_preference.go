@@ -105,7 +105,8 @@ func PreferenceFacet(choice *contracts.Contract, store string, pick contracts.Sc
 		}
 		return h.Serve(choice, func(_ *delta.JsonObject, principal data.Principal, self host.Self) (contracts.MembersImplementation, error) {
 			picks := self.Get(pickStore, delta.NewJsonObject(0))
-			key := data.PrincipalKey(principal, chordctx.Background(), nil)
+			// Stored with `~` in front: never an array index, which an object lists first before keys added earlier (ERNDL-1320).
+			key := "~" + h.PrincipalKey(principal, chordctx.Background())
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					// A key that is a principal's canonical JSON: only an own key is a pick.

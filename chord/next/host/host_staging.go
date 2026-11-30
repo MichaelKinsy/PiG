@@ -133,7 +133,7 @@ func stagePlugin(plugin HostFacet, host *chordHost) (*stagedPlugin, error) {
 		if !plugin.Facet.hasSetup() {
 			return nil, errors.New("the facet has no setup")
 		}
-		set, err := setUp(name, plugin.Facet, host.References)
+		set, err := setUp(name, plugin.Facet, host.References, host.principalKeyOf)
 		if err != nil {
 			return nil, err
 		}
