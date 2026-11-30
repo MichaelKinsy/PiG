@@ -195,3 +195,75 @@ func TestMarkdownLazyBlockquoteSetextUnderlineMatchesUpstream(t *testing.T) {
 		}
 	}
 }
+
+// Regression test for Pi #12697 / #12663: list bullets inside blockquotes reopen the enclosing quote style prefix.
+func TestMarkdownBlockquoteListReopensQuoteColorAfterBullet(t *testing.T) {
+	fg := func(open string) func(string) string {
+		return func(s string) string { return open + s + "\x1b[39m" }
+	}
+	quoteOpen := "\x1b[38;2;18;52;86m"
+	bulletOpen := "\x1b[38;2;129;162;190m"
+	theme := upstreamProbeMarkdownTheme()
+	theme.Quote = fg(quoteOpen)
+	theme.ListBullet = fg(bulletOpen)
+
+	md := NewMarkdownWithOptions("> - alpha beta gamma delta epsilon\n> 1. one two", 0, 0, theme, nil, &MarkdownOptions{})
+	lines := md.Render(30)
+
+	// Verify first line restores quote color immediately after bullet's \x1b[39m reset and wrapped/ordered lines keep quote color.
+	for _, tc := range []struct {
+		word string
+		seq  string
+	}{
+		{word: "alpha", seq: bulletOpen + "- \x1b[39m" + quoteOpen + "\x1b[3malpha"},
+		{word: "delta", seq: quoteOpen + "\x1b[3m"},
+		{word: "one", seq: bulletOpen + "1. \x1b[39m" + quoteOpen + "\x1b[3mone"},
+	} {
+		found := ""
+		for _, line := range lines {
+			if strings.Contains(line, tc.word) {
+				found = line
+				break
+			}
+		}
+		if found == "" {
+			t.Fatalf("missing %q in rendered lines: %q", tc.word, lines)
+		}
+		if !strings.Contains(found, tc.seq) {
+			t.Fatalf("%q line missing expected quote style %q: %q", tc.word, tc.seq, found)
+		}
+	}
+}
+
+// Regression test for Pi #12663 / #12697: HTML and LaTeX blocks inside blockquotes use the enclosing blockquote style instead of defaultTextStyle.
+func TestMarkdownBlockquoteHTMLAndLatexDoNotUseDefaultColor(t *testing.T) {
+	magenta := func(s string) string { return "\x1b[35m" + s + "\x1b[39m" }
+	renderLatex := false
+	md := NewMarkdownWithOptions(
+		"> <div>html</div>\n\n> $$\n> latex\n> $$",
+		0,
+		0,
+		upstreamProbeMarkdownTheme(),
+		&DefaultTextStyle{Color: magenta},
+		&MarkdownOptions{RenderLatex: &renderLatex},
+	)
+	lines := md.Render(80)
+	for _, word := range []string{"html", "latex"} {
+		found := ""
+		for _, line := range lines {
+			if strings.Contains(line, word) {
+				found = line
+				break
+			}
+		}
+		if found == "" {
+			t.Fatalf("missing %q line in %q", word, lines)
+		}
+		if !strings.Contains(found, "\x1b[3m") {
+			t.Fatalf("%q line should have quote italic: %q", word, found)
+		}
+		if strings.Contains(found, "\x1b[35m") {
+			t.Fatalf("%q line should NOT have magenta default color: %q", word, found)
+		}
+	}
+}
