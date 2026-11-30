@@ -18,9 +18,6 @@ const piDecisionLabel = "Pi Decision"
 // PiDecisionOptions configures a pi-decision classification request.
 type PiDecisionOptions struct {
 	ClassifierOptions
-	// SessionID is an optional session identifier for gateway correlation/analytics.
-	// Nil omits the options object; non-nil sends {"sessionId": *SessionID}.
-	SessionID *string
 }
 
 // PiDecisionRequestOptions is the nested options object on the wire.

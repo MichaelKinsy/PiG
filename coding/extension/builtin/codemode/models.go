@@ -88,7 +88,7 @@ func (l *limiter) run(call func()) {
 // the model, never prompts or image data.
 //
 // Ports packages/coding-agent/src/extensions/codemode/execute.ts (createModelGlobals).
-func (r *run) modelGlobals(models modelRuntime) []sandbox.Tool {
+func (r *run) modelGlobals(models modelRuntime, sessionID string) []sandbox.Tool {
 	limit := &limiter{limit: maxConcurrentModelCalls}
 	var callCount int
 
@@ -216,7 +216,12 @@ func (r *run) modelGlobals(models modelRuntime) []sandbox.Tool {
 				return nil
 			}, func(resolved ai.AnyModel) modelCallResult {
 				classifier, _ := resolved.(*ai.ClassifierModel)
-				classified := models.Classify(ctx, classifier, request)
+				var callOpts []ai.ModelsClassifierOptions
+				if sessionID != "" {
+					sid := sessionID
+					callOpts = []ai.ModelsClassifierOptions{{ClassifierOptions: ai.ClassifierOptions{SessionID: &sid}}}
+				}
+				classified := models.Classify(ctx, classifier, request, callOpts...)
 				return modelCallResult{value: classified, stopReason: string(classified.StopReason), errorMessage: classified.ErrorMessage, usage: classified.Usage}
 			})
 			if err != nil {
@@ -245,8 +250,17 @@ func (r *run) modelGlobals(models modelRuntime) []sandbox.Tool {
 			}, func(resolved ai.AnyModel) modelCallResult {
 				image, _ := resolved.(*ai.ImageModel)
 				var callOpts []ai.ModelsImagesOptions
-				if imageOpts != nil {
-					callOpts = []ai.ModelsImagesOptions{{AspectRatio: imageOpts.AspectRatio, Size: imageOpts.Size}}
+				if imageOpts != nil || sessionID != "" {
+					var opt ai.ModelsImagesOptions
+					if imageOpts != nil {
+						opt.AspectRatio = imageOpts.AspectRatio
+						opt.Size = imageOpts.Size
+					}
+					if sessionID != "" {
+						sid := sessionID
+						opt.SessionID = &sid
+					}
+					callOpts = []ai.ModelsImagesOptions{opt}
 				}
 				generated := models.GenerateImages(ctx, image, request, callOpts...)
 				count := 0
