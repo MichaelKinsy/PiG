@@ -156,13 +156,10 @@ func (m *InteractiveMode) requestedExitError() error {
 }
 
 // uncaughtCrash reports a crash recovered on the UI goroutine after the
-// terminal has been restored. A dead-terminal error exits 129 without a report or crash record. Mirrors upstream
-// InteractiveMode.uncaughtCrash.
+// terminal has been restored. Terminal errors are handled on the terminal read/write
+// streams (handleTerminalLost); an uncaught EPIPE or EIO from outside the terminal
+// is reported as a regular crash (Pi 402b2134e4, #12701).
 func (m *InteractiveMode) uncaughtCrash(value any, stack []byte, stderr io.Writer) {
-	// A dead terminal is not a pig crash. Do not report or record it.
-	if failure, ok := value.(error); ok && isDeadTerminalError(failure) {
-		m.emergencyTerminalExit("terminal gone: " + failure.Error())
-	}
 	// Upstream kills the tracked detached children before it reports: the exit skips the cancellation that stops them.
 	tools.KillTrackedDetachedChildren()
 	if failure, ok := value.(error); ok && extension.ErrorStack(failure) != "" {
@@ -186,14 +183,12 @@ func (m *InteractiveMode) uncaughtCrash(value any, stack []byte, stderr io.Write
 // the crash, and exits 1. It runs on the panicking goroutine because the owner loop may be the thing that is stuck.
 // pig additive (D102): Go would otherwise end the process with a stderr dump and no crash record.
 func (m *InteractiveMode) uncaughtOffLoop(value any, stack []byte) {
-	if failure, ok := value.(error); !ok || !isDeadTerminalError(failure) {
-		if m.opts.TerminateExtensionProcesses != nil {
-			m.opts.TerminateExtensionProcesses()
-		}
-		// Pi's uncaughtCrash calls ui.stop() before it reports; the exit handler restores the alternate screen and every mode first (9df819de, #11170).
-		tui.RestoreTerminalOnExit()
-		tui.RestoreTerminalFromSignal()
+	if m.opts.TerminateExtensionProcesses != nil {
+		m.opts.TerminateExtensionProcesses()
 	}
+	// Pi's uncaughtCrash calls ui.stop() before it reports; the exit handler restores the alternate screen and every mode first (9df819de, #11170).
+	tui.RestoreTerminalOnExit()
+	tui.RestoreTerminalFromSignal()
 	m.uncaughtCrash(value, stack, os.Stderr)
 	// This exit records a crash (crashes.json), not an exit.log line, so it does not claim the record. It still waits
 	// behind an emergency exit and for a line in flight (exit_ending.go).

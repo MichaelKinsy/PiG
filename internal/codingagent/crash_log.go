@@ -30,7 +30,7 @@ const (
 )
 
 // CrashRecord is one crashes.json entry. Mirrors upstream CrashRecord; Kind is
-// "uncaught_exception" or "fatal_error". A record read from the log keeps the
+// "uncaught_exception", "fatal_error", or "terminal_lost" (Pi 402b2134e4, #12701). A record read from the log keeps the
 // JSON object it came from, so a rewrite and a bug report carry its other
 // members and the types it was written with, as Pi's untyped objects do.
 type CrashRecord struct {
@@ -486,6 +486,9 @@ func crashNoticeIn(crash CrashRecord, loc *time.Location) string {
 	when := "Invalid Date"
 	if ms := ai.DateParseIn(crash.Timestamp, loc); !math.IsNaN(ms) && math.Abs(ms) <= 8.64e15 {
 		when = enUSDateTime(time.UnixMilli(int64(ms)).In(loc))
+	}
+	if crash.Kind == "terminal_lost" {
+		return fmt.Sprintf("%s exited on %s because its terminal went away (%s). Use /resume to continue that session.", AppName, when, crash.Message)
 	}
 	return fmt.Sprintf("%s crashed on %s (%s). Run /bug to report it; the crash details are attached automatically.", AppName, when, crash.Message)
 }
