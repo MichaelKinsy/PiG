@@ -895,6 +895,7 @@ static OVERFLOW_PATTERNS: LazyLock<Vec<Pattern>> = LazyLock::new(|| {
         r"prompt (?:is )?too long",
         r"prompt exceeds max length",
         r"(?:^|[^a-z0-9_])request_too_large(?:[^a-z0-9_]|$)",
+        r"decoded body exceeds \d+ bytes",
         r"input is too long for requested model",
         r"exceeds the context window",
         r"exceeds (?:the )?(?:model'?s )?maximum context length(?: of [\d,]+ tokens?|\s*\([\d,]+\))",
@@ -970,6 +971,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "unable to forward upstream",
         "upstream.?request.?failed",
         "upstream_stream_read_error",
+        "upstream.?sse.?stream.?failed",
         "stream was interrupted",
         "http/?2 stream failed",
         "network.?error",
@@ -1021,6 +1023,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "subscription_sharing_usage_unavailable",
         "subscription_sharing_user_unavailable",
         "provider stopped with: error",
+        "provider stopped with: malformed_response",
     ])
 });
 

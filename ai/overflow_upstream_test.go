@@ -14,6 +14,8 @@ func TestOverflowUpstream(t *testing.T) {
 		{"detects z.ai prompt-too-long errors", `400 {"code":"1261","message":"Prompt too long"}`, "zai", 1048576, true},
 		// .upstream/v0.99.2/packages/ai/test/overflow.test.ts:44 (#10208)
 		{"detects z.ai CN endpoint prompt-exceeds-max-length errors", `400 {"code":"1261","message":"Prompt exceeds max length"}`, "zai", 1048576, true},
+		// Pi e2e8a4fb23 packages/ai/test/overflow.test.ts:49 (#12625, #12700)
+		{"detects OpenCode Go request body size overflow sent as HTTP 400", `400: {"param":null,"type":"invalid_request_error","code":"invalid_request_error","message":"Upstream request failed: [invalid_request_error] decoded body exceeds 50331648 bytes (request_id: gw-ede9672ddf8c-33635dd)"}`, "opencode-go", 1_000_000, true},
 		// .upstream/v0.87.1/packages/ai/test/overflow.test.ts:44
 		{"detects Together AI context length errors", "400 The input (516368 tokens) is longer than the model's context length (262144 tokens).", "ollama", 262144, true},
 		// .upstream/v0.87.1/packages/ai/test/overflow.test.ts:51

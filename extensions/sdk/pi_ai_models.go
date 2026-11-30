@@ -267,6 +267,7 @@ var (
 		`prompt (?:is )?too long`,
 		`prompt exceeds max length`,
 		`(?:^|[^a-z0-9_])request_too_large(?:[^a-z0-9_]|$)`,
+		`decoded body exceeds \d+ bytes`,
 		`input is too long for requested model`,
 		`exceeds the context window`,
 		`exceeds (?:the )?(?:model'?s )?maximum context length(?: of [\d,]+ tokens?|\s*\([\d,]+\))`,
@@ -345,6 +346,7 @@ var (
 		`unable to forward upstream`,
 		`upstream.?request.?failed`,
 		`upstream_stream_read_error`,
+		`upstream.?sse.?stream.?failed`,
 		`stream was interrupted`,
 		`http/?2 stream failed`,
 		`network.?error`,
@@ -411,6 +413,7 @@ var (
 		`subscription_sharing_usage_unavailable`,
 		`subscription_sharing_user_unavailable`,
 		`provider stopped with: error`,
+		`provider stopped with: malformed_response`,
 	)
 )
 
