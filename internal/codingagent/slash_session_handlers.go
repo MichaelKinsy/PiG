@@ -325,12 +325,17 @@ func treeHandlerWithInitial(sc *SlashContext, initialSelectedID string) error {
 		return nil
 	}
 
-	// Current-leaf no-op check.
+	// Selecting the current leaf is a no-op (already there), unless it is a user or custom message,
+	// which moves the leaf to its parent (interactive-mode.ts, Pi 12a7ca7ee5, #12577).
 	if sc.CurrentSession != nil {
 		if s := sc.CurrentSession(); s != nil {
 			if leaf := s.GetLeafID(); leaf != nil && *leaf == id {
-				showStatusOrAppend(sc, "Already at this point")
-				return nil
+				if entry, ok := s.GetEntry(id); ok {
+					if target := ResolveTreeNavigationTarget(entry); target.NewLeafID != nil && *target.NewLeafID == id {
+						showStatusOrAppend(sc, "Already at this point")
+						return nil
+					}
+				}
 			}
 		}
 	}

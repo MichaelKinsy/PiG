@@ -3272,21 +3272,25 @@ func (s *Session) navigateTree(ctx context.Context, targetID string, opts Naviga
 	oldLeafID := in.GetLeafID()
 	s.mu.Unlock()
 
-	// No-op if already at target.
-	if oldLeafID != nil && *oldLeafID == targetID {
+	targetEntry, entryFound := in.GetEntry(targetID)
+	if !entryFound {
+		return NavigateTreeResult{}, fmt.Errorf("Entry %s not found", targetID)
+	}
+	newLeafID, editorText := treeNavigationTarget(targetEntry)
+
+	// No-op only when the selected entry is the leaf and stays the leaf. A user or custom message at the
+	// leaf moves it to the parent; one whose parent is the leaf still returns its text for the editor.
+	if oldLeafID != nil && *oldLeafID == targetID && newLeafID != nil && *newLeafID == targetID {
 		return NavigateTreeResult{}, nil
 	}
 
 	if opts.Summarize && s.Model() == nil {
 		return NavigateTreeResult{}, errors.New("No model available for summarization")
 	}
-	targetEntry, entryFound := in.GetEntry(targetID)
-	if !entryFound {
-		return NavigateTreeResult{}, fmt.Errorf("Entry %s not found", targetID)
-	}
 
-	// Collect entries to summarize (from old leaf to common ancestor).
-	collected := compaction.CollectEntriesForBranchSummary(icodingagent.HandleReads{Session: in}, derefLeafID(oldLeafID), targetID)
+	// Collect entries to summarize (from old leaf to the common ancestor with the new leaf). A selected
+	// user or custom message leaves the context too, so it is summarized with the rest of the branch.
+	collected := compaction.CollectEntriesForBranchSummary(icodingagent.HandleReads{Session: in}, derefLeafID(oldLeafID), derefLeafID(newLeafID))
 
 	// Extensions may override the instructions and label.
 	customInstructions := opts.CustomInstructions
@@ -3361,9 +3365,6 @@ func (s *Session) navigateTree(ctx context.Context, targetID string, opts Naviga
 			Usage:   bsResult.Usage,
 		}
 	}
-
-	// Determine the new leaf position based on the target type.
-	newLeafID, editorText := treeNavigationTarget(targetEntry)
 
 	s.mu.Lock()
 	summaryID, err := s.moveTreeLeaf(targetID, newLeafID, summary, label)

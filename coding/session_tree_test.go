@@ -112,13 +112,12 @@ func treeLeaf(sess *Session) string {
 	return "<nil>"
 }
 
-// Upstream "should handle navigation to same position (no-op)": selecting the
-// current leaf changes nothing, even when that leaf is a user message.
+// Upstream "keeps selecting an assistant message at the leaf a no-op" (Pi 12a7ca7ee5, #12577):
+// selecting a non-user/non-custom current leaf changes nothing.
 func TestNavigateTreeToCurrentLeafIsNoOp(t *testing.T) {
 	sess := newTreeTestSession(t)
 	appendTreeUser(t, sess, "hello")
-	appendTreeAssistant(t, sess, "hi")
-	leaf := appendTreeUser(t, sess, "unanswered")
+	leaf := appendTreeAssistant(t, sess, "hi")
 	entriesBefore := len(sess.inner.Load().GetEntries())
 
 	res, err := sess.NavigateTree(context.Background(), leaf, NavigateTreeOptions{Summarize: true})
@@ -982,4 +981,193 @@ type failingSummaryCompleter struct{}
 
 func (failingSummaryCompleter) CompleteSimple(context.Context, *ai.Model, string, []agent.AgentMessage, ai.StreamOptions) (string, *ai.Usage, error) {
 	return "", nil, errors.New("Connection error.")
+}
+
+// Ports packages/coding-agent/test/suite/regressions/12576-tree-summary-selected-user-message.test.ts (Pi 12a7ca7ee5, #12577).
+func TestNavigateTreeIssue12576SummarizesSelectedPrompt(t *testing.T) {
+	const prompt = "migrate the parser to streaming, keep the public API"
+
+	captureCompleter := func(sess *Session) *[]string {
+		var prompts []string
+		sess.completer = &recordingCompleter{
+			reply: "branch summary text",
+			onCall: func(msgs []agent.AgentMessage) {
+				b, _ := json.Marshal(msgs)
+				prompts = append(prompts, string(b))
+			},
+		}
+		return &prompts
+	}
+
+	t.Run("includes selected user message in summary and session_before_tree", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		requests := captureCompleter(sess)
+		var beforeEntries []icodingagent.SessionEntry
+		withTreeHandlers(sess, t, map[string][]extension.HandlerFn{
+			"session_before_tree": {func(args ...any) (any, error) {
+				beforeEntries = args[0].(extension.SessionBeforeTreeEvent).Preparation.EntriesToSummarize
+				return nil, nil
+			}},
+		})
+		appendTreeUser(t, sess, "hello")
+		appendTreeAssistant(t, sess, "hi")
+		targetID := appendTreeUser(t, sess, prompt)
+		appendTreeAssistant(t, sess, "Done.")
+
+		res, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true})
+		if err != nil {
+			t.Fatalf("NavigateTree: %v", err)
+		}
+		if res.EditorText != prompt {
+			t.Fatalf("EditorText = %q, want %q", res.EditorText, prompt)
+		}
+		foundTarget := false
+		for _, e := range beforeEntries {
+			if e.Base().ID == targetID {
+				foundTarget = true
+			}
+		}
+		if !foundTarget {
+			t.Fatalf("session_before_tree entriesToSummarize missing selected user message %s", targetID)
+		}
+		if len(*requests) != 1 || !strings.Contains((*requests)[0], prompt) {
+			t.Fatalf("summary requests = %v, want 1 containing %q", *requests, prompt)
+		}
+	})
+
+	t.Run("includes selected first user message when navigating to root", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		if err := sess.inner.Load().SetLeafID(nil); err != nil {
+			t.Fatal(err)
+		}
+		requests := captureCompleter(sess)
+		targetID := appendTreeUser(t, sess, prompt)
+		appendTreeAssistant(t, sess, "Done.")
+
+		res, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true})
+		if err != nil {
+			t.Fatalf("NavigateTree: %v", err)
+		}
+		if res.SummaryEntry == nil || res.SummaryEntry.ParentID != nil {
+			t.Fatalf("SummaryEntry = %+v, want nil ParentID", res.SummaryEntry)
+		}
+		if len(*requests) != 1 || !strings.Contains((*requests)[0], prompt) {
+			t.Fatalf("summary requests = %v, want 1 containing %q", *requests, prompt)
+		}
+	})
+
+	t.Run("includes selected custom message", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		requests := captureCompleter(sess)
+		appendTreeUser(t, sess, "hello")
+		appendTreeAssistant(t, sess, "hi")
+		targetID, err := sess.inner.Load().AppendCustomMessageEntry("note", prompt, true, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		appendTreeAssistant(t, sess, "Done.")
+
+		res, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true})
+		if err != nil {
+			t.Fatalf("NavigateTree: %v", err)
+		}
+		if res.EditorText != prompt {
+			t.Fatalf("EditorText = %q, want %q", res.EditorText, prompt)
+		}
+		if len(*requests) != 1 || !strings.Contains((*requests)[0], prompt) {
+			t.Fatalf("summary requests = %v, want 1 containing %q", *requests, prompt)
+		}
+	})
+
+	t.Run("moves user message at leaf back to editor and summarizes it", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		requests := captureCompleter(sess)
+		appendTreeUser(t, sess, "hello")
+		parentID := appendTreeAssistant(t, sess, "hi")
+		targetID := appendTreeUser(t, sess, prompt)
+
+		res, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true})
+		if err != nil {
+			t.Fatalf("NavigateTree: %v", err)
+		}
+		if res.EditorText != prompt {
+			t.Fatalf("EditorText = %q, want %q", res.EditorText, prompt)
+		}
+		if res.SummaryEntry == nil || res.SummaryEntry.ParentID == nil || *res.SummaryEntry.ParentID != parentID {
+			t.Fatalf("SummaryEntry = %+v, want ParentID=%s", res.SummaryEntry, parentID)
+		}
+		if len(*requests) != 1 || !strings.Contains((*requests)[0], prompt) {
+			t.Fatalf("summary requests = %v, want 1 containing %q", *requests, prompt)
+		}
+	})
+
+	t.Run("summarizes only abandoned branch when target is on sibling branch", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		captureCompleter(sess)
+		var summarized []string
+		var commonAncestor *string
+		withTreeHandlers(sess, t, map[string][]extension.HandlerFn{
+			"session_before_tree": {func(args ...any) (any, error) {
+				p := args[0].(extension.SessionBeforeTreeEvent).Preparation
+				commonAncestor = p.CommonAncestorID
+				summarized = nil
+				for _, e := range p.EntriesToSummarize {
+					summarized = append(summarized, e.Base().ID)
+				}
+				return nil, nil
+			}},
+		})
+		appendTreeUser(t, sess, "hello")
+		b := appendTreeAssistant(t, sess, "hi")
+		c := appendTreeUser(t, sess, prompt)
+		d := appendTreeAssistant(t, sess, "Done.")
+		if err := sess.inner.Load().Branch(b); err != nil {
+			t.Fatal(err)
+		}
+		e := appendTreeUser(t, sess, "other prompt")
+		f := appendTreeAssistant(t, sess, "other reply")
+
+		for _, targetID := range []string{e, f} {
+			if err := sess.inner.Load().Branch(d); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true}); err != nil {
+				t.Fatalf("NavigateTree(%s): %v", targetID, err)
+			}
+			if commonAncestor == nil || *commonAncestor != b {
+				t.Fatalf("target %s: commonAncestor = %v, want %s", targetID, commonAncestor, b)
+			}
+			if !slices.Equal(summarized, []string{c, d}) {
+				t.Fatalf("target %s: summarized = %v, want [%s %s]", targetID, summarized, c, d)
+			}
+		}
+	})
+
+	t.Run("still summarizes only entries after selected assistant message", func(t *testing.T) {
+		sess := newTreeTestSession(t)
+		requests := captureCompleter(sess)
+		appendTreeUser(t, sess, "hello")
+		targetID := appendTreeAssistant(t, sess, "kept reply")
+		appendTreeUser(t, sess, prompt)
+		appendTreeAssistant(t, sess, "Done.")
+
+		if _, err := sess.NavigateTree(t.Context(), targetID, NavigateTreeOptions{Summarize: true}); err != nil {
+			t.Fatalf("NavigateTree: %v", err)
+		}
+		if len(*requests) != 1 || !strings.Contains((*requests)[0], prompt) || strings.Contains((*requests)[0], "kept reply") {
+			t.Fatalf("summary requests = %v", *requests)
+		}
+	})
+}
+
+type recordingCompleter struct {
+	reply  string
+	onCall func([]agent.AgentMessage)
+}
+
+func (r *recordingCompleter) CompleteSimple(_ context.Context, _ *ai.Model, _ string, msgs []agent.AgentMessage, _ ai.StreamOptions) (string, *ai.Usage, error) {
+	if r.onCall != nil {
+		r.onCall(msgs)
+	}
+	return r.reply, nil, nil
 }
