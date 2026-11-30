@@ -486,24 +486,21 @@ func (store *ChordStore) SetOutbox(on bool, ctx context.Context) error {
 	if err := store.AssertUsable(); err != nil {
 		return err
 	}
+	// A switch whose caller gave up before its turn does not run, and the caller waits for the turn's outcome (ERNDL-1155,
+	// Pi c9c1899f7a): an early rejection while the switch still ran told an aborted caller nothing changed, while turning
+	// the outbox off dropped what it recorded.
 	done := make(chan struct{})
 	store.mu.Lock()
 	previous := store.tail
 	store.tail = done
 	store.open = nil
 	store.mu.Unlock()
-	result := make(chan error, 1)
-	go func() {
-		defer close(done)
-		<-previous
-		result <- store.switchOutbox(on)
-	}()
-	select {
-	case err := <-result:
-		return err
-	case <-ctx.Done():
+	defer close(done)
+	<-previous
+	if err := ctx.Err(); err != nil {
 		return context.Cause(ctx)
 	}
+	return store.switchOutbox(on)
 }
 
 func (store *ChordStore) switchOutbox(on bool) error {
@@ -522,17 +519,22 @@ func (store *ChordStore) switchOutbox(on bool) error {
 		floor = lastSeq
 	}
 	if err := store.db.Transaction(func(executor sqlite.SqliteExecutor) error {
-		return writeOutboxSetting(executor, on, floor)
+		if err := writeOutboxSetting(executor, on, floor); err != nil {
+			return err
+		}
+		// Inside the transaction: a trim's transaction (outside the commit queue; the backend runs one at a time)
+		// sees the switch whole, or not at all. A failed switch fails the store (ERNDL-1155, Pi 03a3edec31).
+		store.mu.Lock()
+		if on {
+			store.outbox = NewOutbox(store, floor)
+		} else {
+			store.outbox = nil
+		}
+		store.mu.Unlock()
+		return nil
 	}); err != nil {
 		return store.fail(err)
 	}
-	store.mu.Lock()
-	if on {
-		store.outbox = NewOutbox(store, floor)
-	} else {
-		store.outbox = nil
-	}
-	store.mu.Unlock()
 	return nil
 }
 

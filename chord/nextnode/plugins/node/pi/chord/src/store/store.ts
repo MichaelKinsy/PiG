@@ -267,22 +267,32 @@ export class ChordStore implements Store {
 		}
 		// Nothing joins a group queued before the switch: its commits are recorded as the outbox was.
 		this.#queued(undefined);
-		const turn = this.#tail.then(() => this.#switchOutbox(on));
+		// A switch whose caller gave up before its turn does not run, and the caller waits for the turn's outcome: an
+		// early rejection while the switch still ran told an aborted caller nothing changed, while turning the outbox
+		// off dropped what it recorded.
+		const turn = this.#tail.then(() => {
+			context.abortSignal?.throwIfAborted();
+			return this.#switchOutbox(on);
+		});
 		this.#tail = turn.then(NOTHING, NOTHING);
-		return awaitWithContext(turn, context);
+		return turn;
 	}
 
-	/** The switch's turn in the commit queue: the setting written, then the outbox in memory follows it. */
+	/** The switch's turn in the commit queue: the setting written, and the outbox in memory with it. */
 	async #switchOutbox(on: boolean): Promise<void> {
 		this.assertUsable();
 		if (on === (this.#outbox !== undefined)) return;
 		const floor = on ? this.#lastSeq : 0;
 		try {
-			await this.#db.transaction((executor) => writeOutboxSetting(executor, on, floor));
+			await this.#db.transaction(async (executor) => {
+				await writeOutboxSetting(executor, on, floor);
+				// Inside the transaction: a trim's transaction (outside the commit queue; the backend runs one at a
+				// time) sees the switch whole, or not at all. A failed switch fails the store.
+				this.#outbox = on ? new Outbox(this, floor) : undefined;
+			});
 		} catch (error) {
 			throw this.#fail(error);
 		}
-		this.#outbox = on ? new Outbox(this, floor) : undefined;
 	}
 
 	onCommitted(listener: (lastSeq: number) => void, onError: (error: unknown) => void): () => void {

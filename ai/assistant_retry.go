@@ -84,6 +84,8 @@ var retryableProviderErrorPattern = buildProviderErrorPattern([]string{
 	"upstream_stream_read_error",
 	"stream was interrupted",
 	"http/?2 stream failed",
+	// e.g. "upstream_error: upstream SSE stream failed" (#12605, Pi e67240c1fb).
+	"upstream.?sse.?stream.?failed",
 	// Network, proxy, and fetch transport failures.
 	"network.?error",
 	"connection.?error",

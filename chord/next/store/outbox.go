@@ -238,17 +238,30 @@ func (outbox *Outbox) trim(throughSeq int64) error {
 	if throughSeq <= outbox.Floor() {
 		return nil
 	}
+	trimmed := false
 	err := outbox.store.Maintain(func(executor sqlite.SqliteExecutor) error {
+		// The store's outbox switched off (and on) since this one was handed out: its floor would overwrite the
+		// current outbox's, which then claimed commits it never recorded. A switch is a transaction too, so this
+		// sees it whole or not at all (ERNDL-1155, Pi 03a3edec31).
+		if outbox.store.Outbox() != outbox {
+			return nil
+		}
 		if err := executor.Run(`DELETE FROM `+TableOutbox+` WHERE seq <= ?`, throughSeq); err != nil {
 			return err
 		}
-		return executor.Run(`UPDATE `+TableMeta+` SET outbox_floor = ? WHERE singleton = 1`, throughSeq)
+		if err := executor.Run(`UPDATE `+TableMeta+` SET outbox_floor = ? WHERE singleton = 1`, throughSeq); err != nil {
+			return err
+		}
+		trimmed = true
+		return nil
 	})
 	if err != nil {
 		return err
 	}
-	outbox.mu.Lock()
-	outbox.floor = throughSeq
-	outbox.mu.Unlock()
+	if trimmed {
+		outbox.mu.Lock()
+		outbox.floor = throughSeq
+		outbox.mu.Unlock()
+	}
 	return nil
 }
