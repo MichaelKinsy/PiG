@@ -1327,6 +1327,56 @@ var _ = delta.NewJsonObject
 
 // Pi's close() clears its timer on the one thread, so the callback never runs after close. A time.AfterFunc callback that
 // has started cannot be stopped: Close must still win, and wait for a flush underway.
+func TestFlushSchedulerBackoffUnderContinuousCommitsERNDL1155(t *testing.T) {
+	t.Run("keeps backing off while commits keep coming, until a flush succeeds", func(t *testing.T) {
+		fake := &clock{}
+		var mu stdsync.Mutex
+		var attempts []time.Duration
+		online := false
+		scheduler := NewFlushScheduler(FlushSchedulerOptions{
+			SetTimer: fake.SetTimer,
+			Now:      fake.Now,
+			Flush: func() error {
+				mu.Lock()
+				attempts = append(attempts, fake.elapsed())
+				isOnline := online
+				mu.Unlock()
+				if !isOnline {
+					return errors.New("offline")
+				}
+				return nil
+			},
+			OnError: func(error) {},
+		})
+		// Reviewer's reproduction (Fable, 2026-11-27): an urgent commit every 100 ms made 300 attempts in a minute.
+		for at := 0; at < 60_000; at += 100 {
+			scheduler.Notify(true)
+			fake.advance(100 * time.Millisecond)
+		}
+		mu.Lock()
+		got := append([]time.Duration(nil), attempts...)
+		mu.Unlock()
+		same(t, "attempts during outage", got, []time.Duration{200 * time.Millisecond, 1200 * time.Millisecond, 3200 * time.Millisecond, 7200 * time.Millisecond, 15_200 * time.Millisecond, 31_200 * time.Millisecond})
+
+		mu.Lock()
+		online = true
+		mu.Unlock()
+		fake.advance(60_000 * time.Millisecond)
+
+		mu.Lock()
+		flushed := len(attempts)
+		mu.Unlock()
+		scheduler.Notify(true)
+		fake.advance(200 * time.Millisecond)
+		mu.Lock()
+		after := len(attempts)
+		mu.Unlock()
+		if after != flushed+1 {
+			t.Fatalf("attempts after recovery = %d, want %d", after, flushed+1)
+		}
+	})
+}
+
 func TestFlushSchedulerCloseAgainstAFiredTimer(t *testing.T) {
 	newScheduler := func(flush func() error) (*FlushScheduler, func()) {
 		var fired func()
