@@ -45,18 +45,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME_FULL: ${{ github.ref }}
           HEAD_SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          if [ "$GITHUB_REF_NAME_FULL" != "refs/heads/main" ]; then
+            echo "Nightly pre-releases must run from refs/heads/main (got ${GITHUB_REF_NAME_FULL})." >&2
+            exit 1
+          fi
           short_sha=$(printf '%s' "$HEAD_SHA" | cut -c1-10)
           build_date=$(date -u +%Y%m%d)
           build_id="nightly-${build_date}-${short_sha}"
           should_run=true
           if [ "$EVENT_NAME" = schedule ]; then
             current_sha=$(gh api "repos/${REPO}/git/ref/tags/nightly" --jq '.object.sha' 2>/dev/null || true)
-            if [ -n "$current_sha" ] && [ "$current_sha" = "$HEAD_SHA" ]; then
-              echo "Nightly tag already points at ${HEAD_SHA}; skipping scheduled rebuild."
+            if [ -n "$current_sha" ] && [ "$current_sha" = "$HEAD_SHA" ] && gh release view nightly --repo "$REPO" >/dev/null 2>&1; then
+              echo "Nightly release already exists at ${HEAD_SHA}; skipping scheduled rebuild."
               should_run=false
             fi
           fi
