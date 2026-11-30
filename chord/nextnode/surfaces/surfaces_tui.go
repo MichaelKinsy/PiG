@@ -68,12 +68,12 @@ const TuiPrefix = "/_chord/tui/"
 
 // NewTuiSurface is the terminal surface on server: its facet serves the launcher's start and the surface's files once Build built
 // the base bundle (503 when it failed). The build is not started here.
-func NewTuiSurface(server host.Host, options TuiSurfaceOptions) *TuiSurface {
+func NewTuiSurface(options TuiSurfaceOptions, ctx context.Context) *TuiSurface {
 	kind := options.Kind
 	if kind == "" {
 		kind = "tui"
 	}
-	building := newSurfaceBuild(Tui, PlatformSandbox, TuiPrefix, surfaceBuildOptions{kind: kind, entry: options.Entry, resolution: BaseResolution{Conditions: options.Conditions, Tsconfig: options.Tsconfig}, plugins: options.Plugins}, server)
+	building := newSurfaceBuild(PlatformSandbox, TuiPrefix, surfaceBuildOptions{kind: kind, entry: options.Entry, resolution: BaseResolution{Conditions: options.Conditions, Tsconfig: options.Tsconfig}, plugins: options.Plugins}, ctx)
 	serve := func(request http.HttpRequest, ctx host.Ctx) (http.HttpResponse, error) {
 		return building.file(request.Path(), ctx)
 	}
@@ -99,5 +99,5 @@ func NewTuiSurface(server host.Host, options TuiSurfaceOptions) *TuiSurface {
 			http.RouteFunc("GET "+TuiPrefix+"plugin/:file", serve),
 		}})
 	})
-	return &TuiSurface{Facet: facet, Scripts: ScriptsFacet(Tui, building.set), building: building}
+	return &TuiSurface{Facet: facet, Scripts: ScriptsFacet(Tui, building.source.Attach), building: building}
 }

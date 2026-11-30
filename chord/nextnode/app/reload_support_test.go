@@ -219,7 +219,7 @@ func (s started) apply(t testing.TB) plugins.RolloutResult {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return result
+	return result.RolloutResult
 }
 
 // removeAndApply removes plugin dir from the app's root, waits until the watcher handled every file event of the removal (see edit:

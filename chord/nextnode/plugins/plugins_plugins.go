@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
-	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -58,11 +56,14 @@ const (
 	PluginsDeliveryFailed PluginsErrorKind = PluginsErrorKind(state.BatchDeliveryFailed)
 	// PluginsWatchFailed is the watcher that cannot watch: reported once, after which the app builds on demand.
 	PluginsWatchFailed PluginsErrorKind = "watch_failed"
+	// PluginsCompareFailed is paths the watcher or discovery could not read for want of descriptors (ERNDL-1294, D207).
+	PluginsCompareFailed PluginsErrorKind = "compare_failed"
 )
 
 // PluginsError is what the component reports.
 type PluginsError struct {
 	Kind  PluginsErrorKind
+	Paths []string
 	Error error
 }
 
@@ -175,6 +176,13 @@ type StoppedStep struct {
 	Error error
 }
 
+// AppliedChanges is what Apply / App.ApplyChanges answers (ERNDL-1294): its rollout, and RestartNeeded, the base files
+// changed since the start, in order.
+type AppliedChanges struct {
+	RolloutResult
+	RestartNeeded []string
+}
+
 // RolloutResult is what a rollout did: each step's hosts in order, and the step it stopped at, if it stopped.
 type RolloutResult struct {
 	Steps   []RolloutStepResult
@@ -226,19 +234,20 @@ func CreatePlugins(options PluginsOptions, ctx context.Context) *Plugins {
 	}
 	ownCtx, ownCancel := context.WithCancelCause(context.WithoutCancel(ctx))
 	c := &Plugins{
-		options:   options,
-		kindNames: make([]string, len(options.Kinds)),
-		kinds:     make(map[string]KindDefinition, len(options.Kinds)),
-		runtime:   NewPluginRuntime(options.Node),
-		mappings:  newMappingEvaluator(options.Node),
-		loop:      host.NewLoop(),
-		built:     map[string]model.BuiltFacet{},
-		latest:    map[string]uint64{},
-		current:   map[string]*scriptSet{},
-		making:    map[string]*makingSet{},
-		applyTail: closedChan(),
-		ownCtx:    ownCtx,
-		ownCancel: ownCancel,
+		options:           options,
+		kindNames:         make([]string, len(options.Kinds)),
+		kinds:             make(map[string]KindDefinition, len(options.Kinds)),
+		runtime:           NewPluginRuntime(options.Node),
+		mappings:          newMappingEvaluator(options.Node),
+		loop:              host.NewLoop(),
+		installedListings: map[int]model.Discovery{},
+		built:             map[string]model.BuiltFacet{},
+		latest:            map[string]uint64{},
+		current:           map[string]*scriptSet{},
+		making:            map[string]*makingSet{},
+		applyTail:         closedChan(),
+		ownCtx:            ownCtx,
+		ownCancel:         ownCancel,
 	}
 	for i, kind := range options.Kinds {
 		c.kindNames[i] = kind.Name
@@ -252,8 +261,13 @@ func CreatePlugins(options PluginsOptions, ctx context.Context) *Plugins {
 	batch := state.NewBatch(func(e state.BatchError) { report(PluginsErrorKind(e.Kind), e.Error) }, nil).
 		UseScheduler(chord.NewDeliveryScheduler()).UseMicrotasks(c.loop.Queue).UseSection(c.loop.Run, c.loop.InSection)
 	c.watcher = newPluginWatcher(watcherOptions{
-		Roots: rootPaths(options.Roots), Base: options.Base, Kinds: c.kindNames,
+		Roots: options.Roots, Base: options.Base, Kinds: c.kindNames,
 		Failed: func(err error) { report(PluginsWatchFailed, err) },
+		CompareFailed: func(paths []string, err error) {
+			if options.OnError != nil {
+				options.OnError(PluginsError{Kind: PluginsCompareFailed, Paths: paths, Error: err})
+			}
+		},
 	}, batch)
 	return c
 }
@@ -311,9 +325,10 @@ type Plugins struct {
 	loop    *host.Loop
 	watcher *pluginWatcher
 	// discovery is the last one; discovered whether there was one; discoverySeq increments on each discover().
-	discovery    model.Discovery
-	discovered   bool
-	discoverySeq uint64
+	discovery         model.Discovery
+	discovered        bool
+	discoverySeq      uint64
+	installedListings map[int]model.Discovery
 	// built is the latest build of every (plugin, kind) built so far, by FacetKey.
 	built map[string]model.BuiltFacet
 	// latest is the build sequence number of the latest build started per FacetKey (ERNDL-1292/1305, D122).
@@ -428,23 +443,15 @@ func (c *Plugins) ComparingBase() bool {
 func (c *Plugins) Build(names []string, ctx context.Context) (*Built, error) {
 	var before []string
 	previous := map[string]model.Plugin{}
-	var needs bool
 	c.section(func() {
 		for _, plugin := range c.discovery.Plugins {
 			before = append(before, plugin.Name)
 			previous[plugin.Name] = plugin
 		}
-		needs = !c.discovered || c.watcher.needsDiscovery()
 	})
-	// Ports packages/chord/src/node/plugins/plugins.ts (Pi 822b37a27): a named plugin the watcher has not reported yet
-	// discovers again; unseen reads files, so it runs outside the section.
-	if !needs && unseen(names, previous) {
-		needs = true
-	}
-	if needs {
-		if err := c.discover(ctx); err != nil {
-			return nil, err
-		}
+	// Discovery runs again in full (an installed root's listing kept): whatever discovery finds, a build finds (D191).
+	if err := c.discover(ctx); err != nil {
+		return nil, err
 	}
 	var wanted []model.Plugin
 	var plugins []model.Plugin
@@ -457,19 +464,16 @@ func (c *Plugins) Build(names []string, ctx context.Context) (*Built, error) {
 				removed = append(removed, name)
 			}
 		}
-		var readers []string
-		if needs {
-			beforePlugins := make([]model.Plugin, 0, len(before))
-			for _, name := range before {
-				beforePlugins = append(beforePlugins, previous[name])
-			}
-			// What copied a file of a removed plugin builds again (ERNDL-1292/1305).
-			readers = c.watcher.markReaders(beforePlugins, plugins)
+		beforePlugins := make([]model.Plugin, 0, len(before))
+		for _, name := range before {
+			beforePlugins = append(beforePlugins, previous[name])
 		}
-		// A plugin whose files moved (a single file became a directory, a facet file came or went) is built again too.
+		// What copied a file of a removed plugin builds again (ERNDL-1292/1305).
+		readers := c.watcher.markReaders(beforePlugins, plugins)
+		// A plugin that builds otherwise now (moved, or won by another root) is built again too (D207).
 		for _, plugin := range plugins {
 			prior, known := previous[plugin.Name]
-			if slices.Contains(names, plugin.Name) || slices.Contains(readers, plugin.Name) || !known || !model.SameFiles(prior, plugin) {
+			if slices.Contains(names, plugin.Name) || slices.Contains(readers, plugin.Name) || !known || !model.SamePlugin(prior, plugin) {
 				wanted = append(wanted, plugin)
 			}
 		}
@@ -712,7 +716,7 @@ func (c *Plugins) retryLeft(left map[string]model.BuiltFacet) []string {
 // Apply builds the dirty plugins and rolls them out with steps, one apply at a time: a call starts once the previous one
 // ended (a later build rolled out before an earlier one would leave the older code deployed, nothing dirty). A caller whose
 // context aborts while it waits stops waiting and its build never starts; the next call still waits for the one before.
-func (c *Plugins) Apply(steps []RolloutStep, ctx context.Context) (RolloutResult, error) {
+func (c *Plugins) Apply(steps []RolloutStep, ctx context.Context) (AppliedChanges, error) {
 	return c.ApplyWith(steps, ctx, nil, nil)
 }
 
@@ -722,7 +726,7 @@ func (c *Plugins) ApplyWith(
 	ctx context.Context,
 	buildFn func(names []string, ctx context.Context) (*Built, error),
 	rolloutFn func(steps []RolloutStep, built *Built, ctx context.Context) (RolloutResult, error),
-) (RolloutResult, error) {
+) (AppliedChanges, error) {
 	if buildFn == nil {
 		buildFn = c.applyBuild
 	}
@@ -764,17 +768,35 @@ func (c *Plugins) ApplyWith(
 	select {
 	case <-previous:
 	case <-ctx.Done():
-		return RolloutResult{}, context.Cause(ctx)
+		return AppliedChanges{}, context.Cause(ctx)
 	}
 	// Aborted as its turn came (the wait resolved first): rejected as a wait is, nothing built.
 	if ctx.Err() != nil {
-		return RolloutResult{}, context.Cause(ctx)
+		return AppliedChanges{}, context.Cause(ctx)
+	}
+	if c.ownCtx.Err() != nil {
+		return AppliedChanges{}, context.Cause(c.ownCtx)
+	}
+	if err := c.watcher.sweep(true, ctx); err != nil {
+		return AppliedChanges{}, err
+	}
+	if c.ownCtx.Err() != nil {
+		return AppliedChanges{}, context.Cause(c.ownCtx)
 	}
 	built, err := buildFn(c.Marks().Dirty, ctx)
 	if err != nil {
-		return RolloutResult{}, err
+		return AppliedChanges{}, err
 	}
-	return rolloutFn(steps, built, ctx)
+	if c.ownCtx.Err() != nil {
+		return AppliedChanges{}, context.Cause(c.ownCtx)
+	}
+	result, err := rolloutFn(steps, built, ctx)
+	if err != nil {
+		return AppliedChanges{}, err
+	}
+	// Once the rollout ran, Apply never rejects on caller abort: wait for in-flight base comparisons or close.
+	restartNeeded, _ := c.watcher.changedBaseNow(c.ownCtx)
+	return AppliedChanges{RolloutResult: result, RestartNeeded: restartNeeded}, nil
 }
 
 // rollStepFiltered applies built (without superseded facets) to the current set of step's kinds, then runs step.
@@ -857,6 +879,12 @@ func (c *Plugins) WatchBaseCompared(inputs model.BaseInputs) <-chan struct{} {
 	return compared
 }
 
+// ChangedBase returns the sorted list of base files that currently differ (recorded base files whose bytes differ or
+// are gone, plus new source files in base directories) after sweeping base paths and waiting for comparisons (ERNDL-1294).
+func (c *Plugins) ChangedBase(ctx context.Context) ([]string, error) {
+	return c.watcher.changedBase(ctx)
+}
+
 // InstallPlugin installs new plugins from git or npm into root, one of the roots (InstallPlugin), and marks `set`: the next
 // build discovers and builds them. It returns their names.
 func (c *Plugins) InstallPlugin(source PluginSource, root string, ctx context.Context) ([]string, error) {
@@ -891,10 +919,36 @@ func (c *Plugins) Close() {
 // discover discovers the plugins again; the changes of the plugin set and of `package.json`s seen until now clear.
 func (c *Plugins) discover(ctx context.Context) error {
 	var seen DiscoverySnapshot
-	c.section(func() { seen = c.watcher.discoverySnapshot() })
-	discovery, err := model.DiscoverPlugins(c.options.Roots, model.DiscoveryOptions{Kinds: c.kindNames}, ctx)
-	if err != nil {
-		return err
+	cached := map[int]model.Discovery{}
+	c.section(func() {
+		seen = c.watcher.discoverySnapshot()
+		maps.Copy(cached, c.installedListings)
+	})
+	listings := make([]model.Discovery, len(c.options.Roots))
+	newlyInstalled := map[int]model.Discovery{}
+	opts := model.DiscoveryOptions{Kinds: c.kindNames}
+	for i, root := range c.options.Roots {
+		if root.Installed {
+			if prev, ok := cached[i]; ok {
+				listings[i] = prev
+				continue
+			}
+		}
+		listed, err := model.ListPluginRoot(root, opts, ctx)
+		if err != nil {
+			return err
+		}
+		listings[i] = listed
+		if root.Installed {
+			newlyInstalled[i] = listed
+		}
+	}
+	discovery := model.MergeRootListings(listings)
+	if c.ownCtx.Err() != nil {
+		return context.Cause(c.ownCtx)
+	}
+	if len(newlyInstalled) > 0 {
+		c.section(func() { maps.Copy(c.installedListings, newlyInstalled) })
 	}
 	c.section(func() {
 		c.discovery = discovery
@@ -1124,26 +1178,4 @@ func builtOf(built *Built, kinds []string) []string {
 		}
 	}
 	return names
-}
-
-// unseen is whether a named plugin changed in a way the watcher has not reported yet (its events lag behind the files,
-// more on some platforms than others): discovery does not know it, or a file discovery found for it is gone. A build of
-// named plugins never trusts the watcher's timing for them.
-func unseen(names []string, known map[string]model.Plugin) bool {
-	for _, name := range names {
-		plugin, ok := known[name]
-		if !ok {
-			return true
-		}
-		files := slices.Collect(maps.Values(plugin.Facets))
-		if plugin.Layout == model.LayoutDirectory {
-			files = append(files, filepath.Join(plugin.Dir, "package.json"))
-		}
-		for _, file := range files {
-			if _, err := os.Stat(file); err != nil {
-				return true
-			}
-		}
-	}
-	return false
 }

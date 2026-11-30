@@ -84,12 +84,14 @@ type DiscoverySnapshot struct {
 // watcherOptions is what the watcher watches and how it reports: the roots, the base code, the facet kinds, a failure to
 // watch.
 type watcherOptions struct {
-	Roots []string
+	Roots []model.PluginRoot
 	Base  []string
 	Kinds []string
 	// Failed is called when the watcher cannot watch (the system's limit): reported once, after which the app builds on
 	// demand. It runs in a section of the host.
 	Failed func(error)
+	// CompareFailed reports paths that could not be read for want of descriptors (ERNDL-1294, D207).
+	CompareFailed func(paths []string, err error)
 	// Notifier makes the system's file watcher (nil: fsnotify's); a test's stands for another system's.
 	Notifier func() (notifier, error)
 }
@@ -114,7 +116,7 @@ func isIgnored(name string) bool {
 // usedFiles are the files one built facet read, with its plugin.
 type usedFiles struct {
 	plugin string
-	files  map[string]struct{}
+	files  map[string]string
 }
 
 // pluginWatcher is the watcher and the marks (its value), a JSON watchable published at most once per microtask turn with
@@ -123,8 +125,9 @@ type pluginWatcher struct {
 	state.Source
 	options watcherOptions
 	// closeFS closes the notifier that close lets go of (a test holds it back to see that close does not wait for it).
-	closeFS func(notifier)
-	roots   []string
+	closeFS        func(notifier)
+	roots          []string
+	installedRoots []string
 	// baseDirs are the base directories (watched as trees): a source file new in one marks `base`.
 	baseDirs []string
 	// records is what each running base artifact read: each file's bytes' hash, by real path (the server's own first).
@@ -223,7 +226,17 @@ func newPluginWatcher(options watcherOptions, batch *state.Batch) *pluginWatcher
 	}
 	w.Init(batch, w)
 	// Events name paths under the directories as watched: by their real paths, as discovery names plugins.
-	w.roots = realPaths(options.Roots)
+	// Installed roots are listed once and never watched (D26, D210).
+	var sourceRoots, installed []string
+	for _, r := range options.Roots {
+		if r.Installed {
+			installed = append(installed, r.Path)
+		} else {
+			sourceRoots = append(sourceRoots, r.Path)
+		}
+	}
+	w.roots = realPaths(sourceRoots)
+	w.installedRoots = realPaths(installed)
 	base := realPaths(options.Base)
 	for _, path := range base {
 		if isDirectory(path) {
@@ -285,7 +298,6 @@ func (w *pluginWatcher) Deliver(ctx context.Context) error {
 }
 
 // needsDiscovery reports whether the next build discovers again: the plugin set or a plugin's `package.json` changed.
-func (w *pluginWatcher) needsDiscovery() bool { return w.set > 0 || w.manifest > 0 }
 
 // discoverySnapshot is what a discovery that starts now has seen.
 func (w *pluginWatcher) discoverySnapshot() DiscoverySnapshot {
@@ -294,12 +306,22 @@ func (w *pluginWatcher) discoverySnapshot() DiscoverySnapshot {
 
 // know is the plugins discovery found: marks are for them (a removed one's install clears); the changes it had seen clear.
 func (w *pluginWatcher) know(discovery model.Discovery, seen DiscoverySnapshot) {
-	// A plugin whose files moved (a single file became a directory, a facet file came or went) is dirty.
+	// A plugin that builds otherwise now (moved, or won by another root, D207) is dirty.
+	// A directory plugin whose package.json hash changed asks for install; one replaced by a single-file plugin loses install.
 	generation := w.nextGeneration()
 	for _, plugin := range discovery.Plugins {
 		index := slices.IndexFunc(w.discovery.Plugins, func(each model.Plugin) bool { return each.Name == plugin.Name })
-		if index >= 0 && !model.SameFiles(w.discovery.Plugins[index], plugin) {
-			w.dirty[plugin.Name] = generation
+		if index >= 0 {
+			prev := w.discovery.Plugins[index]
+			if !model.SamePlugin(prev, plugin) {
+				w.dirty[plugin.Name] = generation
+			}
+			if plugin.Layout == model.LayoutDirectory && prev.Layout == model.LayoutDirectory && prev.Manifest != "" && plugin.Manifest != "" && prev.Manifest != plugin.Manifest {
+				w.install[plugin.Name] = struct{}{}
+			}
+		}
+		if plugin.Layout == model.LayoutFile {
+			delete(w.install, plugin.Name)
 		}
 	}
 	// A facet no longer discovered (its plugin gone, or only its file): what its builds used no longer dirties anything.
@@ -322,10 +344,16 @@ func (w *pluginWatcher) know(discovery model.Discovery, seen DiscoverySnapshot) 
 			delete(w.install, name)
 		}
 	}
-	// A plugin directory linked from outside the roots: a tree of its own (a symlink is not followed).
+	// A plugin directory linked from outside the source roots (never from an installed root, D210): a tree of its own.
 	var linked []string
 	for _, plugin := range discovery.Plugins {
-		if plugin.Layout == model.LayoutDirectory && !slices.ContainsFunc(w.roots, func(root string) bool { return model.Inside(root, plugin.Dir) }) {
+		if plugin.Layout != model.LayoutDirectory {
+			continue
+		}
+		if slices.Contains(w.installedRoots, plugin.Root) {
+			continue
+		}
+		if !slices.ContainsFunc(w.roots, func(root string) bool { return model.Inside(root, plugin.Dir) }) {
 			linked = append(linked, plugin.Dir)
 		}
 	}
@@ -358,12 +386,18 @@ func (w *pluginWatcher) built(facet *model.BuiltFacet, since int) {
 		w.marksChanged()
 	}
 	if facet != nil && facet.Kind == model.BuiltFacetScript {
-		files := make(map[string]struct{}, len(facet.Inputs)+len(facet.Copied))
+		files := make(map[string]string, len(facet.Inputs)+len(facet.Copied))
 		for _, input := range facet.Inputs {
-			files[input.File] = struct{}{}
+			files[input.File] = input.Hash
 		}
 		for _, file := range facet.Copied {
-			files[file] = struct{}{}
+			if _, exists := files[file]; !exists {
+				if h, ok := model.HashFile(file); ok {
+					files[file] = h
+				} else {
+					files[file] = ""
+				}
+			}
 		}
 		w.usedBy[model.FacetKey(facet.Plugin, facet.Facet)] = usedFiles{plugin: facet.Plugin, files: files}
 		changed := false
@@ -454,7 +488,7 @@ func (w *pluginWatcher) retry(names []string) {
 	}
 }
 
-func changeTouches(ch watcherChange, files map[string]struct{}) bool {
+func changeTouches(ch watcherChange, files map[string]string) bool {
 	if ch.kind == changeFile {
 		_, ok := files[ch.path]
 		return ok
@@ -462,7 +496,7 @@ func changeTouches(ch watcherChange, files map[string]struct{}) bool {
 	return filesReadIn(files, []string{ch.path})
 }
 
-func filesReadIn(files map[string]struct{}, dirs []string) bool {
+func filesReadIn(files map[string]string, dirs []string) bool {
 	for file := range files {
 		for _, dir := range dirs {
 			if model.Inside(dir, file) {
@@ -529,7 +563,6 @@ func (w *pluginWatcher) mark(path string) {
 	}
 	if w.isBase(path) {
 		w.compareAt(path)
-		return
 	}
 	w.markPlugin(path, w.nextGeneration())
 	w.marksChanged()
@@ -1341,4 +1374,167 @@ func appendSourceFiles(files []string, dir string) []string {
 		}
 	}
 	return files
+}
+
+// waitComparisons blocks until every base comparison currently in flight settles, or ctx ends, or the watcher closes.
+// It must be called outside a section.
+func (w *pluginWatcher) waitComparisons(ctx context.Context) error {
+	var done <-chan struct{}
+	w.Batch().Section(func() {
+		if w.closed || len(w.comparing) == 0 {
+			done = closedChannel()
+			return
+		}
+		l := &latch{remaining: len(w.comparing), done: make(chan struct{})}
+		for _, comp := range w.comparing {
+			if comp.again {
+				comp.next = append(comp.next, l)
+			} else {
+				comp.waiting = append(comp.waiting, l)
+			}
+		}
+		done = l.done
+	})
+	select {
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return context.Cause(ctx)
+	}
+}
+
+// changedBaseList returns the sorted list of currently differing base file paths. Must run in a section.
+func (w *pluginWatcher) changedBaseList() []string {
+	out := make([]string, 0, len(w.differing))
+	for path := range w.differing {
+		out = append(out, path)
+	}
+	slices.SortFunc(out, model.CompareUTF16)
+	return out
+}
+
+// changedBaseNow waits for in-flight base comparisons (or close) and returns the sorted differing base file paths.
+func (w *pluginWatcher) changedBaseNow(ctx context.Context) ([]string, error) {
+	if err := w.waitComparisons(ctx); err != nil {
+		return nil, err
+	}
+	var out []string
+	w.Batch().Section(func() { out = w.changedBaseList() })
+	return out, nil
+}
+
+// sweep reads and hashes every tracked base file, base directory, and plugin-used file (D172/ERNDL-1294), so every
+// save completed before an apply counts regardless of fsnotify event delivery. Must run outside a section.
+func (w *pluginWatcher) sweep(includePlugins bool, ctx context.Context) error {
+	if ctx.Err() != nil {
+		return context.Cause(ctx)
+	}
+	var basePaths []string
+	var baseDirs []string
+	type pluginRead struct {
+		plugin string
+		file   string
+		want   string
+	}
+	var pluginReads []pluginRead
+	w.Batch().Section(func() {
+		seen := map[string]struct{}{}
+		for p := range w.recorded {
+			seen[p] = struct{}{}
+		}
+		for p := range w.differing {
+			seen[p] = struct{}{}
+		}
+		baseDirs = append(baseDirs, w.baseDirs...)
+		for p := range seen {
+			basePaths = append(basePaths, p)
+		}
+		if includePlugins {
+			for _, u := range w.usedBy {
+				for f, digest := range u.files {
+					if hasIgnoredPart(f) {
+						continue
+					}
+					pluginReads = append(pluginReads, pluginRead{plugin: u.plugin, file: f, want: digest})
+				}
+			}
+		}
+	})
+	baseSet := make(map[string]struct{}, len(basePaths))
+	for _, p := range basePaths {
+		baseSet[p] = struct{}{}
+	}
+	for _, dir := range baseDirs {
+		for _, f := range sourceFiles(dir) {
+			if _, ok := baseSet[f]; !ok {
+				baseSet[f] = struct{}{}
+				basePaths = append(basePaths, f)
+			}
+		}
+	}
+
+	// Deduplicate all files to hash once per path (D179).
+	allSet := make(map[string]struct{}, len(basePaths)+len(pluginReads))
+	var allPaths []string
+	addPath := func(path string) {
+		if _, ok := allSet[path]; !ok {
+			allSet[path] = struct{}{}
+			allPaths = append(allPaths, path)
+		}
+	}
+	for _, p := range basePaths {
+		addPath(p)
+	}
+	for _, pr := range pluginReads {
+		addPath(pr.file)
+	}
+
+	hashes := make(map[string]struct {
+		hash string
+		ok   bool
+	}, len(allPaths))
+	if len(allPaths) > 0 {
+		results := model.HashFiles(allPaths)
+		for i, p := range allPaths {
+			hashes[p] = struct {
+				hash string
+				ok   bool
+			}{hash: results[i], ok: results[i] != ""}
+		}
+	}
+	if ctx.Err() != nil {
+		return context.Cause(ctx)
+	}
+
+	w.Batch().Section(func() {
+		for _, p := range basePaths {
+			r := hashes[p]
+			w.applyComparison(p, r.hash, r.ok)
+		}
+		if includePlugins {
+			gen := w.nextGeneration()
+			marked := false
+			for _, pr := range pluginReads {
+				r := hashes[pr.file]
+				if !r.ok || (pr.want != "" && r.hash != pr.want) {
+					w.dirty[pr.plugin] = gen
+					marked = true
+				}
+			}
+			if marked {
+				w.marksChanged()
+			}
+		}
+	})
+	return w.waitComparisons(ctx)
+}
+
+// changedBase sweeps base paths and returns the sorted list of base files that currently differ (ERNDL-1294).
+func (w *pluginWatcher) changedBase(ctx context.Context) ([]string, error) {
+	if err := w.sweep(false, ctx); err != nil {
+		return nil, err
+	}
+	var out []string
+	w.Batch().Section(func() { out = w.changedBaseList() })
+	return out, nil
 }

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"unicode/utf16"
 
 	"github.com/evanw/esbuild/pkg/api"
@@ -57,9 +58,13 @@ func BuildFacet(plugin model.Plugin, kind string, options model.BuildOptions, ct
 	if ctx.Err() != nil {
 		return model.BuiltFacet{}, context.Cause(ctx)
 	}
-	// A facet file may be a link: its real file must be the plugin's, and of no other kind.
+	// A facet file may be a link: its real file must be the plugin's, and of no other kind. One gone since its
+	// discovery (a root's kept listing, D207, or a removal racing the build) fails the build (ERNDL-1294).
 	entry, err := filepath.EvalSymlinks(named)
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+			return failed([]string{named + ": the facet file is gone"}), nil
+		}
 		return model.BuiltFacet{}, err
 	}
 	rules := newImportRules(plugin, kind, entry, options, ctx)

@@ -16,7 +16,6 @@ import (
 	"time"
 
 	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
 	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
 )
 
@@ -296,7 +295,7 @@ func TestAppAnAbortedApplyWaitingAtTheWebStepForTheInitialBuildStopsThereTheBuil
 	s := startUnbuilt(t, nil, withPublicWeb(entry, func(chordhttp.HttpRequest, nodesurfaces.PageAssets) (string, error) { return "<p>page</p>", nil }))
 	ctx, cancel := context.WithCancelCause(background)
 	defer cancel(nil)
-	applied := make(chan plugins.RolloutResult, 1)
+	applied := make(chan AppliedChanges, 1)
 	go func() {
 		result, err := s.app.ApplyChanges(ctx)
 		if err != nil {

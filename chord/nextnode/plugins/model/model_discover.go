@@ -29,6 +29,9 @@ import (
 type PluginRoot struct {
 	Path     string
 	Required bool
+	// Installed marks a root shipped with the app (changed only by an upgrade that restarts): listed once,
+	// never watched, never read at an apply (D26, D210).
+	Installed bool
 }
 
 // PluginLayout is how a plugin is laid out on disk: "directory" (a directory with a `package.json`) or "file" (files at a
@@ -58,6 +61,8 @@ type Plugin struct {
 	Dependencies []string
 	// External are the packages in its `chord.external`: kept external in Node builds, loaded from its `node_modules`.
 	External []string
+	// Manifest is the ContentHash of the bytes of package.json parsed by discovery (directory plugins only; ERNDL-1294).
+	Manifest string
 }
 
 // DiscoveryProblem is a root, directory or file that is not a plugin, a plugin left out, or a required root missing, and
@@ -259,6 +264,55 @@ func SameFiles(before, after Plugin) bool {
 	return before.Dir == after.Dir && before.Layout == after.Layout && maps.Equal(before.Facets, after.Facets)
 }
 
+// SamePlugin is whether two records of one plugin build the same: the same root and requiredness (D207),
+// directory, layout and facet files (ERNDL-1294).
+func SamePlugin(before, after Plugin) bool {
+	return before.Root == after.Root && before.Required == after.Required && SameFiles(before, after)
+}
+
+// ListPluginRoot discovers one root's plugins and problems (what every build lists again except installed roots, D191/D210).
+func ListPluginRoot(root PluginRoot, options DiscoveryOptions, ctx context.Context) (Discovery, error) {
+	listed, err := listRoot(root.Path, root.Required, options.Kinds, ctx)
+	if err != nil {
+		return Discovery{}, err
+	}
+	return Discovery{Plugins: listed.plugins, Problems: listed.problems}, nil
+}
+
+// MergeRootListings merges per-root discoveries in order with DiscoverPlugins' duplicate and overlap rules.
+func MergeRootListings(listings []Discovery) Discovery {
+	plugins := map[string]Plugin{}
+	problems := []DiscoveryProblem{}
+	owners := newPathOwners()
+	for _, listed := range listings {
+		problems = append(problems, listed.Problems...)
+		for _, plugin := range listed.Plugins {
+			path := plugin.Dir
+			if plugin.Layout == LayoutFile {
+				for _, f := range plugin.Facets {
+					if path == plugin.Dir || CompareUTF16(f, path) < 0 {
+						path = f
+					}
+				}
+			}
+			if msg := duplicatePlugin(plugin, plugins, owners); msg != "" {
+				problems = append(problems, DiscoveryProblem{
+					Path: path, Error: msg, Root: plugin.Root, Required: plugin.Required,
+				})
+				continue
+			}
+			plugins[plugin.Name] = plugin
+			owners.add(plugin)
+		}
+	}
+	sorted := make([]Plugin, 0, len(plugins))
+	for _, plugin := range plugins {
+		sorted = append(sorted, plugin)
+	}
+	slices.SortFunc(sorted, func(a, b Plugin) int { return CompareUTF16(a.Name, b.Name) })
+	return Discovery{Plugins: sorted, Problems: problems}
+}
+
 // FacetExtensions are the facet files' extensions, in no order of preference: two files of one kind are reported.
 var FacetExtensions = []string{".ts", ".tsx", ".js", ".mjs"}
 
@@ -384,6 +438,7 @@ type manifest struct {
 	kind  manifestState
 	error string
 	value delta.JsonValue
+	hash  string
 }
 
 type manifestState int
@@ -407,7 +462,7 @@ func manifestOf(dir string) manifest {
 		}
 		return manifest{kind: manifestInvalid, error: "package.json: " + err.Error()}
 	}
-	return manifest{kind: manifestRead, value: value}
+	return manifest{kind: manifestRead, value: value, hash: ContentHash(text)}
 }
 
 // Member is `object[key]` of a `package.json` value that may be no object: present false is `undefined`.
@@ -774,7 +829,7 @@ func pluginAt(dir string, read manifest, at RootContext) (found, error) {
 	dependencies, _ := Member(object, "dependencies")
 	return found{plugin: &Plugin{
 		Name: nameText, Dir: dir, Root: at.Root, Required: at.Required, Layout: LayoutDirectory,
-		Facets: facets, Dependencies: keysOf(dependencies), External: external,
+		Facets: facets, Dependencies: keysOf(dependencies), External: external, Manifest: read.hash,
 	}}, nil
 }
 

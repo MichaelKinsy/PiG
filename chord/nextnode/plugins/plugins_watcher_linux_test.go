@@ -27,7 +27,7 @@ func TestTheWatcherFixRound1PutsNoWatchOnNodeModulesOrGitOpusN2200PackagesAddNoI
 	}
 	writeFiles(t, filepath.Join(dir, ".git", "objects"), map[string]string{"x": ""})
 	before := inotifyWatches(t)
-	watcher := newPluginWatcher(watcherOptions{Roots: []string{root}, Base: []string{}, Kinds: kinds, Failed: func(error) {}},
+	watcher := newPluginWatcher(watcherOptions{Roots: []model.PluginRoot{{Path: root}}, Base: []string{}, Kinds: kinds, Failed: func(error) {}},
 		state.NewBatch(func(state.BatchError) {}, nil))
 	// The root and the plugin's directory.
 	if got := inotifyWatches(t) - before; got != 2 {
@@ -241,7 +241,7 @@ func TestClosingTheWatcherReleasesTheWatchesOfATreeItWasAskedToWatch(t *testing.
 		t.Fatal(err)
 	}
 	before := inotifyWatches(t)
-	watcher := newPluginWatcher(watcherOptions{Roots: []string{root}, Base: []string{}, Kinds: kinds, Failed: func(error) {}},
+	watcher := newPluginWatcher(watcherOptions{Roots: []model.PluginRoot{{Path: root}}, Base: []string{}, Kinds: kinds, Failed: func(error) {}},
 		state.NewBatch(func(state.BatchError) {}, nil))
 	own := inotifyWatches(t)
 	if _, watching := watcher.alsoWatch(tree); !watching {

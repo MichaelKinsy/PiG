@@ -53,7 +53,7 @@ func TestAReloadOfPureCodeStaysLiveWhileARunningCallFinishesOnTheOldCodeThenShow
 			applying := make(chan applied, 1)
 			go func() {
 				result, err := s.app.ApplyChanges(background)
-				applying <- applied{result, err}
+				applying <- applied{result.RolloutResult, err}
 			}()
 			// Calls sent while the rollout runs: each answered by the old or the new code, never `not_ready`.
 			var during []int

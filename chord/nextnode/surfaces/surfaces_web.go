@@ -90,12 +90,12 @@ const WebPrefix = "/_chord/web/"
 
 // NewWebSurface is the web surface on server: its facet serves the page and the surface's files once Build built the base bundle
 // (503 when it failed). The build is not started here.
-func NewWebSurface(server host.Host, options WebSurfaceOptions) *WebSurface {
+func NewWebSurface(options WebSurfaceOptions, ctx context.Context) *WebSurface {
 	kind := options.Kind
 	if kind == "" {
 		kind = "web"
 	}
-	building := newSurfaceBuild(Web, PlatformBrowser, WebPrefix, surfaceBuildOptions{kind: kind, entry: options.Entry, resolution: BaseResolution{Conditions: options.Conditions, Tsconfig: options.Tsconfig}, plugins: options.Plugins}, server)
+	building := newSurfaceBuild(PlatformBrowser, WebPrefix, surfaceBuildOptions{kind: kind, entry: options.Entry, resolution: BaseResolution{Conditions: options.Conditions, Tsconfig: options.Tsconfig}, plugins: options.Plugins}, ctx)
 	withRoutes := options.Routes == nil || *options.Routes
 	var routes []http.HttpRouteEntry
 	if withRoutes {
@@ -116,7 +116,7 @@ func NewWebSurface(server host.Host, options WebSurfaceOptions) *WebSurface {
 			Scripts: []string{WebPrefix},
 		})
 	})
-	return &WebSurface{Facet: facet, Scripts: ScriptsFacet(Web, building.set), building: building}
+	return &WebSurface{Facet: facet, Scripts: ScriptsFacet(Web, building.source.Attach), building: building}
 }
 
 // File is a file of the surface (path under WebPrefix), served forever; 404 for none, 503 when the build failed (the build is

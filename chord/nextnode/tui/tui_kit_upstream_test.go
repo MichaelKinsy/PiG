@@ -96,11 +96,11 @@ func TestTheTerminalSurfaceServesASignedInLauncherItsStartTheBaseBundleAndTheScr
 		t.Fatal(err)
 	}
 	defer scripts.Release()
-	value, err := scripts.Member("set").Value()
+	value, err := scripts.Member("scripts").Value()
 	if err != nil {
 		t.Fatal(err)
 	}
-	set := next.ScriptSetOf(value)
+	set := next.ScriptsStateOf(value).Set
 	if len(set.Plugins) == 0 {
 		built, err := s.app.Plugins.Component.Build([]string{"@test/lines"}, background)
 		if err != nil {

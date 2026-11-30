@@ -1,7 +1,7 @@
 {
-	"commit": "8ce40cab1886d8785fba1deebcabebc3e4781674",
+	"commit": "a306a2fe204ec684dd7f30273ee749822160248c",
 	"pin": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
-	"catchup": "8ce40cab1886d8785fba1deebcabebc3e4781674",
+	"catchup": "a306a2fe204ec684dd7f30273ee749822160248c",
 	"patches": [],
 	"piSchema": "1.7.0",
 	"piTelemetry": "1.7.0",
@@ -848,7 +848,7 @@
 		},
 		{
 			"path": "pi/chord/src/surfaces/client.ts",
-			"sha256": "b26ab618983a4b5e4b0c4e230912570d6e4974f6c8d1643f066a4943a299cc96"
+			"sha256": "ad70942c49f47be9c5d36d736d09d1ef31d4fcb634acbce75bd5545a8ee8cc11"
 		},
 		{
 			"path": "pi/chord/src/surfaces/connection.ts",
@@ -860,7 +860,7 @@
 		},
 		{
 			"path": "pi/chord/src/surfaces/index.ts",
-			"sha256": "472ddfeeefef6aa6eaded6d5604b26fcd955e33cd51babdd4a397dd399c49b67"
+			"sha256": "d515aa4faef155a8d0261c1c0f48ab2037841b600f6f8a0c32d4e06f175f57bd"
 		},
 		{
 			"path": "pi/chord/src/surfaces/language.ts",
@@ -892,7 +892,7 @@
 		},
 		{
 			"path": "pi/chord/src/surfaces/scripts.ts",
-			"sha256": "c475859e7656f974b5baea5db5da96204e4756dea400acf34ffb86a1fad35f2b"
+			"sha256": "4403a364e6ce4230e662bc5dec22edd80b2e78f7f1cc1a8db632f0d0d71dd18b"
 		},
 		{
 			"path": "pi/chord/src/surfaces/theme-choice.ts",

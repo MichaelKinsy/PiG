@@ -130,11 +130,11 @@ func webScripts(t testing.TB, app *App) (func() nextsurfaces.ScriptSet, func()) 
 		t.Fatal(err)
 	}
 	current := func() nextsurfaces.ScriptSet {
-		value, err := scripts.Member("set").Value()
+		value, err := scripts.Member("scripts").Value()
 		if err != nil {
 			t.Fatal(err)
 		}
-		return nextsurfaces.ScriptSetOf(value)
+		return nextsurfaces.ScriptsStateOf(value).Set
 	}
 	return current, scripts.Release
 }
@@ -529,7 +529,7 @@ func TestAnAppServingTheSurfaceItselfRoutesFalseContributesNoRoutesAndGivesTheFi
 		Build: build.BuildFacet, Roots: []model.PluginRoot{{Path: root}}, Kinds: []plugins.KindEntry{{Name: "web", Definition: plugins.KindDefinition{Platform: model.PlatformBrowser}}},
 	}, chordctx.Background())
 	routes := false
-	web := nodesurfaces.NewWebSurface(server, nodesurfaces.WebSurfaceOptions{Plugins: created, Entry: webEntry(t, webStarted), Routes: &routes})
+	web := nodesurfaces.NewWebSurface(nodesurfaces.WebSurfaceOptions{Plugins: created, Entry: webEntry(t, webStarted), Routes: &routes}, background)
 	component := chordhttp.CreateHttp(server, chordhttp.HttpOptions{OnError: func(chordhttp.HttpError) {}}, background)
 	defer func() {
 		component.Close(background)
@@ -572,11 +572,11 @@ func TestAnAppServingTheSurfaceItselfRoutesFalseContributesNoRoutesAndGivesTheFi
 		t.Fatal(err)
 	}
 	defer scripts.Release()
-	value, err := scripts.Member("set").Value()
+	value, err := scripts.Member("scripts").Value()
 	if err != nil {
 		t.Fatal(err)
 	}
-	set := nextsurfaces.ScriptSetOf(value)
+	set := nextsurfaces.ScriptsStateOf(value).Set
 	var names []string
 	for _, entry := range set.Plugins {
 		names = append(names, entry.Name)
