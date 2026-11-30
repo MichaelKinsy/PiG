@@ -87,7 +87,7 @@ type WorkerProcess struct {
 	reading atomic.Int32
 	// telling is Link as this side made it; outputs are this side's ends of its output streams, each closed by its pump at
 	// the stream's end, or by release.
-	telling *tellingLink
+	telling *link.TellingLink
 	outputs []*os.File
 
 	mu     sync.Mutex
@@ -120,7 +120,7 @@ func NewWorkerProcess(options ForkOptions, events ProcessEvents) (*WorkerProcess
 	}
 	cmd.Stdout, cmd.Stderr = stdoutWrite, stderrWrite
 	process := &WorkerProcess{Pid: -1, StartedAt: time.Now().UnixMilli(), channel: parent, cmd: cmd, done: make(chan struct{})}
-	process.telling = newTellingLink(link.IpcLink(parent), events.LinkLost, events.LinkClosed)
+	process.telling = link.NewTellingLink(link.IpcLink(parent), link.TellingLinkEvents{LinkLost: events.LinkLost, LinkClosed: events.LinkClosed})
 	process.Link = process.telling
 	parent.OnMessage(func(message any) {
 		if control, ok := controlOf[FromWorker](message); ok && events.Control != nil {
@@ -267,7 +267,7 @@ func (p *WorkerProcess) ended(exit Exit, events ProcessEvents) {
 	// closed link. Go only: Pi's kill of the group and its `link.end()` (process.ts:79-81) are one turn, nothing reaches the link
 	// between them; here the exit waits for the output's pumps between the kill and the release below, and without this a channel
 	// EOF that lands in that wait would be told as a closed link before the exit.
-	p.telling.ending()
+	p.telling.Mute()
 	p.tree.kill()
 	// Everything it wrote is told before its exit, and its exit waits for no stream's end: each reader settles what was
 	// written before the end and reads on, so a process outside the tree that holds its output or its channel holds neither
@@ -282,7 +282,7 @@ func (p *WorkerProcess) ended(exit Exit, events ProcessEvents) {
 	}
 	// Before anyone hears of the exit: what it sent and the channel still holds is never handled, and the calls it made are
 	// aborted (the channel closes by itself only later, on its own event).
-	p.telling.release()
+	p.telling.End()
 	if events.Exited != nil {
 		events.Exited(exit)
 	}
@@ -317,7 +317,7 @@ func (p *WorkerProcess) stillRead() bool { return p.reading.Load() > 0 }
 // Go's part of the rule: Node's handles end with the server's process, a Go server's goroutines and descriptors with the
 // component that owns them.
 func (p *WorkerProcess) release() {
-	p.telling.release()
+	p.telling.End()
 	p.channel.finish()
 	for _, output := range p.outputs {
 		_ = output.Close()
@@ -377,81 +377,4 @@ func (p *WorkerProcess) Kill() {
 		return
 	}
 	_ = p.cmd.Process.Kill()
-}
-
-// tellingLink is a link that also tells who closed it (linkLost: this side, linkClosed: the child's), whoever listens to it.
-type tellingLink struct {
-	inner      link.Link
-	linkLost   func()
-	linkClosed func()
-
-	mu       sync.Mutex
-	listener func()
-	closed   bool
-	// over: the process ended; whatever closes the link from here is told by the exit.
-	over bool
-}
-
-var _ link.Link = (*tellingLink)(nil)
-
-func newTellingLink(inner link.Link, linkLost, linkClosed func()) *tellingLink {
-	l := &tellingLink{inner: inner, linkLost: linkLost, linkClosed: linkClosed}
-	inner.OnClose(func() {
-		l.mu.Lock()
-		here := l.closed || l.over
-		l.closed = true
-		listener := l.listener
-		l.mu.Unlock()
-		if listener != nil {
-			listener()
-		}
-		if !here && l.linkClosed != nil {
-			l.linkClosed()
-		}
-	})
-	return l
-}
-
-func (l *tellingLink) Send(message []byte) { l.inner.Send(message) }
-
-func (l *tellingLink) OnMessage(listener func(message []byte)) { l.inner.OnMessage(listener) }
-
-func (l *tellingLink) Close() {
-	l.mu.Lock()
-	if l.closed || l.over {
-		l.mu.Unlock()
-		return
-	}
-	l.closed = true
-	l.mu.Unlock()
-	if l.linkLost != nil {
-		l.linkLost()
-	}
-	l.inner.Close()
-}
-
-// ending marks the link's process as ended: its close, whoever causes it, is told by the exit, not as a lost or a closed link.
-func (l *tellingLink) ending() {
-	l.mu.Lock()
-	l.over = true
-	l.mu.Unlock()
-}
-
-// release closes the link without telling who closed it: its process exited, and that is told.
-func (l *tellingLink) release() {
-	l.mu.Lock()
-	l.closed = true
-	l.mu.Unlock()
-	l.inner.Close()
-}
-
-func (l *tellingLink) OnClose(listener func()) {
-	l.mu.Lock()
-	if l.closed {
-		l.mu.Unlock()
-		listener()
-		return
-	}
-	l.listener = listener
-	l.mu.Unlock()
 }

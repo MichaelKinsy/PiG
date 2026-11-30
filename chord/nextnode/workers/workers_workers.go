@@ -522,10 +522,9 @@ const (
 )
 
 type childRuns struct {
-	kind    childRunsKind
-	digests Runs
-	failed  map[*model.BuiltFacet]struct{}
-	said    Runs
+	kind  childRunsKind
+	start StartSet
+	said  Runs
 }
 
 // starting is a start queued and not settled, and the stop state the route decides for it (ERNDL-1293, D120, D131).
@@ -1826,74 +1825,19 @@ func publicExit(exit Exit, child *child) CrossedError {
 	return CrossedError{Message: fmt.Sprintf("worker exited (%s)", how), Code: "unavailable"}
 }
 
-// startingOf records a start message's script digests and failed builds (ERNDL-1296).
 func startingOf(scripts []plugins.PluginScript) childRuns {
-	digests := make(Runs, len(scripts))
-	failed := map[*model.BuiltFacet]struct{}{}
-	for i := range scripts {
-		script := &scripts[i]
-		if script.Built.Kind == model.BuiltFacetScript {
-			digests[script.Plugin.Name] = script.Built.Digest
-		} else {
-			failed[&script.Built] = struct{}{}
-		}
-	}
-	return childRuns{kind: childRunsStarting, digests: digests, failed: failed}
+	return childRuns{kind: childRunsStarting, start: StartSetOf(scripts)}
 }
 
 func runsSet(runs childRuns, scripts []plugins.PluginScript) bool {
 	switch runs.kind {
 	case childRunsSaid:
-		return runsAll(runs.said, scripts)
+		return RunsAll(runs.said, scripts)
 	case childRunsStarting:
-		return sameStart(runs.digests, runs.failed, scripts)
+		return SameStart(runs.start, scripts)
 	default:
 		return false
 	}
-}
-
-func sameStart(digests Runs, failed map[*model.BuiltFacet]struct{}, scripts []plugins.PluginScript) bool {
-	if len(digests)+len(failed) != len(scripts) {
-		return false
-	}
-	for i := range scripts {
-		script := &scripts[i]
-		if script.Built.Kind == model.BuiltFacetScript {
-			if d, ok := digests[script.Plugin.Name]; !ok || d != script.Built.Digest {
-				return false
-			}
-		} else {
-			if _, ok := failed[&script.Built]; !ok {
-				// Compare by plugin + error list when BuiltFacet values were copied across slice values.
-				found := false
-				for f := range failed {
-					if f.Plugin == script.Built.Plugin && f.Facet == script.Built.Facet && slices.Equal(f.Errors, script.Built.Errors) {
-						found = true
-						break
-					}
-				}
-				if !found {
-					return false
-				}
-			}
-		}
-	}
-	return true
-}
-
-func runsAll(runs Runs, scripts []plugins.PluginScript) bool {
-	if len(runs) != len(scripts) {
-		return false
-	}
-	for _, script := range scripts {
-		if script.Built.Kind != model.BuiltFacetScript {
-			return false
-		}
-		if d, ok := runs[script.Plugin.Name]; !ok || d != script.Built.Digest {
-			return false
-		}
-	}
-	return true
 }
 
 // boundedOptional is entry (nil: nothing shipped), or host listed with the abort's error once ctx aborts first.

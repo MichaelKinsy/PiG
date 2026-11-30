@@ -1,7 +1,7 @@
 {
-	"commit": "a306a2fe204ec684dd7f30273ee749822160248c",
+	"commit": "31f506b8b5748960c0974a505218a1f1845a57c2",
 	"pin": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
-	"catchup": "a306a2fe204ec684dd7f30273ee749822160248c",
+	"catchup": "31f506b8b5748960c0974a505218a1f1845a57c2",
 	"patches": [],
 	"piSchema": "1.7.0",
 	"piTelemetry": "1.7.0",
@@ -453,7 +453,7 @@
 		},
 		{
 			"path": "pi/chord/src/link/index.ts",
-			"sha256": "b5312e77d4495a9c489dfdc65067e6ab4bd92002b452b690176956b0c19426f2"
+			"sha256": "42c010ceb8118910d1983977d5a9354b8c3ff0cb39bc39d60497e20e84b8cd63"
 		},
 		{
 			"path": "pi/chord/src/link/internal.ts",
@@ -474,6 +474,10 @@
 		{
 			"path": "pi/chord/src/link/part.ts",
 			"sha256": "c174491c97062fe8108e3ec2bb17c7689e9e8edfe1be5efbf581ad1344d88f12"
+		},
+		{
+			"path": "pi/chord/src/link/telling.ts",
+			"sha256": "6ee157dc785572c31c398a7ec59c408a526702ace7b997f4d07070c9a475b7a4"
 		},
 		{
 			"path": "pi/chord/src/link/text.ts",
