@@ -165,6 +165,8 @@ var retryableProviderErrorPattern = buildProviderErrorPattern([]string{
 	"subscription_sharing_user_unavailable",
 	// Mistral's `finish_reason: "error"` for a transient server failure; see `mapMistralStopReason` in mistral.go (#10487, #12455).
 	"provider stopped with: error",
+	// Gemini's transient `MALFORMED_RESPONSE` stop on native google-generative-ai and google-vertex adapters (#12622, Pi db5ee1b18e).
+	"provider stopped with: malformed_response",
 })
 
 // RetryDecision is what a custom RetryDecider chooses for one failed assistant call.

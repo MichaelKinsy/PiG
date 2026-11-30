@@ -43,7 +43,7 @@ func TestOpenRouterNativeFinishReason(t *testing.T) {
 		})
 	})
 
-	t.Run("retries a stop after reasoning only when the native reason is not a clean stop", func(t *testing.T) {
+	t.Run("retries a stop after reasoning only when the native reason is MALFORMED_RESPONSE", func(t *testing.T) {
 		check(t, openRouter, []string{
 			`{"id":"gen-8","choices":[{"index":0,"delta":{"reasoning":"Let me think."},"finish_reason":null}]}`,
 			`{"id":"gen-8","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":"MALFORMED_RESPONSE"}]}`,
@@ -58,10 +58,10 @@ func TestOpenRouterNativeFinishReason(t *testing.T) {
 		})
 	})
 
-	t.Run("retries an empty stop whose native reason is OTHER", func(t *testing.T) {
+	t.Run("matches MALFORMED_RESPONSE case-insensitively on whitespace-only stops", func(t *testing.T) {
 		check(t, openRouter, []string{
 			`{"id":"gen-9","choices":[{"index":0,"delta":{"content":"  "},"finish_reason":null}]}`,
-			`{"id":"gen-9","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":"OTHER"}]}`,
+			`{"id":"gen-9","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":"malformed_response"}]}`,
 		}, func(t *testing.T, msg *AssistantMessage) {
 			if msg.StopReason != StopReasonError || !IsRetryableAssistantError(*msg) {
 				t.Fatalf("message = %#v", msg)
@@ -69,25 +69,17 @@ func TestOpenRouterNativeFinishReason(t *testing.T) {
 		})
 	})
 
-	t.Run("keeps an empty stop whose native reason is a clean stop", func(t *testing.T) {
-		check(t, openRouter, []string{
-			`{"id":"gen-10","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":"end_turn"}]}`,
-		}, func(t *testing.T, msg *AssistantMessage) {
-			if msg.StopReason != StopReasonStop || msg.RawStopReason != "stop.end_turn" || msg.ErrorMessage != "" {
-				t.Fatalf("message = %#v", msg)
-			}
+	for _, nativeReason := range []string{"end_turn", "OTHER", "SAFETY"} {
+		t.Run("keeps an empty stop with native_finish_reason "+nativeReason+" as stop", func(t *testing.T) {
+			check(t, openRouter, []string{
+				fmt.Sprintf(`{"id":"gen-10","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":%q}]}`, nativeReason),
+			}, func(t *testing.T, msg *AssistantMessage) {
+				if msg.StopReason != StopReasonStop || msg.RawStopReason != "stop."+nativeReason || msg.ErrorMessage != "" {
+					t.Fatalf("message = %#v", msg)
+				}
+			})
 		})
-	})
-
-	t.Run("matches clean stop reasons case-insensitively", func(t *testing.T) {
-		check(t, openRouter, []string{
-			`{"id":"gen-11","choices":[{"index":0,"delta":{},"finish_reason":"stop","native_finish_reason":"End_Turn"}]}`,
-		}, func(t *testing.T, msg *AssistantMessage) {
-			if msg.StopReason != StopReasonStop || msg.ErrorMessage != "" {
-				t.Fatalf("message = %#v", msg)
-			}
-		})
-	})
+	}
 
 	t.Run("records the native reason of a tool call", func(t *testing.T) {
 		check(t, openRouter, []string{
