@@ -50,9 +50,11 @@ type FileSystem interface {
 	AppendFile(ctx context.Context, path string, content any) error
 	TruncateFile(ctx context.Context, path string, size int64) error
 	FlushFile(ctx context.Context, path string) error
+	FlushDir(ctx context.Context, path string) error
 	RenameFile(ctx context.Context, sourcePath, destinationPath string) error
 	ListDir(ctx context.Context, path string) ([]env.FileInfo, error)
 	FileInfo(ctx context.Context, path string) (env.FileInfo, error)
+	Exists(ctx context.Context, path string) (bool, error)
 	CreateDir(ctx context.Context, path string, options *env.CreateDirOptions) error
 	Remove(ctx context.Context, path string, options *env.RemoveOptions) error
 }
@@ -327,6 +329,7 @@ type JsonlStorage struct {
 	commitMu             sync.Mutex
 	currentOnlyDocuments map[durable.DocumentId]bool
 	liveTaskSidecars     map[durable.TaskId]bool
+	durableSidecars      map[string]bool
 
 	stateMu     sync.Mutex
 	closed      bool
@@ -346,8 +349,25 @@ func Open(ctx context.Context, directory string, fs FileSystem, options JsonlSto
 		return nil, errorFromFile("path resolution", err)
 	}
 	if !options.ReadOnly {
+		var made []string
+		if options.Fsync {
+			var err error
+			made, err = missingDirectories(ctx, fs, absolute)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if err := fs.CreateDir(ctx, absolute, &env.CreateDirOptions{Recursive: new(true)}); err != nil {
 			return nil, errorFromFile("directory creation", err)
+		}
+		for _, dir := range made {
+			parent, err := parentOf(ctx, fs, dir)
+			if err != nil {
+				return nil, err
+			}
+			if err := fs.FlushDir(ctx, parent); err != nil {
+				return nil, errorFromFile("flush of a new directory's parent", err)
+			}
 		}
 	}
 	mainPath, err := fs.JoinPath(ctx, []string{absolute, mainFile})
@@ -364,6 +384,7 @@ func Open(ctx context.Context, directory string, fs FileSystem, options JsonlSto
 			memory:               storage.NewMemoryStorage(),
 			currentOnlyDocuments: map[durable.DocumentId]bool{},
 			liveTaskSidecars:     map[durable.TaskId]bool{},
+			durableSidecars:      map[string]bool{},
 		}
 		err := jsonl.recover(ctx)
 		if err == nil {
@@ -500,6 +521,21 @@ func (jsonl *JsonlStorage) appendCommits(ctx context.Context, commits []encodedC
 		for _, sidecar := range sidecars {
 			if err := jsonl.fs.FlushFile(ctx, sidecar.path); err != nil {
 				return jsonl.poison(errorFromFile("flush of "+sidecar.file, err))
+			}
+		}
+		needsDirFlush := false
+		for _, sidecar := range sidecars {
+			if !jsonl.durableSidecars[sidecar.file] {
+				needsDirFlush = true
+				break
+			}
+		}
+		if needsDirFlush {
+			if err := jsonl.fs.FlushDir(ctx, jsonl.directory); err != nil {
+				return jsonl.poison(errorFromFile("flush of the storage directory", err))
+			}
+			for _, sidecar := range sidecars {
+				jsonl.durableSidecars[sidecar.file] = true
 			}
 		}
 	}
@@ -851,6 +887,7 @@ func (jsonl *JsonlStorage) replaceSidecar(ctx context.Context, file, content str
 	if err != nil {
 		return
 	}
+	delete(jsonl.durableSidecars, file)
 	if content == "" {
 		_ = jsonl.fs.Remove(ctx, path, &env.RemoveOptions{Force: true})
 		return
@@ -904,6 +941,17 @@ func (jsonl *JsonlStorage) recover(ctx context.Context) error {
 		}
 	}
 	slices.Sort(sidecarFiles)
+	if jsonl.fsync && !jsonl.readOnly {
+		if err := fs.AppendFile(ctx, jsonl.mainPath, ""); err != nil {
+			return errorFromFile("creation of "+mainFile, err)
+		}
+		if err := fs.FlushDir(ctx, jsonl.directory); err != nil {
+			return errorFromFile("flush of the storage directory", err)
+		}
+		for _, file := range sidecarFiles {
+			jsonl.durableSidecars[file] = true
+		}
+	}
 	parsedFiles := make([]parsedFile[sidecarRecord], 0, len(sidecarFiles))
 	recordByKey := map[sidecarKey]sidecarRecord{}
 	for _, file := range sidecarFiles {
@@ -1468,4 +1516,39 @@ func (jsonl *JsonlStorage) assertUsable() error {
 		return jsonl.poisonError
 	}
 	return nil
+}
+
+// missingDirectories returns the directories from path up that do not exist yet, deepest first.
+func missingDirectories(ctx context.Context, fs FileSystem, path string) ([]string, error) {
+	var missing []string
+	for dir := path; ; {
+		exists, err := fs.Exists(ctx, dir)
+		if err != nil {
+			return nil, errorFromFile("directory check", err)
+		}
+		if exists {
+			return missing, nil
+		}
+		missing = append(missing, dir)
+		parent, err := parentOf(ctx, fs, dir)
+		if err != nil {
+			return nil, err
+		}
+		if parent == dir {
+			return missing, nil
+		}
+		dir = parent
+	}
+}
+
+func parentOf(ctx context.Context, fs FileSystem, dir string) (string, error) {
+	joined, err := fs.JoinPath(ctx, []string{dir, ".."})
+	if err != nil {
+		return "", errorFromFile("path join", err)
+	}
+	absolute, err := fs.AbsolutePath(ctx, joined)
+	if err != nil {
+		return "", errorFromFile("path resolution", err)
+	}
+	return absolute, nil
 }

@@ -289,6 +289,12 @@ func (s *server) dispatch(id uint32, request any, payload []byte, ctl *control) 
 			return nil, nil, failure
 		}
 		return plain(fsync(p))
+	case "fsyncdir":
+		p, failure := path()
+		if failure != nil {
+			return nil, nil, failure
+		}
+		return plain(fsyncDir(p))
 	case "rename":
 		from, failure := path()
 		if failure != nil {
@@ -392,7 +398,7 @@ func (s *server) hello() Object {
 		"cwd":       cwd,
 		"driveCwds": driveCwds(),
 		"pid":       os.Getpid(),
-		"features":  []any{"listFiles", "process"},
+		"features":  []any{"listFiles", "process", "fsyncdir"},
 	}
 }
 

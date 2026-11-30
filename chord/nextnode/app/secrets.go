@@ -118,28 +118,37 @@ func WriteSecret(path, text string, mode SecretMode) (SecretOutcome, error) {
 	if err != nil {
 		return "", err
 	}
-	defer func() { _ = os.Remove(temporary) }()
 	if _, err := file.WriteString(text + "\n"); err != nil {
 		_ = file.Close()
+		_ = os.Remove(temporary)
 		return "", err
 	}
 	if err := file.Sync(); err != nil {
 		_ = file.Close()
+		_ = os.Remove(temporary)
 		return "", err
 	}
 	if err := file.Close(); err != nil {
+		_ = os.Remove(temporary)
 		return "", err
 	}
 	if mode == SecretReplace {
 		if err := os.Rename(temporary, path); err != nil {
+			_ = os.Remove(temporary)
 			return "", err
 		}
-		return SecretWritten, nil
-	}
-	if err := os.Link(temporary, path); err != nil {
-		if errors.Is(err, fs.ErrExist) {
-			return SecretExists, nil
+	} else {
+		if err := os.Link(temporary, path); err != nil {
+			_ = os.Remove(temporary)
+			if errors.Is(err, fs.ErrExist) {
+				return SecretExists, nil
+			}
+			return "", err
 		}
+		// Remove temporary name before directory sync so no second name stays on disk (Pi 1e0cc0cc03, #12683).
+		_ = os.Remove(temporary)
+	}
+	if err := flushDirectory(filepath.Dir(path)); err != nil {
 		return "", err
 	}
 	return SecretWritten, nil
