@@ -1,7 +1,7 @@
 {
-	"commit": "e67240c1fb63dbab57853a41ac58896862998586",
+	"commit": "a76721496fbea3f53805e76da972b1b79c7589c7",
 	"pin": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
-	"catchup": "e67240c1fb63dbab57853a41ac58896862998586",
+	"catchup": "a76721496fbea3f53805e76da972b1b79c7589c7",
 	"patches": [],
 	"piSchema": "1.7.0",
 	"piTelemetry": "1.7.0",

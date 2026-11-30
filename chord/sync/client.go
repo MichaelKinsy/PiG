@@ -199,7 +199,7 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 			}
 			to, body, archive = snapshot.to, snapshot.body, true
 		} else {
-			end, ok, err := outboxRange(ctx, options.Source, synced)
+			rng, ok, err := outboxRange(ctx, options.Source, synced)
 			if err != nil {
 				return UploadResult{}, err
 			}
@@ -209,8 +209,12 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 				}
 				return UploadResult{Type: Uploaded, Head: *uploaded}, nil
 			}
-			to = end
-			body = EncodeBatch(newOutboxCommits(options.Source, synced, to))
+			to = rng.to
+			if rng.lines != nil {
+				body = EncodeLogLines(SliceLogLines(rng.lines))
+			} else {
+				body = EncodeLogLines(newOutboxLines(options.Source, synced, to))
+			}
 		}
 		after := synced
 		result, err := options.Store.PutBatch(ctx, options.SessionID, after, to, options.Device, body, PutBatchOptions{Archive: archive})
@@ -292,87 +296,119 @@ func commitFingerprint(commit store.OutboxCommit) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
-// outboxRange is where the next batch after `after` ends: the outbox read a page at a time, holding one page, until the
-// lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`.
-func outboxRange(ctx context.Context, s store.Store, after Seq) (to Seq, ok bool, err error) {
-	pages := &outboxPages{store: s, after: after, limit: outboxPage}
-	bytes := 0
-	for {
-		page, err := pages.next(ctx)
-		if err != nil {
-			return 0, false, err
-		}
-		if len(page) == 0 {
-			return to, ok, nil
-		}
-		for _, commit := range page {
-			size, err := encodedSize(commit)
-			if err != nil {
-				return 0, false, err
-			}
-			if ok && bytes+size > BatchBytes {
-				return to, true, nil
-			}
-			bytes += size
-			to, ok = commit.Seq, true
-		}
-		if bytes >= BatchBytes {
-			return to, ok, nil
-		}
-	}
+type outboxRangeResult struct {
+	to    Seq
+	lines []string
 }
 
-// outboxCommits is the outbox commits after `after` through `to`, a page at a time, as the body is read.
-type outboxCommits struct {
+type encodedOutboxLine struct {
+	commit store.OutboxCommit
+	line   string
+	units  int
+}
+
+// outboxRange is where the next batch after `after` ends: the outbox read a page at a time, holding one page, until the
+// lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`. A batch within
+// the first page comes with its lines already encoded, so its body needs no second read (ERNDL-1155, Pi a76721496f).
+func outboxRange(ctx context.Context, s store.Store, after Seq) (outboxRangeResult, bool, error) {
+	pages := &outboxPages{store: s, after: after, limit: outboxPage}
+	first, err := pages.next(ctx)
+	if err != nil {
+		return outboxRangeResult{}, false, err
+	}
+	var to Seq
+	ok := false
+	bytes := 0
+	onFirst := true
+scan:
+	for page := first; len(page) > 0; {
+		for _, item := range page {
+			if ok && bytes+item.units > BatchBytes {
+				break scan
+			}
+			bytes += item.units
+			to, ok = item.commit.Seq, true
+		}
+		if bytes >= BatchBytes {
+			break
+		}
+		nextPage, err := pages.next(ctx)
+		if err != nil {
+			return outboxRangeResult{}, false, err
+		}
+		if len(nextPage) == 0 {
+			break
+		}
+		onFirst = false
+		page = nextPage
+	}
+	if !ok {
+		return outboxRangeResult{}, false, nil
+	}
+	if !onFirst {
+		return outboxRangeResult{to: to}, true, nil
+	}
+	lines := make([]string, 0, len(first))
+	for _, item := range first {
+		if item.commit.Seq <= to {
+			lines = append(lines, item.line)
+		}
+	}
+	return outboxRangeResult{to: to, lines: lines}, true, nil
+}
+
+// outboxLines is the encoded log lines of the outbox commits after `after` through `to`, a page at a time, as the body
+// is read.
+type outboxLines struct {
 	pages *outboxPages
 	at    Seq
 	to    Seq
-	page  []store.OutboxCommit
+	page  []encodedOutboxLine
 	done  bool
 }
 
-func newOutboxCommits(s store.Store, after, to Seq) *outboxCommits {
-	return &outboxCommits{pages: &outboxPages{store: s, after: after, limit: outboxPage}, at: after, to: to}
+func newOutboxLines(s store.Store, after, to Seq) *outboxLines {
+	return &outboxLines{pages: &outboxPages{store: s, after: after, limit: outboxPage}, at: after, to: to}
 }
 
-func (source *outboxCommits) Next(ctx context.Context) (store.OutboxCommit, bool, error) {
+func (source *outboxLines) Next(ctx context.Context) (string, bool, error) {
 	if source.done {
-		return store.OutboxCommit{}, false, nil
+		return "", false, nil
 	}
 	if len(source.page) == 0 {
 		if source.at >= source.to {
 			source.done = true
-			return store.OutboxCommit{}, false, nil
+			return "", false, nil
 		}
 		page, err := source.pages.next(ctx)
 		if err != nil {
 			source.done = true
-			return store.OutboxCommit{}, false, err
+			return "", false, err
 		}
 		if len(page) == 0 {
 			source.done = true
-			return store.OutboxCommit{}, false, &OutboxUnavailableError{fmt.Sprintf("The outbox ends at %d, before %d", source.at, source.to)}
+			return "", false, &OutboxUnavailableError{fmt.Sprintf("The outbox ends at %d, before %d", source.at, source.to)}
 		}
 		source.page = page
 	}
-	commit := source.page[0]
+	item := source.page[0]
 	source.page = source.page[1:]
-	if commit.Seq > source.to {
+	if item.commit.Seq > source.to {
 		source.done = true
-		return store.OutboxCommit{}, false, nil
+		return "", false, nil
 	}
-	source.at = commit.Seq
-	return commit, true, nil
+	source.at = item.commit.Seq
+	return item.line, true, nil
 }
 
-func (source *outboxCommits) Close() error {
+func (source *outboxLines) Close() error {
 	source.done = true
 	return nil
 }
 
-// outboxPages is pages of the outbox after a sequence, each about pageBytes: the outbox reads by count, so the next page's
-// count follows the commits read so far (outboxPage to start, one commit at least). A run of large commits reads one at a
-// time instead of outboxPage of them at once.
+// outboxPages is pages of the outbox after a sequence, each about pageBytes, each commit encoded once into its log
+// line: the outbox reads by count, so the next page's count follows the lines read so far (outboxPage to start, one
+// commit at least). A run of large commits reads one at a time instead of outboxPage of them at once.
 type outboxPages struct {
 	store store.Store
 	after Seq
@@ -380,28 +416,31 @@ type outboxPages struct {
 	done  bool
 }
 
-func (pages *outboxPages) next(ctx context.Context) ([]store.OutboxCommit, error) {
+func (pages *outboxPages) next(ctx context.Context) ([]encodedOutboxLine, error) {
 	if pages.done {
 		return nil, nil
 	}
-	page, err := ReadOutbox(ctx, pages.store, pages.after, pages.limit)
+	commits, err := ReadOutbox(ctx, pages.store, pages.after, pages.limit)
 	if err != nil {
 		return nil, err
 	}
-	if int64(len(page)) < pages.limit {
+	if int64(len(commits)) < pages.limit {
 		pages.done = true
 	}
-	if len(page) == 0 {
-		return page, nil
+	if len(commits) == 0 {
+		return nil, nil
 	}
-	pages.after = page[len(page)-1].Seq
+	pages.after = commits[len(commits)-1].Seq
+	page := make([]encodedOutboxLine, len(commits))
 	total := 0
-	for _, commit := range page {
-		size, err := encodedSize(commit)
+	for i, commit := range commits {
+		line, err := EncodeLogLine(commit)
 		if err != nil {
 			return nil, err
 		}
-		total += size
+		units := jsstring.Length(line)
+		page[i] = encodedOutboxLine{commit: commit, line: line, units: units}
+		total += units
 	}
 	average := float64(total) / float64(len(page))
 	pages.limit = outboxPage
@@ -410,16 +449,6 @@ func (pages *outboxPages) next(ctx context.Context) ([]store.OutboxCommit, error
 		pages.limit = max(1, min(outboxPage, int64(math.Floor(pageBytes/average))))
 	}
 	return page, nil
-}
-
-// encodedSize is a commit's line size before compression, as BatchBytes counts it.
-func encodedSize(commit store.OutboxCommit) (int, error) {
-	text, err := appendWrites(nil, commit)
-	if err != nil {
-		return 0, err
-	}
-	// Pi: `JSON.stringify(commit.writes).length + 64`, in UTF-16 units.
-	return jsstring.LengthBytes(text) + 64, nil
 }
 
 // exportedSnapshot is a snapshot of a store being exported: where it ends, its body, and closing it for when the body is

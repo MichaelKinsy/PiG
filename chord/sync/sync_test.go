@@ -1552,3 +1552,34 @@ func TestSyncPullEndAndUploadBehindHashERNDL1155(t *testing.T) {
 		_ = isError[*LogFormatError](t, err)
 	})
 }
+
+func TestUploadCostSmallBatchReusesFirstPageERNDL1155(t *testing.T) {
+	remote := newRemote(t)
+	laptop := newDevice(t, "laptop", remote)
+	laptop.commit(seedBatches()[:5])
+	rng, ok, err := outboxRange(background, laptop.store(), LogStart)
+	noError(t, err)
+	if !ok || len(rng.lines) != 6 {
+		t.Fatalf("outboxRange = (%+v, %v), want ok=true with 6 lines (table + 5 commits)", rng, ok)
+	}
+	got := laptop.upload()
+	same(t, "upload", got, UploadResult{Type: Uploaded, Head: lastSeq(laptop.store())})
+
+	manyRemote := newRemote(t)
+	many := newDevice(t, "laptop", manyRemote)
+	const count = 120
+	batches := make([]rows, count)
+	for i := range count {
+		batches[i] = entry(int64(i))
+	}
+	many.commit(batches)
+	rngMany, ok, err := outboxRange(background, many.store(), LogStart)
+	noError(t, err)
+	if !ok || rngMany.lines != nil || rngMany.to != lastSeq(many.store()) {
+		t.Fatalf("multi-page outboxRange = (to=%d, lines=%d, ok=%v), want streamed (nil lines)", rngMany.to, len(rngMany.lines), ok)
+	}
+	same(t, "many upload", many.upload(), UploadResult{Type: Uploaded, Head: lastSeq(many.store())})
+	replica := newDevice(t, "replica", manyRemote)
+	replica.pull()
+	same(t, "replica rows", reads(t, replica.store()), reads(t, many.store()))
+}
