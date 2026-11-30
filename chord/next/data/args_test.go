@@ -93,9 +93,12 @@ func newArgsFixture(t *testing.T) *argsFixture {
 		HostAddress: contractstest.ServerAddress,
 		State:       []contracts.RemoteStateEntry{contracts.StateEntry("notes", contracts.Arr(note))},
 		Methods: []contracts.RemoteMethodEntry{
-			contracts.Meth("add", contracts.NewGrantable(contracts.NewMethod(note, contracts.Str()))),
-			contracts.Meth("clear", contracts.NewGrantable(contracts.NewMethod())),
-			contracts.Meth("attach", contracts.NewGrantable(contracts.NewMethod(contracts.Obj(contracts.Prop("data", contracts.Bytes(contracts.Max(4))))))),
+			contracts.Meth("add", contracts.NewMethod(note, contracts.Str())),
+			contracts.Meth("clear", contracts.NewMethod()),
+			contracts.Meth("attach", contracts.NewMethod(contracts.Obj(contracts.Prop("data", contracts.Bytes(contracts.Max(4)))))),
+		},
+		Ticks: []contracts.TickEntry{
+			contracts.Tick("write", contracts.TickDeclaration{Gives: []string{"add", "clear", "attach"}}),
 		},
 	})
 	notesV2 := evolveRemote(t, notesV1, func(e *contracts.RemoteEditor) *contracts.RemoteEditor {

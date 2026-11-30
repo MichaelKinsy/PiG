@@ -153,11 +153,12 @@ var PageTelemetry = mustRemote("chord.telemetry.page", contracts.RemoteDeclarati
 	Methods: []contracts.RemoteMethodEntry{contracts.Meth("ingest", contracts.NewMethod(PageBatch, receipt))},
 })
 
-// WorkerTelemetry is the server's telemetry object for workers: `ingest` is granted to a worker's principal (its
-// batches written as they are), to nobody else.
+// WorkerTelemetry is the server's telemetry object for workers: the tick `worker`, which gives `ingest`, is granted
+// to a worker's principal (its batches written as they are), to nobody else.
 var WorkerTelemetry = mustRemote("chord.telemetry.worker", contracts.RemoteDeclaration{
 	Version: 1, Params: contracts.Params{}, HostAddress: serverAddress,
-	Methods: []contracts.RemoteMethodEntry{contracts.Meth("ingest", contracts.NewGrantable(contracts.NewMethod(WorkerBatch, receipt)))},
+	Methods: []contracts.RemoteMethodEntry{contracts.Meth("ingest", contracts.NewMethod(WorkerBatch, receipt))},
+	Ticks:   []contracts.TickEntry{contracts.Tick("worker", contracts.TickDeclaration{Gives: []string{"ingest"}})},
 })
 
 func mustRemote(name string, declaration contracts.RemoteDeclaration) *contracts.Contract {

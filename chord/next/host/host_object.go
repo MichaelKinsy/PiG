@@ -582,6 +582,21 @@ func (o *chordObject) granted() map[string]bool {
 	return contracts.NoGrants
 }
 
+// grantedFor returns granted as a binding of version has it (D153 Q1): older versions' names through the history of
+// the instance shown (the attempt that granted it, live or a restart's open old one).
+func (o *chordObject) grantedFor(version int) map[string]bool {
+	var att *attempt
+	if o.phase.kind == objectLive {
+		att = o.phase.attempt
+	} else if old := o.openOldAttempt(); old != nil {
+		att = old
+	}
+	if att == nil {
+		return contracts.NoGrants
+	}
+	return contracts.GrantedAt(att.served.contract, version, att.grantedSet())
+}
+
 // stateMembers are the live object's state members, as Chord follows them.
 func (o *chordObject) stateMembers() ([]stateMember, error) {
 	live, err := o.live()

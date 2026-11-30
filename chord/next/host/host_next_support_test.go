@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -977,7 +978,16 @@ func wireNames(t testing.TB, typ *contracts.Contract, grantSpec ...string) wireI
 		// no grants
 	default:
 		for _, g := range grantSpec {
-			granted[g] = true
+			if idx := slices.Index(ver.TickNames, g); idx >= 0 {
+				for _, tname := range ver.Ticks[idx].Closure {
+					granted[tname] = true
+				}
+				for _, m := range ver.Ticks[idx].Members {
+					granted[m] = true
+				}
+			} else {
+				granted[g] = true
+			}
 		}
 	}
 	members := contracts.GrantedMembers(ver, granted)
@@ -990,7 +1000,7 @@ func wireNames(t testing.TB, typ *contracts.Contract, grantSpec ...string) wireI
 		return out
 	}
 	return wireIndexes{
-		Granted: contracts.GrantIndexes(ver, granted),
+		Granted: contracts.GrantIndexes(typ, ver.Version, granted),
 		State:   indexes(names.State),
 		Methods: indexes(names.Methods),
 		Events:  indexes(names.Events),
@@ -1098,21 +1108,28 @@ func notesState() []contracts.RemoteStateEntry {
 func notesMethods() []contracts.RemoteMethodEntry {
 	text := contracts.Obj(contracts.Prop("text", contracts.Str()))
 	return []contracts.RemoteMethodEntry{
-		contracts.Meth("add", contracts.NewGrantable(contracts.NewMethod(text, contracts.Int()))),
-		contracts.Meth("fail", contracts.NewGrantable(contracts.NewMethod(contracts.Obj(contracts.Prop("how", contracts.Str()))))),
+		contracts.Meth("add", contracts.NewMethod(text, contracts.Int())),
+		contracts.Meth("fail", contracts.NewMethod(contracts.Obj(contracts.Prop("how", contracts.Str())))),
 		contracts.Meth("wait", contracts.NewMethod()),
-		contracts.Meth("echo", contracts.NewGrantable(contracts.NewMethod(
-			contracts.Obj(contracts.Prop("data", contracts.Bytes())), contracts.Bytes()))),
+		contracts.Meth("echo", contracts.NewMethod(
+			contracts.Obj(contracts.Prop("data", contracts.Bytes())), contracts.Bytes())),
 	}
 }
 
-// Notes is the remote type of the link tests: notes per session; owners are granted add/fail/echo, guests get none.
+func notesTicks() []contracts.TickEntry {
+	return []contracts.TickEntry{
+		contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"add", "fail", "echo"}}),
+	}
+}
+
+// Notes is the remote type of the link tests: notes per session; owners are granted edit (add/fail/echo), guests get none.
 var Notes = mustContract(contracts.Remote("app.notes", contracts.RemoteDeclaration{
 	Version:     1,
 	Params:      contracts.Params{contracts.Prop("session", contracts.Str())},
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
 	State:       notesState(),
 	Methods:     notesMethods(),
+	Ticks:       notesTicks(),
 }))
 
 // PlacedNotes is Notes placed on the session's worker: the relay tests' type.
@@ -1125,6 +1142,7 @@ var PlacedNotes = mustContract(contracts.Remote("app.placed-notes", contracts.Re
 	},
 	State:   notesState(),
 	Methods: notesMethods(),
+	Ticks:   notesTicks(),
 }))
 
 var notesDoc = func() *documents.StateDefinition {
@@ -1275,7 +1293,7 @@ func serveNotes(host FacetHost, typ *contracts.Contract) (*notesProbe, error) {
 			if principalKind(principal) == "guest" {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"add", "fail", "echo"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"})))), nil
 		},
 	})
 	return probe, err
@@ -1858,7 +1876,7 @@ func serveMatch(host FacetHost, probe *matchProbe) error {
 		if principalKind(principal) == "guest" {
 			return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 		}
-		return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"ball", "bump", "paddle"})))), nil
+		return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"play"})))), nil
 	}})
 }
 

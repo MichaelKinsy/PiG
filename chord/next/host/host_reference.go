@@ -157,6 +157,9 @@ type target interface {
 	// granted is the set of names bound last (slice 15 §1.4): kept while loading or failed; contracts.NoGrants for a local
 	// object, before the first binding and while denied.
 	granted() map[string]bool
+	// grantedFor is granted as a binding of version has it (D153 Q1): the same set at the version that granted it;
+	// an older version's names (contracts.GrantedAt) for an older consumer on this host.
+	grantedFor(version int) map[string]bool
 	// lastFailure is the error of its last failure (an attempt's, or the dependencies it is parked on) while none went
 	// live since; nil otherwise.
 	lastFailure() *data.ChordError
@@ -1643,38 +1646,19 @@ func (b *binding) settled(state *RefState) {
 	if state.Kind != RefStateLive {
 		return
 	}
+	var tgt target
 	granted := contracts.NoGrants
 	if b.state.kind == bindingBound {
-		granted = b.state.target.granted()
+		tgt = b.state.target
+		granted = tgt.granted()
 	}
-	// Project granted to consumer's version grants.
 	if b.consumer != nil {
-		ver, err := contracts.CurrentVersion(b.consumer)
-		if err == nil {
-			var kept map[string]bool
-			allKept := true
-			for name, ok := range granted {
-				if !ok {
-					continue
-				}
-				if !slices.Contains(ver.Grants, name) {
-					allKept = false
-					break
-				}
-			}
-			if allKept {
-				kept = granted
-			} else {
-				kept = map[string]bool{}
-				for name, ok := range granted {
-					if ok && slices.Contains(ver.Grants, name) {
-						kept[name] = true
-					}
-				}
-			}
-			b.grantFrom = granted
-			b.grantTo = kept
+		to := contracts.NoGrants
+		if tgt != nil {
+			to = tgt.grantedFor(b.consumer.Version)
 		}
+		b.grantFrom = granted
+		b.grantTo = to
 	}
 	b.wasLive = true
 	b.decided = true

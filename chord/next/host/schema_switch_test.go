@@ -117,7 +117,8 @@ func declareSchemaSwitch() *ssDeclarations {
 		},
 		contracts.RemoteDeclaration{
 			State:   []contracts.RemoteStateEntry{contracts.StateEntry("balance", num())},
-			Methods: []contracts.RemoteMethodEntry{contracts.Meth("pay", contracts.NewGrantable(contracts.NewMethod(contracts.Obj(c("amount", num(contracts.Min(0)))), boolS())))},
+			Methods: []contracts.RemoteMethodEntry{contracts.Meth("pay", contracts.NewMethod(contracts.Obj(c("amount", num(contracts.Min(0)))), boolS()))},
+			Ticks:   []contracts.TickEntry{contracts.Tick("payTick", contracts.TickDeclaration{Gives: []string{"pay"}})},
 		},
 	)
 	// A persisted singleton document of `everything`.

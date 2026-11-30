@@ -95,7 +95,8 @@ var (
 			return &s
 		}(),
 		State:   []contracts.RemoteStateEntry{contracts.StateEntry("title", contracts.Str())},
-		Methods: []contracts.RemoteMethodEntry{contracts.Meth("say", contracts.NewGrantable(contracts.NewMethod(contracts.Str(), contracts.Str())))},
+		Methods: []contracts.RemoteMethodEntry{contracts.Meth("say", contracts.NewMethod(contracts.Str(), contracts.Str()))},
+		Ticks:   []contracts.TickEntry{contracts.Tick("write", contracts.TickDeclaration{Gives: []string{"say"}})},
 	}))
 
 	// A type on the session's worker: the route decides who reaches a worker at all.
@@ -267,7 +268,7 @@ func TestExample69Admission(t *testing.T) {
 					return Deny("no access"), nil
 				}
 				if values[0] == "write" {
-					return Allow(jsonObject("mode", values[0], "granted", []delta.JsonValue{"say"})), nil
+					return Allow(jsonObject("mode", values[0], "granted", []delta.JsonValue{"write"})), nil
 				}
 				return Allow(jsonObject("mode", values[0])), nil
 			}), nil

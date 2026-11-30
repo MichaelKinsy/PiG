@@ -418,7 +418,7 @@ func TestProviderEvents(t *testing.T) {
 						Methods: map[string]contracts.MethodFunction{"bump": func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return nil, nil }},
 					}, nil
 				}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-					return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"ball", "bump", "paddle"})))), nil
+					return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"play"})))), nil
 				}, Accepts: contracts.AcceptsTable{{Name: "1", Value: contracts.VersionMappings{
 					Events: []contracts.Entry[contracts.EventMapping]{{
 						Name: "paddle", Value: contracts.EventMapping{Func: func(current delta.JsonValue) (delta.JsonValue, error) {

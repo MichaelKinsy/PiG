@@ -254,8 +254,9 @@ func TestCheckImplementationChecksARemoteContractsGrantedMembers(t *testing.T) {
 	two := membersRemote(t, "app.two", contracts.RemoteDeclaration{
 		State: []contracts.RemoteStateEntry{
 			contracts.StateEntry("m", contracts.Int()),
-			contracts.StateEntry("n", contracts.NewGrantable(contracts.Int())),
+			contracts.StateEntry("n", contracts.Int()),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("seeN", contracts.TickDeclaration{Gives: []string{"n"}})},
 	})
 	checked, err := membersCheck(two, implementation{{"m", state.NewConstant(float64(2))}})
 	if err != nil || len(checked.state.Keys()) != 1 || checked.state.Keys()[0] != "m" {

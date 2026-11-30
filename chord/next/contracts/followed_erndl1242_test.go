@@ -47,7 +47,10 @@ func TestFollowedMembersERNDL1242(t *testing.T) {
 			State: []contracts.RemoteStateEntry{
 				contracts.StateEntry("title", contracts.Str()),
 				contracts.StateEntry("items", contracts.ListOf(row)),
-				contracts.StateEntry("secret", contracts.NewGrantable(contracts.WhileFollowed(contracts.Str()))),
+				contracts.StateEntry("secret", contracts.WhileFollowed(contracts.Str())),
+			},
+			Ticks: []contracts.TickEntry{
+				contracts.Tick("readSecret", contracts.TickDeclaration{Gives: []string{"secret"}}),
 			},
 		})
 		if err != nil {

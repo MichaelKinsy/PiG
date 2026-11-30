@@ -240,6 +240,9 @@ func (r *remoteObject) granted() map[string]bool {
 	return r.bound.granted
 }
 
+// grantedFor returns granted: its binding is at its own contract's version, which every reference sharing it has.
+func (r *remoteObject) grantedFor(int) map[string]bool { return r.granted() }
+
 // hydratedFor is whether its state members have values: bound once.
 func (r *remoteObject) hydratedFor(int) bool { return r.bound != nil }
 

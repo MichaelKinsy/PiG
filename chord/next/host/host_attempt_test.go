@@ -911,7 +911,8 @@ var attemptTwo = mustContract(contracts.Remote("app.two", contracts.RemoteDeclar
 	Version:     1,
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
 	State:       []contracts.RemoteStateEntry{contracts.StateEntry("n", contracts.Int())},
-	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewGrantable(contracts.NewMethod()))},
+	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
+	Ticks:       []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"bump"}})},
 }))
 
 // two is a host acting as `owner` whose factory for `Two` returns implementation.

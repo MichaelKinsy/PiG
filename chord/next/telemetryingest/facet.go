@@ -101,7 +101,7 @@ func IngestFacet(options IngestOptions) host.Facet {
 				if _, ok := options.WorkerHost(principal); !ok {
 					return host.Expose(state.NewConstant(host.Allow(delta.NewJsonObject(0)))), nil
 				}
-				return host.Expose(state.NewConstant(host.Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"ingest"})))), nil
+				return host.Expose(state.NewConstant(host.Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"worker"})))), nil
 			},
 		})
 	})

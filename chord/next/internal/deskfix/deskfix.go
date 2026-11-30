@@ -67,12 +67,13 @@ func HasGrant(ref *host.Reference, name string) bool {
 
 var server = must(contracts.NewHostKind("server"))
 
-// Desk is a desk its caller reads or edits by its admitted mode: `write` is grantable (Pi's `Desk`).
+// Desk is a desk its caller reads or edits by its admitted mode: tick `edit` gives `write` (Pi's `Desk`).
 var Desk = must(contracts.Remote("test.desk", contracts.RemoteDeclaration{
 	Version: 1, Params: contracts.Params{},
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return server.Address(nil), nil },
 	State:       []contracts.RemoteStateEntry{contracts.StateEntry("text", contracts.Str())},
-	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("write", contracts.NewGrantable(contracts.NewMethod(contracts.Str())))},
+	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("write", contracts.NewMethod(contracts.Str()))},
+	Ticks:       []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"write"}})},
 }))
 
 // deskMode is the mode `Desk`'s admission reads.
@@ -180,7 +181,7 @@ func New(t testing.TB) *Fixture {
 					return host.Allow(delta.NewJsonObject(0)), nil
 				}
 				if values[0] == "editor" {
-					return host.Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"write"})), nil
+					return host.Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"})), nil
 				}
 				return host.Deny("no access"), nil
 			}), nil

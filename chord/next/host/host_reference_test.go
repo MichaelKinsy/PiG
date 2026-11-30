@@ -571,9 +571,10 @@ var refTwo = mustContract(contracts.Remote("app.two", contracts.RemoteDeclaratio
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return serverAddress(), nil },
 	State: []contracts.RemoteStateEntry{
 		contracts.StateEntry("m", contracts.Int()),
-		contracts.StateEntry("n", contracts.NewGrantable(contracts.Int())),
+		contracts.StateEntry("n", contracts.Int()),
 	},
-	Methods: []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewGrantable(contracts.NewMethod()))},
+	Methods: []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
+	Ticks:   []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"n", "bump"}})},
 }))
 
 // refTwoHost is a server host (principal owner) serving Two's view variant and a Holder that gets Two in its factory.

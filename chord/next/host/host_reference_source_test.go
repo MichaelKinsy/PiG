@@ -1129,9 +1129,10 @@ func TestHostReferenceSourceAMemberTheNewAttemptsVariantLacksFailsItsWatchGetsOn
 		Version: 1, Params: contracts.Params{},
 		HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return serverAddress(), nil },
 		State: []contracts.RemoteStateEntry{
-			contracts.StateEntry("n", contracts.NewGrantable(contracts.Int())),
+			contracts.StateEntry("n", contracts.Int()),
 			contracts.StateEntry("m", contracts.Int()),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("seeN", contracts.TickDeclaration{Gives: []string{"n"}})},
 	}))
 	host := newHost(t, HostOptions{Address: new(Server.Address(nil)), Principal: ownerPrincipal(), OnError: func(HostError) {}})
 	attempts := &attemptList{}
@@ -1148,7 +1149,7 @@ func TestHostReferenceSourceAMemberTheNewAttemptsVariantLacksFailsItsWatchGetsOn
 			if attempts.len() == 1 {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"n"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"seeN"})))), nil
 		}})
 	})}}, background))
 	ref, err := host.Get(background, two, jsonObject(), GetOptions{})

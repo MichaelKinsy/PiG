@@ -306,8 +306,9 @@ export const Todos = remote("todo.todos", {
 	params: { list: str() },
 	hostAddress: ({ list }) => List({ id: list }),
 	state: { items: arr(Item), notice: Notice },
-	// `clear` is grantable: the list's admission grants it to the owner only.
-	methods: { add: method(str()), tick: method(obj({ id: int(), done: bool() })), clear: grantable(method()) },
+	methods: { add: method(str()), tick: method(obj({ id: int(), done: bool() })), clear: method() },
+	// `manage` gives `clear`: the list's admission grants it to the owner only.
+	ticks: { manage: { gives: ["clear"] } },
 });
 ```
 
@@ -321,7 +322,7 @@ var todos = func() *contracts.Contract {
 	notice := contracts.Union([]contracts.Schema{surfaces.MessageSchema, contracts.Nul()})
 	add := contracts.Meth("add", contracts.NewMethod(contracts.Str()))
 	tick := contracts.Meth("tick", contracts.NewMethod(contracts.Obj(contracts.Prop("id", contracts.Int()), contracts.Prop("done", contracts.Bool()))))
-	clear := contracts.Meth("clear", contracts.NewGrantable(contracts.NewMethod()))
+	clear := contracts.Meth("clear", contracts.NewMethod())
 	contract, err := contracts.Remote("todo.todos", contracts.RemoteDeclaration{
 		Version: 1,
 		Params:  contracts.Params{contracts.Prop("list", contracts.Str())},
@@ -333,6 +334,7 @@ var todos = func() *contracts.Contract {
 			contracts.StateEntry("notice", notice),
 		},
 		Methods: []contracts.RemoteMethodEntry{add, tick, clear},
+		Ticks:   []contracts.TickEntry{contracts.Tick("manage", contracts.TickDeclaration{Gives: []string{"clear"}})},
 	})
 	if err != nil {
 		panic(err)
@@ -453,13 +455,13 @@ A todo without text is refused with `invalid("args", …)`, from the API: the er
 				notice: self.derive([store.notice], ([notice]) => notice),
 				add: (text: string, ctx: Ctx) => store.add({ text, by }, ctx),
 				tick: (tick: { id: number; done: boolean }, ctx: Ctx) => store.tick(tick, ctx),
-				// Exposed only to a caller granted it: the owner.
+				// Exposed only to a caller granted `manage`: the owner.
 				clear: (ctx: Ctx) => store.clear({ by }, ctx),
 			};
 		},
 		{
 			admit: (_params, principal) =>
-				constant(principal.kind === "owner" ? allow({ granted: ["clear"] }) : allow({})),
+				constant(principal.kind === "owner" ? allow({ granted: ["manage"] }) : allow({})),
 		},
 	);
 ```

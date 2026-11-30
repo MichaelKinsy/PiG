@@ -13,80 +13,81 @@ import (
 // 64-bit hash; not a security boundary).
 
 // NormalFormVersion is the version of the normal form; changing the normal form changes it and is a link-protocol
-// change. It stays 2 although a remote contract's node changed in slice 15 (members, grantable ones and flags instead
-// of variants): documents' stored fingerprints carry it, and a remote node of another shape changes the remote
+// change. It stays 2 although a remote contract's node changed in slice 15 (grantable members and flags) and with
+// D149 (ticks): documents' stored fingerprints carry it, and a remote node of another shape changes the remote
 // fingerprints by itself.
 const NormalFormVersion = 2
 
-// Marks is which members of a version carry a mark: grantable ones (a remote contract's) and followed state members.
-type Marks struct {
-	Grantable map[string]bool
-	Followed  map[string]bool
-}
-
 // Materialize materializes a version with its fingerprint: Hash64 of `JSON.stringify({ normalFormVersion, value })`
-// over the normal form `{ kind: "local", params, members }` or `{ kind: "remote", params, members, grantable, flags }`
-// (the grantable members and the flag names sorted; a flag's label is not in it; a followed state member's node says so).
-func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, marks Marks, flags []string, changes []Change) (VersionData, error) {
-	grantableNames := make([]string, 0, len(marks.Grantable))
-	for name, ok := range marks.Grantable {
-		if ok {
-			grantableNames = append(grantableNames, name)
-		}
-	}
-	slices.SortFunc(grantableNames, compare16)
-	flagNames := slices.Clone(flags)
-	slices.SortFunc(flagNames, compare16)
-
-	fingerprint, err := FingerprintOf(NormalFormWithFollowed(kind, params, members, grantableNames, flagNames, marks.Followed))
+// over the normal form `{ kind: "local", params, members }` or `{ kind: "remote", params, members, ticks }`, `ticks`
+// sorted by name, each `{ name, gives }` with `gives` sorted (a tick's label is not in it; a followed state member's
+// node says so).
+func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, followed map[string]bool, vt VersionTicks, changes []Change) (VersionData, error) {
+	fingerprint, err := FingerprintOf(NormalFormWithFollowed(kind, params, members, vt.Ticks, followed))
 	if err != nil {
 		return VersionData{}, err
 	}
-	grants := make([]string, 0, len(grantableNames)+len(flagNames))
-	grants = append(grants, grantableNames...)
-	grants = append(grants, flagNames...)
+	tickNames := make([]string, len(vt.Ticks))
+	for i, t := range vt.Ticks {
+		tickNames[i] = t.Name
+	}
+	grants := make([]string, 0, len(tickNames)+len(vt.Grantable))
+	grants = append(grants, tickNames...)
+	for member, ok := range vt.Grantable {
+		if ok {
+			grants = append(grants, member)
+		}
+	}
 	slices.SortFunc(grants, compare16)
 
 	grantableCopy := map[string]bool{}
-	if len(marks.Grantable) > 0 {
-		grantableCopy = maps.Clone(marks.Grantable)
+	if len(vt.Grantable) > 0 {
+		grantableCopy = maps.Clone(vt.Grantable)
 	}
 	followedCopy := map[string]bool{}
-	if len(marks.Followed) > 0 {
-		followedCopy = maps.Clone(marks.Followed)
+	if len(followed) > 0 {
+		followedCopy = maps.Clone(followed)
 	}
 	return VersionData{
 		Version:     version,
 		Fingerprint: fingerprint,
 		Members:     members,
+		Ticks:       cloneTickData(vt.Ticks),
+		TickNames:   tickNames,
 		Grantable:   grantableCopy,
 		Followed:    followedCopy,
 		Grants:      grants,
 		Changes:     slices.Clone(changes),
+		TickStep:    cloneTickImages(vt.Step),
 		cache:       &versionCache{grantedCache: map[string]*MembersData{}},
 	}, nil
 }
 
+// TicksNormal formats ticks (sorted by name, their gives sorted) as the normal form has them: names and what they
+// give, no labels.
+func TicksNormal(ticks []TickData) []any {
+	out := make([]any, len(ticks))
+	for i, t := range ticks {
+		gives := make([]any, len(t.Gives))
+		for j, g := range t.Gives {
+			gives[j] = g
+		}
+		out[i] = delta.JsonObjectOf("name", t.Name, "gives", gives)
+	}
+	return out
+}
+
 // NormalForm is the normal form a version's fingerprint hashes without followed state members.
-func NormalForm(kind Kind, params *ParamsData, members *MembersData, grantableNames, flagNames []string) *delta.JsonObject {
-	return NormalFormWithFollowed(kind, params, members, grantableNames, flagNames, nil)
+func NormalForm(kind Kind, params *ParamsData, members *MembersData, ticks []TickData) *delta.JsonObject {
+	return NormalFormWithFollowed(kind, params, members, ticks, nil)
 }
 
 // NormalFormWithFollowed is the normal form a version's fingerprint hashes: `{ kind: "local", params, members }` or
-// `{ kind: "remote", params, members, grantable, flags }`, marking followed state members with `followed: true`.
-func NormalFormWithFollowed(kind Kind, params *ParamsData, members *MembersData, grantableNames, flagNames []string, followed map[string]bool) *delta.JsonObject {
+// `{ kind: "remote", params, members, ticks }`, marking followed state members with `followed: true`.
+func NormalFormWithFollowed(kind Kind, params *ParamsData, members *MembersData, ticks []TickData, followed map[string]bool) *delta.JsonObject {
 	normal := delta.JsonObjectOf("kind", string(kind), "params", params.Normal, "members", membersNormal(members, followed))
 	if kind == KindRemote {
-		g := make([]any, len(grantableNames))
-		for i, name := range grantableNames {
-			g[i] = name
-		}
-		f := make([]any, len(flagNames))
-		for i, name := range flagNames {
-			f[i] = name
-		}
-		normal.Set("grantable", g)
-		normal.Set("flags", f)
+		normal.Set("ticks", TicksNormal(ticks))
 	}
 	return normal
 }

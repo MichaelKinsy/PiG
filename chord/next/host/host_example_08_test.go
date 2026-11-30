@@ -22,7 +22,8 @@ func TestExample08Remote(t *testing.T) {
 	_ = publicNote
 	notes := exRemote("example.notes", contracts.Params{exProp("session", exStr())}, exServerAddress, contracts.RemoteDeclaration{
 		State:   []contracts.RemoteStateEntry{contracts.StateEntry("notes", exArr(note)), contracts.StateEntry("count", exInt())},
-		Methods: []contracts.RemoteMethodEntry{contracts.Meth("add", contracts.NewGrantable(contracts.NewMethod(exObj(exProp("text", exStr())))))},
+		Methods: []contracts.RemoteMethodEntry{contracts.Meth("add", contracts.NewMethod(exObj(exProp("text", exStr()))))},
+		Ticks:   []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"add"}})},
 	})
 	noteStore := exLocal("example.note-store", contracts.Params{exProp("session", exStr())},
 		contracts.Mem("notes", exArr(note)), contracts.Mem("add", contracts.NewMethod(note)))
@@ -71,7 +72,7 @@ func TestExample08Remote(t *testing.T) {
 			if principalKind(principal) == "guest" {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"add"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"})))), nil
 		}})
 	})
 	server, _ := exServer(t, nil, HostFacet{Name: "@example/notes", Facet: facet})

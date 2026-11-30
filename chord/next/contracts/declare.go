@@ -2,25 +2,34 @@ package contracts
 
 import (
 	"math"
+	"slices"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/declare.ts (declarations: `remote(...)` and `local(...)`, the checks every
 // declared version passes, and the reading of untyped declaration input). A member is state, a method, a keyed member
-// (local only), an event or a queries member (local only).
+// (local only), an event or a queries member (local only); a remote contract declares ticks (D149), which give its
+// members and other ticks.
 
-// RemoteStateEntry is a remote state member under its name: Schema or *Grantable wrapping Schema.
+// RemoteStateEntry is a remote state member under its name: Schema or *Followed (ListOf/WhileFollowed).
 type RemoteStateEntry = Entry[RemoteStateMember]
 
-// RemoteMethodEntry is a remote method under its name: *Method or *Grantable wrapping *Method.
-type RemoteMethodEntry = Entry[RemoteMethodMember]
+// RemoteMethodEntry is a remote method under its name: *Method.
+type RemoteMethodEntry = Entry[*Method]
 
-// RemoteEventEntry is a remote event member under its name: Schema or *Grantable wrapping Schema.
-type RemoteEventEntry = Entry[RemoteEventMember]
+// RemoteEventEntry is a remote event member under its name: Schema.
+type RemoteEventEntry = Entry[Schema]
 
-// FlagEntry is a flag under its name with its MessageData label.
-type FlagEntry = Entry[MessageData]
+// TickDeclaration is a tick as a contract declares it (D149): its label, a message the access UI renders (optional
+// in Chord), and the members and ticks it gives; without Gives it is a tick of its own (a right that is no member).
+type TickDeclaration struct {
+	Label *MessageData
+	Gives []string
+}
+
+// TickEntry is a tick under its name with its declaration.
+type TickEntry = Entry[TickDeclaration]
 
 // LocalEntry is a local contract's member under its name: a state schema, `method(...)`, `keyed(schema)`,
 // `event(schema)` or `queries(item, args)`.
@@ -32,25 +41,24 @@ func StateEntry(name string, member RemoteStateMember) RemoteStateEntry {
 }
 
 // Meth constructs a remote method entry.
-func Meth(name string, method RemoteMethodMember) RemoteMethodEntry {
+func Meth(name string, method *Method) RemoteMethodEntry {
 	return RemoteMethodEntry{Name: name, Value: method}
 }
 
 // EventEntry constructs a remote event entry.
-func EventEntry(name string, member RemoteEventMember) RemoteEventEntry {
-	return RemoteEventEntry{Name: name, Value: member}
+func EventEntry(name string, schema Schema) RemoteEventEntry {
+	return RemoteEventEntry{Name: name, Value: schema}
 }
 
-// Flag constructs a flag entry.
-func Flag(name string, label MessageData) FlagEntry {
-	return FlagEntry{Name: name, Value: label}
+// Tick constructs a tick entry.
+func Tick(name string, decl TickDeclaration) TickEntry {
+	return TickEntry{Name: name, Value: decl}
 }
 
 // Mem is `{ [name]: member }` of a local contract's members.
 func Mem(name string, member LocalMember) LocalEntry { return LocalEntry{Name: name, Value: member} }
 
-// RemoteDeclaration is the declaration of a remote contract: one shape for every caller, with optional grantable
-// members and flags.
+// RemoteDeclaration is the declaration of a remote contract: one shape for every caller, with optional ticks (D149).
 type RemoteDeclaration struct {
 	// Version is a positive safe integer.
 	Version float64
@@ -63,9 +71,8 @@ type RemoteDeclaration struct {
 	State     []RemoteStateEntry
 	Methods   []RemoteMethodEntry
 	Events    []RemoteEventEntry
-	// Flags are rights that are no member, each with its MessageData label (never part of the fingerprint; only the
-	// flag names are).
-	Flags []FlagEntry
+	// Ticks are what an admission may grant (D149): each gives members and other ticks, or nothing (a right of its own).
+	Ticks []TickEntry
 }
 
 // LocalDeclaration is the declaration of a local contract.
@@ -78,7 +85,7 @@ type LocalDeclaration struct {
 	Members []LocalEntry
 }
 
-// Remote declares a remote contract: one shape of state, methods, events and flags.
+// Remote declares a remote contract: one shape of state, methods, events and ticks.
 func Remote(name string, declaration RemoteDeclaration) (*Contract, error) {
 	if err := CheckName(name, "A contract name"); err != nil {
 		return nil, err
@@ -86,20 +93,21 @@ func Remote(name string, declaration RemoteDeclaration) (*Contract, error) {
 	if declaration.HostAddress == nil {
 		return nil, fail("%s.hostAddress: expected a function of the params", name)
 	}
-	members, marks, err := readRemoteMembers(declaration, name)
+	members, followed, err := readRemoteMembers(declaration, name)
 	if err != nil {
 		return nil, err
 	}
-	flagEntries, err := entriesOfOptional(declaration.Flags, name+".flags")
+	tickEntries, err := entriesOfOptional(declaration.Ticks, name+".ticks")
 	if err != nil {
 		return nil, err
 	}
-	flags := NewNamedMap[MessageData](len(flagEntries))
-	for _, entry := range flagEntries {
-		if !IsMessageData(entry.Value) {
-			return nil, fail("%s.flags.%s: expected its label as a message ({ namespace, key, params })", name, entry.Name)
+	ticks := NewNamedMap[DeclaredTick](len(tickEntries))
+	for _, entry := range tickEntries {
+		dt, err := ReadTick(entry.Value, name+".ticks."+entry.Name)
+		if err != nil {
+			return nil, err
 		}
-		flags.Set(entry.Name, entry.Value)
+		ticks.Set(entry.Name, dt)
 	}
 	var admitted *AdmissionData
 	if declaration.Admission != nil {
@@ -108,7 +116,26 @@ func Remote(name string, declaration RemoteDeclaration) (*Contract, error) {
 			return nil, err
 		}
 	}
-	return declare(KindRemote, name, declaration.Version, declaration.Params, members, marks, declaration.HostAddress, admitted, flags)
+	return declare(KindRemote, name, declaration.Version, declaration.Params, members, followed, declaration.HostAddress, admitted, ticks)
+}
+
+// ReadTick validates one tick's declaration (declaration policy): label absent or a message as data, gives absent or a
+// list of names, each once; gives sorted (the normal form's order).
+func ReadTick(decl TickDeclaration, path string) (DeclaredTick, error) {
+	if decl.Label != nil && !IsMessageData(*decl.Label) {
+		return DeclaredTick{}, fail("%s.label: expected a message ({ namespace, key, params })", path)
+	}
+	if len(decl.Gives) == 0 {
+		return DeclaredTick{Label: cloneMessageDataPtr(decl.Label), Gives: []string{}}, nil
+	}
+	names := slices.Clone(decl.Gives)
+	slices.SortFunc(names, compare16)
+	for i := 1; i < len(names); i++ {
+		if names[i] == names[i-1] {
+			return DeclaredTick{}, fail(`%s.gives: "%s" is named twice`, path, names[i])
+		}
+	}
+	return DeclaredTick{Label: cloneMessageDataPtr(decl.Label), Gives: names}, nil
 }
 
 func unfollowed(value any, member string, followed map[string]bool) any {
@@ -119,79 +146,64 @@ func unfollowed(value any, member string, followed map[string]bool) any {
 	return value
 }
 
-func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData, Marks, error) {
-	grantable := map[string]bool{}
+func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData, map[string]bool, error) {
 	followed := map[string]bool{}
-	unmarked := func(member string, value any) any {
-		if g, ok := value.(*Grantable); ok && g != nil {
-			grantable[member] = true
-			return g.Member
-		}
-		return value
-	}
 
 	stateEntries, err := entriesOfOptional(declaration.State, name+".state")
 	if err != nil {
-		return nil, Marks{}, err
+		return nil, nil, err
 	}
 	state := NewNamedMap[*Snapshot](len(stateEntries))
 	for _, entry := range stateEntries {
 		path := name + ".state." + entry.Name
-		raw := unfollowed(unmarked(entry.Name, entry.Value), entry.Name, followed)
+		raw := unfollowed(entry.Value, entry.Name, followed)
 		switch v := raw.(type) {
 		case Schema:
 			snapshot, err := SnapshotSchema(v, path)
 			if err != nil {
-				return nil, Marks{}, err
+				return nil, nil, err
 			}
 			state.Set(entry.Name, snapshot)
 		case *Method:
-			return nil, Marks{}, fail("%s: a method belongs in methods", path)
+			return nil, nil, fail("%s: a method belongs in methods", path)
 		case *KeyedMember:
-			return nil, Marks{}, fail("%s: keyed members are only in local contracts", path)
+			return nil, nil, fail("%s: keyed members are only in local contracts", path)
 		case *EventDeclaration:
-			return nil, Marks{}, fail("%s: an event belongs in events", path)
+			return nil, nil, fail("%s: an event belongs in events", path)
 		case *QueriesMember:
-			return nil, Marks{}, fail("%s: queries members are only in local contracts", path)
+			return nil, nil, fail("%s: queries members are only in local contracts", path)
 		default:
-			return nil, Marks{}, fail("%s: expected a schema", path)
+			return nil, nil, fail("%s: expected a schema", path)
 		}
 	}
 
 	methodEntries, err := entriesOfOptional(declaration.Methods, name+".methods")
 	if err != nil {
-		return nil, Marks{}, err
+		return nil, nil, err
 	}
 	methods := NewNamedMap[*MethodData](len(methodEntries))
 	for _, entry := range methodEntries {
 		path := name + ".methods." + entry.Name
-		raw := unmarked(entry.Name, entry.Value)
-		m, ok := raw.(*Method)
-		if !ok || m == nil {
-			return nil, Marks{}, fail("%s: expected method(...)", path)
+		if entry.Value == nil {
+			return nil, nil, fail("%s: expected method(...)", path)
 		}
-		md, err := readMethod(m, path)
+		md, err := readMethod(entry.Value, path)
 		if err != nil {
-			return nil, Marks{}, err
+			return nil, nil, err
 		}
 		methods.Set(entry.Name, md)
 	}
 
 	eventEntries, err := entriesOfOptional(declaration.Events, name+".events")
 	if err != nil {
-		return nil, Marks{}, err
+		return nil, nil, err
 	}
 	events := NewNamedMap[*Snapshot](len(eventEntries))
 	for _, entry := range eventEntries {
 		path := name + ".events." + entry.Name
-		raw := unmarked(entry.Name, entry.Value)
-		s, ok := raw.(Schema)
-		if !ok {
-			return nil, Marks{}, fail("%s: expected the schema of the event's values", path)
-		}
-		snapshot, err := eventSnapshot(s, path)
+		snapshot, err := eventSnapshot(entry.Value, path)
 		if err != nil {
-			return nil, Marks{}, err
+			return nil, nil, err
 		}
 		events.Set(entry.Name, snapshot)
 	}
@@ -202,7 +214,7 @@ func readRemoteMembers(declaration RemoteDeclaration, name string) (*MembersData
 		Keyed:   NewNamedMap[*KeyedSnapshot](0),
 		Events:  events,
 		Queries: NewNamedMap[*QueriesData](0),
-	}, Marks{Grantable: grantable, Followed: followed}, nil
+	}, followed, nil
 }
 
 // ReadAdmission is an admission schema as Chord-owned data, with its fingerprint: JSON only (no bytes()), an obj(...)
@@ -306,7 +318,7 @@ func Local(name string, declaration LocalDeclaration) (*Contract, error) {
 			return nil, notAMember(path)
 		}
 	}
-	return declare(KindLocal, name, declaration.Version, declaration.Params, members, Marks{Grantable: NoGrants, Followed: followed}, nil, nil, NewNamedMap[MessageData](0))
+	return declare(KindLocal, name, declaration.Version, declaration.Params, members, followed, nil, nil, NewNamedMap[DeclaredTick](0))
 }
 
 func notAMember(path string) error {
@@ -387,24 +399,19 @@ func readMethod(method *Method, path string) (*MethodData, error) {
 	return &MethodData{Args: args, Result: result}, nil
 }
 
-func declare(kind Kind, name string, version float64, params Params, members *MembersData, marks Marks, hostAddress HostAddress, admission *AdmissionData, flags *NamedMap[MessageData]) (*Contract, error) {
+func declare(kind Kind, name string, version float64, params Params, members *MembersData, followed map[string]bool, hostAddress HostAddress, admission *AdmissionData, declaredTicks *NamedMap[DeclaredTick]) (*Contract, error) {
 	if version != math.Trunc(version) || math.Abs(version) > 1<<53-1 || version < 1 {
 		return nil, fail("%s.version: expected a positive integer", name)
 	}
-	kinds := map[string]MemberKind{}
+	kinds := map[string]NameKind{}
 	err := checkMembers(members, kinds, func(member string, memberKind MemberKind) string {
 		return memberPath(name, kind, member, memberKind)
 	})
 	if err != nil {
 		return nil, err
 	}
-	for flag := range flags.All() {
-		if reservedMembers[flag] {
-			return nil, fail(`%s.flags.%s: "%s" is reserved: a reference has it`, name, flag, flag)
-		}
-		if _, exists := kinds[flag]; exists {
-			return nil, fail(`%s.flags.%s: "%s" is a member: a name is a member or a flag`, name, flag, flag)
-		}
+	if err := checkTickNames(declaredTicks.Keys(), kinds, func(tick string) string { return name + ".ticks." + tick }); err != nil {
+		return nil, err
 	}
 	declared, err := entriesOf(params, name+".params")
 	if err != nil {
@@ -414,10 +421,21 @@ func declare(kind Kind, name string, version float64, params Params, members *Me
 	if err != nil {
 		return nil, err
 	}
-	//portlint:allow numbers version is checked a positive safe integer above, so int(version) is exact
-	first, err := Materialize(kind, paramsData, int(version), members, marks, flags.Keys(), nil)
+	vt, err := VersionTicksOf(declaredTicks, members, name+".ticks")
 	if err != nil {
 		return nil, err
+	}
+	//portlint:allow numbers version is checked a positive safe integer above, so int(version) is exact
+	first, err := Materialize(kind, paramsData, int(version), members, followed, vt, nil)
+	if err != nil {
+		return nil, err
+	}
+	var given map[string]bool
+	if kind == KindRemote {
+		given, err = recordGiven(nil, members, vt.Grantable, name)
+		if err != nil {
+			return nil, err
+		}
 	}
 	return CreateContract(ContractData{
 		Kind:        kind,
@@ -427,19 +445,29 @@ func declare(kind Kind, name string, version float64, params Params, members *Me
 		Versions:    []VersionData{first},
 		Kinds:       kinds,
 		Admission:   admission,
-		Flags:       flags,
+		Given:       given,
 	}), nil
 }
 
+// checkTickNames records a version's tick names in kinds: a name is a member or a tick across the whole history (D149).
+func checkTickNames(ticks []string, kinds map[string]NameKind, path func(tick string) string) error {
+	for _, tick := range ticks {
+		if err := recordKind(kinds, tick, NameKindTick, path(tick)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // checkMembers checks a version's members: a name keeps one kind across the kinds of members and the whole history.
-func checkMembers(members *MembersData, kinds map[string]MemberKind, path func(member string, kind MemberKind) string) error {
+func checkMembers(members *MembersData, kinds map[string]NameKind, path func(member string, kind MemberKind) string) error {
 	seen := map[string]bool{}
 	record := func(member string, kind MemberKind) error {
 		if seen[member] {
 			return fail(`%s: "%s" is declared twice`, path(member, kind), member)
 		}
 		seen[member] = true
-		return recordKind(kinds, member, kind, path(member, kind))
+		return recordKind(kinds, member, NameKind(kind), path(member, kind))
 	}
 	for member := range members.Queries.All() {
 		if err := record(member, MemberKindQueries); err != nil {
@@ -469,23 +497,34 @@ func checkMembers(members *MembersData, kinds map[string]MemberKind, path func(m
 	return nil
 }
 
-func recordKind(kinds map[string]MemberKind, member string, kind MemberKind, path string) error {
-	if reservedMembers[member] {
-		return fail(`%s: "%s" is reserved: a reference has it`, path, member)
+func recordKind(kinds map[string]NameKind, name string, kind NameKind, path string) error {
+	if reservedMembers[name] {
+		return fail(`%s: "%s" is reserved: a reference has it`, path, name)
 	}
-	if known, ok := kinds[member]; ok && known != kind {
-		article := "a"
-		if known == MemberKindEvent {
-			article = "an"
+	if known, ok := kinds[name]; ok && known != kind {
+		rule := "its kind never changes"
+		if known == NameKindTick || kind == NameKindTick {
+			rule = "a name is a member or a tick, never both"
 		}
-		return fail(`%s: "%s" is %s %s member; its kind never changes`, path, member, article, known)
+		return fail(`%s: "%s" is %s; %s`, path, name, describeKind(known), rule)
 	}
-	kinds[member] = kind
+	kinds[name] = kind
 	return nil
 }
 
+func describeKind(kind NameKind) string {
+	if kind == NameKindTick {
+		return "a tick"
+	}
+	article := "a"
+	if kind == NameKindEvent {
+		article = "an"
+	}
+	return article + " " + string(kind) + " member"
+}
+
 // reservedMembers are the names a reference has itself (`release`, `granted`, and `state` and `retry` with failures),
-// and `then`, which would make an awaited reference thenable.
+// and `then`, which would make an awaited reference thenable: refused as member and tick names.
 var reservedMembers = map[string]bool{"then": true, "release": true, "granted": true, "state": true, "retry": true}
 
 // memberPath is the path of a member in errors: `notes.methods.add`, `game.events.paddle`, `info.members.clear`.

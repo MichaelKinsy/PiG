@@ -44,13 +44,19 @@ type ContractData struct {
 	HostAddress HostAddress
 	// Versions is every version of the history, oldest first; the last is current.
 	Versions []VersionData
-	// Kinds is the kind of every member name ever declared in the history.
-	Kinds map[string]MemberKind
+	// Kinds is the kind of every name ever declared in the history: a member's kind, or a tick (D149).
+	Kinds map[string]NameKind
 	// Admission is a remote contract's admission, as its current version declares it; nil without one, and for local.
 	Admission *AdmissionData
-	// Flags is a remote contract's flags (rights that are no member, slice 15 §1): name -> MessageData label.
-	// Never part of the fingerprint (only the flag names are).
-	Flags *NamedMap[MessageData]
+	// Given records, for a remote contract, whether a tick gives each member ever declared in the history (D153 Q2).
+	Given map[string]bool
+
+	images *imagesCache
+}
+
+type imagesCache struct {
+	mu       sync.Mutex
+	composed []TickImages
 }
 
 // AdmissionData is a contract's admission (slice 14 §2.1): the schema of the value its factory is handed, and that
@@ -74,23 +80,55 @@ const (
 	MemberKindQueries MemberKind = "queries"
 )
 
+// NameKind is what a name of a contract's history is: a member of its kind, or a tick (D149).
+type NameKind string
+
+const (
+	NameKindState   NameKind = NameKind(MemberKindState)
+	NameKindMethod  NameKind = NameKind(MemberKindMethod)
+	NameKindKeyed   NameKind = NameKind(MemberKindKeyed)
+	NameKindEvent   NameKind = NameKind(MemberKindEvent)
+	NameKindQueries NameKind = NameKind(MemberKindQueries)
+	NameKindTick    NameKind = "tick"
+)
+
 // HostAddress is a `hostAddress` as Chord calls it: with checked params (a *delta.JsonObject of the param fields).
 // Plugin code: what it returns is checked where routed. A thrown Error is a returned error.
 type HostAddress func(params *delta.JsonObject) (Address, error)
+
+// TickInfo is a tick as TicksOf lists it: its name, its label (nil when omitted) and the members and ticks it gives, sorted.
+type TickInfo struct {
+	Name  string
+	Label *MessageData
+	Gives []string
+}
+
+// TickData is a tick of a version: as TickInfo, with its closure (the ticks it grants, itself included) and their members.
+type TickData struct {
+	TickInfo
+	Closure []string
+	Members []string
+}
 
 // VersionData is one version of a history.
 type VersionData struct {
 	Version     int
 	Fingerprint string
 	Members     *MembersData
-	// Grantable is the set of grantable member names in this version (empty for local contracts).
+	// Ticks are this version's ticks (a remote contract's, D149), sorted by name; empty for a local contract.
+	Ticks []TickData
+	// TickNames are this version's ticks' names, sorted: what an admission may grant at this version.
+	TickNames []string
+	// Grantable is the set of member names this version's ticks give (empty for local contracts).
 	Grantable map[string]bool
 	// Followed is the set of followed state member names in this version (ERNDL-1242: ListOf, WhileFollowed).
 	Followed map[string]bool
-	// Grants is the sorted list of grantable member names + flag names (indexed by wire `bound.granted`).
+	// Grants is the sorted list of ticks and grantable members (indexed by wire `bound.granted`).
 	Grants []string
 	// Changes are the changes that produced this version; empty for a base.
 	Changes []Change
+	// TickStep maps the previous version's ticks to this version's (nil for a base or a version that changed no tick name).
+	TickStep TickImages
 
 	cache *versionCache
 }
@@ -174,18 +212,25 @@ func CurrentMembers(contract *Contract) (*MembersData, error) {
 	return v.Members, nil
 }
 
+// versionIndex returns where version sits in versions (contiguous from base).
+func versionIndex(versions []VersionData, version int) int {
+	if len(versions) == 0 {
+		return -1
+	}
+	return version - versions[0].Version
+}
+
 // VersionAt is version `version` of a contract's history (an older consumer's binding, Q10).
 func VersionAt(contract *Contract, version int) (*VersionData, error) {
 	data, err := ContractDataOf(contract)
 	if err != nil {
 		return nil, err
 	}
-	for i := range data.Versions {
-		if data.Versions[i].Version == version {
-			return &data.Versions[i], nil
-		}
+	idx := versionIndex(data.Versions, version)
+	if idx < 0 || idx >= len(data.Versions) {
+		return nil, fail("%s: no version %d", data.Name, version)
 	}
-	return nil, fail("%s: no version %d", data.Name, version)
+	return &data.Versions[idx], nil
 }
 
 // NoGrants is the shared empty granted set (do not mutate).
@@ -252,15 +297,76 @@ func GrantedMembers(version *VersionData, granted map[string]bool) *MembersData 
 	return members
 }
 
-// GrantIndexes returns the names of `granted` as the wire carries them: indexes into version.Grants (names it lacks
-// are left out), in a fresh slice.
-func GrantIndexes(version *VersionData, granted map[string]bool) []int {
-	if len(granted) == 0 || len(version.Grants) == 0 {
+// GrantedAt returns the names a binding of version has when its caller's admission on contract (its current version)
+// granted `granted` (D149, design §7): `granted` itself at the current version; at an older one, each of its ticks
+// whose images are all granted (none of a removed one: a rename reads back, a split collapses only when all targets
+// are granted), and its grantable members granted by name.
+func GrantedAt(contract *Contract, version int, granted map[string]bool) map[string]bool {
+	data, err := ContractDataOf(contract)
+	if err != nil {
+		return NoGrants
+	}
+	return grantedIn(data, versionIndex(data.Versions, version), granted)
+}
+
+func grantedIn(data *ContractData, index int, granted map[string]bool) map[string]bool {
+	if index < 0 || index >= len(data.Versions) {
+		return NoGrants
+	}
+	if index == len(data.Versions)-1 || len(granted) == 0 {
+		if len(granted) == 0 {
+			return NoGrants
+		}
+		return granted
+	}
+	ver := &data.Versions[index]
+	images := imagesAt(data, index)
+	names := map[string]bool{}
+	for tick, now := range images {
+		if len(now) == 0 {
+			continue
+		}
+		all := true
+		for _, name := range now {
+			if !granted[name] {
+				all = false
+				break
+			}
+		}
+		if all {
+			names[tick] = true
+		}
+	}
+	for member := range ver.Grantable {
+		if granted[member] {
+			names[member] = true
+		}
+	}
+	if len(names) == 0 {
+		return NoGrants
+	}
+	return names
+}
+
+// GrantIndexes returns the names a binding of version granted `granted` on contract has (GrantedAt) as the wire
+// carries them: indexes into that version's Grants, in a fresh slice.
+func GrantIndexes(contract *Contract, version int, granted map[string]bool) []int {
+	data, err := ContractDataOf(contract)
+	if err != nil {
 		return []int{}
 	}
-	out := make([]int, 0, len(granted))
-	for i, name := range version.Grants {
-		if granted[name] {
+	index := versionIndex(data.Versions, version)
+	if index < 0 || index >= len(data.Versions) {
+		return []int{}
+	}
+	names := grantedIn(data, index, granted)
+	if len(names) == 0 {
+		return []int{}
+	}
+	grants := data.Versions[index].Grants
+	out := make([]int, 0, len(names))
+	for i, name := range grants {
+		if names[name] {
 			out = append(out, i)
 		}
 	}
@@ -319,6 +425,8 @@ func ownNames(names []string) []string { return append([]string{}, names...) }
 func CreateContract(data ContractData) *Contract {
 	data.Versions = slices.Clone(data.Versions)
 	for i := range data.Versions {
+		data.Versions[i].Ticks = cloneTickData(data.Versions[i].Ticks)
+		data.Versions[i].TickNames = slices.Clone(data.Versions[i].TickNames)
 		if data.Versions[i].Grantable != nil {
 			data.Versions[i].Grantable = maps.Clone(data.Versions[i].Grantable)
 		}
@@ -326,7 +434,12 @@ func CreateContract(data ContractData) *Contract {
 			data.Versions[i].Followed = maps.Clone(data.Versions[i].Followed)
 		}
 		data.Versions[i].Grants = slices.Clone(data.Versions[i].Grants)
+		data.Versions[i].TickStep = cloneTickImages(data.Versions[i].TickStep)
 	}
+	if data.Given != nil {
+		data.Given = maps.Clone(data.Given)
+	}
+	data.images = &imagesCache{}
 	current := data.Versions[len(data.Versions)-1]
 	contract := &Contract{Kind: data.Kind, Name: data.Name, Version: current.Version, Fingerprint: current.Fingerprint, data: &data}
 	contract.self = contract

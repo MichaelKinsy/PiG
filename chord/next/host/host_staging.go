@@ -260,7 +260,7 @@ func servedAdmissionOf(contract *contracts.Contract, declared *contracts.Admissi
 	if err != nil {
 		return nil, err
 	}
-	takes := declared != nil || len(cur.Grants) > 0
+	takes := declared != nil || len(cur.Ticks) > 0
 	if !takes && admit == nil {
 		return nil, nil
 	}
@@ -268,20 +268,16 @@ func servedAdmissionOf(contract *contracts.Contract, declared *contracts.Admissi
 		return nil, fmt.Errorf("%s: only a remote type takes an admission (admit)", contract.Name)
 	}
 	if !takes {
-		return nil, fmt.Errorf("%s: admit needs an admission, grantable members or flags in the contract", contract.Name)
+		return nil, fmt.Errorf("%s: admit needs an admission or ticks in the contract", contract.Name)
 	}
 	if admit == nil {
-		return nil, fmt.Errorf("%s: its contract takes an admission (its admission, grantable members or flags): serve it with admit", contract.Name)
+		return nil, fmt.Errorf("%s: its contract takes an admission (its admission or ticks): serve it with admit", contract.Name)
 	}
 	var admFp delta.JsonValue
 	if declared != nil {
 		admFp = declared.Fingerprint
 	}
-	grantsArr := make([]delta.JsonValue, len(cur.Grants))
-	for i, g := range cur.Grants {
-		grantsArr[i] = g
-	}
-	fp, err := contracts.FingerprintOf(delta.JsonObjectOf("admission", admFp, "grants", grantsArr))
+	fp, err := contracts.FingerprintOf(delta.JsonObjectOf("admission", admFp, "ticks", contracts.TicksNormal(cur.Ticks)))
 	if err != nil {
 		return nil, err
 	}

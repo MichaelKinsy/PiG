@@ -628,7 +628,7 @@ func (h *hold) boundEntry(ctx context.Context) link.BoundEntry {
 	h.failures = nil
 	h.retired = link.NoRetired
 	countEncode(ctx)
-	entry := link.BoundEntry{Hold: h.id, Granted: contracts.GrantIndexes(at, granted), Members: snapshot, Failed: failures}
+	entry := link.BoundEntry{Hold: h.id, Granted: contracts.GrantIndexes(instance.served.contract, version, granted), Members: snapshot, Failed: failures}
 	if h.follows.set.N > 0 {
 		entry.Follows = link.Some(h.follows.set.N)
 	}

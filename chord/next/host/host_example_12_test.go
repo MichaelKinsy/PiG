@@ -22,9 +22,10 @@ func TestExample12Routes(t *testing.T) {
 	notes := exRemote("example.notes", contracts.Params{exProp("session", exStr())}, exSessionAddress, contracts.RemoteDeclaration{
 		State: []contracts.RemoteStateEntry{contracts.StateEntry("notes", exArr(exStr()))},
 		Methods: []contracts.RemoteMethodEntry{
-			contracts.Meth("add", contracts.NewGrantable(contracts.NewMethod(exObj(exProp("text", exStr())), exInt()))),
+			contracts.Meth("add", contracts.NewMethod(exObj(exProp("text", exStr())), exInt())),
 			contracts.Meth("whoami", contracts.NewMethod(contracts.Schema{}, exStr())),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"add"}})},
 	})
 	lobby := exRemote("example.lobby", contracts.Params{}, exServerAddress, contracts.RemoteDeclaration{
 		Methods: []contracts.RemoteMethodEntry{contracts.Meth("peek", contracts.NewMethod(exObj(exProp("session", exStr())), exStr()))},
@@ -64,7 +65,7 @@ func TestExample12Routes(t *testing.T) {
 			if principalKind(principal) != "owner" {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"add"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"})))), nil
 		}})
 	})
 	serverFacet := DefineFacet(func(h FacetHost, _ FacetSelf) error {

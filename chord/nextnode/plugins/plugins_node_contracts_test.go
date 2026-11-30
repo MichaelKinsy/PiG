@@ -82,7 +82,7 @@ func cdContracts(t *testing.T) map[string]*contracts.Contract {
 		},
 	}))
 
-	out["remote, grantable members, every params kind"] = mustContract(contracts.Remote("test.remote-variants", contracts.RemoteDeclaration{
+	out["remote, ticks giving members, every params kind"] = mustContract(contracts.Remote("test.remote-variants", contracts.RemoteDeclaration{
 		Version: 2,
 		Params: contracts.Params{
 			contracts.Prop("who", contracts.Str()), contracts.Prop("n", contracts.Int()),
@@ -91,11 +91,15 @@ func cdContracts(t *testing.T) map[string]*contracts.Contract {
 		HostAddress: cdAddress,
 		State: []contracts.RemoteStateEntry{
 			contracts.StateEntry("label", contracts.Str()),
-			contracts.StateEntry("secret", contracts.NewGrantable(contracts.Obj(contracts.Prop("k", contracts.Str())))),
+			contracts.StateEntry("secret", contracts.Obj(contracts.Prop("k", contracts.Str()))),
 		},
 		Methods: []contracts.RemoteMethodEntry{
 			contracts.Meth("add", contracts.NewMethod(contracts.Int(), contracts.Int())),
-			contracts.Meth("reset", contracts.NewGrantable(contracts.NewMethod())),
+			contracts.Meth("reset", contracts.NewMethod()),
+		},
+		Ticks: []contracts.TickEntry{
+			contracts.Tick("admin", contracts.TickDeclaration{Gives: []string{"secret", "reset"}}),
+			contracts.Tick("audit", contracts.TickDeclaration{}),
 		},
 	}))
 
