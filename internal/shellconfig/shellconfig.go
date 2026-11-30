@@ -7,6 +7,8 @@ package shellconfig
 import (
 	"fmt"
 	"os"
+	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
@@ -14,15 +16,24 @@ import (
 	"github.com/MichaelKinsy/PiG/internal/nodepath"
 )
 
-// Config is the resolved shell binary and its leading arguments. The command
-// string is appended as the final argument when spawning, unless
-// CommandTransport is "stdin".
+// CommandEnvVar is the environment variable that carries the command when
+// Config.CommandTransport is "env" (mirrors upstream SHELL_COMMAND_ENV_VAR, Pi 4b9d057f0, #12369).
+const CommandEnvVar = "PI_BASH_COMMAND"
+
+// windowsEnvCommandRunner reads the command from CommandEnvVar, unsets it on the
+// same first line so child processes do not inherit it and $LINENO stays intact,
+// and fails if a caller omitted the env variable and appended the command to args.
+// Keep in sync with packages/coding-agent/src/utils/shell.ts and packages/durable/src/env/node.ts.
+const windowsEnvCommandRunner = `: "${` + CommandEnvVar + `?pi: the command was not passed in ` + CommandEnvVar + `}"; eval -- "unset ` + CommandEnvVar + `; $` + CommandEnvVar + `"`
+
+// Config is the resolved shell binary and its leading arguments. How the command
+// reaches the shell is governed by CommandTransport: "" / "argv" appends it to Args,
+// "stdin" writes it to stdin, and "env" passes it in CommandEnvVar.
 type Config struct {
 	Path string
 	Args []string
-	// CommandTransport mirrors upstream ShellConfig.commandTransport: "stdin"
-	// writes the command to the shell's stdin instead of appending it to the
-	// arguments (legacy WSL bash.exe). Empty means argv.
+	// CommandTransport mirrors upstream ShellConfig.commandTransport: "argv" (or empty),
+	// "stdin" (legacy WSL bash.exe), or "env" (Windows bash.exe/bash builds, #12369).
 	CommandTransport string
 }
 
@@ -58,13 +69,36 @@ func isLegacyWSLBashPath(path, systemRoot string) bool {
 	return legacyWSLBashPath.MatchString(normalized)
 }
 
-// ForBash mirrors upstream getBashShellConfig: legacy WSL bash reads the
-// command from stdin, every other bash takes it after -c.
+// IsWindowsBashPath reports whether path names a Windows bash executable (bash.exe or bash)
+// outside a WindowsApps directory (Store/WSL launchers do not receive Windows env vars).
 //
-// Ports packages/coding-agent/src/utils/shell.ts (getBashShellConfig).
+// Ports packages/coding-agent/src/utils/shell.ts (isWindowsBashPath, Pi 4b9d057f0, #12369).
+func IsWindowsBashPath(path string) bool {
+	segments := strings.Split(jsstring.ToLower(nodepath.Win32Normalize(path)), `\`)
+	if len(segments) == 0 {
+		return false
+	}
+	name := segments[len(segments)-1]
+	dirs := segments[:len(segments)-1]
+	return (name == "bash.exe" || name == "bash") && !slices.Contains(dirs, "windowsapps")
+}
+
+// ForBash mirrors upstream getBashShellConfig on the current platform: legacy WSL bash
+// reads the command from stdin, Windows bash builds (Git Bash, MSYS2, Cygwin) take it in
+// CommandEnvVar ("env"), and every other shell takes it after -c ("argv").
+//
+// Ports packages/coding-agent/src/utils/shell.ts (getBashShellConfig, Pi 4b9d057f0, #12369).
 func ForBash(shell string) Config {
+	return ForBashOn(shell, runtime.GOOS)
+}
+
+// ForBashOn is [ForBash] for an explicit GOOS (used by platform-independent tests and windowsDefault).
+func ForBashOn(shell, goos string) Config {
 	if IsLegacyWSLBashPath(shell) {
 		return Config{Path: shell, Args: []string{"-s"}, CommandTransport: "stdin"}
+	}
+	if goos == "windows" && IsWindowsBashPath(shell) {
+		return Config{Path: shell, Args: []string{"-c", windowsEnvCommandRunner}, CommandTransport: "env"}
 	}
 	return Config{Path: shell, Args: []string{"-c"}}
 }
@@ -111,7 +145,7 @@ func windowsDefault(
 		p := base + `\Git\bin\bash.exe`
 		searched = append(searched, "  "+p)
 		if exists(p) {
-			return ForBash(p), nil
+			return ForBashOn(p, "windows"), nil
 		}
 	}
 	// Git Bash installed elsewhere, found through git on PATH. This must precede
@@ -119,12 +153,12 @@ func windowsDefault(
 	if git := findOnPath("git.exe"); git != "" {
 		if out, ok := run(git, "var", "GIT_SHELL_PATH"); ok {
 			if gitBash := GitBashFromShellPath(out, exists); gitBash != "" {
-				return ForBash(gitBash), nil
+				return ForBashOn(gitBash, "windows"), nil
 			}
 		}
 	}
 	if p := findOnPath("bash.exe"); p != "" {
-		return ForBash(p), nil
+		return ForBashOn(p, "windows"), nil
 	}
 	return Config{}, fmt.Errorf(
 		"No bash shell found. Options:\n"+

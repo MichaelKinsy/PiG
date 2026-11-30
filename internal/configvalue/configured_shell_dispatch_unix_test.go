@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/MichaelKinsy/PiG/internal/shellconfig"
@@ -54,4 +55,27 @@ func TestConfiguredShellDispatchFallback(t *testing.T) {
 			t.Fatalf("shell configuration error = %q, want default-shell output", got)
 		}
 	})
+}
+
+// Ports packages/coding-agent/test/resolve-config-value.test.ts (#12340, Pi 4b9d057f0):
+// !command passes the command in PI_BASH_COMMAND when shellConfig.CommandTransport == "env".
+func TestConfiguredShellEnvTransport(t *testing.T) {
+	if _, err := os.Stat("/bin/bash"); err != nil {
+		t.Skip("/bin/bash not present")
+	}
+	setupConfigValueTest(t)
+	previous := getShellConfig
+	t.Cleanup(func() { getShellConfig = previous })
+	getShellConfig = func() (shellconfig.Config, error) {
+		return shellconfig.ForBashOn("/bin/bash", "windows"), nil
+	}
+	t.Cleanup(SetExecutorForTest(runShellCommandWithConfiguredShell))
+
+	longCmd := "!# " + strings.Repeat("a ", 10_000) + "\necho value"
+	if got := ResolveUncached(longCmd, nil); got != "value" {
+		t.Fatalf("long env command = %q, want value", got)
+	}
+	if got := ResolveUncached("!true\nfalse", nil); got != "" {
+		t.Fatalf("newline command = %q, want empty", got)
+	}
 }
