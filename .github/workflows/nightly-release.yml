@@ -1,0 +1,301 @@
+# SPDX-License-Identifier: MIT
+
+name: Nightly binary pre-release
+
+# Publishes rolling nightly pre-release binaries from main under the non-semver
+# tag `nightly` (prerelease=true, never Latest) so users can test main without
+# building from source (#565). Because `nightly` is not a vX.Y.Z tag and creates
+# no nested SDK module tag, Go module consumers (`go install @latest`,
+# proxy.golang.org, sum.golang.org) and stable GitHub Releases are unaffected.
+#
+# Scheduled daily after nightly.yml; skips when the `nightly` release already
+# targets main's current HEAD (workflow_dispatch always runs).
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan nightly build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      should-run: ${{ steps.plan.outputs.should-run }}
+      sha: ${{ steps.plan.outputs.sha }}
+      short-sha: ${{ steps.plan.outputs.short-sha }}
+      date: ${{ steps.plan.outputs.date }}
+      build-id: ${{ steps.plan.outputs.build-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: internal/coding/pigversion/pigversion.go
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check whether main moved since the last nightly release
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME_FULL: ${{ github.ref }}
+          HEAD_SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME_FULL" != "refs/heads/main" ]; then
+            echo "Nightly pre-releases must run from refs/heads/main (got ${GITHUB_REF_NAME_FULL})." >&2
+            exit 1
+          fi
+          short_sha=$(printf '%s' "$HEAD_SHA" | cut -c1-10)
+          build_date=$(date -u +%Y%m%d)
+          build_id="nightly-${build_date}-${short_sha}"
+          should_run=true
+          if [ "$EVENT_NAME" = schedule ]; then
+            current_sha=$(gh api "repos/${REPO}/git/ref/tags/nightly" --jq '.object.sha' 2>/dev/null || true)
+            if [ -n "$current_sha" ] && [ "$current_sha" = "$HEAD_SHA" ] && gh release view nightly --repo "$REPO" >/dev/null 2>&1; then
+              echo "Nightly release already exists at ${HEAD_SHA}; skipping scheduled rebuild."
+              should_run=false
+            fi
+          fi
+          {
+            printf 'should-run=%s\n' "$should_run"
+            printf 'sha=%s\n' "$HEAD_SHA"
+            printf 'short-sha=%s\n' "$short_sha"
+            printf 'date=%s\n' "$build_date"
+            printf 'build-id=%s\n' "$build_id"
+          } >> "$GITHUB_OUTPUT"
+
+  binary:
+    name: ${{ matrix.goos }}/${{ matrix.goarch }} nightly
+    needs: plan
+    if: needs.plan.outputs.should-run == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: android
+            goarch: arm64
+            format: tar
+          - goos: linux
+            goarch: amd64
+            format: tar
+          - goos: linux
+            goarch: arm64
+            format: tar
+          - goos: darwin
+            goarch: amd64
+            format: tar
+          - goos: darwin
+            goarch: arm64
+            format: tar
+          - goos: windows
+            goarch: amd64
+            format: zip
+          - goos: windows
+            goarch: arm64
+            format: zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: true
+      - name: Build nightly archive
+        id: build
+        shell: bash
+        env:
+          BUILD_ID: ${{ needs.plan.outputs.build-id }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          FORMAT: ${{ matrix.format }}
+        run: |
+          set -euo pipefail
+          name="pig-nightly-${GOOS}-${GOARCH}"
+          stage="$RUNNER_TEMP/$name"
+          mkdir -p "$stage" "$GITHUB_WORKSPACE/out"
+          binary=pig
+          if [ "$GOOS" = windows ]; then binary=pig.exe; fi
+          ldflags="-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=${BUILD_ID}"
+          if [ "$GOOS" = android ]; then
+            automation/release/android-binary.sh build -trimpath -ldflags "$ldflags" -o "$stage/$binary" ./cmd/pig
+            automation/release/android-binary.sh check "$stage/$binary"
+          else
+            CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" -o "$stage/$binary" ./cmd/pig
+          fi
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md "$stage/"
+          cp -R LICENSES "$stage/"
+          if [ "$FORMAT" = zip ]; then
+            (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/out/$name.zip" "$name")
+            artifact="out/$name.zip"
+          else
+            tar -C "$RUNNER_TEMP" -czf "$GITHUB_WORKSPACE/out/$name.tar.gz" "$name"
+            artifact="out/$name.tar.gz"
+          fi
+          printf 'artifact=%s\n' "$artifact" >> "$GITHUB_OUTPUT"
+      - name: Attest nightly archive
+        id: attest
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.build.outputs.artifact }}
+      - name: Ship the Sigstore bundle beside the archive
+        if: steps.attest.outcome == 'success'
+        shell: bash
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          ARTIFACT: ${{ steps.build.outputs.artifact }}
+        run: cp "$BUNDLE" "out/$(basename "$ARTIFACT").sigstore.json"
+      - name: Upload nightly artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pig-nightly-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: out/
+          retention-days: 7
+
+  smoke:
+    name: ${{ matrix.goos }}/${{ matrix.goarch }} nightly smoke
+    needs: [plan, binary]
+    if: needs.plan.outputs.should-run == 'true'
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            format: tar
+          - runner: macos-15
+            goos: darwin
+            goarch: arm64
+            format: tar
+          - runner: windows-2025
+            goos: windows
+            goarch: amd64
+            format: zip
+    steps:
+      - name: Download nightly archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pig-nightly-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: candidate
+      - name: Smoke-test nightly binary
+        shell: bash
+        env:
+          BUILD_ID: ${{ needs.plan.outputs.build-id }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          FORMAT: ${{ matrix.format }}
+        run: |
+          set -euo pipefail
+          cd candidate
+          name="pig-nightly-${GOOS}-${GOARCH}"
+          mkdir -p extracted
+          if [ "$FORMAT" = zip ]; then
+            archive="${name}.zip"
+            binary="extracted/${name}/pig.exe"
+            ARCHIVE_PATH="$(cygpath -w "$archive")"
+            DESTINATION_PATH="$(cygpath -w extracted)"
+            export ARCHIVE_PATH DESTINATION_PATH
+            # shellcheck disable=SC2016 # PowerShell, not bash, expands $env: variables.
+            powershell.exe -NoProfile -NonInteractive -Command \
+              'Expand-Archive -LiteralPath $env:ARCHIVE_PATH -DestinationPath $env:DESTINATION_PATH -Force'
+          else
+            archive="${name}.tar.gz"
+            binary="extracted/${name}/pig"
+            tar -xzf "$archive" -C extracted
+          fi
+          "$binary" --help >/dev/null
+          "$binary" --version
+          version_output=$("$binary" version)
+          printf '%s\n' "$version_output"
+          reported=$(printf '%s\n' "$version_output" | tr -d '\r' | sed -n 's/^build: //p')
+          if [ "$reported" != "$BUILD_ID" ]; then
+            echo "Expected build $BUILD_ID, got ${reported:-<empty>}" >&2
+            exit 1
+          fi
+
+  publish:
+    name: Publish rolling nightly pre-release
+    needs: [plan, binary, smoke]
+    if: needs.plan.outputs.should-run == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: automation/release/combine-checksums.py
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download all nightly archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pig-nightly-*
+          path: artifacts
+      - name: Stage archives, Sigstore bundles, and SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          find artifacts -type f \( -name 'pig-nightly-*.tar.gz' -o -name 'pig-nightly-*.zip' -o -name 'pig-nightly-*.sigstore.json' \) -exec cp {} release/ \;
+          python3 automation/release/combine-checksums.py release
+          ls -la release
+      - name: Update rolling nightly GitHub pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ needs.plan.outputs.sha }}
+          SHORT_SHA: ${{ needs.plan.outputs.short-sha }}
+          BUILD_DATE: ${{ needs.plan.outputs.date }}
+          BUILD_ID: ${{ needs.plan.outputs.build-id }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/nightly-notes.md"
+          python3 - "$notes" <<'PY'
+          import os, pathlib, sys
+          pathlib.Path(sys.argv[1]).write_text(
+              f"Rolling nightly build from `main` commit `{os.environ['SHORT_SHA']}` ({os.environ['BUILD_DATE']}, `{os.environ['BUILD_ID']}`).\n\n"
+              "- Unreleased pre-release binaries for testing `main` without building from source.\n"
+              f"- Does not create Go module tags or move `latest`; stable releases live on [Releases](https://github.com/{os.environ['REPO']}/releases/latest).\n"
+              "- Verify archives against `SHA256SUMS` (and optional `*.sigstore.json` bundles via `gh attestation verify`).\n",
+              encoding="utf-8",
+          )
+          PY
+          # Delete the previous rolling release + tag if present, then recreate cleanly on HEAD_SHA.
+          if gh release view nightly --repo "$REPO" >/dev/null 2>&1; then
+            gh release delete nightly --repo "$REPO" --yes --cleanup-tag
+          elif gh api "repos/${REPO}/git/ref/tags/nightly" >/dev/null 2>&1; then
+            gh api -X DELETE "repos/${REPO}/git/refs/tags/nightly"
+          fi
+          gh release create nightly release/* \
+            --repo "$REPO" \
+            --target "$HEAD_SHA" \
+            --title "PiG Nightly (${BUILD_DATE} · ${SHORT_SHA})" \
+            --prerelease \
+            --latest=false \
+            --notes-file "$notes"
