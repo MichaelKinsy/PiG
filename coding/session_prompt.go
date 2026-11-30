@@ -215,22 +215,32 @@ func (s *Session) preparePromptInvocation(ctx context.Context, text string, opti
 	if expand {
 		text = s.expandPromptText(text)
 	}
-	if s.IsStreaming() {
+	queuePrompt := func() error {
 		switch options.StreamingBehavior {
 		case extension.DeliverAsSteer:
 			s.QueueSteer(text, images)
 		case extension.DeliverAsFollowUp:
 			s.QueueFollowUp(text, images)
 		default:
-			return nil, errAgentAlreadyProcessing
+			return errAgentAlreadyProcessing
 		}
 		notify(DispositionQueued)
-		return nil, nil
+		return nil
+	}
+	// A prompt sent while a run streams is queued into it without requiring a model or auth.
+	if s.IsStreaming() {
+		return nil, queuePrompt()
 	}
 	if err := s.ValidatePromptModelAuth(ctx); err != nil {
 		return nil, err
 	}
-	return s.prepareContentRun(ctx, BuildUserContent(text, images), func() { notify(DispositionStarted) })
+	// Check again atomically via prepareContentRun/BeginRunStart: another concurrent prompt may have started
+	// a run while this prompt ran input hooks or auth validation (Pi c0b022eb1, #12186, #12708).
+	run, err := s.prepareContentRun(ctx, BuildUserContent(text, images), func() { notify(DispositionStarted) })
+	if errors.Is(err, errAgentAlreadyProcessing) {
+		return nil, queuePrompt()
+	}
+	return run, err
 }
 
 // ValidatePromptModelAuth rejects a new prompt before compaction and before_agent_start when no model is selected or its provider has no usable auth, as agent-session.ts:2242-2259 does: the published availability snapshot first, then a live auth check. The rule names no provider: one without configured auth is refused whatever it is called (`No API key found for <provider>.`, auth-guidance.ts:22-25). Print, RPC and interactive mode all run this check before they start a turn.
