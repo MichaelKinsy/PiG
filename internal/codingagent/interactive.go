@@ -1669,13 +1669,18 @@ func NewInteractiveMode(runtimeHost InteractiveRuntime, options InteractiveModeO
 }
 
 func (m *InteractiveMode) newSessionManager() *SessionManager {
-	var sm *SessionManager
-	if m.opts.SessionDir != "" {
-		sm = NewSessionManagerWithDir(m.opts.CWD, m.opts.SessionDir)
-	} else {
-		sm = NewSessionManager(m.opts.CWD)
+	customDir := m.opts.SessionDir
+	cwd := m.opts.CWD
+	if sess := m.currentSession(); sess != nil {
+		cwd = sess.CWD()
+		if sess.IsPersisted() {
+			customDir = sess.GetCustomSessionDir()
+		}
 	}
-	return sm
+	if customDir != "" {
+		return NewSessionManagerWithDir(cwd, customDir)
+	}
+	return NewSessionManager(cwd)
 }
 
 // currentSession returns the live on-disk session, owned by the SessionHandle.
@@ -1704,16 +1709,16 @@ var quoteUnsafeRE = lazyregexp.New(`[^a-zA-Z0-9_\-./~:@]`)
 
 // resumeCommandSession is the SessionManager state read when formatting a resume command.
 type resumeCommandSession struct {
-	programName           string
-	persisted             bool
-	sessionFile           string
-	sessionID             string
-	sessionDir            string
-	usesDefaultSessionDir bool
+	programName      string
+	persisted        bool
+	sessionFile      string
+	sessionID        string
+	sessionDir       string
+	customSessionDir string
 }
 
 // getResumeArgs returns the argv that opens the session in a new process, or nil while the session has no file to open.
-// Ports packages/coding-agent/src/modes/interactive/interactive-mode.ts getResumeArgs (Pi cf419553da).
+// Ports packages/coding-agent/src/modes/interactive/interactive-mode.ts getResumeArgs (Pi 9063e9d1f0, #12702).
 func getResumeArgs(sessionManager resumeCommandSession) []string {
 	if !sessionManager.persisted || sessionManager.sessionFile == "" {
 		return nil
@@ -1734,10 +1739,20 @@ func getResumeArgs(sessionManager resumeCommandSession) []string {
 		}
 		args = append(args, "--agent-dir", agentDir)
 	}
-	if !sessionManager.usesDefaultSessionDir {
-		args = append(args, "--session-dir", sessionManager.sessionDir)
+	if sessionManager.customSessionDir != "" {
+		args = append(args, "--session-dir", sessionManager.customSessionDir)
 	}
-	args = append(args, "--session", sessionManager.sessionID)
+	// An ID only finds files in the session directory; a file opened from elsewhere is resumed by its path.
+	dir := sessionManager.sessionDir
+	if dir == "" {
+		dir = sessionManager.customSessionDir
+	}
+	inSessionDir := dir != "" && pathsEqual(filepath.Dir(sessionManager.sessionFile), dir)
+	sessionArg := sessionManager.sessionFile
+	if inSessionDir {
+		sessionArg = sessionManager.sessionID
+	}
+	args = append(args, "--session", sessionArg)
 	return args
 }
 
@@ -1758,14 +1773,22 @@ func formatResumeCommand(sessionManager resumeCommandSession, stdoutIsTTY bool) 
 	return strings.Join(quoted, " ")
 }
 
-// resumeCommand formats a session ID and optional custom directory only when the session file exists. includeSessionDir preserves an explicitly empty custom directory.
+// resumeCommand formats a session ID (or file path when outside sessionDir) and optional custom directory only when the session file exists.
 func resumeCommand(sessionPath, sessionID, sessionDir string, includeSessionDir bool) string {
+	customDir := ""
+	if includeSessionDir {
+		customDir = sessionDir
+	}
+	effectiveDir := sessionDir
+	if effectiveDir == "" && sessionPath != "" {
+		effectiveDir = filepath.Dir(sessionPath)
+	}
 	return formatResumeCommand(resumeCommandSession{
-		persisted:             sessionPath != "",
-		sessionFile:           sessionPath,
-		sessionID:             sessionID,
-		sessionDir:            sessionDir,
-		usesDefaultSessionDir: !includeSessionDir,
+		persisted:        sessionPath != "",
+		sessionFile:      sessionPath,
+		sessionID:        sessionID,
+		sessionDir:       effectiveDir,
+		customSessionDir: customDir,
 	}, true)
 }
 

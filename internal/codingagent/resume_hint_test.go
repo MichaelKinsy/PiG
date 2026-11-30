@@ -52,8 +52,22 @@ func TestResumeCommand(t *testing.T) {
 		}
 	})
 	t.Run("custom dir includes quoted --session-dir", func(t *testing.T) {
-		got := resumeCommand(existing, "abc123", "/my sessions/dir", true)
-		if want := "pig --session-dir '/my sessions/dir' --session abc123"; got != want {
+		customDir := filepath.Join(t.TempDir(), "my sessions", "dir")
+		if err := os.MkdirAll(customDir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		inCustom := filepath.Join(customDir, "sess.jsonl")
+		if err := os.WriteFile(inCustom, []byte("{}\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		got := resumeCommand(inCustom, "abc123", customDir, true)
+		if want := "pig --session-dir " + quoteIfNeeded(customDir) + " --session abc123"; got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+	t.Run("file outside sessionDir resumes by path", func(t *testing.T) {
+		got := resumeCommand(existing, "abc123", "/other/sessions", false)
+		if want := "pig --session " + quoteIfNeeded(existing); got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}
 	})

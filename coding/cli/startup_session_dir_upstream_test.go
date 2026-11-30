@@ -3,37 +3,42 @@ package cli
 import (
 	"os"
 	"path/filepath"
-	"runtime"
-	"strings"
 	"testing"
 )
 
-// Pi's SessionManager constructor creates a persisted session's directory when createSessionManager opens it at
-// startup, before any model or auth check (session-manager.ts:1011-1013 existsSync then mkdirSync; open() at
-// :1784-1785 passes the explicit session directory, else the file's parent).
+// Pi 9063e9d1f0 (#12702): Session directories are created when the first session file is written,
+// not when SessionManager is constructed or opened at startup.
 func TestStartupSessionOpenCreatesTheSessionDirectoryLikePi(t *testing.T) {
-	t.Run("a new session file's parent", func(t *testing.T) {
+	t.Run("a new session file's parent is not created eagerly at startup", func(t *testing.T) {
 		launchCWD := t.TempDir()
 		path := filepath.Join(launchCWD, "x", "y", "s.jsonl")
-		if _, err := resolveStartupSessionSelection(Args{Session: path}, launchCWD, ""); err != nil {
+		sel, err := resolveStartupSessionSelection(Args{Session: path}, launchCWD, "")
+		if err != nil {
 			t.Fatal(err)
 		}
-		if info, err := os.Stat(filepath.Dir(path)); err != nil || !info.IsDir() {
-			t.Fatalf("session file parent was not created: %v", err)
+		if sel.sessionDir != "" {
+			t.Fatalf("selection.sessionDir = %q, want empty (default storage)", sel.sessionDir)
+		}
+		if _, err := os.Stat(filepath.Dir(path)); !os.IsNotExist(err) {
+			t.Fatalf("session file parent stat = %v, want uncreated until first write", err)
 		}
 	})
-	t.Run("the explicit session directory, not the file's parent", func(t *testing.T) {
+	t.Run("an explicit session directory is preserved without eager mkdir", func(t *testing.T) {
 		launchCWD := t.TempDir()
 		path := filepath.Join(launchCWD, "x", "s.jsonl")
 		sessionDir := filepath.Join(launchCWD, "sd")
-		if _, err := resolveStartupSessionSelection(Args{Session: path}, launchCWD, sessionDir); err != nil {
+		sel, err := resolveStartupSessionSelection(Args{Session: path}, launchCWD, sessionDir)
+		if err != nil {
 			t.Fatal(err)
 		}
-		if info, err := os.Stat(sessionDir); err != nil || !info.IsDir() {
-			t.Fatalf("explicit session directory was not created: %v", err)
+		if sel.sessionDir != sessionDir {
+			t.Fatalf("selection.sessionDir = %q, want %q", sel.sessionDir, sessionDir)
+		}
+		if _, err := os.Stat(sessionDir); !os.IsNotExist(err) {
+			t.Fatalf("explicit session directory stat = %v, want uncreated until first write", err)
 		}
 		if _, err := os.Stat(filepath.Dir(path)); !os.IsNotExist(err) {
-			t.Fatalf("file parent stat = %v, want it left uncreated as Pi does", err)
+			t.Fatalf("file parent stat = %v, want uncreated", err)
 		}
 	})
 	t.Run("an existing path is left alone even when it is a file", func(t *testing.T) {
@@ -43,22 +48,7 @@ func TestStartupSessionOpenCreatesTheSessionDirectoryLikePi(t *testing.T) {
 			t.Fatal(err)
 		}
 		if _, err := resolveStartupSessionSelection(Args{Session: filepath.Join(file, "s.jsonl")}, launchCWD, ""); err != nil {
-			t.Fatalf("Pi's existsSync skips the mkdir and opens a new session there; got %v", err)
-		}
-	})
-	t.Run("an uncreatable directory fails with Node's mkdir error", func(t *testing.T) {
-		if runtime.GOOS == "windows" || os.Geteuid() == 0 {
-			t.Skip("needs a directory the user cannot write")
-		}
-		launchCWD := t.TempDir()
-		locked := filepath.Join(launchCWD, "locked")
-		if err := os.Mkdir(locked, 0o555); err != nil {
-			t.Fatal(err)
-		}
-		_, err := resolveStartupSessionSelection(Args{Session: filepath.Join(locked, "a", "s.jsonl")}, launchCWD, "")
-		want := "EACCES: permission denied, mkdir '" + filepath.Join(locked, "a") + "'"
-		if err == nil || !strings.Contains(err.Error(), want) {
-			t.Fatalf("err = %v, want %q", err, want)
+			t.Fatalf("startup selection failed: %v", err)
 		}
 	})
 }

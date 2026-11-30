@@ -154,15 +154,12 @@ func EnsureSessionDir(dir string) error {
 	return nodeerrno.MkdirAll(dir, 0o755)
 }
 
-// Open opens an explicit session file, with an optional effective working-directory override. Like Pi's
-// SessionManager.open, it first creates the manager's session directory: the caller passes the explicit session
-// directory, else the file's parent (session-manager.ts:1784-1785).
+// Open opens an explicit session file, with an optional effective working-directory override.
+// Without a custom session directory on sm, the opened session's sessionDir is the default directory of its effective cwd,
+// and no directory is created until the first session file is written (session-manager.ts open, Pi 9063e9d1f0, #12702).
 func (sm *SessionManager) Open(path string, cwdOverride ...string) (*Session, error) {
 	resolved, err := ResolvePath(path, "")
 	if err != nil {
-		return nil, err
-	}
-	if err := EnsureSessionDir(sm.sessionDir); err != nil {
 		return nil, err
 	}
 	session, empty, err := loadPersistedSession(resolved)
@@ -207,7 +204,14 @@ func (sm *SessionManager) Open(path string, cwdOverride ...string) (*Session, er
 		cwd = resolveSessionCWD(cwd)
 		session.effectiveCWD = &cwd
 	}
-	session.sessionDir = sm.sessionDir
+	defaultDir := sm.defaultDirFor(session.CWD())
+	custom := resolveCustomSessionDir(sm.customSessionDir, defaultDir)
+	session.customSessionDir = custom
+	if custom != "" {
+		session.sessionDir = custom
+	} else {
+		session.sessionDir = defaultDir
+	}
 	sm.mu.Lock()
 	sm.current = session
 	sm.mu.Unlock()

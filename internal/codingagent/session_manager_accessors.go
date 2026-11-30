@@ -2,10 +2,6 @@
 
 package codingagent
 
-import (
-	"path/filepath"
-)
-
 // GetCwd returns the working directory recorded by this manager.
 func (s *Session) GetCwd() string { return s.CWD() }
 
@@ -20,24 +16,31 @@ func (s *Session) GetSessionFile() *string {
 	return nil
 }
 
-// GetSessionDir returns the configured session directory. A directly loaded log without an override uses its file's parent; an in-memory manager has no directory.
+// GetSessionDir returns the directory where /new, /fork, and /clone create session files:
+// the custom session directory, or the cwd's default directory for persisted sessions ("" for in-memory).
 func (s *Session) GetSessionDir() string {
+	if !s.IsPersisted() {
+		return ""
+	}
 	if s.sessionDir != "" {
 		return s.sessionDir
 	}
-	if path := s.Path(); path != "" {
-		return filepath.Dir(path)
-	}
-	return ""
+	return defaultSessionDir(s.CWD())
+}
+
+// GetCustomSessionDir returns the custom session directory (--session-dir, env, or setting),
+// or "" when using the cwd's default storage (session-manager.ts getCustomSessionDir, Pi 9063e9d1f0, #12702).
+func (s *Session) GetCustomSessionDir() string {
+	return s.customSessionDir
 }
 
 // IsPersisted reports whether the manager has a persistence path, independently of the first assistant-triggered flush.
 func (s *Session) IsPersisted() bool { return s.Path() != "" }
 
-// UsesDefaultSessionDir reports whether the session directory is the default one for the session's working directory
-// (session-manager.ts usesDefaultSessionDir). An in-memory manager has no session directory.
+// UsesDefaultSessionDir reports whether sessions use the cwd's default directory rather than a custom session directory
+// (session-manager.ts usesDefaultSessionDir, Pi 9063e9d1f0, #12702).
 func (s *Session) UsesDefaultSessionDir() bool {
-	return s.sessionDir != "" && s.sessionDir == defaultSessionDir(s.CWD())
+	return s.customSessionDir == ""
 }
 
 // GetLeafEntry returns the entry at the current leaf, or false when there is none (session-manager.ts getLeafEntry).

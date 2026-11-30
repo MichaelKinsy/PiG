@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -212,10 +213,11 @@ type Session struct {
 	// staleReads counts entries whose line no longer held them when read back.
 	staleReads atomic.Int64
 	// slotReads counts entries read back and decoded from their records (readSlotsLocked).
-	slotReads  atomic.Int64
-	path       string
-	sessionDir string
-	leafID     *string
+	slotReads        atomic.Int64
+	path             string
+	sessionDir       string
+	customSessionDir string
+	leafID           *string
 	// leafStore is what leafID points to while a file is indexed (setLeafInPlace), so a line does not allocate its leaf; the load detaches leafID from it.
 	leafStore string
 	// flushed reports whether the session file on disk holds the
@@ -642,6 +644,12 @@ func writeSessionFile(path string, lines [][]byte, mode int) error {
 // writeSessionRecords opens path as writeSessionFile does and passes fill an emit that writes one record, the concatenation of its parts, and
 // its newline through a buffer of bufferSize bytes. fill's error ends the write and is returned as it is; the file stays as written so far.
 func writeSessionRecords(path string, mode, bufferSize int, fill func(emit func(parts ...[]byte) error) error) error {
+	// Session directories are created when the first session file is written, not when SessionManager is constructed (Pi 9063e9d1f0, #12702).
+	if dir := filepath.Dir(path); dir != "" && dir != "." {
+		if err := MkdirSessionDir(dir); err != nil {
+			return err
+		}
+	}
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|mode, 0o644)
 	if err != nil {
 		return sessionPersistenceError(err, "open", path)

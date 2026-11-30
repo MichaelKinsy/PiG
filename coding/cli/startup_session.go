@@ -190,18 +190,7 @@ func resolveStartupSessionSelectionIn(flags Args, launchCWD, sessionDir string) 
 		path = selection.forkPath
 	}
 	if path == "" {
-		// Pi's createSessionManager gives a new session its manager here (main.ts:744, SessionManager.create or continueRecent with nothing to continue), whose directory, the default one when none is given, is made before the project trust store, the model or any auth check.
-		if err := codingagent.MkdirSessionDir(manager.SessionDir()); err != nil {
-			return selection, err
-		}
 		err := selection.checkNewSessionCWD(flags, manager, launchCWD)
-		return selection, err
-	}
-	if selection.sessionDir == "" {
-		selection.sessionDir = filepath.Dir(path)
-	}
-	// Pi's createSessionManager opens the session, and so creates its directory, before any model or auth check.
-	if err := codingagent.EnsureSessionDir(selection.sessionDir); err != nil {
 		return selection, err
 	}
 	// Pi SessionManager.open reads the cwd only from an existing file's
@@ -313,7 +302,7 @@ func (s *startupSessionSelection) applyMissingCWDChoice(choice codingagent.Missi
 		}
 		s.runtimeCWD = issue.fallbackCWD
 		s.forkPath = forked.Path()
-		s.sessionDir = filepath.Dir(forked.Path())
+		s.sessionDir = sessionDir
 		s.resumePath = ""
 		s.missingCWD = nil
 	}
@@ -361,7 +350,7 @@ func readSessionCWD(path string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		session, err := codingagent.NewSessionManagerWithDir(cwd, filepath.Dir(path)).Open(path)
+		session, err := codingagent.NewSessionManager(cwd).Open(path)
 		if err != nil {
 			return "", err
 		}

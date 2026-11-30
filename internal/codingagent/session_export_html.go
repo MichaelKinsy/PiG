@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/MichaelKinsy/PiG/coding/extension"
 	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
@@ -84,8 +83,8 @@ func ExportFileToHTML(inputPath, outputPath string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// export-html/index.ts:296 opens the file with no session directory, so the manager's directory is its parent.
-	if _, err := NewSessionManagerWithDir(cwd, filepath.Dir(resolved)).Open(resolved); err != nil {
+	// export-html/index.ts opens the file with no custom session directory (Pi 9063e9d1f0, #12702).
+	if _, err := NewSessionManager(cwd).Open(resolved); err != nil {
 		return "", err
 	}
 	raw, err := os.ReadFile(resolved)

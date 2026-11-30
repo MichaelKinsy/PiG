@@ -116,7 +116,7 @@ func (m *InteractiveMode) promptForMissingSessionCwd(ctx context.Context, host r
 
 // switchToForkedSession is Pi's switchToForkedSession: fork a session whose stored cwd is gone into cwd and switch to the fork, like `--session <id>` from another project (Pi #11060). A switch an extension vetoed drops the fork, so cancelling leaves no copy behind.
 func (m *InteractiveMode) switchToForkedSession(ctx context.Context, host resumeHost, sourcePath, cwd string, options *extension.SwitchSessionOptions) (extension.CancelledResult, string, error) {
-	fork, err := NewSessionManagerWithDir(cwd, m.currentSession().GetSessionDir()).ForkFromFile(sourcePath)
+	fork, err := NewSessionManagerWithDir(cwd, m.currentSession().GetCustomSessionDir()).ForkFromFile(sourcePath)
 	if err != nil {
 		return extension.CancelledResult{}, "", err
 	}

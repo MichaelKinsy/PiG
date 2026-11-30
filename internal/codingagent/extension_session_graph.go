@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"path/filepath"
 
 	"github.com/MichaelKinsy/PiG/agent"
 	"github.com/MichaelKinsy/PiG/ai"
@@ -304,17 +303,20 @@ func openGraphSession(path string, sessionDir, cwdOverride *string) (*GraphSessi
 			return nil, err
 		}
 	}
-	dir := filepath.Dir(resolved)
+	customDir := ""
 	if sessionDir != nil && *sessionDir != "" {
-		if dir, err = ResolvePath(*sessionDir, ""); err != nil {
+		if customDir, err = ResolvePath(*sessionDir, ""); err != nil {
 			return nil, err
 		}
 	}
-	session, err := NewSessionManagerWithDir(cwd, dir).Load(resolved)
+	var override []string
+	if cwdOverride != nil {
+		override = append(override, *cwdOverride)
+	}
+	session, err := NewSessionManagerWithDir(cwd, customDir).Open(resolved, override...)
 	if err != nil {
 		return nil, err
 	}
-	session.effectiveCWD = new(managerCWD(cwd))
 	return &GraphSessionManager{session}, nil
 }
 
@@ -432,7 +434,7 @@ func graphSessionInfos(infos []SessionInfo) []json.RawMessage {
 
 // graphReadMethods are the reads ExtensionSessionRead answers, by the argument names it takes.
 var graphReadMethods = map[string][]string{
-	"getCwd": nil, "getSessionDir": nil, "isPersisted": nil, "usesDefaultSessionDir": nil, "getSessionId": nil, "getSessionFile": nil, "getSessionName": nil,
+	"getCwd": nil, "getSessionDir": nil, "getCustomSessionDir": nil, "isPersisted": nil, "usesDefaultSessionDir": nil, "getSessionId": nil, "getSessionFile": nil, "getSessionName": nil,
 	"getLeafId": nil, "getHeader": nil, "getEntries": nil, "getLeafEntry": nil, "getTree": nil, "buildContextEntries": nil, "buildSessionProjection": nil, "buildSessionContext": nil,
 	"getEntry": {"id"}, "getLabel": {"id"}, "getChildren": {"parentId"}, "getBranch": {"fromId"},
 }

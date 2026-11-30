@@ -591,11 +591,6 @@ func (m *InteractiveMode) buildSlashContext(ctx context.Context) *SlashContext {
 			allLoader := func(ctx context.Context, onProgress SessionListProgress) ([]SessionInfo, error) {
 				return sm.ListAllSessions(SessionListOptions{Context: ctx, OnProgress: onProgress})
 			}
-			if m.opts.SessionDir != "" {
-				allLoader = func(ctx context.Context, onProgress SessionListProgress) ([]SessionInfo, error) {
-					return sm.ListSessions(SessionListOptions{Context: ctx, OnProgress: onProgress})
-				}
-			}
 			currentPath := ""
 			if m.currentSession() != nil {
 				currentPath = m.currentSession().Path()

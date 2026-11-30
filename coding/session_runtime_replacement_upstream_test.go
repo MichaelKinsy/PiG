@@ -20,6 +20,7 @@ import (
 type runtimeTestOptions struct {
 	cwd              string
 	agentDir         string
+	sessionDir       string
 	memory           bool
 	noBootstrapModel bool
 	extension        func() extension.Extension
@@ -97,7 +98,11 @@ func newRuntimeTestHarness(t *testing.T, options runtimeTestOptions) *runtimeTes
 		t.Fatal(err)
 	}
 	if !options.memory {
-		manager, err = icodingagent.NewSessionManagerWithDir(options.cwd, filepath.Join(options.agentDir, "sessions")).Create(manager.ID(), "")
+		sessionDir := options.sessionDir
+		if sessionDir == "" {
+			sessionDir = filepath.Join(options.agentDir, "sessions")
+		}
+		manager, err = icodingagent.NewSessionManagerWithAgentDir(options.cwd, sessionDir, options.agentDir).Create(manager.ID(), "")
 		if err != nil {
 			t.Fatal(err)
 		}

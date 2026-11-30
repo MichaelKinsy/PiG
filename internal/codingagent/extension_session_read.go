@@ -43,10 +43,23 @@ func (v ExtensionSessionView) persisted() bool {
 	return v.Session != nil && v.Session.Path() != ""
 }
 
-// usesDefaultSessionDir mirrors upstream SessionManager.usesDefaultSessionDir.
+// customSessionDir mirrors upstream SessionManager.getCustomSessionDir.
+func (v ExtensionSessionView) customSessionDir() string {
+	if v.Session != nil && v.Session.GetCustomSessionDir() != "" {
+		return v.Session.GetCustomSessionDir()
+	}
+	if v.Session != nil && v.SessionDir == "" {
+		return v.Session.GetCustomSessionDir()
+	}
+	if v.SessionDir != "" {
+		return resolveCustomSessionDir(v.SessionDir, defaultSessionDir(v.CWD))
+	}
+	return ""
+}
+
+// usesDefaultSessionDir mirrors upstream SessionManager.usesDefaultSessionDir (Pi 9063e9d1f0, #12702).
 func (v ExtensionSessionView) usesDefaultSessionDir() bool {
-	dir := v.sessionDir()
-	return dir != "" && resolvepath.PathsEqual(dir, defaultSessionDir(v.CWD))
+	return v.customSessionDir() == ""
 }
 
 // sessionDir mirrors upstream SessionManager.getSessionDir: the configured or
@@ -617,6 +630,11 @@ func ExtensionSessionRead(view ExtensionSessionView, method string, args json.Ra
 		return view.CWD, nil
 	case "getSessionDir":
 		return view.sessionDir(), nil
+	case "getCustomSessionDir":
+		if dir := view.customSessionDir(); dir != "" {
+			return dir, nil
+		}
+		return nil, nil
 	case "isPersisted":
 		return view.persisted(), nil
 	case "usesDefaultSessionDir":

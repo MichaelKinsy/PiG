@@ -925,10 +925,7 @@ func restoreSessionRuntimeState(inner *icodingagent.Session, services *AgentSess
 }
 
 func newSessionManagerForDir(svcs *AgentSessionServices, sessionDir string) *icodingagent.SessionManager {
-	if sessionDir == "" {
-		sessionDir = icodingagent.GetDefaultSessionDirPath(svcs.CWD(), svcs.AgentDir())
-	}
-	return icodingagent.NewSessionManagerWithDir(svcs.CWD(), sessionDir)
+	return icodingagent.NewSessionManagerWithAgentDir(svcs.CWD(), sessionDir, svcs.AgentDir())
 }
 
 // ReplaceRunner atomically redirects lifecycle dispatch to the current

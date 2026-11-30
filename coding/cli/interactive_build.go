@@ -142,7 +142,7 @@ func (b *cliRuntimeBuilder) interactiveReplacement(build *cliBuild, session *cod
 	interactiveRegistryAllowed, _ := toolRegistryFilters(flags)
 	replacement := codingagent.InteractiveReplacement{
 		CWD:                     build.CWD,
-		SessionDir:              session.Inner().GetSessionDir(),
+		SessionDir:              session.Inner().GetCustomSessionDir(),
 		Settings:                build.Settings,
 		SettingsManager:         services.SettingsManager(),
 		ModelRegistry:           services.Registry().ModelRegistry,
