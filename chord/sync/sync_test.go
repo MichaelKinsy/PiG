@@ -328,6 +328,11 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 		laptop.commit(batches[:5])
 		laptop.upload()
 		five := lastSeq(laptop.store())
+		bookmark, err := laptop.state.Get(background, session)
+		noError(t, err)
+		if bookmark == nil || bookmark.SyncedHead == nil || *bookmark.SyncedHead != five {
+			t.Fatalf("bookmark = %+v, want syncedHead=%d", bookmark, five)
+		}
 		laptop.commit(batches[5:7])
 		seven := lastSeq(laptop.store())
 		// The remote creates the slot, but its response is lost: no sync state is written, nothing is trimmed.
@@ -337,13 +342,13 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 			}
 			return PutBatchResult{}, errors.New("response lost")
 		}}
-		_, err := UploadSession(background, UploadOptions{SessionID: session, Device: "laptop", Source: laptop.store(), Store: lossy, State: laptop.state})
+		_, err = UploadSession(background, UploadOptions{SessionID: session, Device: "laptop", Source: laptop.store(), Store: lossy, State: laptop.state})
 		if err == nil || !strings.Contains(err.Error(), "response lost") {
 			t.Fatalf("err = %v, want response lost", err)
 		}
 		stored, err := laptop.state.Get(background, session)
 		noError(t, err)
-		same(t, "state", stored, &SyncState{SyncedHead: &five})
+		same(t, "state", stored, bookmark)
 		laptop.commit(batches[7:])
 		ten := lastSeq(laptop.store())
 		same(t, "upload", laptop.upload(), UploadResult{Type: Uploaded, Head: ten})
@@ -956,10 +961,10 @@ func TestHostPieces(t *testing.T) {
 			t.Fatalf("state = %+v, want none", got)
 		}
 		three, seven := Seq(3), Seq(7)
-		noError(t, state.Set(background, session, SyncState{SyncedHead: &three, Pulling: &seven}))
+		noError(t, state.Set(background, session, SyncState{SyncedHead: &three, SyncedHash: "ab", Pulling: &seven}))
 		got, err = state.Get(background, session)
 		noError(t, err)
-		same(t, "state", got, &SyncState{SyncedHead: &three, Pulling: &seven})
+		same(t, "state", got, &SyncState{SyncedHead: &three, SyncedHash: "ab", Pulling: &seven})
 		noError(t, state.Set(background, session, SyncState{}))
 		got, err = state.Get(background, session)
 		noError(t, err)
@@ -1413,3 +1418,87 @@ type failingReadCloser struct{ err error }
 
 func (r *failingReadCloser) Next(context.Context) ([]byte, bool, error) { return nil, false, r.err }
 func (r *failingReadCloser) Close() error                               { return nil }
+
+func TestSyncPullEndAndUploadBehindHashERNDL1155(t *testing.T) {
+	t.Run("answers behind when the store lost uploaded commits and committed again past the bookmark", func(t *testing.T) {
+		remote := newRemote(t)
+		laptop := newDevice(t, "laptop", remote)
+		batches := seedBatches()
+		laptop.commit(batches[:6])
+		laptop.upload()
+		six := lastSeq(laptop.store())
+
+		// Power loss under synchronous=NORMAL brought the store back with its first 4 commits and untrimmed outbox,
+		// then committed 3 new different commits past the bookmark.
+		lost := opened(t, backendAt(t, ""), true)
+		commitAll(t, lost, batches[:4]...)
+		commitAll(t, lost, rows{row("y", 9)}, rows{row("z", 9)}, rows{row("w", 9)})
+		if lastSeq(lost) <= six {
+			t.Fatalf("lost head %d <= six %d", lastSeq(lost), six)
+		}
+		got, err := UploadSession(background, UploadOptions{
+			SessionID: session,
+			Device:    "laptop",
+			Source:    lost,
+			Store:     remote,
+			State:     laptop.state,
+		})
+		noError(t, err)
+		same(t, "upload behind", got, UploadResult{Type: Behind, Head: lastSeq(lost), SyncedHead: six})
+	})
+
+	t.Run("refuses a batch body that does not end at its slot's end, applying nothing past it", func(t *testing.T) {
+		laptop := newDevice(t, "laptop", newRemote(t))
+		laptop.commit(seedBatches()[:3])
+		commits, err := ReadOutbox(background, laptop.store(), 0, 100)
+		noError(t, err)
+		cases := []struct {
+			name string
+			to   Seq
+			body []store.OutboxCommit
+		}{
+			{"past slot end", commits[0].Seq, commits[:2]},
+			{"stops before slot end", commits[2].Seq, commits[:2]},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				remote := newRemote(t)
+				body := EncodeBatch(SliceCommits(tc.body))
+				_, err := remote.PutBatch(background, session, 0, tc.to, "laptop", body, PutBatchOptions{})
+				noError(t, err)
+				noError(t, body.Close())
+				local := opened(t, backendAt(t, ""), true)
+				_, err = PullSession(background, PullOptions{
+					SessionID: session,
+					Store:     remote,
+					Local:     LocalCopy{Kind: LocalCopyStore, Store: local},
+					State:     newMemoryState(),
+				})
+				_ = isError[*LogFormatError](t, err)
+				if local.LastSeq() > tc.to {
+					t.Fatalf("local.LastSeq() = %d > slot end %d", local.LastSeq(), tc.to)
+				}
+			})
+		}
+	})
+
+	t.Run("refuses a store archive that does not end at its slot's end", func(t *testing.T) {
+		laptop := newDevice(t, "laptop", newRemote(t))
+		laptop.commit(seedBatches()[:3])
+		source := laptop.store()
+		remote := newRemote(t)
+		export, err := source.Export(background)
+		noError(t, err)
+		body := EncodeSnapshot(export)
+		_, err = remote.PutBatch(background, session, 0, source.LastSeq()-1, "laptop", body, PutBatchOptions{Archive: true})
+		noError(t, err)
+		noError(t, body.Close())
+		_, err = PullSession(background, PullOptions{
+			SessionID: session,
+			Store:     remote,
+			Local:     LocalCopy{Kind: LocalCopyEmpty, Backend: backendAt(t, "")},
+			State:     newMemoryState(),
+		})
+		_ = isError[*LogFormatError](t, err)
+	})
+}

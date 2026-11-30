@@ -26,8 +26,9 @@ func NewFileSyncStateStore(fs SyncFileSystem, directory string) *FileSyncStateSt
 
 // stateFile is a state as its file holds it.
 type stateFile struct {
-	SyncedHead *Seq `json:"syncedHead,omitempty"`
-	Pulling    *Seq `json:"pulling,omitempty"`
+	SyncedHead *Seq   `json:"syncedHead,omitempty"`
+	SyncedHash string `json:"syncedHash,omitempty"`
+	Pulling    *Seq   `json:"pulling,omitempty"`
 }
 
 func (store *FileSyncStateStore) Get(ctx context.Context, sessionID string) (*SyncState, error) {
@@ -63,7 +64,15 @@ func syncStateOf(text string) *SyncState {
 	if !ok {
 		return nil
 	}
-	return &SyncState{SyncedHead: syncedHead, Pulling: pulling}
+	var syncedHash string
+	if rawHash, exists := obj["syncedHash"]; exists {
+		h, ok := rawHash.(string)
+		if !ok {
+			return nil
+		}
+		syncedHash = h
+	}
+	return &SyncState{SyncedHead: syncedHead, SyncedHash: syncedHash, Pulling: pulling}
 }
 
 func seqOrAbsent(obj map[string]any, key string) (*Seq, bool) {

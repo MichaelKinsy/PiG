@@ -2,6 +2,8 @@ package sync
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
@@ -42,6 +44,10 @@ const (
 type SyncState struct {
 	// SyncedHead is the last sequence the copy shares with the remote; nil when unknown.
 	SyncedHead *Seq
+	// SyncedHash is the SHA-256 hex fingerprint of the commit at SyncedHead as uploaded, when the outbox still held it
+	// (ERNDL-1155, Pi 686064bd0). A copy that lost uploaded commits and committed again past SyncedHead holds another
+	// commit there, so UploadSession compares the two and answers Behind.
+	SyncedHash string
 	// Pulling is set while a pull applies a batch or snapshot ending here: a local head up to it holds the remote's commits,
 	// not the copy's own, even when the pull stopped partway.
 	Pulling *Seq
@@ -159,6 +165,23 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 		return UploadResult{}, err
 	}
 	synced := sharedHead(saved, StoreHead(options.Source))
+	// The commit at the bookmark is in the outbox again only after the store lost uploaded commits (the trim through it
+	// was lost too); one that differs from the one uploaded was made since, on top of a gap the remote does not know.
+	if saved != nil && saved.SyncedHash != "" && saved.SyncedHead != nil && *saved.SyncedHead == synced {
+		commit, found, err := commitAt(ctx, options.Source, synced)
+		if err != nil {
+			return UploadResult{}, err
+		}
+		if found {
+			hash, err := commitFingerprint(commit)
+			if err != nil {
+				return UploadResult{}, err
+			}
+			if hash != saved.SyncedHash {
+				return UploadResult{Type: Behind, Head: StoreHead(options.Source), SyncedHead: synced}, nil
+			}
+		}
+	}
 	var uploaded *Seq
 	for {
 		// Read again on every pass: a slot this device already holds may end past what the copy still has.
@@ -214,7 +237,18 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 			synced = result.To
 		}
 		shared := synced
-		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &shared}); err != nil {
+		var syncedHash string
+		commit, found, err := commitAt(ctx, options.Source, synced)
+		if err != nil {
+			return UploadResult{}, err
+		}
+		if found {
+			syncedHash, err = commitFingerprint(commit)
+			if err != nil {
+				return UploadResult{}, err
+			}
+		}
+		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &shared, SyncedHash: syncedHash}); err != nil {
 			return UploadResult{}, err
 		}
 		if trimmable := min(synced, options.Source.LastSeq()); trimmable > outbox.Floor() {
@@ -227,6 +261,35 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 			uploaded = &reached
 		}
 	}
+}
+
+// commitAt returns the outbox's commit at seq, or found=false when the outbox no longer (or never) held it.
+func commitAt(ctx context.Context, s store.Store, seq Seq) (store.OutboxCommit, bool, error) {
+	outbox, err := outboxOf(s)
+	if err != nil {
+		return store.OutboxCommit{}, false, err
+	}
+	if seq <= outbox.Floor() || seq > s.LastSeq() {
+		return store.OutboxCommit{}, false, nil
+	}
+	commits, err := outbox.Read(seq-1, 1, ctx)
+	if err != nil {
+		return store.OutboxCommit{}, false, err
+	}
+	if len(commits) > 0 && commits[0].Seq == seq {
+		return commits[0], true, nil
+	}
+	return store.OutboxCommit{}, false, nil
+}
+
+// commitFingerprint is the SHA-256 hex digest of the commit's encoded log line.
+func commitFingerprint(commit store.OutboxCommit) (string, error) {
+	line, err := EncodeLogLine(commit)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256([]byte(line))
+	return hex.EncodeToString(sum[:]), nil
 }
 
 // outboxRange is where the next batch after `after` ends: the outbox read a page at a time, holding one page, until the
@@ -407,7 +470,7 @@ type applyFunc func(target *store.ChordStore, commits []store.OutboxCommit, ctx 
 // applyBody applies a batch body to s as it streams, in chunks of about ApplyBytes, skipping the commits the store has (a
 // pull resuming inside a batch). Each chunk is one ApplyBatch transaction; a pull stopped between chunks resumes after the
 // last applied one.
-func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply applyFunc) error {
+func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, to Seq, apply applyFunc) error {
 	lines := DecodeBatchLines(body)
 	defer func() { _ = lines.Close() }()
 	var chunk []store.OutboxCommit
@@ -419,6 +482,9 @@ func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply ap
 		}
 		if !ok {
 			break
+		}
+		if line.Commit.Seq > to {
+			return NewLogFormatError(fmt.Sprintf("A batch ending at %d holds commit %d", to, line.Commit.Seq), nil)
 		}
 		if line.Commit.Seq <= s.LastSeq() {
 			continue
@@ -433,7 +499,12 @@ func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply ap
 		}
 	}
 	if len(chunk) > 0 {
-		return apply(s, chunk, ctx)
+		if err := apply(s, chunk, ctx); err != nil {
+			return err
+		}
+	}
+	if s.LastSeq() != to {
+		return NewLogFormatError(fmt.Sprintf("A batch ending at %d stops at %d", to, s.LastSeq()), nil)
 	}
 	return nil
 }
@@ -580,6 +651,9 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 				target = nil
 				return PullResult{}, errors.Join(err, body.Close())
 			}
+			if target.LastSeq() != each.to {
+				return PullResult{}, errors.Join(NewLogFormatError(fmt.Sprintf("A store archive ending at %d holds %d", each.to, target.LastSeq()), nil), body.Close())
+			}
 		} else {
 			if target == nil {
 				opened, err := openWithOutbox(ctx, options.Local.Backend)
@@ -592,7 +666,7 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 			if !ok {
 				return PullResult{}, errors.Join(fmt.Errorf("sync: a pull applies to a *store.ChordStore, got %T", target), body.Close())
 			}
-			if err := applyBody(ctx, chord, body, apply); err != nil {
+			if err := applyBody(ctx, chord, body, each.to, apply); err != nil {
 				return PullResult{}, err
 			}
 		}
