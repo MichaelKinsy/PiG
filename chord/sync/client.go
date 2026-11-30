@@ -527,7 +527,15 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 	}
 	from := at()
 	history := RemoteHistoryOf(listing, &from)
+	marked := false
 	defer func() {
+		// `pulling` covers a pull a crash stopped; one that failed while this process runs ends here (ERNDL-1155).
+		// What the copy has now is the remote's, and a commit of its own after this must not count as the remote's.
+		// The original error is the one to report, also when this write fails.
+		if err != nil && marked {
+			syncedHead := at()
+			_ = options.State.Set(context.WithoutCancel(ctx), options.SessionID, SyncState{SyncedHead: &syncedHead})
+		}
 		// A store this pull opened is the caller's only on success.
 		if err != nil && !local && target != nil {
 			_ = target.Close(context.WithoutCancel(ctx))
@@ -556,6 +564,7 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 		if body == nil {
 			return PullResult{}, &HistoryUnavailableError{Head: at()}
 		}
+		marked = true
 		pulling, syncedHead := each.to, at()
 		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &syncedHead, Pulling: &pulling}); err != nil {
 			return PullResult{}, errors.Join(err, body.Close())

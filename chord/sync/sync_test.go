@@ -496,6 +496,54 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 		same(t, "viewer copy", reads(t, local), reads(t, laptop.store()))
 	})
 
+	t.Run("counts nothing as the remote's after a pull that failed while reading a body (ERNDL-1155)", func(t *testing.T) {
+		remote := newRemote(t)
+		laptop := newDevice(t, "laptop", remote)
+		batches := seedBatches()
+		laptop.commit(batches[:3])
+		laptop.upload()
+		laptop.commit(batches[3:])
+		laptop.upload()
+
+		viewer := newDevice(t, "viewer", remote)
+		failing := &failingBodyStore{
+			SessionSyncMaintenance: remote,
+			getBatch: func(ctx context.Context, sessionID string, after Seq) (SyncBody, error) {
+				if after == 0 {
+					return remote.GetBatch(ctx, sessionID, after)
+				}
+				return &failingReadCloser{err: errors.New("connection lost")}, nil
+			},
+		}
+		localStore := sessionStore(t)
+		_, err := PullSession(background, PullOptions{
+			SessionID: session,
+			Store:     failing,
+			Local:     LocalCopy{Kind: LocalCopyStore, Store: localStore},
+			State:     viewer.state,
+		})
+		if err == nil || !strings.Contains(err.Error(), "connection lost") {
+			t.Fatalf("PullSession err = %v, want connection lost", err)
+		}
+		pulled := lastSeq(localStore)
+		st, err := viewer.state.Get(background, session)
+		noError(t, err)
+		if st.Pulling != nil || st.SyncedHead == nil || *st.SyncedHead != pulled {
+			t.Fatalf("sync state after failed pull = %+v, want {SyncedHead: %d, Pulling: nil}", st, pulled)
+		}
+		// A commit of the viewer's own after the failed pull must diverge instead of answering idle.
+		commitAll(t, localStore, batches[:1]...)
+		up, err := UploadSession(background, UploadOptions{
+			SessionID: session,
+			Device:    "viewer",
+			Source:    localStore,
+			Store:     remote,
+			State:     viewer.state,
+		})
+		noError(t, err)
+		same(t, "upload after failed pull", up, UploadResult{Type: Diverged, At: pulled})
+	})
+
 	t.Run("folds the history into a snapshot that restores the session, and keeps its slots taken", func(t *testing.T) {
 		remote := newRemote(t)
 		laptop, stale, replica := newDevice(t, "laptop", remote), newDevice(t, "stale", remote), newDevice(t, "replica", remote)
@@ -1351,3 +1399,17 @@ func TestFlushSchedulerCloseAgainstAFiredTimer(t *testing.T) {
 		}
 	})
 }
+
+type failingBodyStore struct {
+	SessionSyncMaintenance
+	getBatch func(ctx context.Context, sessionID string, after Seq) (SyncBody, error)
+}
+
+func (s *failingBodyStore) GetBatch(ctx context.Context, sessionID string, after Seq) (SyncBody, error) {
+	return s.getBatch(ctx, sessionID, after)
+}
+
+type failingReadCloser struct{ err error }
+
+func (r *failingReadCloser) Next(context.Context) ([]byte, bool, error) { return nil, false, r.err }
+func (r *failingReadCloser) Close() error                               { return nil }
