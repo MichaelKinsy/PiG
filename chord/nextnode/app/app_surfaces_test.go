@@ -162,7 +162,7 @@ func untilDirty(t testing.TB, app *App, plugin string) {
 // untilBase returns once the plugins' base mark is set.
 func untilBase(t testing.TB, app *App) {
 	t.Helper()
-	untilMarks(t, app, "the base mark", func(m plugins.PluginsState) bool { return m.Base })
+	untilMarks(t, app, "the base mark", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 }
 
 func TestWebSurfaceServesThePageWithTheBootstrapTheScriptsAndTheStylesheetsTheFilesForever(t *testing.T) {
@@ -493,7 +493,7 @@ func TestAppMarksBaseForAChangeOfTheWebSurfacesBaseBundleInputs(t *testing.T) {
 		t.Run(file, func(t *testing.T) {
 			main := webEntry(t, webStarted)
 			s := startTestApp(t, nil, withWeb(main, false))
-			if s.app.Plugins.Component.Marks().Base {
+			if len(s.app.Plugins.Component.Marks().Base) > 0 {
 				t.Fatal("base is marked at start")
 			}
 			if err := os.WriteFile(filepath.Join(filepath.Dir(main), file), []byte(text), 0o644); err != nil {

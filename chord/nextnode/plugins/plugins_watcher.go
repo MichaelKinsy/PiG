@@ -46,13 +46,14 @@ import (
 // removal and rename alone (a "partial" watch: the notifier's PartialWatches). keepWatches adds such a directory again (one
 // `Add`), when an event names it.
 
-// PluginsState is the marks: plugins to rebuild, plugins to install, whether to discover again, whether base code changed.
+// PluginsState is the marks: plugins to rebuild, plugins to install, whether to discover again, and the base files
+// changed since the start (restart needed), in order: empty when none (ERNDL-1315).
 // Its value as a JSON watchable is the object `{ dirty, install, set, base }`.
 type PluginsState struct {
 	Dirty   []string
 	Install []string
 	Set     bool
-	Base    bool
+	Base    []string
 }
 
 // json is the state as the watchable's value.
@@ -64,7 +65,7 @@ func (s PluginsState) json() *delta.JsonObject {
 		}
 		return items
 	}
-	return delta.JsonObjectOf("dirty", list(s.Dirty), "install", list(s.Install), "set", s.Set, "base", s.Base)
+	return delta.JsonObjectOf("dirty", list(s.Dirty), "install", list(s.Install), "set", s.Set, "base", list(s.Base))
 }
 
 // MarkSnapshot is the generation of each dirty plugin's latest change when a build started: what its rollout may clear.
@@ -134,8 +135,10 @@ type pluginWatcher struct {
 	records []model.BaseInputs
 	// recorded is every file a record names.
 	recorded map[string]struct{}
-	// differing is the base files that differ now (changed, gone, or new in a base directory): `base` while there is one.
+	// differing is the base files that differ now (changed, gone, or new in a base directory): named in `base`.
 	differing map[string]struct{}
+	// baseList is the sorted differing base files, shared until a comparison makes a file enter or leave it (ERNDL-1315).
+	baseList []string
 	// comparing is the base files being compared (queued or read), and queue the ones not yet taken by a goroutine.
 	comparing map[string]*comparison
 	queue     []string
@@ -279,7 +282,7 @@ func (w *pluginWatcher) marks() PluginsState {
 	}
 	slices.SortFunc(dirty, model.CompareUTF16)
 	slices.SortFunc(install, model.CompareUTF16)
-	return PluginsState{Dirty: dirty, Install: install, Set: w.set > 0, Base: len(w.differing) > 0}
+	return PluginsState{Dirty: dirty, Install: install, Set: w.set > 0, Base: w.changedBaseList()}
 }
 
 // Value is the marks as a JSON object, the same one until the next change.
@@ -1145,6 +1148,7 @@ func (w *pluginWatcher) applyComparison(path, hash string, readable bool) {
 	} else {
 		delete(w.differing, path)
 	}
+	w.baseList = nil
 	w.marksChanged()
 }
 
@@ -1403,14 +1407,18 @@ func (w *pluginWatcher) waitComparisons(ctx context.Context) error {
 	}
 }
 
-// changedBaseList returns the sorted list of currently differing base file paths. Must run in a section.
+// changedBaseList returns the sorted list of currently differing base file paths, cached until differing changes (ERNDL-1315).
+// Must run in a section.
 func (w *pluginWatcher) changedBaseList() []string {
-	out := make([]string, 0, len(w.differing))
-	for path := range w.differing {
-		out = append(out, path)
+	if w.baseList == nil {
+		out := make([]string, 0, len(w.differing))
+		for path := range w.differing {
+			out = append(out, path)
+		}
+		slices.SortFunc(out, model.CompareUTF16)
+		w.baseList = out
 	}
-	slices.SortFunc(out, model.CompareUTF16)
-	return out
+	return w.baseList
 }
 
 // changedBaseNow waits for in-flight base comparisons (or close) and returns the sorted differing base file paths.
@@ -1529,12 +1537,25 @@ func (w *pluginWatcher) sweep(includePlugins bool, ctx context.Context) error {
 	return w.waitComparisons(ctx)
 }
 
-// changedBase sweeps base paths and returns the sorted list of base files that currently differ (ERNDL-1294).
+// changedBase sweeps base paths and returns the sorted list of base files that currently differ (ERNDL-1294, ERNDL-1315).
+// Called once closed, it answers what the watcher knew at its close, reading nothing.
 func (w *pluginWatcher) changedBase(ctx context.Context) ([]string, error) {
+	if ctx.Err() != nil {
+		return nil, context.Cause(ctx)
+	}
+	var closed bool
+	var known []string
+	w.Batch().Section(func() {
+		closed = w.closed
+		if closed {
+			known = w.changedBaseList()
+		}
+	})
+	if closed {
+		return known, nil
+	}
 	if err := w.sweep(false, ctx); err != nil {
 		return nil, err
 	}
-	var out []string
-	w.Batch().Section(func() { out = w.changedBaseList() })
-	return out, nil
+	return w.changedBaseNow(ctx)
 }

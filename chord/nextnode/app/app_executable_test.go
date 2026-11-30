@@ -67,17 +67,17 @@ func TestAppComparesTheServersOwnCodeFromItsExecutableWithNoBaseGivenMarkedAndCl
 		o.processStart = func() time.Time { return began }
 	})
 	<-s.app.BaseWatched()
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked at start")
 	}
 	if v2 := program.build("v2"); bytes.Equal(v1, v2) {
 		t.Fatal("v2 has v1's bytes")
 	}
-	untilMarks(t, s.app, "base marked by an edit of the executable", func(m plugins.PluginsState) bool { return m.Base })
+	untilMarks(t, s.app, "base marked by an edit of the executable", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 	if !bytes.Equal(program.build("v1"), v1) {
 		t.Fatal("a rebuild of v1 differs from v1")
 	}
-	untilMarks(t, s.app, "base cleared by the revert", func(m plugins.PluginsState) bool { return !m.Base })
+	untilMarks(t, s.app, "base cleared by the revert", func(m plugins.PluginsState) bool { return len(m.Base) == 0 })
 	if reported := s.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v", reported)
 	}
@@ -91,7 +91,7 @@ func TestAppStartsWhenItsExecutableCannotBeReadReportedNotCompared(t *testing.T)
 	if got := s.errors.kinds(); len(got) != 1 || got[0] != AppErrorServerScan {
 		t.Fatalf("reported %v, want [server_scan]", got)
 	}
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked")
 	}
 }
@@ -128,7 +128,7 @@ func TestAppDoesNotCompareAnExecutableUnderTheGoBuildCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	pluginstest.Settle(t, s.app.Plugins.Component)
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked by an edit of an executable under the go-build cache")
 	}
 	if got := s.errors.kinds(); len(got) != 0 {
@@ -184,7 +184,7 @@ func startWithExecutable(t *testing.T, modified, began time.Time) started {
 func TestAppMarksAnExecutableEditedAfterTheProcessStartedBeforeItWasRead(t *testing.T) {
 	// The mtime is now (the file was just written), the process started an hour ago; the ctime is now too.
 	s := startWithExecutable(t, time.Now(), time.Now().Add(-time.Hour))
-	if !s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) == 0 {
 		t.Fatal("base is not marked for an executable edited since the process started")
 	}
 }
@@ -195,7 +195,7 @@ func TestAppMarksAnExecutableEditedAfterTheProcessStartedBeforeItWasRead(t *test
 func TestAppDoesNotMarkAnExecutableStampedInTheFutureComparedByItsBytes(t *testing.T) {
 	// mtime tomorrow, process started in an hour (so the ctime, now, is before the start too): neither timestamp is in range.
 	s := startWithExecutable(t, time.Now().Add(24*time.Hour), time.Now().Add(time.Hour))
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked for an executable stamped in the future")
 	}
 }
@@ -272,7 +272,7 @@ func TestAppStartsWithAnOptionalBasePathMissingTheMissingOneLeftOutTheRestCompar
 	if reported := s.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v at the start, want none (started with 0 errors)", reported)
 	}
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked at start by a path that is not there")
 	}
 	// The path was left out of what is compared, not recorded as unreadable: when the file appears and a record names it with its
@@ -286,13 +286,13 @@ func TestAppStartsWithAnOptionalBasePathMissingTheMissingOneLeftOutTheRestCompar
 		t.Fatal("the file just written cannot be read")
 	}
 	<-s.app.Plugins.Component.WatchBaseCompared(model.BaseInputs{missing: hash})
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked by the appearance of a path that was left out")
 	}
 	if v2 := program.build("v2"); bytes.Equal(v1, v2) {
 		t.Fatal("v2 has v1's bytes")
 	}
-	untilMarks(t, s.app, "base marked by an edit of the executable beside the missing path", func(m plugins.PluginsState) bool { return m.Base })
+	untilMarks(t, s.app, "base marked by an edit of the executable beside the missing path", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 	if reported := s.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v, want none", reported)
 	}

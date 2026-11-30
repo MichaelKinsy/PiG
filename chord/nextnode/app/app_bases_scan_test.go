@@ -97,7 +97,7 @@ func TestAppClosesWithoutWaitingForAScanOfItsOwnCodeStalledOnAReadItsLateResultI
 	if reported := scan.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v after the close, want none", reported)
 	}
-	if scan.app.Plugins.Component.Marks().Base {
+	if len(scan.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked by a scan that ended after the close")
 	}
 }
@@ -142,7 +142,7 @@ func TestAppARecordOfTheServersCodeArrivingAfterTheClosedWatcherWatchesNothingAn
 	if err := s.app.Wait(background); err != nil {
 		t.Fatalf("wait = %v, want nil once the scan ended", err)
 	}
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked by a record that arrived after the watcher closed")
 	}
 	if reported := s.errors.kinds(); len(reported) != 0 {
@@ -162,7 +162,7 @@ func TestAppARecordOfTheServersCodeEditedSinceTheStartMarksBaseWhileTheAppIsOpen
 		o.processStart = func() time.Time { return began.Add(-time.Hour) }
 	})
 	<-s.app.BaseWatched()
-	if !s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) == 0 {
 		t.Fatal("base is not marked for an executable edited since the start")
 	}
 }

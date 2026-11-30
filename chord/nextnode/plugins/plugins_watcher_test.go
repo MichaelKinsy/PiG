@@ -83,11 +83,10 @@ func stateOf(t testing.TB, object *delta.JsonObject) PluginsState {
 		return out
 	}
 	set, setOK := object.Value("set").(bool)
-	base, baseOK := object.Value("base").(bool)
-	if !setOK || !baseOK {
-		t.Fatalf("set and base = %#v, %#v, want booleans", object.Value("set"), object.Value("base"))
+	if !setOK {
+		t.Fatalf("set = %#v, want bool", object.Value("set"))
 	}
-	return PluginsState{Dirty: names("dirty"), Install: names("install"), Set: set, Base: base}
+	return PluginsState{Dirty: names("dirty"), Install: names("install"), Set: set, Base: names("base")}
 }
 
 // watcherOn is a watcher of root and base on a fresh loop, closed and joined when the test ends.
@@ -253,6 +252,12 @@ func (f *watcherFixture) close() { f.run(f.watcher.close) }
 
 func expectMarks(t *testing.T, got, want PluginsState) {
 	t.Helper()
+	if want.Base == nil {
+		want.Base = []string{}
+	}
+	if got.Base == nil {
+		got.Base = []string{}
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("marks = %+v, want %+v", got, want)
 	}
@@ -320,7 +325,7 @@ func TestTheWatchersMarksAsksForDiscoveryForADirectoryUnderARootAndAFacetFileAtA
 	}
 	writeFiles(t, f.base, map[string]string{"core.ts": "export {};"})
 	f.mark(filepath.Join(f.base, "core.ts"))
-	eventually(t, 5*time.Second, "base", func() bool { return f.marks().Base })
+	eventually(t, 5*time.Second, "base", func() bool { return len(f.marks().Base) > 0 })
 	f.close()
 }
 
@@ -492,13 +497,13 @@ func TestTheWatcherRemovingAWatchedRootOrBaseDirectoryMarksSetAndBaseAsFsWatchRe
 		t.Fatal(err)
 	}
 	eventually(t, 5*time.Second, "set", func() bool { return f.marks().Set })
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a root's removal")
 	}
 	if err := os.RemoveAll(base); err != nil {
 		t.Fatal(err)
 	}
-	eventually(t, 5*time.Second, "base", func() bool { return f.marks().Base })
+	eventually(t, 5*time.Second, "base", func() bool { return len(f.marks().Base) > 0 })
 }
 
 func TestTheWatcherAfterCloseOnlyAPluginLinkedFromOutsideGetsItsWatchAgain(t *testing.T) {

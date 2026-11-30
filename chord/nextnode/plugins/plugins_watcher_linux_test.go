@@ -197,7 +197,7 @@ func TestTheBaseMarkRenewsNothingForABurstOfAttributeChangesOnAnAncestorAndRenew
 	f.recordBase(model.BaseInputs{pipe: hashOf("as built")})
 	writeWhenRead(t, f, pipe, "as built")
 	f.settle()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set at the record")
 	}
 	for round := range 20 {

@@ -28,7 +28,7 @@ func TestAppBaseMarkIsWithdrawnAfterTruncateAndSameBytesRewriteOnceSettled(t *te
 	s := startTestApp(t, map[string]map[string]string{"echo": {"server.ts": echoServer}}, func(o *AppOptions) {
 		o.Base = []string{filepath.Join(dir, "api"), filepath.Join(dir, "start.ts")}
 	})
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked at start")
 	}
 	changed := filepath.Join(dir, "api/v1.ts")
@@ -40,7 +40,7 @@ func TestAppBaseMarkIsWithdrawnAfterTruncateAndSameBytesRewriteOnceSettled(t *te
 	if err := os.Truncate(changed, 0); err != nil {
 		t.Fatal(err)
 	}
-	untilMarks(t, s.app, "base marked by truncate", func(m plugins.PluginsState) bool { return m.Base })
+	untilMarks(t, s.app, "base marked by truncate", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 	// Step 2: write the original bytes back (without truncating again), settle the watcher, and assert base cleared.
 	file, err := os.OpenFile(changed, os.O_WRONLY, 0o644)
 	if err != nil {
@@ -54,7 +54,7 @@ func TestAppBaseMarkIsWithdrawnAfterTruncateAndSameBytesRewriteOnceSettled(t *te
 		t.Fatal(err)
 	}
 	pluginstest.Settle(t, s.app.Plugins.Component)
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is still marked after same bytes were written back and Settle returned")
 	}
 }

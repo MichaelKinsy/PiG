@@ -222,7 +222,7 @@ func TestAppMarksBaseForAChangeOfBasesFilesAndDirectories(t *testing.T) {
 			s := startTestApp(t, map[string]map[string]string{"echo": {"server.ts": echoServer}}, func(o *AppOptions) {
 				o.Base = []string{filepath.Join(dir, "api"), filepath.Join(dir, "start.ts")}
 			})
-			if s.app.Plugins.Component.Marks().Base {
+			if len(s.app.Plugins.Component.Marks().Base) > 0 {
 				t.Fatal("base is marked at start")
 			}
 			changed := filepath.Join(dir, name)
@@ -237,13 +237,13 @@ func TestAppMarksBaseForAChangeOfBasesFilesAndDirectories(t *testing.T) {
 				t.Fatal(err)
 			}
 			pluginstest.Settle(t, s.app.Plugins.Component)
-			if s.app.Plugins.Component.Marks().Base {
+			if len(s.app.Plugins.Component.Marks().Base) > 0 {
 				t.Fatal("base is marked by a rewrite with the same bytes")
 			}
 			if err := os.WriteFile(changed, []byte("export const changed = 1;"), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			untilMarks(t, s.app, "base", func(m plugins.PluginsState) bool { return m.Base })
+			untilMarks(t, s.app, "base", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 		})
 	}
 }
@@ -268,7 +268,7 @@ func TestAppMarksBaseForAChangeOfAWorkerKindsEntryNotForARewriteWithTheSameBytes
 		o.Workers = []AppWorkerKind{worker}
 	})
 	<-s.app.BaseWatched()
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked at start")
 	}
 	if got := s.errors.kinds(); len(got) != 0 {
@@ -279,13 +279,13 @@ func TestAppMarksBaseForAChangeOfAWorkerKindsEntryNotForARewriteWithTheSameBytes
 		t.Fatal(err)
 	}
 	pluginstest.Settle(t, s.app.Plugins.Component)
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked by a rewrite with the same bytes")
 	}
 	if err := replaceFile(entry, append(append([]byte(nil), bytes...), '\n')); err != nil {
 		t.Fatal(err)
 	}
-	untilMarks(t, s.app, "base", func(m plugins.PluginsState) bool { return m.Base })
+	untilMarks(t, s.app, "base", func(m plugins.PluginsState) bool { return len(m.Base) > 0 })
 }
 
 // replaceFile makes path hold data in one step (a file written beside it, renamed over it): a watcher never reads it half written.

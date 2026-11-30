@@ -180,7 +180,7 @@ func TestAppCloseDoesNotWaitForABaseBuildStalledOnAReadItsLateResultIsDroppedAnd
 	if reported := s.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v after the close, want none (no base_build, no late error)", reported)
 	}
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked: a record of the late build was added to what the plugins compare")
 	}
 }
