@@ -22,8 +22,8 @@ func TestExtensionInputComponentRender(t *testing.T) {
 	if !strings.Contains(joined, "Rename Session") {
 		t.Fatalf("render missing title: %q", joined)
 	}
-	// Pi Input.setValue keeps the initial cursor before the first character.
-	if !strings.Contains(joined, "> "+widthx.CursorMarker+widthx.RenderFakeCursor("a")+"lpha") {
+	// Pi Input.setValue (#12677) puts the cursor after the prefilled text.
+	if !strings.Contains(joined, "> alpha"+widthx.CursorMarker+widthx.RenderFakeCursor(" ")) {
 		t.Fatalf("render missing bare input line: %q", joined)
 	}
 	if !strings.Contains(joined, "submit") || !strings.Contains(joined, "cancel") {

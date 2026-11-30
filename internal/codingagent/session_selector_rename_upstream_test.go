@@ -46,7 +46,7 @@ func TestUpstreamSessionSelectorRename(t *testing.T) {
 		}
 		sel.HandleInput("X")
 		sel.HandleInput("\r")
-		if len(calls) != 1 || calls[0] != ([2]string{sessions[0].Path, "XOld"}) {
+		if len(calls) != 1 || calls[0] != ([2]string{sessions[0].Path, "OldX"}) {
 			t.Fatalf("rename calls=%q", calls)
 		}
 		renameCaseRecord(t, 79, "enters rename mode on Ctrl+R and submits with Enter")
