@@ -1,7 +1,7 @@
 {
-	"commit": "1e0cc0cc03e3b0466af821805bb90556554c3da5",
+	"commit": "e92a913cccbfe7454392b0d8908d5cd39233aab5",
 	"pin": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
-	"catchup": "1e0cc0cc03e3b0466af821805bb90556554c3da5",
+	"catchup": "e92a913cccbfe7454392b0d8908d5cd39233aab5",
 	"patches": [],
 	"piSchema": "1.7.0",
 	"piTelemetry": "1.7.0",
@@ -49,7 +49,7 @@
 		},
 		{
 			"path": "pi/chord/src/contracts/index.ts",
-			"sha256": "f12d5adc8ad0b63ce358b5b109c07e5fbbeb8827ec27fd43f0f6b8756f99f9a4"
+			"sha256": "69285dd9af2f3d429d2b5952cbd31c9a42f18a0b84adbdb16884f99df29def2e"
 		},
 		{
 			"path": "pi/chord/src/contracts/internal.ts",
