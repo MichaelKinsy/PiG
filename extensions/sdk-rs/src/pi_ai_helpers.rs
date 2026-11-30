@@ -958,6 +958,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "admission ceiling",
         "rate.?limit",
         "too many requests",
+        "^throttling error:",
         "rate increased too quickly",
         // Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057).
         "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])",

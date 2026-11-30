@@ -486,7 +486,7 @@ _NON_RETRYABLE_PROVIDER_LIMIT_ERROR_PATTERN = _js_regexp("|".join([
     r'"code"\s*:\s*"?1308(?![0-9])',
 ]))
 _RETRYABLE_PROVIDER_ERROR_PATTERN = _js_regexp("|".join([
-    "overloaded", "server_busy", "servers are currently busy", "currently experiencing high demand", "model is at capacity", "admission ceiling", "rate.?limit", "too many requests", "rate increased too quickly",
+    "overloaded", "server_busy", "servers are currently busy", "currently experiencing high demand", "model is at capacity", "admission ceiling", "rate.?limit", "too many requests", "^throttling error:", "rate increased too quickly",
     # Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057).
     "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])",
     "service.?(?:is.?)?(?:temporarily.?)?unavailable", "provider.?(?:is.?)?temporarily.?unavailable", "server.?error", "internal.?error", "provider.?returned.?(?:an.?)?error", r'"type"\s*:\s*"api_error"',

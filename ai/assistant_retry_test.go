@@ -532,3 +532,23 @@ func TestRetryAssistantCallCustomDeciderAndFailureResponse(t *testing.T) {
 		t.Fatalf("finished = %v", recorder.finished)
 	}
 }
+
+// Ports packages/ai/test/retry.test.ts (#12573, #12574, Pi 84975815b4):
+// Bedrock ThrottlingException ("Throttling error: ...") is retryable for both token and request throttles,
+// while a mid-message mention ("Validation error: unexpected Throttling error: prefix") is not.
+func TestIsRetryableAssistantErrorBedrockThrottling(t *testing.T) {
+	for _, msg := range []string{
+		"Throttling error: Too many tokens, please wait before trying again.",
+		"Throttling error: Too many requests, please wait before trying again.",
+	} {
+		if !IsRetryableAssistantError(AssistantMessage{StopReason: StopReasonError, ErrorMessage: msg}) {
+			t.Errorf("IsRetryableAssistantError(%q) = false, want true", msg)
+		}
+	}
+	if IsRetryableAssistantError(AssistantMessage{
+		StopReason:   StopReasonError,
+		ErrorMessage: "Validation error: unexpected Throttling error: prefix",
+	}) {
+		t.Error("mid-message Throttling error prefix should not be retryable")
+	}
+}

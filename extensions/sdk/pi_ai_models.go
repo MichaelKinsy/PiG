@@ -326,6 +326,7 @@ var (
 		`admission ceiling`,
 		`rate.?limit`,
 		`too many requests`,
+		`^throttling error:`,
 		`rate increased too quickly`,
 		// Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057). Pi spells it (?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9]);
 		// RE2 has no lookaround, so the neighbours are matched, which a boolean test cannot tell apart.

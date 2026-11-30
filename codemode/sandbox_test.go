@@ -113,6 +113,7 @@ func onBackend(t *testing.T, b sandboxBackend, tests map[string]func(*testing.T)
 var behaviorTests = map[string]func(*testing.T){
 	"ReturnsTheScriptsReturnValueAfterAJSONRoundTrip":                      TestReturnsTheScriptsReturnValueAfterAJSONRoundTrip,
 	"SupportsTopLevelAwait":                                                TestSupportsTopLevelAwait,
+	"AllowsLocalToolsAndConsoleDeclarations":                               TestAllowsLocalToolsAndConsoleDeclarations,
 	"CollectsTextImageAndConsoleOutputInOrder":                             TestCollectsTextImageAndConsoleOutputInOrder,
 	"RejectsInvalidTextAndImageArguments":                                  TestRejectsInvalidTextAndImageArguments,
 	"AcceptsWrappedAndLargeBase64ImageData":                                TestAcceptsWrappedAndLargeBase64ImageData,
@@ -255,7 +256,7 @@ func TestEmbeddedSourcesMatchTheirRecordedHashes(t *testing.T) {
 	// upstream "embedded sources parse as JavaScript": the prelude parses (and runs) in every execution below; the
 	// hashes pin the exact upstream bytes that the engine and the prelude were verified against.
 	sum := func(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-	if got := sum([]byte(codemode.PreludeSource)); got != "e6a68df9fa044c3058a3b9d64f39f3014e5d0330677ae5f0e2c9c59bf96ae34e" {
+	if got := sum([]byte(codemode.PreludeSource)); got != "323e9e1486990795be1474613533893561bae89d0c63e9442001f1e5009dd0d3" {
 		t.Errorf("prelude sha256 = %s", got)
 	}
 	if got := sum(codemode.QuickJSWasm()); got != "d4c9375f2b1ca4dc95f72c8aa2982a7a9951ac8011490d79c6582df732b4bbd9" {
@@ -1154,5 +1155,33 @@ func TestSandboxFailsAScriptWhoseOutputPassesTheLimitsEvenIfItCatchesTheError(t 
 	empty := run(t, sandbox, `for (;;) text("");`)
 	if empty.OK || empty.Error == nil || empty.Error.Name != "RangeError" || len(empty.Output) != codemode.MaxOutputItems {
 		t.Fatalf("empty: error = %+v, %d items", empty.Error, len(empty.Output))
+	}
+}
+
+// Ports packages/codemode/test/sandbox.test.ts "allows a local const/let tools/console declaration" (Pi 771a327f9c, #11878).
+func TestAllowsLocalToolsAndConsoleDeclarations(t *testing.T) {
+	for _, decl := range []string{"const", "let"} {
+		for _, name := range []string{"tools", "console"} {
+			t.Run(decl+" "+name, func(t *testing.T) {
+				sandbox := newSandbox(t, 10_000, echo)
+				code := "\n" + decl + " " + name + " = await globalThis.tools.echo(\"local\");\n" +
+					"text(" + name + ");\n" +
+					"globalThis.console.log(\"global\");\n" +
+					"return await globalThis.tools.echo(\"global\");\n"
+				result := run(t, sandbox, code)
+				wantOK(t, result, `"global"`)
+				wantOut := []codemode.OutputItem{
+					{Type: "text", Text: "local"},
+					{Type: "text", Text: "global", Console: true},
+				}
+				if !reflect.DeepEqual(result.Output, wantOut) {
+					t.Fatalf("output = %+v, want %+v", result.Output, wantOut)
+				}
+				if len(result.Calls) != 2 || result.Calls[0].Name != "echo" || result.Calls[0].Status != codemode.CallOK ||
+					result.Calls[1].Name != "echo" || result.Calls[1].Status != codemode.CallOK {
+					t.Fatalf("calls = %+v", result.Calls)
+				}
+			})
+		}
 	}
 }

@@ -501,7 +501,7 @@ only the end of the text. Supported: literals, . [] [^] \\d \\w \\s \\S, (?:) ()
 (defvar *ai-retryable-provider-error*
   (rx-compile (ai-join-alternatives
                "overloaded" "server_busy" "servers are currently busy" "currently experiencing high demand" "model is at capacity" "admission ceiling" "rate.?limit"
-               "too many requests" "rate increased too quickly"
+               "too many requests" "^throttling error:" "rate increased too quickly"
                ;; status codes must not be part of a longer word or number, e.g. a request id or byte count
                "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])"
                "service.?(?:is.?)?(?:temporarily.?)?unavailable" "provider.?(?:is.?)?temporarily.?unavailable" "server.?error" "internal.?error" "provider.?returned.?(?:an.?)?error" "\"type\"\\s*:\\s*\"api_error\""
