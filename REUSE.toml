@@ -40,6 +40,16 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "MIT AND CC-BY-4.0"
 
+# The release-herd Skill's gopher sprite adapts the Go gopher (CC-BY-4.0).
+[[annotations]]
+path = ".agents/skills/release-herd/assets/gopher.png"
+precedence = "closest"
+SPDX-FileCopyrightText = [
+  "Copyright Michael Kinsy",
+  "Go gopher designed by Renee French",
+]
+SPDX-License-Identifier = "MIT AND CC-BY-4.0"
+
 # PiG core is a Go port of Pi. These paths contain translated or adapted Pi
 # implementation and generated data, with PiG changes under the same license.
 [[annotations]]
