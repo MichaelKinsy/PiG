@@ -75,7 +75,6 @@ func resolveTierForExe(t *testing.T, exe string, runner cmdRunner) (*SelfUpdateP
 }
 
 func TestResolveSelfUpdateTier_StandaloneWritableBinary(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	dir := t.TempDir()
 	exe := writeFakeExe(t, dir)
 	writeStandaloneTestReceipt(t, exe)
@@ -93,7 +92,6 @@ func TestResolveSelfUpdateTier_StandaloneWritableBinary(t *testing.T) {
 }
 
 func TestAC9StandaloneReceiptControlsOwnership(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	t.Run("agreeing_receipt", func(t *testing.T) {
 		exe := writeFakeExe(t, t.TempDir())
 		writeStandaloneTestReceipt(t, exe)
@@ -114,9 +112,7 @@ func TestAC9StandaloneReceiptControlsOwnership(t *testing.T) {
 		t.Cleanup(func() { InstalledPigVersion = originalVersion })
 		InstalledPigVersion = "test-version"
 		caPath := filepath.Join(ConfigRoot(), updateTransportCASidecarName)
-		if err := os.WriteFile(caPath, []byte("first-ca"), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		writeOwnerOnlyFile(t, caPath, []byte("first-ca"))
 		if err := WriteStandaloneReceipt(exe, InstalledPigVersion, UpdateSourceURL()); err != nil {
 			t.Fatal(err)
 		}
@@ -141,9 +137,7 @@ func TestAC9StandaloneReceiptControlsOwnership(t *testing.T) {
 	t.Run("unowned_transport_ca", func(t *testing.T) {
 		exe := writeFakeExe(t, t.TempDir())
 		writeStandaloneTestReceipt(t, exe)
-		if err := os.WriteFile(filepath.Join(ConfigRoot(), updateTransportCASidecarName), []byte("added-ca"), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		writeOwnerOnlyFile(t, filepath.Join(ConfigRoot(), updateTransportCASidecarName), []byte("added-ca"))
 		prov, err := resolveTierForExe(t, exe, fakeCmdRunner{outputs: map[string]string{}})
 		if err != nil {
 			t.Fatal(err)
@@ -200,7 +194,6 @@ func TestResolveSelfUpdateTier_ReadOnlyBinaryIsUnsupported(t *testing.T) {
 	if testenv.RunUnprivileged(t) {
 		return
 	}
-	requireStandaloneSelfUpdateTier(t)
 	dir := t.TempDir()
 	exe := writeFakeExe(t, dir)
 	testenv.ReadOnlyDir(t, dir)
@@ -217,7 +210,6 @@ func TestResolveSelfUpdateTier_ReadOnlyBinaryIsUnsupported(t *testing.T) {
 // executable resolves through to its writable target as a standalone binary.
 // Mirrors upstream realpathSync usage in isManagedByGlobalPackageManager.
 func TestResolveSelfUpdateTier_SymlinkedBinaryResolvesToTarget(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	dir := t.TempDir()
 	target := writeFakeExe(t, dir)
 	writeStandaloneTestReceipt(t, target)
@@ -242,7 +234,6 @@ func TestResolveSelfUpdateTier_SymlinkedBinaryResolvesToTarget(t *testing.T) {
 // before any mutation.
 func TestAC2ResolveSelfUpdateTier(t *testing.T) {
 	t.Run("writable_receipted_standalone", func(t *testing.T) {
-		requireStandaloneSelfUpdateTier(t)
 		dir := t.TempDir()
 		exe := writeFakeExe(t, dir)
 		writeStandaloneTestReceipt(t, exe)
@@ -269,7 +260,6 @@ func TestAC2ResolveSelfUpdateTier(t *testing.T) {
 		if testenv.RunUnprivileged(t) {
 			return
 		}
-		requireStandaloneSelfUpdateTier(t)
 		dir := t.TempDir()
 		exe := writeFakeExe(t, dir)
 		testenv.ReadOnlyDir(t, dir)
@@ -282,7 +272,6 @@ func TestAC2ResolveSelfUpdateTier(t *testing.T) {
 		}
 	})
 	t.Run("symlinked_resolves_to_standalone", func(t *testing.T) {
-		requireStandaloneSelfUpdateTier(t)
 		dir := t.TempDir()
 		target := writeFakeExe(t, dir)
 		writeStandaloneTestReceipt(t, target)
@@ -604,7 +593,6 @@ func TestContainerRemediationRendersProductRedeployInstruction(t *testing.T) {
 // AC-7 no-fallthrough guard: mutate ApplySelfUpdateTier to retry another tier
 // after a standalone failure and this test goes red.
 func TestApplySelfUpdateTier_NoFallthroughAfterStandaloneStarts(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	dir := t.TempDir()
 	exe := writeFakeExe(t, dir)
 	writeStandaloneTestReceipt(t, exe)
@@ -741,8 +729,9 @@ func TestAC4PackageManagerFailureSurfacesNoFallback(t *testing.T) {
 
 // Upstream self-updates npm and pnpm installs on Windows and refuses every
 // other install method there with "self-update on Windows is only supported
-// for npm and pnpm installs" (package-manager-cli.ts). A standalone pig.exe
-// stays unsupported (D39).
+// for npm and pnpm installs" (package-manager-cli.ts). A receipted standalone
+// pig.exe joins the standalone tier: its running image is replaced by
+// renaming it aside (replaceRunningExecutable).
 func TestResolveSelfUpdateTierOnWindowsFollowsInstallMethod(t *testing.T) {
 	t.Setenv("PIG_INSTALL_TIER", "")
 	type install struct {
@@ -811,8 +800,8 @@ func TestResolveSelfUpdateTierOnWindowsFollowsInstallMethod(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if prov.Tier != tierUnsupported {
-			t.Fatalf("tier = %s, want unsupported for a standalone Windows binary", prov.Tier)
+		if prov.Tier != tierStandalone {
+			t.Fatalf("tier = %s, want standalone for a receipted Windows pig.exe", prov.Tier)
 		}
 	})
 }

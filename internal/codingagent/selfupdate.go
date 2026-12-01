@@ -2,6 +2,7 @@ package codingagent
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"context"
@@ -27,6 +28,7 @@ import (
 	"time"
 
 	"github.com/MichaelKinsy/PiG/internal/fspublish"
+	"github.com/MichaelKinsy/PiG/internal/fsretry"
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
 
@@ -575,8 +577,9 @@ func platformKey() string { return PlatformKey() }
 
 // SelfReplaceAt downloads bin, verifies its SHA256, and atomically replaces the
 // executable at exePath. It is the standalone-tier replacement entry point used
-// after tier resolution has proven exePath. Unix-only: on Windows it returns an
-// error directing the user to reinstall. Concurrent replacements of the same executable fail before downloading.
+// after tier resolution has proven exePath. On Windows the running image is
+// renamed aside first (a running image cannot be deleted or overwritten).
+// Concurrent replacements of the same executable fail before downloading.
 func SelfReplaceAt(ctx context.Context, client *http.Client, bin UpdateBinary, exePath string) error {
 	return selfReplaceAt(ctx, client, bin, exePath, nil)
 }
@@ -599,9 +602,6 @@ func SelfReplaceAtWithCommit(
 }
 
 func selfReplaceAt(ctx context.Context, client *http.Client, bin UpdateBinary, exePath string, commit func() error) (resultErr error) {
-	if runtime.GOOS == "windows" {
-		return fmt.Errorf("in-place self-update is not supported on Windows; reinstall from the update source")
-	}
 	if strings.TrimSpace(bin.URL) == "" {
 		return fmt.Errorf("update manifest has no binary for %s", platformKey())
 	}
@@ -621,7 +621,7 @@ func selfReplaceAt(ctx context.Context, client *http.Client, bin UpdateBinary, e
 		return err
 	}
 	// pig divergence (D39): the native installation uses a per-executable OS-lock sidecar, not Pi's npm managed-release directory lock. Release removes the sidecar, as Pi's lock release does; acquireStandaloneUpdateLock keeps that removal exclusive.
-	releaseLock, err := acquireStandaloneUpdateLock(exePath + ".update.lock")
+	releaseLock, err := acquireStandaloneUpdateLock(ctx, exePath+".update.lock")
 	if err != nil {
 		return err
 	}
@@ -635,14 +635,17 @@ func selfReplaceAt(ctx context.Context, client *http.Client, bin UpdateBinary, e
 	if !strings.EqualFold(sum, want) {
 		return fmt.Errorf("checksum mismatch: refusing to install")
 	}
-	if isTarGzURL(bin.URL) {
-		extracted, err := extractPigFromTarGz(tmpPath, dir, maxUpdateBinaryBytes)
+	if isTarGzURL(bin.URL) || isZipURL(bin.URL) {
+		extracted, err := extractPigFromUpdateArchive(bin.URL, tmpPath, dir, maxUpdateBinaryBytes)
 		if err != nil {
 			return err
 		}
 		_ = os.Remove(tmpPath)
 		tmpPath = extracted
 		defer func() { _ = os.Remove(extracted) }()
+	}
+	if runtime.GOOS == "windows" {
+		return replaceRunningExecutable(ctx, exePath, tmpPath, commit)
 	}
 	if commit == nil {
 		if err := os.Rename(tmpPath, exePath); err != nil {
@@ -683,6 +686,40 @@ func selfReplaceAt(ctx context.Context, client *http.Client, bin UpdateBinary, e
 		}
 		return fmt.Errorf("commit standalone ownership: %w; previous executable restored", err)
 	}
+	return nil
+}
+
+// replaceRunningExecutable swaps exePath for tmpPath on Windows, where a loaded
+// image can be renamed but not deleted or overwritten: the current image moves
+// aside under a per-update name, the verified download takes its path, and a
+// failed commit puts the old image back. The old image is this process's own
+// until it exits, so a successful replacement leaves it for the next start's
+// cleanup (CleanupWindowsStandaloneUpdateBackups).
+// pig divergence (D39): the standalone replacement renames the running image aside instead of npm's package-tree quarantine.
+func replaceRunningExecutable(ctx context.Context, exePath, tmpPath string, commit func() error) error {
+	backupPath := fmt.Sprintf("%s.old-%d", exePath, os.Getpid())
+	if err := fsretry.Rename(ctx, exePath, backupPath, nil); err != nil {
+		return fmt.Errorf("preserve current executable: %w", err)
+	}
+	if err := fsretry.Rename(ctx, tmpPath, exePath, nil); err != nil {
+		if restoreErr := fsretry.Rename(ctx, backupPath, exePath, nil); restoreErr != nil {
+			return fmt.Errorf("replace %s: %w; restore previous executable: %w; previous executable preserved at %s", exePath, err, restoreErr, backupPath)
+		}
+		return fmt.Errorf("replace %s: %w", exePath, err)
+	}
+	if commit != nil {
+		if err := commit(); err != nil {
+			// This process runs from backupPath, so the new file at exePath is
+			// not a running image and the rename back replaces it.
+			if restoreErr := fsretry.Rename(ctx, backupPath, exePath, nil); restoreErr != nil {
+				return fmt.Errorf("commit standalone ownership: %w; restore previous executable: %w; previous executable preserved at %s", err, restoreErr, backupPath)
+			}
+			return fmt.Errorf("commit standalone ownership: %w; previous executable restored", err)
+		}
+	}
+	// The old image is this process's own running image while this process
+	// lives, and Windows refuses to delete it; the next start removes it.
+	_ = os.Remove(backupPath)
 	return nil
 }
 
@@ -795,6 +832,23 @@ func isTarGzURL(rawURL string) bool {
 	return err == nil && strings.HasSuffix(parsed.Path, ".tar.gz")
 }
 
+// isZipURL reports whether an update binary URL names a .zip release archive
+// rather than a bare executable. A Windows release ships as a .zip.
+func isZipURL(rawURL string) bool {
+	parsed, err := url.Parse(rawURL)
+	return err == nil && strings.HasSuffix(parsed.Path, ".zip")
+}
+
+// extractPigFromUpdateArchive extracts the pig executable from archivePath in
+// the format rawURL names: .zip for a Windows release archive, .tar.gz for
+// every other release archive.
+func extractPigFromUpdateArchive(rawURL, archivePath, dir string, limit int64) (string, error) {
+	if isZipURL(rawURL) {
+		return extractPigFromZip(archivePath, dir, limit)
+	}
+	return extractPigFromTarGz(archivePath, dir, limit)
+}
+
 // extractPigFromTarGz writes the archive's single pig executable (at the root
 // or one directory down) to a new temporary file in dir. The archive digest
 // was verified before this runs; anything other than exactly one regular pig
@@ -844,6 +898,60 @@ func extractPigFromTarGz(archivePath, dir string, limit int64) (string, error) {
 		syncErr := tmp.Sync()
 		closeErr := tmp.Close()
 		if err := errors.Join(copyErr, chmodErr, syncErr, closeErr); err != nil || written != header.Size {
+			_ = os.Remove(out)
+			if err == nil {
+				err = fmt.Errorf("truncated pig entry")
+			}
+			return "", fmt.Errorf("extract update archive: %w", err)
+		}
+	}
+	if out == "" {
+		return "", fmt.Errorf("update archive contains no pig executable")
+	}
+	return out, nil
+}
+
+// extractPigFromZip writes the archive's single pig executable (pig or
+// pig.exe, at the root or one directory down) to a new temporary file in dir.
+// The archive digest was verified before this runs; anything other than
+// exactly one regular pig file is refused.
+func extractPigFromZip(archivePath, dir string, limit int64) (string, error) {
+	archive, err := zip.OpenReader(archivePath)
+	if err != nil {
+		return "", fmt.Errorf("read update archive: %w", err)
+	}
+	defer func() { _ = archive.Close() }()
+	var out string
+	for _, file := range archive.File {
+		name := path.Clean(file.Name)
+		base := path.Base(name)
+		if (base != "pig" && base != "pig.exe") || strings.Count(name, "/") > 1 {
+			continue
+		}
+		if out != "" {
+			_ = os.Remove(out)
+			return "", fmt.Errorf("update archive contains more than one pig executable")
+		}
+		size := file.UncompressedSize64
+		if !file.Mode().IsRegular() || size == 0 || size > uint64(limit) {
+			return "", fmt.Errorf("update archive pig entry is not a regular file within the %d-byte limit", limit)
+		}
+		entry, err := file.Open()
+		if err != nil {
+			return "", fmt.Errorf("read update archive: %w", err)
+		}
+		tmp, err := os.CreateTemp(dir, ".pig-update-*")
+		if err != nil {
+			_ = entry.Close()
+			return "", fmt.Errorf("stage update (is %s writable?): %w", dir, err)
+		}
+		out = tmp.Name()
+		written, copyErr := io.Copy(tmp, io.LimitReader(entry, int64(size)))
+		chmodErr := tmp.Chmod(0o755)
+		syncErr := tmp.Sync()
+		closeErr := tmp.Close()
+		entryCloseErr := entry.Close()
+		if err := errors.Join(copyErr, chmodErr, syncErr, closeErr, entryCloseErr); err != nil || written != int64(size) {
 			_ = os.Remove(out)
 			if err == nil {
 				err = fmt.Errorf("truncated pig entry")

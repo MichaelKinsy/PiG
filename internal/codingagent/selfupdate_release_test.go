@@ -2,6 +2,7 @@ package codingagent
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bytes"
 	"compress/gzip"
 	"context"
@@ -66,7 +67,6 @@ func tarGz(t *testing.T, entries ...tarEntry) []byte {
 }
 
 func TestSelfReplaceAtInstallsPigFromReleaseArchive(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	allowLoopbackUpdateHTTP(t)
 	newPig := "#!/bin/sh\necho 9.9.9\n"
 	archive := tarGz(t,
@@ -94,13 +94,7 @@ func TestSelfReplaceAtInstallsPigFromReleaseArchive(t *testing.T) {
 	if err != nil || string(got) != newPig {
 		t.Fatalf("executable = %q, %v; want the archive's pig", got, err)
 	}
-	info, err := os.Stat(exe)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o755 {
-		t.Fatalf("mode = %o, want 755", info.Mode().Perm())
-	}
+	requireExecutableMode(t, exe)
 	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(exe), ".pig-update-*"))
 	if len(leftovers) != 0 {
 		t.Fatalf("staging files left behind: %v", leftovers)
@@ -122,6 +116,96 @@ func TestExtractPigFromTarGzRefusesAnythingButOnePigFile(t *testing.T) {
 				t.Fatal(err)
 			}
 			if out, err := extractPigFromTarGz(archive, dir, maxUpdateBinaryBytes); err == nil {
+				t.Fatalf("extracted %s from an archive that should be refused", out)
+			}
+			matches, _ := filepath.Glob(filepath.Join(dir, ".pig-update-*"))
+			if len(matches) != 0 {
+				t.Fatalf("refused extraction left %v", matches)
+			}
+		})
+	}
+}
+
+type zipEntry struct {
+	name string
+	mode os.FileMode
+	body string
+}
+
+func zipArchive(t *testing.T, entries ...zipEntry) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, e := range entries {
+		header := &zip.FileHeader{Name: e.name, Method: zip.Deflate}
+		header.SetMode(e.mode)
+		entry, err := zw.CreateHeader(header)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write([]byte(e.body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+// A Windows release ships as a .zip, so the update path must install the pig
+// executable it holds the same way it installs one from a .tar.gz.
+func TestSelfReplaceAtInstallsPigFromZipArchive(t *testing.T) {
+	allowLoopbackUpdateHTTP(t)
+	newPig := "#!/bin/sh\necho 9.9.9\n"
+	archive := zipArchive(t,
+		zipEntry{"pig-9.9.9-test/", os.ModeDir | 0o755, ""},
+		zipEntry{"pig-9.9.9-test/LICENSE", 0o644, "MIT"},
+		zipEntry{"pig-9.9.9-test/pig.exe", 0o755, newPig},
+	)
+	sum := sha256.Sum256(archive)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(archive) }))
+	defer srv.Close()
+	exe := filepath.Join(t.TempDir(), "pig.exe")
+	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	bin := UpdateBinary{URL: srv.URL + "/pig-9.9.9-test.zip", SHA256: strings.Repeat("0", 64)}
+	if err := SelfReplaceAt(context.Background(), srv.Client(), bin, exe); err == nil || !strings.Contains(err.Error(), "checksum") {
+		t.Fatalf("archive with the wrong digest: error = %v", err)
+	}
+	bin.SHA256 = hex.EncodeToString(sum[:])
+	if err := SelfReplaceAt(context.Background(), srv.Client(), bin, exe); err != nil {
+		t.Fatalf("SelfReplaceAt from zip archive: %v", err)
+	}
+	got, err := os.ReadFile(exe)
+	if err != nil || string(got) != newPig {
+		t.Fatalf("executable = %q, %v; want the archive's pig", got, err)
+	}
+	requireExecutableMode(t, exe)
+	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(exe), ".pig-update-*"))
+	if len(leftovers) != 0 {
+		t.Fatalf("staging files left behind: %v", leftovers)
+	}
+}
+
+func TestExtractPigFromZipRefusesAnythingButOnePigFile(t *testing.T) {
+	for name, entries := range map[string][]zipEntry{
+		"missing":   {{"pig-1/LICENSE", 0o644, "MIT"}},
+		"symlink":   {{"pig-1/pig.exe", os.ModeSymlink | 0o777, "/bin/sh"}},
+		"two pigs":  {{"a/pig.exe", 0o755, "1"}, {"b/pig.exe", 0o755, "2"}},
+		"too deep":  {{"a/b/pig.exe", 0o755, "1"}},
+		"directory": {{"pig-1/pig.exe/", os.ModeDir | 0o755, ""}},
+		"empty":     {{"pig-1/pig.exe", 0o755, ""}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			archive := filepath.Join(dir, "a.zip")
+			if err := os.WriteFile(archive, zipArchive(t, entries...), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if out, err := extractPigFromZip(archive, dir, maxUpdateBinaryBytes); err == nil {
 				t.Fatalf("extracted %s from an archive that should be refused", out)
 			}
 			matches, _ := filepath.Glob(filepath.Join(dir, ".pig-update-*"))
@@ -243,7 +327,6 @@ func TestBuiltInTrustRootAcceptsBase64EncodedPEM(t *testing.T) {
 // docs/site/public/install.sh writes this receipt after a verified install;
 // keep the two in step (test/ci-images covers the installer side).
 func TestInstallerReceiptFormatValidates(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	home := t.TempDir()
 	t.Setenv("PIG_HOME", home)
 	source := "https://github.com/MichaelKinsy/PiG/releases/latest/download/update.json"
@@ -259,9 +342,7 @@ func TestInstallerReceiptFormatValidates(t *testing.T) {
 	sum := sha256.Sum256([]byte("pig binary"))
 	receipt := fmt.Sprintf("kind=standalone\nexecutable=%s\npig-version=%s\nsha256=%s\nupdate-source=%s\n",
 		resolved, "9.9.9", hex.EncodeToString(sum[:]), source)
-	if err := os.WriteFile(filepath.Join(home, "install-receipt"), []byte(receipt), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, filepath.Join(home, "install-receipt"), []byte(receipt))
 	if err := validateStandaloneReceipt(exe); err != nil {
 		t.Fatalf("installer-format receipt does not validate: %v", err)
 	}
