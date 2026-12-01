@@ -220,3 +220,106 @@ func (o testCacheTableOwner) Label() string         { return o.label }
 func (o testCacheTableOwner) Scope() any            { return o.label }
 func (o testCacheTableOwner) AssertLive() error     { return nil }
 func (o testCacheTableOwner) Fail(*data.ChordError) {}
+
+func TestTableCacheMappedRecordsAndInternERNDL1380(t *testing.T) {
+	ctx := background
+	cs := memoryStore(t)
+
+	tbl, err := DefineTable("items1380", TableOptions{
+		Version: 1,
+		Columns: []ColumnProp{
+			Col("ws", Str()),
+			Col("id", Str()),
+			Col("status", Str()),
+			Col("note", Opt(Str())),
+		},
+		Key: []string{"ws", "id"},
+		Indexes: IndexRecords{
+			{Name: "by_ws", Columns: []string{"ws"}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := &NamedClaimant{Label: "erndl1380"}
+	ownerTables, err := NewStoreOwnerTables(cs, "erndl1380", cl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ot, err := ownerTables.Declare(tbl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ownerTables.Prepare(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	// Mapped cache with extra interned column "status" and custom derived field "tag".
+	interner := NewInterner()
+	cache, err := NewTableCache(tbl, ot.Sql.Table, CacheSpec{
+		Intern: []string{"status"},
+		Map: func(row CachedRow) CachedRow {
+			tag := row["status"].(string) + ":" + row["id"].(string)
+			out := CachedRow{
+				"ws":     row["ws"],
+				"id":     row["id"],
+				"status": row["status"],
+				"tag":    tag,
+			}
+			if note, ok := row["note"]; ok {
+				out["note"] = note
+			}
+			return out
+		},
+		Indexes: map[string]contracts.IndexForm{
+			"by_ws": contracts.ByEq("ws"),
+		},
+	}, interner, "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := cache.RowSchema(); ok {
+		t.Fatal("mapped cache without Schema should report hasSchema=false")
+	}
+	if err := cache.Load(cs, func(err error) { t.Errorf("unexpected listener error: %v", err) }, ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer cache.End(cs, &data.ChordError{Code: "released", Reason: "ended", Message: "ended"})
+
+	handle := NewTableHandle(tbl, ot.Sql.Table, cs, testCacheTableOwner{label: "erndl1380"})
+	var staged []StagedWrite
+	tc := NewTableChanges(handle, &staged)
+	if err := tc.Put(map[string]any{"ws": "w1", "id": "a", "status": "open"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := tc.Put(map[string]any{"ws": "w1", "id": "b", "status": "open", "note": "hi"}); err != nil {
+		t.Fatal(err)
+	}
+	refresh := NewCacheRefresh([]*TableChanges{tc}, ctx)
+	staged = append(staged, refresh.Write)
+	if _, err := cs.Commit(staged, CommitFence{
+		Admit: func() bool { return true },
+		Adopt: func(int64, []int64, int) error { return refresh.Adopt() },
+	}, ctx); err != nil {
+		refresh.Discarded()
+		t.Fatal(err)
+	}
+
+	gotA, err := cache.Get(map[string]any{"ws": "w1", "id": "a"})
+	if err != nil || gotA == nil {
+		t.Fatalf("Get(w1,a) = %v, %v", gotA, err)
+	}
+	if gotA["tag"] != "open:a" {
+		t.Fatalf("mapped tag = %v, want open:a", gotA["tag"])
+	}
+	gotB, err := cache.Get(map[string]any{"ws": "w1", "id": "b"})
+	if err != nil || gotB == nil {
+		t.Fatalf("Get(w1,b) = %v, %v", gotB, err)
+	}
+	if gotB["tag"] != "open:b" || gotB["note"] != "hi" {
+		t.Fatalf("mapped b = %v", gotB)
+	}
+	if _, held := interner.ID("open"); !held {
+		t.Fatal("expected interned column status value 'open' to be held in interner")
+	}
+}

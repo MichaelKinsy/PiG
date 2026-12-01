@@ -24,9 +24,15 @@ const (
 	cacheSlotBytes = 8
 )
 
-// CacheSpec declares what columns, indexes, and ordered indexes a TableCache maintains.
+// CacheSpec declares what columns, interned text columns, optional row mapper/schema, indexes, and ordered indexes a TableCache maintains.
 type CacheSpec struct {
 	Columns []string
+	// Intern lists additional cached str() columns whose values are interned besides key and index columns (ERNDL-1380).
+	Intern []string
+	// Map converts each decoded cached row into the owner's compact record (ERNDL-1380).
+	Map func(row CachedRow) CachedRow
+	// Schema is the optional schema for mapped records (needed only when implementing a cached contract member).
+	Schema  *contracts.Schema
 	Indexes map[string]contracts.IndexForm
 	Ordered map[string]contracts.OrderedForm
 }
@@ -60,14 +66,18 @@ type TableCache struct {
 	Forms    CacheForms
 	ReadBack string
 
-	definition *TableDefinition
-	sql        *TableSql
-	names      map[string]bool
-	codec      *RowCodec
-	keyColumns []Column
-	interned   []string
-	interner   *Interner
-	physical   []string
+	definition   *TableDefinition
+	sql          *TableSql
+	names        map[string]bool
+	codec        *RowCodec
+	keyColumns   []Column
+	interned     []string
+	mapFn        func(row CachedRow) CachedRow
+	mapSchema    contracts.Schema
+	hasMapSchema bool
+	routedCols   []Column
+	interner     *Interner
+	physical     []string
 
 	mu            sync.RWMutex
 	rows          map[RowKey]CachedRow
@@ -119,7 +129,7 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 		Label:      fullLabel,
 		Columns:    cols,
 		Key:        slices.Clone(definition.Key),
-		ReadBack:   sqlObj.GetColumns(physical),
+		ReadBack:   sqlObj.GetManyColumns(physical),
 		definition: definition,
 		sql:        sqlObj,
 		names:      names,
@@ -183,12 +193,76 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 			}
 		}
 	}
+	for _, name := range spec.Intern {
+		if !names[name] {
+			return nil, fmt.Errorf(`%s: intern: column "%s" is not cached`, fullLabel, name)
+		}
+		if definition.ByName[name].Type != ColStr {
+			return nil, fmt.Errorf(`%s: intern: column "%s" is not a str() column`, fullLabel, name)
+		}
+		internedSet[name] = true
+	}
 	for name := range internedSet {
 		if definition.ByName[name].Type == ColStr {
 			cache.interned = append(cache.interned, name)
 		}
 	}
 	slices.Sort(cache.interned)
+	if spec.Map != nil {
+		cache.mapFn = spec.Map
+		if spec.Schema != nil {
+			cache.mapSchema = *spec.Schema
+			cache.hasMapSchema = true
+		}
+		routedSet := map[string]bool{}
+		for _, k := range definition.Key {
+			routedSet[k] = true
+		}
+		for _, name := range spec.Intern {
+			routedSet[name] = true
+		}
+		for _, form := range spec.Indexes {
+			switch f := form.(type) {
+			case *contracts.ByEqForm:
+				for _, c := range f.Columns {
+					routedSet[c] = true
+				}
+				for c := range f.Where {
+					routedSet[c] = true
+				}
+			case *contracts.ByPrefixForm:
+				routedSet[f.Column] = true
+				for _, c := range f.Eq {
+					routedSet[c] = true
+				}
+				for c := range f.Where {
+					routedSet[c] = true
+				}
+			}
+		}
+		for _, form := range spec.Ordered {
+			if form.By != nil {
+				for _, c := range form.By.Columns {
+					routedSet[c] = true
+				}
+				for c := range form.By.Where {
+					routedSet[c] = true
+				}
+			}
+			for _, c := range form.Order {
+				routedSet[c] = true
+			}
+		}
+		routedNames := make([]string, 0, len(routedSet))
+		for name := range routedSet {
+			routedNames = append(routedNames, name)
+		}
+		slices.Sort(routedNames)
+		cache.routedCols = make([]Column, len(routedNames))
+		for i, name := range routedNames {
+			cache.routedCols[i] = definition.ByName[name]
+		}
+	}
 	return cache, nil
 }
 
@@ -245,7 +319,10 @@ func (c *TableCache) Size() (int, error) {
 }
 
 // RowSchema constructs the contracts.Obj schema of the cached columns (without defaults).
-func (c *TableCache) RowSchema() contracts.Schema {
+func (c *TableCache) RowSchema() (contracts.Schema, bool) {
+	if c.mapFn != nil {
+		return c.mapSchema, c.hasMapSchema
+	}
 	props := make([]contracts.Property, len(c.Columns))
 	for i, col := range c.Columns {
 		var s contracts.Schema
@@ -266,7 +343,7 @@ func (c *TableCache) RowSchema() contracts.Schema {
 		}
 		props[i] = contracts.Prop(col.Name, s)
 	}
-	return contracts.Obj(props...)
+	return contracts.Obj(props...), true
 }
 
 // Interned returns the number of distinct strings held in the owner's interner.
@@ -363,9 +440,54 @@ func (c *TableCache) compositeKey(value func(int) any) (RowKey, bool) {
 	return b.String(), true
 }
 
+// KeyOfChange returns the row key for a change to after (nil: deletion) whose stored key gave known (ERNDL-1382).
+// For a single-column key it uses the row's own interned value; for a multi-column key it reuses known when all text
+// parts were already held, else builds it from after.
+func (c *TableCache) KeyOfChange(known RowKey, hasKnown bool, after CachedRow) RowKey {
+	if after == nil {
+		return known
+	}
+	if len(c.keyColumns) == 1 {
+		return c.KeyOfRow(after)
+	}
+	if hasKnown {
+		return known
+	}
+	return c.KeyOfRow(after)
+}
+
 // Decode decodes a stored SQLite row into a CachedRow.
 func (c *TableCache) Decode(stored sqlite.SqliteRow, ctx context.Context) (CachedRow, error) {
 	return c.codec.Decode(ctx, stored)
+}
+
+// RecordOf decodes a stored SQLite row and, when the cache has Map, maps it to the owner's record and verifies that
+// every key, index, and intern column keeps its stored value under its column name (ERNDL-1380).
+func (c *TableCache) RecordOf(stored sqlite.SqliteRow, ctx context.Context) (CachedRow, error) {
+	row, err := c.codec.Decode(ctx, stored)
+	if err != nil {
+		return nil, err
+	}
+	if c.mapFn == nil {
+		return row, nil
+	}
+	mapped := c.mapFn(row)
+	for _, col := range c.routedCols {
+		raw := stored[col.Name]
+		var held any
+		hasHeld := raw != nil
+		if hasHeld {
+			held, err = DecodeScalar(col, raw)
+			if err != nil {
+				return nil, err
+			}
+		}
+		kept, hasKept := mapped[col.Name]
+		if hasKept != hasHeld || (hasHeld && normalizeCacheScalar(kept) != normalizeCacheScalar(held)) {
+			return nil, fmt.Errorf(`%s: map's record holds %v in "%s", the row %v: a key, index or intern field keeps the row's value under its name`, c.Label, kept, col.Name, held)
+		}
+	}
+	return mapped, nil
 }
 
 // Intern interns all key and index text fields on row in place.
@@ -386,8 +508,11 @@ func (c *TableCache) Release(row CachedRow) {
 	}
 }
 
-// Same reports whether two cached rows hold equal values in every cached column.
+// Same reports whether two cached rows hold equal values: in every cached column, or as JSON for a mapped record.
 func (c *TableCache) Same(a, b CachedRow) bool {
+	if c.mapFn != nil {
+		return data.SameJson(map[string]any(a), map[string]any(b), "")
+	}
 	for _, col := range c.Columns {
 		x, xok := a[col.Name]
 		y, yok := b[col.Name]
@@ -586,7 +711,7 @@ func (c *TableCache) Load(store *ChordStore, report func(error), ctx context.Con
 			}
 			c.mu.Lock()
 			for _, stored := range page {
-				row, err := c.Decode(stored, ctx)
+				row, err := c.RecordOf(stored, ctx)
 				if err != nil {
 					c.mu.Unlock()
 					return err

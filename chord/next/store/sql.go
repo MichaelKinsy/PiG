@@ -155,6 +155,8 @@ type TableSql struct {
 	// selected are the columns a read selects: the declared ones and each `json(...)` column's version.
 	selected string
 	byKey    string
+	// onKey joins each key column to its value in a bound JSON array's element j.value (GetManyColumns).
+	onKey string
 	// Put is `INSERT OR REPLACE` of a whole row, in RowCodec.Physical's order (`put` is an upsert).
 	Put    string
 	Get    string
@@ -174,10 +176,17 @@ func NewTableSql(table string, columns []NamedType, physical, key []string) *Tab
 		}
 	}
 	conditions := make([]string, len(key))
+	onKeyParts := make([]string, len(key))
 	for index, column := range key {
 		conditions[index] = Quote(column) + " = ?"
+		onKeyParts[index] = fmt.Sprintf("t.%s = json_extract(j.value, '$[%d]')", Quote(column), index)
 	}
-	sql := &TableSql{Table: table, selected: strings.Join(selected, ", "), byKey: strings.Join(conditions, " AND ")}
+	sql := &TableSql{
+		Table:    table,
+		selected: strings.Join(selected, ", "),
+		byKey:    strings.Join(conditions, " AND "),
+		onKey:    strings.Join(onKeyParts, " AND "),
+	}
 	sql.Put = putSql(table, physical)
 	sql.Get = "SELECT " + sql.selected + " FROM " + id + " WHERE " + sql.byKey
 	sql.Delete = "DELETE FROM " + id + " WHERE " + sql.byKey
@@ -187,6 +196,16 @@ func NewTableSql(table string, columns []NamedType, physical, key []string) *Tab
 // GetColumns is `SELECT` of columns of one row by key: a point lookup, without the `ORDER BY` and `LIMIT` of a page.
 func (sql *TableSql) GetColumns(columns []string) string {
 	return "SELECT " + strings.Join(quoteAll(columns), ", ") + " FROM " + Quote(sql.Table) + " WHERE " + sql.byKey
+}
+
+// GetManyColumns is SELECT of columns of the rows of any number of keys bound as one JSON array, each key the array
+// of its values in key order, each row with its key's place in the array as "~at" (ERNDL-1382).
+func (sql *TableSql) GetManyColumns(columns []string) string {
+	selected := make([]string, len(columns))
+	for i, col := range columns {
+		selected[i] = "t." + Quote(col)
+	}
+	return `SELECT j.key AS "~at", ` + strings.Join(selected, ", ") + ` FROM json_each(?) AS j JOIN ` + Quote(sql.Table) + ` AS t ON ` + sql.onKey
 }
 
 // Update is `UPDATE` of one row by key; versions gives each `json(...)` column's version to stamp.

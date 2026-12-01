@@ -161,17 +161,46 @@ func (r *CacheRefresh) release() {
 }
 
 func readBackCache(cache *TableCache, keys map[string][]sqlite.SqliteValue, step *Step, changes *[]CacheChange, ctx context.Context) error {
-	group := cache.OverlayAt(step.Executor)
-	for _, params := range keys {
-		stored, err := step.Get(cache.ReadBack, params...)
+	if len(keys) == 0 {
+		return nil
+	}
+	orderedIDs := make([]string, 0, len(keys))
+	orderedParams := make([][]sqlite.SqliteValue, 0, len(keys))
+	for id, params := range keys {
+		orderedIDs = append(orderedIDs, id)
+		orderedParams = append(orderedParams, params)
+	}
+	var listBuf strings.Builder
+	listBuf.WriteByte('[')
+	for i, id := range orderedIDs {
+		if i > 0 {
+			listBuf.WriteByte(',')
+		}
+		listBuf.WriteString(id)
+	}
+	listBuf.WriteByte(']')
+	rows, err := step.All(cache.ReadBack, listBuf.String())
+	if err != nil {
+		return err
+	}
+	storedByIndex := make([]sqlite.SqliteRow, len(orderedParams))
+	for _, row := range rows {
+		at, err := sqlite.RowInt(row, "~at")
 		if err != nil {
 			return err
 		}
+		if at >= 0 && int(at) < len(storedByIndex) {
+			storedByIndex[at] = row
+		}
+	}
+	group := cache.OverlayAt(step.Executor)
+	for i, params := range orderedParams {
+		found := storedByIndex[i]
 		known, hasKnown := cache.KeyOfParams(params)
 		var before CachedRow
 		if hasKnown {
 			if group != nil {
-				if row, found := group.Row(known); found {
+				if row, ok := group.Row(known); ok {
 					before = row
 				} else {
 					before = cache.Adopted(known)
@@ -181,8 +210,8 @@ func readBackCache(cache *TableCache, keys map[string][]sqlite.SqliteValue, step
 			}
 		}
 		var after CachedRow
-		if stored != nil {
-			after, err = cache.Decode(stored, ctx)
+		if found != nil {
+			after, err = cache.RecordOf(found, ctx)
 			if err != nil {
 				return err
 			}
@@ -196,12 +225,7 @@ func readBackCache(cache *TableCache, keys map[string][]sqlite.SqliteValue, step
 		if after != nil {
 			cache.Intern(after)
 		}
-		var rowKey RowKey
-		if after == nil {
-			rowKey = known
-		} else {
-			rowKey = cache.KeyOfRow(after)
-		}
+		rowKey := cache.KeyOfChange(known, hasKnown, after)
 		ch := CacheChange{Key: rowKey, Before: before, After: after}
 		*changes = append(*changes, ch)
 		cache.OverlayFor(step.Executor).Record(ch, cache.filings)

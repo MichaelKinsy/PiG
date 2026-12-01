@@ -82,7 +82,11 @@ func checkCached(cached *contracts.NamedMap[*contracts.CachedData], own func(mem
 }
 
 func checkCachedFact(cache *store.TableCache, fact *contracts.FactData, what string) error {
-	rowSnap, err := contracts.SnapshotSchema(cache.RowSchema(), what)
+	schema, hasSchema := cache.RowSchema()
+	if !hasSchema {
+		return fmt.Errorf("%s: the cache maps its rows to records without a schema: give its map a schema", what)
+	}
+	rowSnap, err := contracts.SnapshotSchema(schema, what)
 	if err != nil {
 		return err
 	}
