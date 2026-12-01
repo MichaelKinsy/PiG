@@ -289,7 +289,7 @@ func (m *adaptedMembers) make(member string) (state.DeriveSource, error) {
 	if err != nil {
 		return nil, data.AsChordError(err, instance.label)
 	}
-	if at.Grantable[member] && !granted[member] {
+	if at.Grantable[member] && !contracts.GrantedAt(m.contract(), m.version, granted)[member] {
 		return nil, lacking(instance.label, m.contract(), member, "state member", at)
 	}
 	mapping := stateMapping(m.mappings(), member)

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
@@ -511,4 +512,24 @@ func contentOf(value any) (registries.ContributionContent, error) {
 		return registries.ContributionContent{Kind: registries.ContributionPlain, Value: value}, nil
 	}
 	return registries.ContributionContent{Kind: registries.ContributionJSON, Source: source}, nil
+}
+
+// replacementMembersOf projects the checked/granted factory implementation into the current methods and state
+// watchables passed to a method replacement (ERNDL-1358). Absent/ungranted members are omitted from the maps.
+func replacementMembersOf(impl implementation) contracts.ReplacementMembers {
+	methods := map[string]contracts.MethodFunction{}
+	stateMembers := map[string]chord.Watchable[delta.JsonValue]{}
+	for _, each := range impl {
+		switch v := each.value.(type) {
+		case contracts.MethodFunction:
+			if v != nil {
+				methods[each.name] = v
+			}
+		case chord.Watchable[delta.JsonValue]:
+			if v != nil {
+				stateMembers[each.name] = v
+			}
+		}
+	}
+	return contracts.ReplacementMembers{Methods: methods, State: stateMembers}
 }

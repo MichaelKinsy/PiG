@@ -736,7 +736,7 @@ func (b *binding) retarget() {
 		b.attached = current
 	} else if b.attached != nil {
 		// Detaching from an instance it attached to: every member keeps its last value (none before it ever attached).
-		b.keepAll(b.attached)
+		b.keepAll()
 	}
 	attached := b.attached
 	for _, member := range b.sources.keys() {
@@ -809,7 +809,7 @@ func (b *binding) removed(r removal) {
 	_ = batch.Within(func() error {
 		// Its last values from the instance it attached to (one refused at its binding attached to none).
 		if b.attached != nil {
-			b.keepAll(b.attached)
+			b.keepAll()
 		}
 		for _, source := range b.sources.values() {
 			source.fail(cause, chordctx.Background())
@@ -834,12 +834,16 @@ func (b *binding) removed(r removal) {
 
 // keepAll gives every state member of its version, in the variant of the instance it attached to (its object may be
 // live no more), a source, read or not, so each keeps a last value while it points at nothing (no-op for one made).
-func (b *binding) keepAll(attached attachable) {
+func (b *binding) keepAll() {
 	ver, err := contracts.CurrentVersion(b.consumer)
 	if err != nil {
 		panic(err)
 	}
-	granted := contracts.GrantedMembers(ver, attached.attachedGranted())
+	to := b.grantTo
+	if to == nil {
+		to = contracts.NoGrants
+	}
+	granted := contracts.GrantedMembers(ver, to)
 	for _, member := range granted.State.Keys() {
 		if ver.Followed[member] {
 			continue

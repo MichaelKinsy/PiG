@@ -42,7 +42,7 @@ func resultToOld(current delta.JsonValue) (delta.JsonValue, error) {
 }
 
 func attachFunc(calls *int) contracts.CallFunc {
-	return func(delta.JsonValue, context.Context) (delta.JsonValue, error) {
+	return func(delta.JsonValue, context.Context, contracts.ReplacementMembers) (delta.JsonValue, error) {
 		*calls++
 		return "attached", nil
 	}
@@ -263,13 +263,13 @@ func TestCheckArgs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if checked.Kind != data.CheckedCall || checked.Args != any(raw) || checked.Call == nil || checked.Result != nil {
+		if !provider.Replaces || checked.Kind != data.CheckedCall || checked.Args != any(raw) || checked.Call == nil || checked.Result != nil {
 			t.Fatalf("checked = %+v", checked)
 		}
 		if *fixture.attachCalls != 0 {
 			t.Fatal("the call replacement was invoked")
 		}
-		if result, callErr := checked.Call(nil, chordctx.Background()); callErr != nil || result != "attached" {
+		if result, callErr := checked.Call(nil, chordctx.Background(), contracts.ReplacementMembers{}); callErr != nil || result != "attached" {
 			t.Fatalf("Call = %v, %v", result, callErr)
 		}
 	})

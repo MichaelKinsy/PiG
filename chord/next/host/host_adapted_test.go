@@ -125,7 +125,9 @@ func adaptedClear(refuse bool) contracts.MethodMapping {
 	if refuse {
 		return contracts.MethodMapping{Refuse: true}
 	}
-	return contracts.MethodMapping{Call: func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return nil, nil }}
+	return contracts.MethodMapping{Call: func(delta.JsonValue, context.Context, contracts.ReplacementMembers) (delta.JsonValue, error) {
+		return nil, nil
+	}}
 }
 
 func adaptedKeyed(refuse bool) contracts.KeyedMapping {

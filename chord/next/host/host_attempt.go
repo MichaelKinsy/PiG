@@ -348,6 +348,9 @@ type attempt struct {
 	isLive bool
 	// members are the checked implementation, once activation checked them.
 	members *members
+	// current holds the attempt's exposed current methods and state members for method replacements (ERNDL-1358),
+	// populated only when the served provider has at least one method replacement.
+	current contracts.ReplacementMembers
 	// facade is what this attempt follows of references it re-exposes named queries through (ERNDL-1290, D115).
 	facade  *queryFacade
 	derives []*state.Derive
@@ -1262,7 +1265,7 @@ func (a *attempt) call(method string, args any, ctx context.Context, parent tele
 		at, _ := contracts.VersionAt(entry.contract, version)
 		refused := version == entry.contract.Version
 		if at != nil && at.Grantable[method] {
-			refused = !a.grantedSet()[method]
+			refused = !contracts.GrantedAt(entry.contract, version, a.grantedSet())[method]
 		}
 		if at != nil && refused {
 			result.settle(nil, lacking(object.text, entry.contract, method, "method", at))
@@ -1277,8 +1280,9 @@ func (a *attempt) call(method string, args any, ctx context.Context, parent tele
 	handler := own
 	if checked.Kind == data.CheckedCall {
 		call := checked.Call
+		current := a.current
 		handler = func(callArgs delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
-			return call(callArgs, ctx)
+			return call(callArgs, ctx, current)
 		}
 	} else if !hasOwn {
 		result.settle(nil, lacking(object.text, entry.contract, method, "method", nil))
@@ -2437,6 +2441,9 @@ func (a *attempt) checkMembers(impl implementation) error {
 		return err
 	}
 	a.members = checked
+	if a.served.provider.Replaces {
+		a.current = replacementMembersOf(impl)
+	}
 	// Fed by their references from now on (the object's bindings tap them once it is live).
 	for _, event := range checked.events.All() {
 		if event.reexposed != nil {

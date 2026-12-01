@@ -144,3 +144,58 @@ func TestTicksERNDL1304(t *testing.T) {
 		wantError(t, err, `whether a member is given never changes across a history`)
 	})
 }
+
+// Ports ERNDL-1358 (Pi e9c339709b, d85af22c5c): GrantedAt grants a removed given member through the
+// older tick(s) granted at the caller's version that gave it, and drops an older tick when a member
+// it gave moved to another tick that is not granted.
+func TestGrantedAtRemovedAndMovedMembersERNDL1358(t *testing.T) {
+	v1, err := contracts.Remote("notes.erndl1358", contracts.RemoteDeclaration{
+		Version:     1,
+		Params:      contracts.Params{},
+		HostAddress: serverAddress,
+		State: []contracts.RemoteStateEntry{
+			contracts.StateEntry("notes", contracts.Arr(contracts.Str())),
+			contracts.StateEntry("secret", contracts.Str()),
+		},
+		Methods: []contracts.RemoteMethodEntry{
+			contracts.Meth("add", contracts.NewMethod(contracts.Str())),
+			contracts.Meth("clear", contracts.NewMethod()),
+			contracts.Meth("wipe", contracts.NewMethod()),
+		},
+		Ticks: []contracts.TickEntry{
+			contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"add", "clear", "secret"}}),
+			contracts.Tick("admin", contracts.TickDeclaration{Gives: []string{"wipe"}}),
+		},
+	})
+	wantNoError(t, err)
+
+	v2, err := contracts.Evolve(v1, func(e *contracts.RemoteEditor) *contracts.RemoteEditor {
+		return e.RemoveMethod("clear").RemoveState("secret")
+	})
+	wantNoError(t, err)
+
+	got := contracts.GrantedAt(v2, 1, map[string]bool{"edit": true, "add": true})
+	if !got["edit"] || !got["add"] || !got["clear"] || !got["secret"] || got["admin"] || got["wipe"] {
+		t.Fatalf("GrantedAt(v2, 1, edit+add) = %v, want edit+add+clear+secret", got)
+	}
+	gotAdmin := contracts.GrantedAt(v2, 1, map[string]bool{"admin": true, "wipe": true})
+	if gotAdmin["edit"] || gotAdmin["clear"] || gotAdmin["secret"] || !gotAdmin["admin"] || !gotAdmin["wipe"] {
+		t.Fatalf("GrantedAt(v2, 1, admin+wipe) = %v, want admin+wipe only", gotAdmin)
+	}
+
+	v3, err := contracts.Evolve(v2, func(e *contracts.RemoteEditor) *contracts.RemoteEditor {
+		return e.AddMethod("ping", contracts.Str(), contracts.Str()).
+			ChangeTick("edit", contracts.TickChange{Gives: []string{"ping"}}).
+			ChangeTick("admin", contracts.TickChange{Gives: []string{"wipe", "add"}})
+	})
+	wantNoError(t, err)
+
+	movedMissing := contracts.GrantedAt(v3, 1, map[string]bool{"edit": true, "ping": true})
+	if movedMissing["edit"] || movedMissing["clear"] || movedMissing["secret"] {
+		t.Fatalf("GrantedAt(v3, 1, edit+ping without add) = %v, want no v1 edit/clear/secret", movedMissing)
+	}
+	movedAll := contracts.GrantedAt(v3, 1, map[string]bool{"edit": true, "ping": true, "admin": true, "wipe": true, "add": true})
+	if !movedAll["edit"] || !movedAll["add"] || !movedAll["clear"] || !movedAll["secret"] {
+		t.Fatalf("GrantedAt(v3, 1, all) = %v, want edit+add+clear+secret", movedAll)
+	}
+}

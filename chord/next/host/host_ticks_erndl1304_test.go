@@ -162,3 +162,127 @@ func TestHostTicksAdmissionAndOlderConsumerERNDL1304(t *testing.T) {
 		})
 	})
 }
+
+// Ports packages/chord/test/host/adapted.test.ts (Pi e9c339709b, 6c78f467d6, d85af22c5c, ERNDL-1358):
+// a removed method's replacement receives the attempt's current methods and state members (omitting ungranted
+// grantable members) and runs only for callers granted the removed method through an older tick.
+func TestMethodReplacementReceivesCurrentMembersAndRespectsGrantsERNDL1358(t *testing.T) {
+	v1 := mustContract(contracts.Remote("test.r1358.notes", contracts.RemoteDeclaration{
+		Version:     1,
+		Params:      contracts.Params{},
+		HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
+		State: []contracts.RemoteStateEntry{
+			contracts.StateEntry("notes", contracts.Arr(contracts.Str())),
+		},
+		Methods: []contracts.RemoteMethodEntry{
+			contracts.Meth("add", contracts.NewMethod(contracts.Str(), contracts.Int())),
+			contracts.Meth("addPair", contracts.NewMethod(contracts.Str(), contracts.Int())),
+		},
+		Ticks: []contracts.TickEntry{
+			contracts.Tick("write", contracts.TickDeclaration{Gives: []string{"add", "addPair"}}),
+		},
+	}))
+	v2, err := contracts.Evolve(v1, func(e *contracts.RemoteEditor) *contracts.RemoteEditor {
+		return e.RemoveMethod("addPair")
+	})
+	must(t, err)
+
+	var sawCurrentStateLen int
+	var sawMissingAdd bool
+	h := newHost(t, HostOptions{Address: new(Server.Address(nil)), Principal: ownerPrincipal()})
+	defer closeHosts(t, h)
+	mustLoad(t)(h.Load([]HostFacet{{Name: "@test/r1358", Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+		return fh.Serve(v2, func(_ *delta.JsonObject, _ data.Principal, _ AdmittedValue, self Self) (contracts.MembersImplementation, error) {
+			w := self.Writable([]any{})
+			return contracts.MembersImplementation{
+				State: map[string]chord.Watchable[delta.JsonValue]{
+					"notes": self.Derive([]any{w}, func(vals []any) (delta.JsonValue, error) { return vals[0], nil }),
+				},
+				Methods: map[string]contracts.MethodFunction{
+					"add": func(args delta.JsonValue, _ context.Context) (delta.JsonValue, error) {
+						cur := w.Value()
+						next := append(append([]any{}, cur.([]any)...), args.(string))
+						if err := w.Set(next); err != nil {
+							return nil, err
+						}
+						return float64(len(next)), nil
+					},
+				},
+			}, nil
+		}, ServeOptions{
+			Admit: func(_ *delta.JsonObject, principal data.Principal, _ AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
+				if principal != nil && principal.Value("kind") == "owner" {
+					return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"write"})))), nil
+				}
+				return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{})))), nil
+			},
+			Accepts: contracts.AcceptsTable{{Name: "1", Value: contracts.VersionMappings{
+				Methods: []contracts.Entry[contracts.MethodMapping]{{
+					Name: "addPair",
+					Value: contracts.MethodMapping{Call: func(args delta.JsonValue, ctx context.Context, current contracts.ReplacementMembers) (delta.JsonValue, error) {
+						if current.State["notes"] != nil {
+							if v := current.State["notes"].Value(); v != nil {
+								sawCurrentStateLen = len(v.([]any))
+							}
+						}
+						addFn := current.Methods["add"]
+						if addFn == nil {
+							sawMissingAdd = true
+							return nil, data.Forbidden("missing add", "")
+						}
+						text := args.(string)
+						if _, err := addFn(text+"-1", ctx); err != nil {
+							return nil, err
+						}
+						return addFn(text+"-2", ctx)
+					}},
+				}},
+			}}},
+		})
+	})}}, background))
+
+	// Owner granted "write" in v2 is granted v1's removed "addPair" via GrantedAt and invokes current.Methods["add"] + current.State["notes"].
+	ref := mustGet(t, h, v1, jsonObject())
+	awaitLive(t, ref)
+	res, err := ref.Call("addPair", "hi", background)
+	must(t, err)
+	if res != float64(2) || sawCurrentStateLen != 0 || sawMissingAdd {
+		t.Fatalf("res=%v sawCurrentStateLen=%d sawMissingAdd=%v", res, sawCurrentStateLen, sawMissingAdd)
+	}
+	notesVal, err := ref.Member("notes").Value()
+	must(t, err)
+	expectEqual(t, "notes", notesVal, []any{"hi-1", "hi-2"})
+
+	// A caller without the "write" tick is refused addPair with forbidden before the replacement runs.
+	guestHost := newHost(t, HostOptions{Address: new(Server.Address(nil)), Principal: delta.JsonObjectOf("kind", "guest")})
+	defer closeHosts(t, guestHost)
+	// Serve the same contract/accepts on guestHost where guest is denied "write".
+	mustLoad(t)(guestHost.Load([]HostFacet{{Name: "@test/r1358-guest", Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+		return fh.Serve(v2, func(_ *delta.JsonObject, _ data.Principal, _ AdmittedValue, self Self) (contracts.MembersImplementation, error) {
+			return contracts.MembersImplementation{
+				State:   map[string]chord.Watchable[delta.JsonValue]{"notes": Expose(state.NewConstant([]any{}))},
+				Methods: map[string]contracts.MethodFunction{"add": func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return float64(0), nil }},
+			}, nil
+		}, ServeOptions{
+			Admit: func(_ *delta.JsonObject, _ data.Principal, _ AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
+				return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{})))), nil
+			},
+			Accepts: contracts.AcceptsTable{{Name: "1", Value: contracts.VersionMappings{
+				Methods: []contracts.Entry[contracts.MethodMapping]{{
+					Name: "addPair",
+					Value: contracts.MethodMapping{Call: func(delta.JsonValue, context.Context, contracts.ReplacementMembers) (delta.JsonValue, error) {
+						t.Error("replacement must not run for ungranted caller")
+						return nil, nil
+					}},
+				}},
+			}}},
+		})
+	})}}, background))
+	guestRef := mustGet(t, guestHost, v1, jsonObject())
+	awaitLive(t, guestRef)
+	if _, err := guestRef.Call("addPair", "nope", background); err == nil {
+		t.Fatalf("guest addPair err = nil, want forbidden")
+	} else if _, ok := data.IsChordErrorCode(err, data.CodeForbidden); !ok {
+		t.Fatalf("guest addPair err = %v, want forbidden", err)
+	}
+}

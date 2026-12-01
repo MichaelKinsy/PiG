@@ -918,11 +918,12 @@ func (h *hold) end(err *data.ChordError) {
 // bindTo is the binding: its variant and names at the hold's version, with no member followed yet. What its consumer's calls
 // were decoded by so far is fenced until it acknowledged this `bound`, the next of this host's own messages.
 func (h *hold) bindTo(instance *attempt) *holdState {
-	v, err := contracts.VersionAt(instance.served.contract, h.contract().version)
+	contract := instance.served.contract
+	v, err := contracts.VersionAt(contract, h.contract().version)
 	if err != nil {
 		panic(err)
 	}
-	membersData := contracts.GrantedMembers(v, instance.grantedSet())
+	membersData := contracts.GrantedMembers(v, contracts.GrantedAt(contract, h.contract().version, instance.grantedSet()))
 	names := contracts.MemberOrder(membersData)
 	h.state = holdState{kind: holdBound, version: v, members: membersData, names: names, instance: instance}
 	if h.latest != nil {

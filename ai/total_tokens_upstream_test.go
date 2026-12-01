@@ -77,7 +77,7 @@ func TestTotalTokensUpstream(t *testing.T) {
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:743
 		{"openrouter", "mistralai/mistral-small-3.2-24b-instruct", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:760
-		{"openrouter", "google/gemini-2.5-flash", "", false, false, ""},
+		{"openrouter", "google/gemini-3.8-flash", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:777 (duplicate upstream case retained)
 		{"openrouter", "deepseek/deepseek-chat", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:800

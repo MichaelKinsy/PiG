@@ -328,8 +328,11 @@ func grantedIn(data *ContractData, index int, granted map[string]bool) map[strin
 	}
 	ver := &data.Versions[index]
 	images := imagesAt(data, index)
+	// A given member stays given across a history: one the current version does not give is gone.
+	given := data.Versions[len(data.Versions)-1].Grantable
 	names := map[string]bool{}
-	for tick, now := range images {
+	for _, tick := range ver.Ticks {
+		now := images[tick.Name]
 		if len(now) == 0 {
 			continue
 		}
@@ -340,8 +343,26 @@ func grantedIn(data *ContractData, index int, granted map[string]bool) map[strin
 				break
 			}
 		}
-		if all {
-			names[tick] = true
+		if !all {
+			continue
+		}
+		// Only when everything it gives here is granted: a member moved to another tick takes the tick away (its own
+		// removed members count, as below).
+		for _, member := range tick.Members {
+			if given[member] && !granted[member] {
+				all = false
+				break
+			}
+		}
+		if !all {
+			continue
+		}
+		names[tick.Name] = true
+		// A member removed since is granted by the ticks granted here that gave it.
+		for _, member := range tick.Members {
+			if !given[member] {
+				names[member] = true
+			}
 		}
 	}
 	for member := range ver.Grantable {
