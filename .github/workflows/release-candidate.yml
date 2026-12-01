@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: true
@@ -139,14 +139,14 @@ jobs:
           printf 'artifact=%s\n' "$artifact" >> "$GITHUB_OUTPUT"
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: spdx-json
           output-file: out/evidence/sbom.spdx.json
           upload-artifact: false
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: cyclonedx-json
@@ -165,7 +165,7 @@ jobs:
             --licenses out/evidence/licenses.csv \
             --out out/evidence/inventory-validation.json
       - name: Scan artifact SBOM
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: out/evidence/sbom.spdx.json
           fail-build: true
@@ -312,7 +312,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: false
@@ -344,14 +344,14 @@ jobs:
           if [ "$FORMAT" = zip ]; then pig_archive="pig-candidate/pig-${VERSION}-${GOOS}-${GOARCH}.zip"; fi
           automation/release/build-pig-acp.sh "$pig_archive" out "$RUNNER_TEMP/pig-acp" >> "$GITHUB_OUTPUT"
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: spdx-json
           output-file: out/evidence/sbom.spdx.json
           upload-artifact: false
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: cyclonedx-json
@@ -370,7 +370,7 @@ jobs:
             --licenses out/evidence/licenses.csv \
             --out out/evidence/inventory-validation.json
       - name: Scan artifact SBOM
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: out/evidence/sbom.spdx.json
           fail-build: true
@@ -536,7 +536,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: false
@@ -649,14 +649,14 @@ jobs:
           printf 'artifact=%s\n' "$artifact" >> "$GITHUB_OUTPUT"
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: spdx-json
           output-file: out/evidence/sbom.spdx.json
           upload-artifact: false
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.build.outputs.stage }}
           format: cyclonedx-json
@@ -675,7 +675,7 @@ jobs:
             --licenses out/evidence/licenses.csv \
             --out out/evidence/inventory-validation.json
       - name: Scan artifact SBOM
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: out/evidence/sbom.spdx.json
           fail-build: true
@@ -841,7 +841,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: true
@@ -883,14 +883,14 @@ jobs:
           printf 'artifact=%s\n' "$archive" >> "$GITHUB_OUTPUT"
           printf 'stage=%s\n' "$stage" >> "$GITHUB_OUTPUT"
       - name: Generate source SPDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.source.outputs.stage }}
           format: spdx-json
           output-file: out/evidence/source.spdx.json
           upload-artifact: false
       - name: Generate source CycloneDX SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ steps.source.outputs.stage }}
           format: cyclonedx-json
@@ -909,7 +909,7 @@ jobs:
             --licenses out/evidence/licenses.csv \
             --out out/evidence/inventory-validation.json
       - name: Scan source SBOM
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: out/evidence/source.spdx.json
           fail-build: false
@@ -1062,7 +1062,7 @@ jobs:
               -f ref="refs/tags/$tag" -f sha="$tag_object" >/dev/null
             echo "Created annotated tag $tag on $GITHUB_SHA"
           done < "$RUNNER_TEMP/module-tags"
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: false
