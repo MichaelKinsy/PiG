@@ -9,7 +9,7 @@ import (
 // Ports packages/chord/src/sync/state.ts (ERNDL-1155, Pi 11296003c0).
 
 // FileSyncStateStore is sync state in a directory, one JSON file per session, replaced through a temporary file
-// flushed to disk and a rename. Losing the directory loses nothing that matters: a copy without commits of its own
+// flushed to disk, a rename and a flush of the directory. Losing the directory loses nothing that matters: a copy without commits of its own
 // takes the remote's head, and one with commits finds out by uploading. So a file it cannot read (torn by a power
 // loss) reads as lost too.
 type FileSyncStateStore struct {
@@ -111,7 +111,11 @@ func (store *FileSyncStateStore) Set(ctx context.Context, sessionID string, stat
 	if err := store.fs.FlushFile(ctx, temporary); err != nil {
 		return err
 	}
-	return store.fs.RenameFile(ctx, temporary, path)
+	if err := store.fs.RenameFile(ctx, temporary, path); err != nil {
+		return err
+	}
+	// The new name reaches the disk with its directory: a power loss could undo the rename otherwise.
+	return store.fs.FlushDir(ctx, store.directory)
 }
 
 // Delete forgets a session, as when its copy is renamed or deleted.

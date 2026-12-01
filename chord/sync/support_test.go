@@ -208,6 +208,13 @@ func (osFiles) FlushFile(_ context.Context, path string) error {
 	}
 	return errors.Join(file.Sync(), file.Close())
 }
+func (osFiles) FlushDir(_ context.Context, path string) error {
+	dir, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	return errors.Join(dir.Sync(), dir.Close())
+}
 func (osFiles) RenameFile(_ context.Context, source, destination string) error {
 	return os.Rename(source, destination)
 }

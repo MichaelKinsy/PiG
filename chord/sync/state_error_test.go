@@ -67,6 +67,11 @@ func (f recordingSyncFiles) RenameFile(ctx context.Context, src, dst string) err
 	return f.osFiles.RenameFile(ctx, src, dst)
 }
 
+func (f recordingSyncFiles) FlushDir(ctx context.Context, path string) error {
+	*f.ops = append(*f.ops, "flushDir")
+	return f.osFiles.FlushDir(ctx, path)
+}
+
 // Ports packages/chord/test/sync/sync.test.ts (Pi 11296003c0, ERNDL-1155):
 // torn/malformed state files read as lost, and Set flushes before renaming.
 func TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename(t *testing.T) {
@@ -90,8 +95,8 @@ func TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename(t *testing.T) {
 	if err := store.Set(ctx, "s1", SyncState{SyncedHead: &head}); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(ops, []string{"flush", "rename"}) {
-		t.Fatalf("ops = %v, want [flush rename]", ops)
+	if !slices.Equal(ops, []string{"flush", "rename", "flushDir"}) {
+		t.Fatalf("ops = %v, want [flush rename flushDir]", ops)
 	}
 	got, err := store.Get(ctx, "s1")
 	if err != nil || got == nil || got.SyncedHead == nil || *got.SyncedHead != 3 {

@@ -44,9 +44,11 @@ func CheckSessionID(sessionID string) (string, error) {
 // this instance, so two uploads of a session cannot both create a slot. Across processes nothing guards it (the file
 // operations have no exclusive create): an app with several processes routes their uploads through one.
 //
-// Every file is flushed to disk before it is renamed into place, so a slot that exists survives a power loss with its
-// body. The head of a session's history is kept in a file, written after each slot, so creating one reads a few files,
-// not every slot.
+// Every file is flushed to disk before it is renamed into place, and its directory after, before the write resolves:
+// a slot answered created survives a power loss with its body. A session's `slots` and `batches` are made once, before
+// its first file, with their names flushed in the session's directory and the session's in the root (the root's own name
+// is the host's to flush, which made it). The head of a session's history is kept in a file, written after each slot,
+// so creating one reads a few files, not every slot.
 //
 //	{root}/{session}/slots/{after}.json     { after, to, device, archive?, folded? }, written once
 //	{root}/{session}/batches/{after}.batch  the commits (or an archive), until folded
@@ -117,12 +119,25 @@ func (remote *FileSystemSyncRemote) create(ctx context.Context, sessionID string
 	if existing != nil {
 		return PutBatchResult{Type: PutExists, To: existing.To, Device: existing.Device}, nil
 	}
-	head, err := remote.head(ctx, sessionID)
+	filed, err := remote.headFile(ctx, sessionID)
+	if err != nil {
+		return PutBatchResult{}, err
+	}
+	start := LogStart
+	if filed != nil {
+		start = *filed
+	}
+	head, err := remote.chainEnd(ctx, sessionID, start)
 	if err != nil {
 		return PutBatchResult{}, err
 	}
 	if after != head {
 		return PutBatchResult{Type: PutNotHead, Head: head}, nil
+	}
+	if filed == nil {
+		if err := remote.makeDirectories(ctx, sessionID); err != nil {
+			return PutBatchResult{}, err
+		}
 	}
 	if err := remote.write(ctx, sessionID, []string{"batches"}, pad(after)+".batch", body); err != nil {
 		return PutBatchResult{}, err
@@ -144,18 +159,32 @@ func (remote *FileSystemSyncRemote) create(ctx context.Context, sessionID string
 // head is where the session's history ends: the head file, then the chain of slots after it. A crash between a slot and
 // the head file leaves the file behind by that slot; a directory written before head files walks the chain once.
 func (remote *FileSystemSyncRemote) head(ctx context.Context, sessionID string) (Seq, error) {
-	bytes, err := remote.read(ctx, sessionID, "head.json")
+	filed, err := remote.headFile(ctx, sessionID)
 	if err != nil {
 		return 0, err
 	}
-	at := LogStart
-	if bytes != nil {
-		var file headFile
-		if err := json.Unmarshal(bytes, &file); err != nil {
-			return 0, fmt.Errorf("sync: head of session %s: %w", sessionID, err)
-		}
-		at = file.Head
+	start := LogStart
+	if filed != nil {
+		start = *filed
 	}
+	return remote.chainEnd(ctx, sessionID, start)
+}
+
+// headFile is the head the session's head file names; nil before its first slot.
+func (remote *FileSystemSyncRemote) headFile(ctx context.Context, sessionID string) (*Seq, error) {
+	bytes, err := remote.read(ctx, sessionID, "head.json")
+	if err != nil || bytes == nil {
+		return nil, err
+	}
+	var file headFile
+	if err := json.Unmarshal(bytes, &file); err != nil {
+		return nil, fmt.Errorf("sync: head of session %s: %w", sessionID, err)
+	}
+	return &file.Head, nil
+}
+
+// chainEnd is where the chain of slots from at ends.
+func (remote *FileSystemSyncRemote) chainEnd(ctx context.Context, sessionID string, at Seq) (Seq, error) {
 	for {
 		next, err := remote.slot(ctx, sessionID, at)
 		if err != nil {
@@ -166,6 +195,29 @@ func (remote *FileSystemSyncRemote) head(ctx context.Context, sessionID string) 
 		}
 		at = next.To
 	}
+}
+
+// makeDirectories makes the session's directories and flushes their names and the session's. Run while the head file
+// is missing, not while the directories are: after a crash between the creates and the flushes they exist, maybe only
+// in memory.
+func (remote *FileSystemSyncRemote) makeDirectories(ctx context.Context, sessionID string) error {
+	for _, directory := range []string{"slots", "batches"} {
+		path, err := remote.path(ctx, sessionID, directory)
+		if err != nil {
+			return err
+		}
+		if err := remote.fs.CreateDir(ctx, path, true); err != nil {
+			return err
+		}
+	}
+	sessionDir, err := remote.path(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	if err := remote.fs.FlushDir(ctx, sessionDir); err != nil {
+		return err
+	}
+	return remote.fs.FlushDir(ctx, remote.root)
 }
 
 func (remote *FileSystemSyncRemote) GetBatch(ctx context.Context, sessionID string, after Seq) (SyncBody, error) {
@@ -182,6 +234,22 @@ func (remote *FileSystemSyncRemote) GetSnapshot(ctx context.Context, sessionID s
 
 func (remote *FileSystemSyncRemote) PutSnapshot(ctx context.Context, sessionID string, to Seq, body SyncBody) error {
 	defer remote.queued(sessionID)()
+	// Made at each snapshot, not with the session's other directories: snapshots are rare, and a session written
+	// before those were made once has none.
+	snapshotsDir, err := remote.path(ctx, sessionID, "snapshots")
+	if err != nil {
+		return errors.Join(err, body.Close())
+	}
+	if err := remote.fs.CreateDir(ctx, snapshotsDir, true); err != nil {
+		return errors.Join(err, body.Close())
+	}
+	sessionDir, err := remote.path(ctx, sessionID)
+	if err != nil {
+		return errors.Join(err, body.Close())
+	}
+	if err := remote.fs.FlushDir(ctx, sessionDir); err != nil {
+		return errors.Join(err, body.Close())
+	}
 	return remote.write(ctx, sessionID, []string{"snapshots"}, pad(to)+".batch", body)
 }
 
@@ -294,6 +362,16 @@ func (remote *FileSystemSyncRemote) PutMeta(ctx context.Context, sessionID strin
 		return err
 	}
 	defer remote.queued(sessionID)()
+	// A description may come before the session's first slot.
+	filed, err := remote.headFile(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	if filed == nil {
+		if err := remote.makeDirectories(ctx, sessionID); err != nil {
+			return err
+		}
+	}
 	return remote.write(ctx, sessionID, nil, "meta.json", once(text))
 }
 
@@ -434,15 +512,13 @@ func (body *oneChunk) Next(context.Context) ([]byte, bool, error) {
 
 func (*oneChunk) Close() error { return nil }
 
-// write writes a body through a temporary file, flushed to disk, and a rename, so a reader never sees half a file and a
-// renamed file keeps its content after a power loss; the body is appended chunk by chunk as it streams, and closed.
+// write writes a body through a temporary file, flushed to disk, a rename and a flush of its directory, so a reader never
+// sees half a file and a renamed file keeps its name and content after a power loss; the body is appended chunk by chunk
+// as it streams, and closed. The directory exists (makeDirectories).
 func (remote *FileSystemSyncRemote) write(ctx context.Context, sessionID string, directory []string, name string, body SyncBody) (err error) {
 	defer func() { err = errors.Join(err, body.Close()) }()
 	dir, err := remote.path(ctx, sessionID, directory...)
 	if err != nil {
-		return err
-	}
-	if err := remote.fs.CreateDir(ctx, dir, true); err != nil {
 		return err
 	}
 	path, err := remote.path(ctx, sessionID, append(slices.Clone(directory), name)...)
@@ -471,7 +547,10 @@ func (remote *FileSystemSyncRemote) write(ctx context.Context, sessionID string,
 	if err := remote.fs.FlushFile(ctx, temporary); err != nil {
 		return errors.Join(err, remote.fs.Remove(context.WithoutCancel(ctx), temporary, false, true))
 	}
-	return remote.fs.RenameFile(ctx, temporary, path)
+	if err := remote.fs.RenameFile(ctx, temporary, path); err != nil {
+		return err
+	}
+	return remote.fs.FlushDir(ctx, dir)
 }
 
 func (remote *FileSystemSyncRemote) path(ctx context.Context, sessionID string, parts ...string) (string, error) {

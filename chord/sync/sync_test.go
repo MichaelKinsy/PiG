@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
-	"slices"
 	"strings"
 	stdsync "sync"
 	"testing"
@@ -993,22 +992,49 @@ func TestHostPieces(t *testing.T) {
 
 type recordingFlushFiles struct {
 	osFiles
-	mu         *stdsync.Mutex
-	operations *[]string
+	root         string
+	mu           *stdsync.Mutex
+	operations   *[]string
+	flushDirHook func(ctx context.Context, path string) error
+}
+
+func (f recordingFlushFiles) below(path string) string {
+	rel, err := filepath.Rel(f.root, path)
+	if err != nil || rel == "" {
+		return "."
+	}
+	return rel
+}
+
+func (f recordingFlushFiles) CreateDir(ctx context.Context, path string, recursive bool) error {
+	f.mu.Lock()
+	*f.operations = append(*f.operations, "createDir "+f.below(path))
+	f.mu.Unlock()
+	return f.osFiles.CreateDir(ctx, path, recursive)
 }
 
 func (f recordingFlushFiles) FlushFile(ctx context.Context, path string) error {
 	f.mu.Lock()
-	*f.operations = append(*f.operations, "flush "+path)
+	*f.operations = append(*f.operations, "flushFile "+f.below(path))
 	f.mu.Unlock()
 	return f.osFiles.FlushFile(ctx, path)
 }
 
 func (f recordingFlushFiles) RenameFile(ctx context.Context, source, destination string) error {
 	f.mu.Lock()
-	*f.operations = append(*f.operations, "rename "+source)
+	*f.operations = append(*f.operations, "rename "+f.below(destination))
 	f.mu.Unlock()
 	return f.osFiles.RenameFile(ctx, source, destination)
+}
+
+func (f recordingFlushFiles) FlushDir(ctx context.Context, path string) error {
+	if f.flushDirHook != nil {
+		return f.flushDirHook(ctx, path)
+	}
+	f.mu.Lock()
+	*f.operations = append(*f.operations, "flushDir "+f.below(path))
+	f.mu.Unlock()
+	return f.osFiles.FlushDir(ctx, path)
 }
 
 func TestTheDirectoryRemote(t *testing.T) {
@@ -1081,31 +1107,114 @@ func TestTheDirectoryRemote(t *testing.T) {
 		same(t, "created", got, PutBatchResult{Type: PutCreated})
 	})
 
-	t.Run("flushes every file to disk before renaming it into place", func(t *testing.T) {
+	written := func(directory, name string) []string {
+		return []string{
+			"flushFile " + filepath.Join(directory, name+".tmp"),
+			"rename " + filepath.Join(directory, name),
+			"flushDir " + directory,
+		}
+	}
+
+	t.Run("flushes every file before its rename and its directory after; makes a session's directories once", func(t *testing.T) {
+		root := t.TempDir()
 		var mu stdsync.Mutex
 		var ops []string
-		files := recordingFlushFiles{mu: &mu, operations: &ops}
-		remote := NewFileSystemSyncRemote(files, t.TempDir())
+		files := recordingFlushFiles{root: root, mu: &mu, operations: &ops}
+		remote := NewFileSystemSyncRemote(files, root)
 		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
 		noError(t, err)
-		var renamed []string
-		for _, op := range ops {
-			if strings.HasPrefix(op, "rename ") {
-				renamed = append(renamed, op)
+		wantFirst := []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+		}
+		wantFirst = append(wantFirst, written(filepath.Join(session, "batches"), pad(0)+".batch")...)
+		wantFirst = append(wantFirst, written(filepath.Join(session, "slots"), pad(0)+".json")...)
+		wantFirst = append(wantFirst, written(session, "head.json")...)
+		same(t, "first upload ops", ops, wantFirst)
+
+		ops = nil
+		_, err = remote.PutBatch(background, session, 5, 9, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		var wantSecond []string
+		wantSecond = append(wantSecond, written(filepath.Join(session, "batches"), pad(5)+".batch")...)
+		wantSecond = append(wantSecond, written(filepath.Join(session, "slots"), pad(5)+".json")...)
+		wantSecond = append(wantSecond, written(session, "head.json")...)
+		same(t, "second upload ops", ops, wantSecond)
+	})
+
+	t.Run("makes a session's directories again after a crash before their names were flushed", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		crashed := false
+		base := recordingFlushFiles{root: root, mu: &mu, operations: &ops}
+		files := base
+		files.flushDirHook = func(ctx context.Context, path string) error {
+			if crashed {
+				return base.FlushDir(ctx, path)
 			}
+			crashed = true
+			return errors.New("crashed")
 		}
-		// The body, the slot, the head file.
-		if len(renamed) != 3 {
-			t.Fatalf("renamed = %v (len %d), want 3", renamed, len(renamed))
+		remote := NewFileSystemSyncRemote(files, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		if err == nil || !strings.Contains(err.Error(), "crashed") {
+			t.Fatalf("first PutBatch err = %v, want crashed", err)
 		}
-		for _, rename := range renamed {
-			path := strings.TrimPrefix(rename, "rename ")
-			flushIdx := slices.Index(ops, "flush "+path)
-			renameIdx := slices.Index(ops, rename)
-			if flushIdx < 0 || flushIdx >= renameIdx {
-				t.Fatalf("flush index %d, rename index %d for %s in %v", flushIdx, renameIdx, path, ops)
-			}
+		ops = nil
+		got, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		same(t, "retry PutBatch", got, PutBatchResult{Type: PutCreated})
+		same(t, "recreated dirs", ops[:4], []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+		})
+	})
+
+	t.Run("makes a session's snapshots directory at a snapshot, also in a session written without one", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		remote := NewFileSystemSyncRemote(recordingFlushFiles{root: root, mu: &mu, operations: &ops}, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		noError(t, os.RemoveAll(filepath.Join(root, session, "snapshots")))
+		ops = nil
+		noError(t, remote.PutSnapshot(background, session, 5, bytes()))
+		same(t, "snapshot ops", ops, []string{
+			"createDir " + filepath.Join(session, "snapshots"),
+			"flushDir " + session,
+			"flushFile " + filepath.Join(session, "snapshots", pad(5)+".batch.tmp"),
+			"rename " + filepath.Join(session, "snapshots", pad(5)+".batch"),
+			"flushDir " + filepath.Join(session, "snapshots"),
+		})
+		same(t, "snapshots", listing(t, remote, session).Snapshots, []Seq{5})
+	})
+
+	t.Run("writes a description before the session's first slot", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		remote := NewFileSystemSyncRemote(recordingFlushFiles{root: root, mu: &mu, operations: &ops}, root)
+		noError(t, remote.PutMeta(background, session, delta.JsonObjectOf("title", "first")))
+		meta, err := remote.GetMeta(background, session)
+		noError(t, err)
+		if meta == nil || meta.Value("title") != "first" {
+			t.Fatalf("GetMeta = %+v, want title=first", meta)
 		}
+		same(t, "putMeta ops", ops, []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+			"flushFile " + filepath.Join(session, "meta.json.tmp"),
+			"rename " + filepath.Join(session, "meta.json"),
+			"flushDir " + session,
+		})
 	})
 }
 

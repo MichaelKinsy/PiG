@@ -85,6 +85,11 @@ func (files recordingFiles) FlushFile(ctx context.Context, path string) error {
 	return files.osFiles.FlushFile(ctx, path)
 }
 
+func (files recordingFiles) FlushDir(ctx context.Context, path string) error {
+	files.note("FlushDir", path, "")
+	return files.osFiles.FlushDir(ctx, path)
+}
+
 func (files recordingFiles) RenameFile(ctx context.Context, source, destination string) error {
 	files.note("RenameFile", source, "-> "+strings.TrimPrefix(destination, files.root))
 	return files.osFiles.RenameFile(ctx, source, destination)
@@ -127,12 +132,14 @@ func TestFileSystemSyncRemoteCallsTheFileSystemOperationsInPisOrderWithPisArgume
 	}
 	want := []string{
 		"CreateDir " + s + "/snapshots recursive=true",
+		"FlushDir " + s,
 		"WriteFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=0",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=3",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=3",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=2",
 		"FlushFile " + s + "/snapshots/0000000000000007.batch.tmp",
 		"RenameFile " + s + "/snapshots/0000000000000007.batch.tmp -> " + s + "/snapshots/0000000000000007.batch",
+		"FlushDir " + s + "/snapshots",
 	}
 	if got := operations(&log); !slices.Equal(got, want) {
 		t.Fatalf("PutSnapshot called\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -211,7 +218,7 @@ func TestFileSystemSyncRemoteCallsTheFileSystemOperationsInPisOrderWithPisArgume
 	if _, err := NewFileSyncStateStore(files, filepath.Join(root, "state")).Get(ctx, "s1"); err != nil {
 		t.Fatal(err)
 	}
-	for _, operation := range []string{"JoinPath", "ReadTextFile", "ReadBinaryFile", "OpenBinaryReader", "Read", "WriteFile", "AppendFile", "FlushFile", "RenameFile", "ListDir", "CreateDir", "Remove"} {
+	for _, operation := range []string{"JoinPath", "ReadTextFile", "ReadBinaryFile", "OpenBinaryReader", "Read", "WriteFile", "AppendFile", "FlushFile", "FlushDir", "RenameFile", "ListDir", "CreateDir", "Remove"} {
 		if !files.seen[operation] {
 			t.Errorf("no production path called %s", operation)
 		}
@@ -232,9 +239,10 @@ func TestFileSyncStateStoreReadsATextFileAndWritesAThroughATemporaryOne(t *testi
 		"WriteFile /state/s1.json.tmp bytes=",
 		"FlushFile /state/s1.json.tmp",
 		"RenameFile /state/s1.json.tmp -> /state/s1.json",
+		"FlushDir /state",
 	}
 	got := operations(&log)
-	if len(got) != 4 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] || got[3] != want[3] {
+	if len(got) != 5 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] || got[3] != want[3] || got[4] != want[4] {
 		t.Fatalf("Set called %v, want %v", got, want)
 	}
 	state, err := store.Get(ctx, "s1")
