@@ -64,7 +64,7 @@ func finishOpenRouterImagesAPIResponse(model ImageModel, options ProviderImagesO
 		}
 	}
 	if parsed.Usage != nil {
-		out.Usage = parseOpenRouterImagesUsage(*parsed.Usage, model)
+		out.Usage = parseOpenRouterImagesUsage(*parsed.Usage, model, true)
 	}
 	for _, image := range parsed.Data {
 		if image.B64JSON == "" {

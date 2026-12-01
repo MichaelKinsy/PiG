@@ -85,8 +85,10 @@ func generateOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx I
 	}
 
 	requestCtx := ctx
-	// openrouter-images.ts:72-81 passes options.maxRetries and options.maxRetryDelayMs to retryProviderRequest for this request; the retry transport reads them from the context.
-	if options.MaxRetries != nil {
+	// Image generation is billed per completed image, so default to no automatic retries (Pi 47396cfb21).
+	httpClient := streamingHTTPClientNoRetry()
+	if options.MaxRetries != nil && *options.MaxRetries > 0 {
+		httpClient = streamingHTTPClient()
 		requestCtx = WithProviderMaxRetries(requestCtx, *options.MaxRetries)
 	}
 	if options.MaxRetryDelayMs != nil {
@@ -116,7 +118,7 @@ func generateOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx I
 			return options.OnResponse(ProviderResponse{Status: r.StatusCode, Headers: headersToRecord(r.Header)}, model)
 		}))
 	}
-	resp, err := providerHTTPClient(streamingHTTPClient(), options.Fetch).Do(req)
+	resp, err := providerHTTPClient(httpClient, options.Fetch).Do(req)
 	if err != nil {
 		if cbErr, ok := errors.AsType[*retryCallbackError](err); ok {
 			out.StopReason = ImagesStopReasonError
@@ -207,7 +209,7 @@ func buildOpenRouterImagesPayload(model ImageModel, imagesCtx ImagesContext, opt
 	for _, item := range imagesCtx.Input {
 		switch v := item.(type) {
 		case TextContent:
-			content = append(content, map[string]any{"type": "text", "text": v.Text})
+			content = append(content, map[string]any{"type": "text", "text": sanitizeSurrogates(v.Text)})
 		case ImageContent:
 			mediaType := v.MimeType
 			if mediaType == "" {
@@ -265,6 +267,7 @@ func parseDataImageURL(raw string) (mediaType, data string, ok bool) {
 type openRouterImagesUsage struct {
 	PromptTokens        int `json:"prompt_tokens"`
 	CompletionTokens    int `json:"completion_tokens"`
+	TotalTokens         int `json:"total_tokens"`
 	PromptTokensDetails *struct {
 		CachedTokens     int `json:"cached_tokens"`
 		CacheWriteTokens int `json:"cache_write_tokens"`
@@ -278,25 +281,31 @@ type openRouterImagesUsage struct {
 
 // parseOpenRouterImagesUsage mirrors upstream openrouter-images.ts parseUsage,
 // which prices each bucket at the image model's flat rates.
-func parseOpenRouterImagesUsage(raw openRouterImagesUsage, model ImageModel) *Usage {
+func parseOpenRouterImagesUsage(raw openRouterImagesUsage, model ImageModel, allowDirectCostWithoutByok ...bool) *Usage {
+	promptTokens := max(0, raw.PromptTokens)
 	reportedCachedTokens := 0
 	cacheWriteTokens := 0
 	if raw.PromptTokensDetails != nil {
-		reportedCachedTokens = raw.PromptTokensDetails.CachedTokens
-		cacheWriteTokens = raw.PromptTokensDetails.CacheWriteTokens
+		reportedCachedTokens = max(0, raw.PromptTokensDetails.CachedTokens)
+		cacheWriteTokens = max(0, raw.PromptTokensDetails.CacheWriteTokens)
 	}
 	cacheReadTokens := reportedCachedTokens
 	if cacheWriteTokens > 0 {
 		cacheReadTokens = max(0, reportedCachedTokens-cacheWriteTokens)
 	}
-	input := max(0, raw.PromptTokens-cacheReadTokens-cacheWriteTokens)
-	output := raw.CompletionTokens
+	input := max(0, promptTokens-cacheReadTokens-cacheWriteTokens)
+	output := max(0, raw.CompletionTokens)
 	reasoningTokens := 0
 	var imageOutputTokens *int
 	if raw.CompletionTokensDetails != nil {
-		reasoningTokens = raw.CompletionTokensDetails.ReasoningTokens
-		imageOutputTokens = raw.CompletionTokensDetails.ImageTokens
+		reasoningTokens = max(0, raw.CompletionTokensDetails.ReasoningTokens)
+		if raw.CompletionTokensDetails.ImageTokens != nil && *raw.CompletionTokensDetails.ImageTokens >= 0 {
+			v := *raw.CompletionTokensDetails.ImageTokens
+			imageOutputTokens = &v
+		}
 	}
+	computedTotal := input + output + cacheReadTokens + cacheWriteTokens
+	totalTokens := max(computedTotal, max(0, raw.TotalTokens))
 	usage := &Usage{
 		Input:       input,
 		Output:      output,
@@ -304,9 +313,18 @@ func parseOpenRouterImagesUsage(raw openRouterImagesUsage, model ImageModel) *Us
 		CacheWrite:  cacheWriteTokens,
 		Reasoning:   &reasoningTokens,
 		ImageOutput: imageOutputTokens,
-		TotalTokens: input + output + cacheReadTokens + cacheWriteTokens,
+		TotalTokens: totalTokens,
 	}
 	CalculateCost(&model, usage)
-	applyOpenRouterReportedCost(usage, raw.Accounting)
+	byokTrimmed := string(bytes.TrimSpace(raw.Accounting.IsBYOK))
+	if byokTrimmed == "true" || byokTrimmed == "false" {
+		applyOpenRouterReportedCost(usage, raw.Accounting)
+	} else if len(allowDirectCostWithoutByok) > 0 && allowDirectCostWithoutByok[0] {
+		if directCost, ok := validOpenRouterCost(raw.Accounting.Cost); ok {
+			// POST /api/v1/images may report usage.cost directly without is_byok (Pi 7c6aa9112e).
+			usage.Cost.Total = directCost
+			usage.Cost.TotalFromProvider = new(true)
+		}
+	}
 	return usage
 }
