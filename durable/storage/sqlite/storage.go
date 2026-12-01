@@ -163,13 +163,6 @@ func parseOps(text string) ([]durable.Op, error) {
 	return ops, nil
 }
 
-// encodeIndexedString keeps indexed identities lossless: some SQLite bindings replace lone UTF-16 surrogates, while
-// their JSON escapes survive. The text is JSON.stringify's (storage.ts encodeIndexedString), since a query matches the
-// stored column byte for byte and either implementation may have written it.
-func encodeIndexedString(value string) string {
-	var scratch [64]byte
-	return string(jsstring.AppendString(scratch[:0], value))
-}
 
 func cursorId(cursor durable.Cursor) (int64, bool, error) {
 	if cursor == nil {
@@ -258,13 +251,13 @@ type addressParts struct {
 }
 
 func addressPartsOf(kind string, scope durable.DocumentRecordScope, key *string) addressParts {
-	parts := addressParts{kind: encodeIndexedString(kind), scopeColumns: scopeColumnsOf(scope)}
+	parts := addressParts{kind: kind, scopeColumns: scopeColumnsOf(scope)}
 	keyValue := ""
 	if key != nil {
 		parts.family = 1
 		keyValue = *key
 	}
-	parts.keyValue = encodeIndexedString(keyValue)
+	parts.keyValue = keyValue
 	return parts
 }
 
@@ -1033,7 +1026,7 @@ func (storage *SqliteStorage) ScanTasks(
 	}
 	if query.Kind != nil {
 		clauses = append(clauses, "kind = ?")
-		params = append(params, encodeIndexedString(*query.Kind))
+		params = append(params, *query.Kind)
 	}
 	if query.Status != nil {
 		clauses = append(clauses, "status = ?")
@@ -1121,7 +1114,7 @@ func (storage *SqliteStorage) SubmissionByRequest(
 		storage.db,
 		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE conversation_id = ? AND request_id = ?",
 		int64(conversationId),
-		encodeIndexedString(requestId),
+		requestId,
 	)
 }
 
@@ -1179,7 +1172,7 @@ func (storage *SqliteStorage) ScanDocuments(
 	params := []SqliteValue{scope.scopeKind, scope.ownerId, after}
 	if query.Kind != nil {
 		clauses = append(clauses, "kind = ?")
-		params = append(params, encodeIndexedString(*query.Kind))
+		params = append(params, *query.Kind)
 	}
 	if query.At.Current {
 		clauses = append(clauses, "retired_at IS NULL")

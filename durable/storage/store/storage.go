@@ -195,6 +195,9 @@ func Open(ctx context.Context, store chordstore.Store, owner string) (_ *StoreSt
 	if err := declared.Prepare(ctx); err != nil {
 		return nil, err
 	}
+	if err := applyStoreMigrations(ctx, chord, owner); err != nil {
+		return nil, err
+	}
 	highest, err := chordstore.Read(chord, func(executor sqlite.SqliteExecutor) (sqlite.SqliteRow, error) {
 		return executor.Get(`SELECT max("id") AS id FROM "` + tables.RecordIds.Sql.Table + `"`)
 	}, ctx)
@@ -375,7 +378,7 @@ func (storage *StoreStorage) ScanTasks(ctx context.Context, query durable.TaskQu
 		conditions = append(conditions, Condition{Column: "conversation_id", Op: chordstore.WhereEq, Value: int64(*query.ConversationId)})
 	}
 	if query.Kind != nil {
-		conditions = append(conditions, Condition{Column: "kind", Op: chordstore.WhereEq, Value: EncodeIndexed(*query.Kind)})
+		conditions = append(conditions, Condition{Column: "kind", Op: chordstore.WhereEq, Value: *query.Kind})
 	}
 	if query.Status != nil {
 		conditions = append(conditions, Condition{Column: "status", Op: chordstore.WhereEq, Value: string(*query.Status)})
@@ -421,7 +424,7 @@ func (storage *StoreStorage) SubmissionByRequest(ctx context.Context, conversati
 	submissions := storage.queries.Submissions
 	conditions := []Condition{
 		{Column: "conversation_id", Op: chordstore.WhereEq, Value: int64(conversationID)},
-		{Column: "request_id", Op: chordstore.WhereEq, Value: EncodeIndexed(requestID)},
+		{Column: "request_id", Op: chordstore.WhereEq, Value: requestID},
 	}
 	return reading(storage, ctx, func(executor sqlite.SqliteExecutor) (*durable.SubmissionRecord, error) {
 		row, err := submissions.First(executor, conditions, ascending)
@@ -481,7 +484,7 @@ func (storage *StoreStorage) ScanDocuments(ctx context.Context, query durable.Do
 	}
 	scope := chordstore.DocumentScope{Owner: storage.owner, Namespace: NamespaceOf(query.Scope)}
 	if query.Kind != nil {
-		kind := EncodeIndexed(*query.Kind)
+		kind := *query.Kind
 		scope.Kind = &kind
 	}
 	entries, err := chordstore.Read(storage.store, func(executor sqlite.SqliteExecutor) ([]chordstore.DocumentEntry, error) {

@@ -56,6 +56,9 @@ func (task Task[I, S, R, H]) Erased() AnyTask {
 
 // DefineTask defines an executable task. Register it in the registry so a Harness can run tasks of its kind.
 func DefineTask[I, S, R, H any](definition TaskDefinition[I, S, R, H]) Task[I, S, R, H] {
+	if err := CheckIdentity(IdentityTaskKind, definition.Name); err != nil {
+		panic(err)
+	}
 	return Task[I, S, R, H]{Definition: &definition, erased: eraseTaskDefinition(&definition)}
 }
 

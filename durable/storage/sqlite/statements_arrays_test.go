@@ -174,12 +174,4 @@ func TestCellArraysSplitExactlyAtTheBound(t *testing.T) {
 	}
 }
 
-func TestEncodeIndexedStringIsJSONStringify(t *testing.T) {
-	rng := rand.New(rand.NewPCG(3, 4))
-	for range 3000 {
-		text := randomCellText(rng, rng.IntN(40))
-		if got, want := encodeIndexedString(text), jsonText(text); got != want {
-			t.Fatalf("%q: %s, want %s", text, got, want)
-		}
-	}
-}
+
