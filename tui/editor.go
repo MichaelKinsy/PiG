@@ -2116,14 +2116,14 @@ func autocompleteWordCharacter(r rune) bool {
 	return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '.' || r == '-' || r == '_'
 }
 
-// matchesDeleteCharBackward is upstream editor.ts handleInput's `tui.editor.deleteCharBackward || matchesKey(data, "shift+backspace")`.
+// matchesDeleteCharBackward matches upstream editor.ts handleInput's `kb.matches(data, "tui.editor.deleteCharBackward")`.
 func matchesDeleteCharBackward(kb *TUIKeybindingsManager, data string) bool {
-	return kb.Matches(data, KBEditorDeleteCharBack) || MatchesKeyID(data, "shift+backspace")
+	return kb.Matches(data, KBEditorDeleteCharBack)
 }
 
-// matchesDeleteCharForward is upstream editor.ts handleInput's `tui.editor.deleteCharForward || matchesKey(data, "shift+delete")`.
+// matchesDeleteCharForward matches upstream editor.ts handleInput's `kb.matches(data, "tui.editor.deleteCharForward")`.
 func matchesDeleteCharForward(kb *TUIKeybindingsManager, data string) bool {
-	return kb.Matches(data, KBEditorDeleteCharForward) || MatchesKeyID(data, "shift+delete")
+	return kb.Matches(data, KBEditorDeleteCharForward)
 }
 
 func matchesEditorNewLine(data string, kb *TUIKeybindingsManager) bool {

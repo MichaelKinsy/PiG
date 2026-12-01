@@ -209,8 +209,9 @@ func (t *TextInput) HandleInput(data string) {
 		t.moveWordForward()
 		return
 	}
-	// input.ts decodes only Kitty CSI-u text; a modifyOtherKeys sequence carries ESC and is rejected like any control input.
-	if printable, ok := DecodeKittyPrintable(data); ok {
+	// Kitty CSI-u and xterm modifyOtherKeys printable character (e.g. \x1b[97u or \x1b[27;2;69~).
+	// Decode before the control-char check since escape sequences contain \x1b which would be rejected.
+	if printable, ok := DecodePrintableKey(data); ok {
 		t.insertCharacter(printable)
 		return
 	}

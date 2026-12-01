@@ -137,9 +137,14 @@ func decodeModifyOtherKeysPrintable(data string) (string, bool) {
 	return printableCodepoint(parsed.codepoint)
 }
 
-// String.fromCodePoint accepts UTF-16 surrogate values; only out-of-range values and control characters are rejected by printable decoding.
+// isControlCodepoint reports C0 (< 32), DEL (0x7f), and C1 (0x80-0x9f) control codepoints (keys.ts isControlCodepoint).
+func isControlCodepoint(codepoint int) bool {
+	return codepoint < 32 || codepoint == 0x7f || (codepoint >= 0x80 && codepoint <= 0x9f)
+}
+
+// String.fromCodePoint accepts UTF-16 surrogate values; only out-of-range values and control characters (C0, DEL, C1) are rejected by printable decoding.
 func printableCodepoint(codepoint int) (string, bool) {
-	if codepoint < 32 || codepoint > unicode.MaxRune {
+	if isControlCodepoint(codepoint) || codepoint > unicode.MaxRune {
 		return "", false
 	}
 	if codepoint >= 0xd800 && codepoint <= 0xdfff {

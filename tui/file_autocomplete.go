@@ -562,10 +562,10 @@ func (p *CombinedProvider) walkDirectoryWithFd(ctx context.Context, baseDir, que
 		args = append(args, "--full-path")
 	}
 	if query != "" {
-		args = append(args, buildFdPathQuery(query))
+		args = append(args, "--", buildFdPathQuery(query))
 	}
 
-	//nolint:gosec // G204 (class b): program is the fd that PiG resolved; args are fixed flags plus the path query the user typed after @, which fd reads as a pattern, with no -- as in Pi's autocomplete.ts.
+	//nolint:gosec // G204 (class b): program is the fd that PiG resolved; args are fixed flags, "--", and the path query pattern the user typed after @.
 	cmd := exec.CommandContext(ctx, p.fdPath, args...)
 	// pig divergence (D269): fd runs in a new session, so a program that is not the real fd cannot open the terminal.
 	nodespawn.DetachFromTerminal(cmd)
@@ -581,7 +581,8 @@ func (p *CombinedProvider) walkDirectoryWithFd(ctx context.Context, baseDir, que
 		if line == "" {
 			continue
 		}
-		display := toDisplayPath(line)
+		// fd prefixes paths that start with "-" with "./" (e.g. "./-config.ts") so they are not read as options.
+		display := strings.TrimPrefix(toDisplayPath(line), "./")
 		hasTrailingSlash := strings.HasSuffix(display, "/")
 		normalized := strings.TrimSuffix(display, "/")
 		if normalized == ".git" || strings.HasPrefix(normalized, ".git/") || strings.Contains(normalized, "/.git/") {

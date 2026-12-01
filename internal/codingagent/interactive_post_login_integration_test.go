@@ -57,8 +57,8 @@ func TestPostLoginModelBranches(t *testing.T) {
 		{name: "missing default", provider: "opencode-go", defaultID: "kimi-k2.6", models: []string{"other"}, wantError: `Saved API key for Provider, but its default model "kimi-k2.6" is not available. Use /model to select a model.`},
 		{name: "radius prefers balanced", provider: "radius", defaultID: "balanced", models: []string{"z-first", "balanced"}, wantID: "balanced"},
 		{name: "radius catalog order", provider: "radius", defaultID: "balanced", models: []string{"z-first", "a-last"}, wantID: "z-first"},
-		{name: "llama empty", provider: "llama.cpp", wantError: "Saved API key for Provider. No llama.cpp models are loaded. Use /llama to load a model, then /model to select it."},
-		{name: "llama loaded", provider: "llama.cpp", models: []string{"loaded"}, wantError: "Saved API key for Provider. Use /model to select a loaded llama.cpp model, or /llama to manage models."},
+		{name: "llama empty", provider: "llama.cpp", wantError: "Saved API key for Provider. No llama.cpp models are available. Use /llama to download or load a model, then /model to select it."},
+		{name: "llama loaded", provider: "llama.cpp", models: []string{"loaded"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			models := []tui.ModelSelectorItem{{Provider: "unrelated", ID: tc.defaultID}}
@@ -66,9 +66,13 @@ func TestPostLoginModelBranches(t *testing.T) {
 				models = append(models, tui.ModelSelectorItem{Provider: tc.provider, ID: id})
 			}
 			before := slices.Clone(models)
-			id, message := postLoginModel(tc.provider, "Saved API key for Provider", tc.defaultID, models)
-			if id != tc.wantID || message != tc.wantError {
-				t.Fatalf("got %q, %q; want %q, %q", id, message, tc.wantID, tc.wantError)
+			id, status, message := postLoginModel(tc.provider, "Saved API key for Provider", tc.defaultID, models)
+			wantStatus := ""
+			if tc.name == "llama loaded" {
+				wantStatus = "Saved API key for Provider. Use /model to select a llama.cpp model."
+			}
+			if id != tc.wantID || status != wantStatus || message != tc.wantError {
+				t.Fatalf("got %q, %q, %q; want %q, %q, %q", id, status, message, tc.wantID, wantStatus, tc.wantError)
 			}
 			if !slices.Equal(before, models) {
 				t.Fatal("mutated catalog snapshot")
