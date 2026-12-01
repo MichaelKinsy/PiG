@@ -53,6 +53,8 @@ type Tx interface {
 	UpdateWhere(table store.Table, where, set any) error
 	// DeleteWhere deletes every row matching where when the transaction commits.
 	DeleteWhere(table store.Table, where any) error
+	// Check stages a synchronous step check in the commit's check phase before writes (ERNDL-1354).
+	Check(check store.CheckFunc) error
 }
 
 // Staged is Chord's own changes staged in a transaction (a job's run records): adopted in its commit step with the
@@ -142,6 +144,8 @@ type Transaction struct {
 	rows      int64
 	// queued rejects the commit while it waits in the store's queue (cut): its caller is told at once (rule 3).
 	queued chan error
+	// refusal is the error a step check refused this commit with last: returned unchanged without failing the object.
+	refusal error
 }
 
 // NewTransaction is a transaction of documents under token, whose line release is release.
@@ -462,6 +466,24 @@ func (tx *Transaction) DeleteWhere(table store.Table, where any) error {
 	return tx.withChanges(table, func(changes *store.TableChanges) error { return changes.DeleteWhere(where) })
 }
 
+// Check stages a synchronous step check in the commit's check phase before writes (ERNDL-1354).
+// Any error returned refuses the commit with that error unchanged; the object stays live.
+func (tx *Transaction) Check(check store.CheckFunc) error {
+	if err := tx.assertOpen(); err != nil {
+		return err
+	}
+	if check == nil {
+		return data.Invalid(data.ReasonArgs, tx.documents.Label()+": tx.check expects a function")
+	}
+	chordStore := tx.documents.Store()
+	if chordStore == nil {
+		return fmt.Errorf("%s: tx.check needs the host's store", tx.documents.Label())
+	}
+	staged := tx.StageStore(chordStore)
+	*staged = append(*staged, store.StageCheck(check, func(err error) { tx.refusal = err }))
+	return nil
+}
+
 // Stage is the changes owner staged in this transaction, made by make on its first use. A section.
 func (tx *Transaction) Stage(owner any, make func() Staged) (Staged, error) {
 	if err := tx.assertOpen(); err != nil {
@@ -515,6 +537,9 @@ func (tx *Transaction) prepareCommit() ([]*adoption, error) {
 		return nil, fmt.Errorf("%s: the callback settled before its pending tx operations", tx.documents.Label())
 	}
 	if tx.tables != nil {
+		if err := tx.refreshCaches(); err != nil {
+			return nil, err
+		}
 		if err := tx.refreshQueries(); err != nil {
 			return nil, err
 		}
@@ -607,6 +632,9 @@ func (tx *Transaction) step(chordStore *store.ChordStore, staged []store.StagedW
 		if err != nil {
 			if tx.state == txCut {
 				failure = tx.cutError()
+			} else if tx.refusal != nil && errors.Is(err, tx.refusal) {
+				// A step check's refusal is the plugin's own decision: the commit rejects with it, the object stays live.
+				failure = err
 			} else {
 				failure = tx.refused(err)
 			}
@@ -782,6 +810,31 @@ func (tx *Transaction) CutWith(err error) bool {
 // not a failure of the transaction (Pi `Read.run` catches into a failed run, read.ts 83-88: the member fails, the commit stands); an
 // error of the step itself (a skip test's probe the backend refused, Pi `skips` awaiting the step) refuses the commit as any
 // staged write's error does.
+// refreshCaches stages the caches' part of this commit (ERNDL-1354) when any written table has an active cache.
+func (tx *Transaction) refreshCaches() error {
+	if tx.writes == nil || tx.writes.store == nil {
+		return nil
+	}
+	hasCached := false
+	for _, handle := range tx.tableList {
+		if tx.writes.store.Caches.Get(handle.Sql.Table) != nil {
+			hasCached = true
+			break
+		}
+	}
+	if !hasCached {
+		return nil
+	}
+	changes := make([]*store.TableChanges, len(tx.tableList))
+	for i, handle := range tx.tableList {
+		changes[i] = tx.tables[handle]
+	}
+	refresh := store.NewCacheRefresh(changes, tx.ctx)
+	tx.writes.staged = append(tx.writes.staged, refresh.Write)
+	_, err := tx.Stage(refresh, func() Staged { return refresh })
+	return err
+}
+
 func (tx *Transaction) refreshQueries() error {
 	written := make([]string, len(tx.tableList))
 	for index, handle := range tx.tableList {

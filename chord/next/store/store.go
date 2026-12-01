@@ -301,7 +301,7 @@ const (
 )
 
 // writeOrders is the phases of a commit's writes, in the order they apply.
-var writeOrders = []WriteOrder{OrderRetire, OrderCreate, OrderWrite}
+var writeOrders = []WriteOrder{OrderCheck, OrderRetire, OrderCreate, OrderWrite}
 
 // heldEnd is the end of an export holding the queue or waiting for it; a pointer, as funcs have no identity.
 type heldEnd struct{ end func() }
@@ -319,6 +319,8 @@ type ChordStore struct {
 	Claims *Claims
 	// Reads are its reads by table and its column-set bindings (slice 14).
 	Reads *Reads
+	// Caches are the active cached tables its commit steps keep current (ERNDL-1354).
+	Caches *Caches
 
 	db     sqlite.SqliteDatabase
 	ids    *IdAllocator
@@ -451,6 +453,7 @@ func NewChordStore(db sqlite.SqliteDatabase, meta MetaRow, catalog map[string]*T
 	store := &ChordStore{
 		Claims:          NewClaims(),
 		Reads:           NewReads(),
+		Caches:          NewCaches(),
 		db:              db,
 		ids:             NewIdAllocator(meta.NextID),
 		lastSeq:         meta.LastSeq,
@@ -699,6 +702,17 @@ func (store *ChordStore) ticket() (previous <-chan struct{}, done chan struct{})
 	store.open = nil
 	store.mu.Unlock()
 	return previous, done
+}
+
+// InLine runs work in one turn of the store's commit queue so no commit lands between its reads and completion (ERNDL-1354).
+func (store *ChordStore) InLine(work func() error) error {
+	previous, done := store.ticket()
+	defer close(done)
+	<-previous
+	if err := store.AssertUsable(); err != nil {
+		return err
+	}
+	return work()
 }
 
 // Commit commits writes as one seq when the commit queue reaches it: `fence.Admit()` at the entry of its step (its
@@ -1221,7 +1235,7 @@ func (store *ChordStore) admittedStep(writes []StagedWrite, fence CommitFence, c
 	var thrown error
 	var done stepDone
 	err := store.db.Transaction(func(executor sqlite.SqliteExecutor) error {
-		step := NewStep(executor, seq, store.ids, store.Tables())
+		step := NewStep(executor, seq, store.ids, store.Tables(), store.Caches)
 		nextID, err := store.write(step, writes)
 		if err == nil {
 			err = writeMeta(step, nextID)
@@ -1366,7 +1380,7 @@ func (store *ChordStore) writeSeries(executor sqlite.SqliteExecutor, commits []S
 // refusal, if it refused. A check one of whose backend calls failed returns that as err instead: a failure, not a
 // refusal.
 func (store *ChordStore) checkCommit(commit SeriesCommit, watched sqlite.SqliteExecutor, calls *watchedCalls, progress *writeProgress) (refusal error, err error) {
-	step := NewStep(watched, progress.nextSeq(), store.ids, progress.catalog)
+	step := NewStep(watched, progress.nextSeq(), store.ids, progress.catalog, store.Caches)
 	calls.failed = false
 	checked := commit.Check(step)
 	progress.statements += step.Statements
@@ -1388,7 +1402,7 @@ func (store *ChordStore) writeCommit(writes []StagedWrite, executor sqlite.Sqlit
 		progress.stored = append(progress.stored, storedCommit{seq: seq - 1, created: []int64{}})
 		return nil, nil
 	}
-	step := NewStep(executor, seq, store.ids, progress.catalog)
+	step := NewStep(executor, seq, store.ids, progress.catalog, store.Caches)
 	nextID, err := store.write(step, writes)
 	if err != nil {
 		return nil, err

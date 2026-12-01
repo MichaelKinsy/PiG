@@ -302,6 +302,7 @@ func newDraft(data *ContractData) *draft {
 			Events:  current.Members.Events.Clone(),
 			Queries: current.Members.Queries,
 			Ordered: current.Members.Ordered,
+			Cached:  current.Members.Cached,
 		},
 		ticks:     ticks,
 		images:    sameTicks(current.Ticks),

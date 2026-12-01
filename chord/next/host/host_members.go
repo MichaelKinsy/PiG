@@ -12,6 +12,7 @@ import (
 	"github.com/MichaelKinsy/PiG/chord/next/documents"
 	"github.com/MichaelKinsy/PiG/chord/next/registries"
 	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/MichaelKinsy/PiG/chord/next/store"
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 )
 
@@ -46,6 +47,8 @@ type members struct {
 	queries map[string]*queriesImplementation
 	// ordered is the ordered members (ERNDL-1317): the attempt's own sources (self.Ordered).
 	ordered map[string]*OrderedSource
+	// cached is the cached members (ERNDL-1354): the attempt's own caches (self.Cache).
+	cached map[string]map[string]*store.TableCache
 }
 
 // memberEvent is an event member's node: the attempt's own source (own), or a node fed by the reference it re-exposes
@@ -63,6 +66,8 @@ var noQueries = map[string]*queriesImplementation{}
 
 // noOrdered is the ordered members of a variant without any: shared, never written.
 var noOrdered = map[string]*OrderedSource{}
+
+var noCached = map[string]map[string]*store.TableCache{}
 
 func reexposedOrdered(member string) error {
 	return errors.New(member + ": an ordered member is what self.ordered returned, not a reference's ordered member")
@@ -283,13 +288,14 @@ func checkImplementation(
 	impl implementation,
 	sources *eventSourceOwner,
 	orderedSources []*OrderedSource,
+	caches ownCaches,
 	granted map[string]bool,
 ) (*members, error) {
 	version, err := contracts.CurrentVersion(contract)
 	if err != nil {
 		return nil, err
 	}
-	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources, orderedSources)
+	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources, orderedSources, caches)
 }
 
 // lacking is the error of a use of member (what: "method" or "state member") that the object label lacks: `forbidden`
@@ -326,9 +332,10 @@ func checkMembers(
 	given implementation,
 	sources *eventSourceOwner,
 	orderedSources []*OrderedSource,
+	caches ownCaches,
 ) (*members, error) {
 	for _, each := range given {
-		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) && !variant.Ordered.Has(each.name) {
+		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) && !variant.Ordered.Has(each.name) && (variant.Cached == nil || !variant.Cached.Has(each.name)) {
 			return nil, errors.New(each.name + ": not a member")
 		}
 	}
@@ -339,6 +346,7 @@ func checkMembers(
 		events:  noEvents,
 		queries: noQueries,
 		ordered: noOrdered,
+		cached:  noCached,
 	}
 	for member := range variant.Methods.All() {
 		method, ok := asMethod(given.own(member))
@@ -409,6 +417,13 @@ func checkMembers(
 			return nil, err
 		}
 		checked.ordered = ordered
+	}
+	if variant.Cached != nil && variant.Cached.Len() > 0 {
+		cached, err := checkCached(variant.Cached, given.own, caches)
+		if err != nil {
+			return nil, err
+		}
+		checked.cached = cached
 	}
 	return checked, nil
 }

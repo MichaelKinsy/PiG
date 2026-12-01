@@ -127,6 +127,16 @@ func membersNormal(members *MembersData, followed map[string]bool) delta.JsonVal
 		node := delta.JsonObjectOf("ordered", delta.JsonObjectOf("item", ord.Item.Normal, "key", keyVals, "order", orderVals, "direction", ord.Direction))
 		entries = append(entries, normalEntry{member, node})
 	}
+	for member, cd := range members.Cached.All() {
+		if cd == nil || cd.Facts == nil {
+			continue
+		}
+		factEntries := make([]normalEntry, 0, cd.Facts.Len())
+		for name, fact := range cd.Facts.All() {
+			factEntries = append(factEntries, normalEntry{name: name, value: fact.Normal})
+		}
+		entries = append(entries, normalEntry{member, delta.JsonObjectOf("cached", sortedDict(factEntries))})
+	}
 	for member, schema := range members.State.All() {
 		if followed[member] {
 			entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal, "followed", true)})

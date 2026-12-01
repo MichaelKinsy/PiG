@@ -940,6 +940,21 @@ func (o *chordObject) resolveQuery(member, name string, contract *contracts.Cont
 }
 
 // resolveOrdered reports where ordered member `member` stands for a consumer of contract (ERNDL-1317).
+// resolveCached reports where cached member `member` stands for a consumer of contract (ERNDL-1354).
+func (o *chordObject) resolveCached(member string, contract *contracts.Contract) ResolvedCached {
+	if o.phase.kind == objectActivating && contract != nil && !o.oldServes(contract.Version, contract.Fingerprint) {
+		return ResolvedCached{Kind: resolvedCachedLoading, Err: o.notLiveYet()}
+	}
+	s := o.serving()
+	if s.kind == servingLoading {
+		return ResolvedCached{Kind: resolvedCachedLoading, Err: s.err}
+	}
+	if s.kind == servingFailed {
+		return ResolvedCached{Kind: resolvedCachedFailed, Err: s.err}
+	}
+	return s.attempt.resolveCached(member)
+}
+
 func (o *chordObject) resolveOrdered(member string, contract *contracts.Contract) ResolvedOrdered {
 	if o.phase.kind == objectActivating && contract != nil && !o.oldServes(contract.Version, contract.Fingerprint) {
 		return ResolvedOrdered{Kind: resolvedOrderedLoading, Err: o.notLiveYet()}

@@ -395,6 +395,7 @@ func coordinated[T any](site hostDataSite, owners map[string]struct{}, key strin
 		}
 		return nil
 	}}
+	caches := store.NewCacheRefresh(nil, quiet)
 	commit := hostdata.Commit{
 		Fence: hostdata.Fence{
 			Admit: func() bool { return ctx.Err() == nil },
@@ -410,6 +411,9 @@ func coordinated[T any](site hostDataSite, owners map[string]struct{}, key strin
 							if each.changed.Kind == documents.ChangedFailed {
 								failed = append(failed, each)
 							}
+						}
+						if err := caches.Adopt(); err != nil {
+							return err
 						}
 						// Each read ran in the step before `COMMIT`.
 						for _, each := range queries {
@@ -428,9 +432,13 @@ func coordinated[T any](site hostDataSite, owners map[string]struct{}, key strin
 				return err
 			},
 		},
-		After: []any{reads},
+		After: []any{caches.Write, reads},
 	}
-	return change(commit)
+	res, err := change(commit)
+	if err != nil {
+		caches.Discarded()
+	}
+	return res, err
 }
 
 // acquireLine is the line of owned, waited for until ctx aborts (an abandoned wait releases the line when it comes).

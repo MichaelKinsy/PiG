@@ -80,6 +80,8 @@ const (
 	MemberKindQueries MemberKind = "queries"
 	// MemberKindOrdered is a local contract's ordered member (ERNDL-1317).
 	MemberKindOrdered MemberKind = "ordered"
+	// MemberKindCached is a local contract's cached member (ERNDL-1354).
+	MemberKindCached MemberKind = "cached"
 )
 
 // NameKind is what a name of a contract's history is: a member of its kind, or a tick (D149).
@@ -92,6 +94,7 @@ const (
 	NameKindEvent   NameKind = NameKind(MemberKindEvent)
 	NameKindQueries NameKind = NameKind(MemberKindQueries)
 	NameKindOrdered NameKind = NameKind(MemberKindOrdered)
+	NameKindCached  NameKind = NameKind(MemberKindCached)
 	NameKindTick    NameKind = "tick"
 )
 
@@ -155,6 +158,8 @@ type MembersData struct {
 	// Ordered holds ordered members (ERNDL-1317): only a local contract has any. Nil and empty are one: contracts
 	// without an ordered member add nothing to their fingerprint.
 	Ordered *NamedMap[*OrderedData]
+	// Cached holds cached members (ERNDL-1354): only a local contract has any. Nil and empty are one.
+	Cached *NamedMap[*CachedData]
 
 	orderOnce   sync.Once
 	cachedOrder MemberNames
@@ -290,6 +295,7 @@ func GrantedMembers(version *VersionData, granted map[string]bool) *MembersData 
 		Events:  filterSnapshots(version.Members.Events),
 		Queries: version.Members.Queries,
 		Ordered: version.Members.Ordered,
+		Cached:  version.Members.Cached,
 	}
 
 	if version.cache != nil {
@@ -496,6 +502,7 @@ type MembersImplementation struct {
 	EventsBuild map[string]EventBuilder
 	Queries     map[string]map[string]NamedQuery[delta.JsonValue, delta.JsonValue]
 	Ordered     map[string]any
+	Cached      map[string]any
 }
 
 // QueryPage is a page of a named query's items and, when more follow, the cursor to continue after it (Next; nil: none).

@@ -77,6 +77,9 @@ func (r *Reference) Queries(member string) map[string]*ReferenceQuery {
 // Ordered is the ordered member `name`, nil when the contract has none (ERNDL-1317).
 func (r *Reference) Ordered(name string) *ReferenceOrdered { return r.binding.ordered[name] }
 
+// Cached is the cached member `name`, nil when the contract has none (ERNDL-1354).
+func (r *Reference) Cached(name string) *ReferenceCached { return r.binding.cached[name] }
+
 // Events is the event member `name`, nil when the contract has none.
 func (r *Reference) Events(name string) *ReferenceEvents { return r.binding.events[name] }
 
@@ -196,6 +199,8 @@ type target interface {
 	resolveQuery(member, name string, contract *contracts.Contract) ResolvedQuery
 	// resolveOrdered reports where ordered member `member` stands for a consumer of contract (ERNDL-1317; local only).
 	resolveOrdered(member string, contract *contracts.Contract) ResolvedOrdered
+	// resolveCached reports where cached member `member` stands for a consumer of contract (ERNDL-1354; local only).
+	resolveCached(member string, contract *contracts.Contract) ResolvedCached
 	// keyedMapping is how a consumer of version reads keyed member's documents: mapped back to its version when older
 	// (slice 7b §7), nil when as they are; `contract_mismatch` when the provider refuses it.
 	keyedMapping(member string, version int) (contracts.Mapping, error)
@@ -390,6 +395,7 @@ type binding struct {
 	// querySpecs are the queries members' declared query names (lazy materialization on first Queries(member) call).
 	querySpecs map[string]*contracts.QueriesData
 	ordered    map[string]*ReferenceOrdered
+	cached     map[string]*ReferenceCached
 	// queries are its queries members' named queries, by member and name; made lazily on first use (slice 15 §5).
 	queries map[string]map[string]*ReferenceQuery
 	// wasLive is whether this reference last settled live (slice 15 §1.5, Pi's WAS_LIVE).
@@ -450,6 +456,14 @@ func newBinding(
 			b.ordered = map[string]*ReferenceOrdered{}
 		}
 		b.ordered[member] = &ReferenceOrdered{binding: b, Member: member, Data: ord}
+	}
+	if curMembers.Cached != nil {
+		for member, cd := range curMembers.Cached.All() {
+			if b.cached == nil {
+				b.cached = map[string]*ReferenceCached{}
+			}
+			b.cached[member] = newReferenceCached(b, member, cd.Facts.Keys())
+		}
 	}
 	for _, member := range curMembers.Methods.Keys() {
 		b.methods[member] = struct{}{}
@@ -1070,6 +1084,18 @@ func (b *binding) resolveQuery(member, name string) ResolvedQuery {
 		return ResolvedQuery{Kind: ResolvedQueryFailed, Err: s.err}
 	}
 	return s.target.resolveQuery(member, name, b.consumer)
+}
+
+// resolveCached reports where cached member `member` stands (ERNDL-1354).
+func (b *binding) resolveCached(member string) ResolvedCached {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedCached{Kind: resolvedCachedLoading, Err: s.err}
+	}
+	if s.kind == boundFailed {
+		return ResolvedCached{Kind: resolvedCachedFailed, Err: s.err}
+	}
+	return s.target.resolveCached(member, b.consumer)
 }
 
 func (b *binding) resolveOrdered(member string) ResolvedOrdered {

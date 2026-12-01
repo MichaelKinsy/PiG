@@ -700,6 +700,14 @@ func (r *remoteObject) resolveQuery(member, _ string, _ *contracts.Contract) Res
 }
 
 // resolveOrdered: ordered members are only in local contracts, as queries members (ERNDL-1317).
+// resolveCached: cached members are only in local contracts (ERNDL-1354).
+func (r *remoteObject) resolveCached(member string, _ *contracts.Contract) ResolvedCached {
+	return ResolvedCached{
+		Kind: resolvedCachedFailed,
+		Err:  memberInvalid(fmt.Sprintf("%s has no cached member %q: cached members are local", r.name, member)),
+	}
+}
+
 func (r *remoteObject) resolveOrdered(member string, _ *contracts.Contract) ResolvedOrdered {
 	return ResolvedOrdered{
 		Kind: resolvedOrderedFailed,

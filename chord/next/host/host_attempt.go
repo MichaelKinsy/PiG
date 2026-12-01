@@ -155,6 +155,8 @@ type StoreSelf interface {
 	Self
 	// Table is this object's table definition in the host's store, once per table name.
 	Table(definition *store.TableDefinition) store.Table
+	// Cache declares a synchronous in-memory cache of a table this factory declared (ERNDL-1354).
+	Cache(table store.Table, spec store.CacheSpec) *store.TableCache
 	// Query is a live query (decision "Live queries over an object's own tables"): the rows of q (at most limit, in its
 	// order) over table, a table this factory declared, as a JSON watchable (a state member, a derive source). Run before
 	// the object goes live, and again in the commit step of every commit of this object that writes table (one query per
@@ -363,6 +365,7 @@ type attempt struct {
 	// tables are the tables it declared, by name.
 	tables     []declaredTable
 	tableNames map[string]struct{}
+	caches     *attemptCaches
 	// queries are its own live queries, run at activation (after the tables are prepared; with followed members at its
 	// reader step, and then only while followed, ERNDL-1242), detached at its end.
 	queries []*ownLiveQuery
@@ -497,6 +500,34 @@ func (a *attempt) Table(definition *store.TableDefinition) store.Table {
 	a.tableNames[definition.Name] = struct{}{}
 	a.tables = append(a.tables, declaredTable{handle: handle, name: definition.Name, sql: sqlName})
 	return handle
+}
+
+// Cache implements StoreSelf (ERNDL-1354): declares an in-memory cache over a table declared by this factory.
+func (a *attempt) Cache(given store.Table, spec store.CacheSpec) *store.TableCache {
+	a.assertDeclaring("cache")
+	label := a.object.text
+	handle, ok := given.(*store.TableHandle)
+	if !ok || handle == nil {
+		panic(undeclaredTable(label, "cache"))
+	}
+	found := false
+	for _, each := range a.tables {
+		if each.handle == handle {
+			found = true
+			break
+		}
+	}
+	if !found {
+		panic(undeclaredTable(label, "cache"))
+	}
+	if a.caches == nil {
+		a.caches = newAttemptCaches(handle.Store)
+	}
+	cache, err := a.caches.declare(handle.Definition, handle.Sql.Table, spec, label)
+	if err != nil {
+		panic(err)
+	}
+	return cache
 }
 
 // attemptTableOwner is the attempt as the owner of its table handles.
@@ -1413,6 +1444,21 @@ func (a *attempt) resolveQuery(member, name string) ResolvedQuery {
 }
 
 // resolveOrdered reports where its ordered member `member` stands (ERNDL-1317).
+// resolveCached reports where its cached member `member` stands (ERNDL-1354).
+func (a *attempt) resolveCached(member string) ResolvedCached {
+	var caches map[string]*store.TableCache
+	if a.members != nil {
+		caches = a.members.cached[member]
+	}
+	if caches == nil {
+		return ResolvedCached{
+			Kind: resolvedCachedFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no cached member "`+member+`"`),
+		}
+	}
+	return ResolvedCached{Kind: resolvedCachedCaches, Caches: caches}
+}
+
 func (a *attempt) resolveOrdered(member string) ResolvedOrdered {
 	var source *OrderedSource
 	if a.members != nil {
@@ -1661,6 +1707,9 @@ func (a *attempt) detach() {
 	for _, each := range a.tables {
 		each.handle.Store.Reads.Retire(each.handle)
 	}
+	if a.caches != nil {
+		a.caches.end(ended)
+	}
 	for _, follow := range a.follows {
 		follow.detach()
 	}
@@ -1823,16 +1872,29 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 				failedLoading(err)
 				return
 			}
-			if a.followsMembers() {
-				loaded()
+			afterCaches := func() {
+				if a.followsMembers() {
+					loaded()
+					return
+				}
+				a.loadQueries(0, func(err error) {
+					if err != nil {
+						failedLoading(err)
+						return
+					}
+					loaded()
+				})
+			}
+			if a.caches == nil {
+				afterCaches()
 				return
 			}
-			a.loadQueries(0, func(err error) {
+			awaitTask(host, func() (struct{}, error) { return struct{}{}, a.caches.load(a.opening) }).then(func(_ struct{}, err error) {
 				if err != nil {
 					failedLoading(err)
 					return
 				}
-				loaded()
+				afterCaches()
 			})
 		})
 	}
@@ -2436,7 +2498,7 @@ func (a *attempt) awaitReaders(readers []*reader, followedMode bool, dl *deadlin
 // alone).
 func (a *attempt) checkMembers(impl implementation) error {
 	object := a.object
-	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.orderedSources, a.grantedSet())
+	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.orderedSources, a.caches, a.grantedSet())
 	if err != nil {
 		return err
 	}
@@ -2652,6 +2714,9 @@ func implementationOf(members contracts.MembersImplementation) implementation {
 	}
 	for _, name := range sortedKeys(members.Ordered) {
 		add(name, members.Ordered[name])
+	}
+	for _, name := range sortedKeys(members.Cached) {
+		add(name, members.Cached[name])
 	}
 	return result
 }

@@ -409,6 +409,8 @@ type recordingSelf struct {
 	graph map[any]*readNode
 	// ownOrdered is what this recording's self.Ordered returned (one per recording; D232 6a/6c).
 	ownOrdered *OrderedSource
+	// caches holds caches declared during staging so specs and cached members are validated without loading (ERNDL-1354).
+	caches *attemptCaches
 }
 
 func (r *recordingSelf) recordedHandle(node *readNode) chord.Watchable[delta.JsonValue] {
@@ -455,6 +457,11 @@ func (r *recordingSelf) checkReturned(impl implementation) error {
 		src, ok := value.(*OrderedSource)
 		if r.ownOrdered == nil || !ok || src != r.ownOrdered {
 			return notOwnOrdered(member)
+		}
+	}
+	if cur.Members.Cached != nil && cur.Members.Cached.Len() > 0 {
+		if _, err := checkCached(cur.Members.Cached, impl.own, r.caches); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -597,6 +604,30 @@ func (inertNamed) Page(delta.JsonValue, int64, context.Context, contracts.QueryP
 
 // Queries implements StoreSelf: the checks an attempt makes on its declarations (`read-declarations.ts`), then inert named
 // queries. Staging has no effects: nothing is compiled, read or bound.
+// Cache implements StoreSelf during staging (ERNDL-1354): checks the cache spec against the declared table without loading.
+func (r *recordingSelf) Cache(given store.Table, spec store.CacheSpec) *store.TableCache {
+	r.assertDeclaring("cache")
+	label := r.object.text
+	handle, ok := given.(*store.TableHandle)
+	if !ok || handle == nil {
+		panic(undeclaredTable(label, "cache"))
+	}
+	definition, ok := r.tables.get(handle.Definition.Name)
+	if !ok || definition != handle.Definition {
+		panic(undeclaredTable(label, "cache"))
+	}
+	chordStore := r.assertPersistable(`cache of "` + definition.Name + `"`)
+	if r.caches == nil {
+		r.caches = newAttemptCaches(chordStore)
+	}
+	sqlName := store.TableSqlName(r.served.contract.Name, definition.Name)
+	cache, err := r.caches.declare(definition, sqlName, spec, label)
+	if err != nil {
+		panic(err)
+	}
+	return cache
+}
+
 func (r *recordingSelf) Queries(given store.Table, _ QueriesOptions, builders map[string]QueryBuilder) map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue] {
 	r.assertDeclaring("queries")
 	label := r.object.text

@@ -88,7 +88,7 @@ func membersCheck(contract *contracts.Contract, impl implementation, granted ...
 	if len(granted) > 0 && granted[0] != nil {
 		g = granted[0]
 	}
-	return checkImplementation(contract, impl, nil, nil, g)
+	return checkImplementation(contract, impl, nil, nil, nil, g)
 }
 
 func wantMembersError(t *testing.T, err error, want string) {
