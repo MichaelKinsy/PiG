@@ -113,7 +113,7 @@ func schemaOf(t *testing.T, path string) any { return renderedJSON(t, path) }
 
 // "matches the four committed artifacts"
 func TestCommittedSchemasMatchTheRenderedArtifacts(t *testing.T) {
-	want := []string{"schemas/models.schema.json", "schemas/settings.schema.json", "schemas/keybindings.schema.json", "schemas/theme.schema.json"}
+	want := []string{"schemas/models.schema.json", "schemas/settings.schema.json", "schemas/keybindings.schema.json", "schemas/theme.schema.json", "schemas/mcp.schema.json"}
 	if got := configschema.ArtifactPaths(); strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("artifact paths = %v, want %v", got, want)
 	}
@@ -171,6 +171,7 @@ func TestRepresentativeDocumentsValidateAgainstTheGeneratedSchemas(t *testing.T)
 		{"schemas/models.schema.json", `{"providers":{"local":{"compat":{"zaiToolStream":true,"thinkingTokenBudgetField":"thinking_budget","chatTemplateKwargs":{"budget":{"$var":"thinking.budget"}},"supportsMidConvoSystemMessages":true},"models":[{"id":"model","inputLimits":{"maxRequestBytes":1024,"images":{"maxPerRequest":2}},"promptCache":{"short":300}}]}}}`, `{"providers":{"local":{"models":[{"id":""}]}}}`},
 		{"schemas/settings.schema.json", `{"theme":"dark","cacheWarming":"idle","extensionSetting":{"enabled":true},"queueMode":"all","websockets":true,"skills":{"enableSkillCommands":true,"customDirectories":["./skills"]},"retry":{"maxDelayMs":1000}}`, `{"cacheWarming":"always"}`},
 		{"schemas/keybindings.schema.json", `{"app.session.new":"ctrl+n","extension.action":["alt+x"]}`, `{"app.session.new":42}`},
+		{"schemas/mcp.schema.json", `{"$schema":"https://pi.dev/schemas/mcp.schema.json","mcpServers":{"filesystem":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem","."]},"docs":{"url":"https://example.com/mcp","headers":{"Authorization":"Bearer ${DOCS_TOKEN}"},"oauth":{"clientId":"my-client","callbackPort":8765},"exposure":"deferred","toolExposure":{"search":"direct","delete_*":"hidden"}},"internal-tools":{"enabled":false}},"autoEnableCodemode":false}`, `{"mcpServers":{"server":{"command":42}}}`},
 	}
 	var cases []validationCase
 	for _, p := range pairs {

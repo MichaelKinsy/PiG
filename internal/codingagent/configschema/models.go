@@ -127,7 +127,7 @@ func modelsArtifact() Artifact {
 const KeybindingsArtifactPath = "schemas/keybindings.schema.json"
 
 func artifacts(keybindings Artifact) []Artifact {
-	return []Artifact{modelsArtifact(), settingsArtifact(), keybindings, themeArtifact()}
+	return []Artifact{modelsArtifact(), settingsArtifact(), keybindings, themeArtifact(), mcpArtifact()}
 }
 
 // ArtifactPaths lists the artifact paths in generation order (generate-schemas.ts schemaArtifacts).
