@@ -205,3 +205,115 @@ func TestCachedTableAndCachedMemberHostERNDL1354(t *testing.T) {
 	// Verify closed-scope read outside tx.Check fails invalid/args (regression check).
 	_ = data.CodeInvalid
 }
+
+// Ports packages/chord/test/host/cached-table.test.ts "the change feed" (Pi d97099ce80, ERNDL-1354):
+// cache.Subscribe receives each commit's changes after every cache of the commit adopted it; a panicking
+// listener is removed and reported as listener_error while the commit stands; and subscribing on an ended cache fails.
+func TestCachedTableChangeFeedHostERNDL1354(t *testing.T) {
+	notesTable, err := store.DefineTable("notes", store.TableOptions{
+		Version: 1,
+		Columns: []store.ColumnProp{
+			store.Col("id", store.Str()),
+			store.Col("rank", store.Int()),
+		},
+		Key: []string{"id"},
+	})
+	must(t, err)
+	tagsTable, err := store.DefineTable("tags", store.TableOptions{
+		Version: 1,
+		Columns: []store.ColumnProp{store.Col("id", store.Str())},
+		Key:     []string{"id"},
+	})
+	must(t, err)
+	noteStore := mustContract(contracts.Local("test.cached.feed.notes", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{
+			contracts.Mem("put", contracts.NewMethod(contracts.Obj(
+				contracts.Prop("id", contracts.Str()),
+				contracts.Prop("rank", contracts.Int()),
+			))),
+		},
+	}))
+
+	var errs hostErrors
+	var told []int64
+	var sawTagSizes []int
+	var panicCalls int
+	var firstCache *store.TableCache
+	var stopFeed func()
+
+	h := newHost(t, HostOptions{Store: openMemoryStore(t, nil, nil), OnError: errs.push})
+	defer closeHosts(t, h)
+	mustLoad(t)(h.Load([]HostFacet{{Name: "@test/feed", Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+		return fh.Serve(noteStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+			ss := self.(StoreSelf)
+			notes := ss.Table(notesTable)
+			tags := ss.Table(tagsTable)
+			cachedNotes := ss.Cache(notes, store.CacheSpec{})
+			cachedTags := ss.Cache(tags, store.CacheSpec{})
+			firstCache = cachedNotes
+			var err error
+			stopFeed, err = cachedNotes.Subscribe(func(changes []store.CacheChange) {
+				told = append(told, changes[0].After["rank"].(int64))
+				sz, _ := cachedTags.Size()
+				sawTagSizes = append(sawTagSizes, sz)
+			})
+			if err != nil {
+				return contracts.MembersImplementation{}, err
+			}
+			_, err = cachedNotes.Subscribe(func([]store.CacheChange) {
+				panicCalls++
+				panic(errors.New("listener failed"))
+			})
+			if err != nil {
+				return contracts.MembersImplementation{}, err
+			}
+			return contracts.MembersImplementation{
+				Methods: map[string]contracts.MethodFunction{
+					"put": func(args delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
+						obj := args.(*delta.JsonObject)
+						_, err := self.Tx(func(tx documents.Tx) (any, error) {
+							if err := tx.Put(notes, map[string]any{"id": obj.Value("id"), "rank": int64(obj.Value("rank").(float64))}); err != nil {
+								return nil, err
+							}
+							return nil, tx.Put(tags, map[string]any{"id": obj.Value("id")})
+						}, ctx)
+						return nil, err
+					},
+				},
+			}, nil
+		}, ServeOptions{})
+	})}}, background))
+
+	ref := mustGet(t, h, noteStore, jsonObject())
+	awaitLive(t, ref)
+
+	_, err = ref.Call("put", delta.JsonObjectOf("id", "n1", "rank", float64(1)), background)
+	must(t, err)
+	_, err = ref.Call("put", delta.JsonObjectOf("id", "n1", "rank", float64(2)), background)
+	must(t, err)
+
+	// Normal listener saw both commits after tags adopted; panicking listener ran once, was removed, and reported listener_error.
+	expectEqual(t, "told ranks", told, []int64{1, 2})
+	expectEqual(t, "tags sizes when listener ran", sawTagSizes, []int{1, 1})
+	if panicCalls != 1 {
+		t.Fatalf("panicking listener called %d times, want 1", panicCalls)
+	}
+	reported := errs.All()
+	if len(reported) != 1 || reported[0].Kind != HostErrorKind("listener_error") || reported[0].Error == nil || reported[0].Error.Error() != "listener failed" {
+		t.Fatalf("reported errors = %+v, want one listener_error('listener failed')", reported)
+	}
+
+	// Unsubscribing stops further notifications.
+	stopFeed()
+	_, err = ref.Call("put", delta.JsonObjectOf("id", "n2", "rank", float64(3)), background)
+	must(t, err)
+	expectEqual(t, "told ranks after unsub", told, []int64{1, 2})
+
+	// Closing the host ends the cache so Subscribe fails with released/ended.
+	must(t, h.Close(background))
+	if _, err := firstCache.Subscribe(func([]store.CacheChange) {}); err == nil {
+		t.Fatal("Subscribe on ended cache succeeded, want error")
+	}
+}

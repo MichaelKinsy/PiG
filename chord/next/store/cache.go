@@ -38,10 +38,11 @@ type CacheChange struct {
 	After  CachedRow
 }
 
-// CacheFeed is the batch of changes delivered to cache subscribers upon adoption.
-type CacheFeed struct {
-	Table   string
-	Changes []CacheChange
+// CacheListener receives one adopted commit's changes to a TableCache (Pi d97099ce80, ERNDL-1354).
+type CacheListener func(changes []CacheChange)
+
+type cacheSubscription struct {
+	listener CacheListener
 }
 
 // CacheForms holds the normalized index/ordered forms of a TableCache for member checking.
@@ -68,14 +69,16 @@ type TableCache struct {
 	interner   *Interner
 	physical   []string
 
-	mu          sync.RWMutex
-	rows        map[RowKey]CachedRow
-	indexes     map[string]*CacheIndex
-	ordered     map[string]*OrderedIndex
-	filings     []cacheFiling
-	overlay     *CacheOverlay
-	subscribers map[*func(CacheFeed)]struct{}
-	ended       *data.ChordError
+	mu            sync.RWMutex
+	rows          map[RowKey]CachedRow
+	indexes       map[string]*CacheIndex
+	ordered       map[string]*OrderedIndex
+	filings       []cacheFiling
+	overlay       *CacheOverlay
+	subscriptions []*cacheSubscription
+	subSet        map[*cacheSubscription]struct{}
+	report        func(error)
+	ended         *data.ChordError
 }
 
 // NewTableCache validates spec against definition and constructs an unloaded TableCache.
@@ -112,20 +115,20 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 	}
 	sel := "SELECT " + strings.Join(quoteAll(physical), ", ") + " FROM " + Quote(sqlObj.Table)
 	cache := &TableCache{
-		Table:       table,
-		Label:       fullLabel,
-		Columns:     cols,
-		Key:         slices.Clone(definition.Key),
-		ReadBack:    sqlObj.GetColumns(physical),
-		definition:  definition,
-		sql:         sqlObj,
-		names:       names,
-		codec:       NewRowCodec(cols, definition.Key, definition.Name),
-		keyColumns:  keyCols,
-		interner:    interner,
-		physical:    physical,
-		rows:        map[RowKey]CachedRow{},
-		subscribers: map[*func(CacheFeed)]struct{}{},
+		Table:      table,
+		Label:      fullLabel,
+		Columns:    cols,
+		Key:        slices.Clone(definition.Key),
+		ReadBack:   sqlObj.GetColumns(physical),
+		definition: definition,
+		sql:        sqlObj,
+		names:      names,
+		codec:      NewRowCodec(cols, definition.Key, definition.Name),
+		keyColumns: keyCols,
+		interner:   interner,
+		physical:   physical,
+		rows:       map[RowKey]CachedRow{},
+		subSet:     map[*cacheSubscription]struct{}{},
 	}
 	indexes, err := cache.compileIndexes(spec, sel)
 	if err != nil {
@@ -487,35 +490,82 @@ func (c *TableCache) Adopt(changes []CacheChange, ctx context.Context) {
 	}
 }
 
-// Tell notifies all subscribers of changes.
+// Tell notifies all active listeners of changes (Pi d97099ce80, ERNDL-1354).
+// A listener subscribed during Tell hears from the next commit on; one removed during Tell is skipped;
+// a listener that panics is removed and reported via the host's listener_error callback while the commit stands.
 func (c *TableCache) Tell(changes []CacheChange) {
 	c.mu.RLock()
-	subs := make([]func(CacheFeed), 0, len(c.subscribers))
-	for fn := range c.subscribers {
-		subs = append(subs, *fn)
+	if len(c.subscriptions) == 0 {
+		c.mu.RUnlock()
+		return
 	}
+	snapshot := slices.Clone(c.subscriptions)
+	report := c.report
 	c.mu.RUnlock()
-	feed := CacheFeed{Table: c.Table, Changes: changes}
-	for _, fn := range subs {
-		fn(feed)
+	for _, sub := range snapshot {
+		c.mu.RLock()
+		_, active := c.subSet[sub]
+		c.mu.RUnlock()
+		if !active {
+			continue
+		}
+		if err := callCacheListener(sub.listener, changes); err != nil {
+			c.removeSubscription(sub)
+			if report != nil {
+				report(err)
+			}
+		}
 	}
 }
 
-// Subscribe registers subscriber until the returned unsubscribe function is called.
-func (c *TableCache) Subscribe(subscriber func(CacheFeed)) func() {
-	ptr := &subscriber
+func callCacheListener(listener CacheListener, changes []CacheChange) (err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			if asErr, ok := recovered.(error); ok {
+				err = asErr
+			} else {
+				err = fmt.Errorf("%v", recovered)
+			}
+		}
+	}()
+	listener(changes)
+	return nil
+}
+
+func (c *TableCache) removeSubscription(target *cacheSubscription) {
 	c.mu.Lock()
-	c.subscribers[ptr] = struct{}{}
-	c.mu.Unlock()
-	return func() {
-		c.mu.Lock()
-		delete(c.subscribers, ptr)
-		c.mu.Unlock()
+	defer c.mu.Unlock()
+	if _, ok := c.subSet[target]; !ok {
+		return
 	}
+	delete(c.subSet, target)
+	c.subscriptions = slices.DeleteFunc(c.subscriptions, func(s *cacheSubscription) bool { return s == target })
+}
+
+// Subscribe registers listener to receive each adopted commit's changes until the returned removal or the attempt's end (Pi d97099ce80).
+// Returns an error if the cache has already ended.
+func (c *TableCache) Subscribe(listener CacheListener) (func(), error) {
+	if err := c.assertLive(); err != nil {
+		return nil, err
+	}
+	sub := &cacheSubscription{listener: listener}
+	c.mu.Lock()
+	if c.ended != nil {
+		ended := c.ended
+		c.mu.Unlock()
+		return nil, ended
+	}
+	c.subscriptions = append(c.subscriptions, sub)
+	c.subSet[sub] = struct{}{}
+	c.mu.Unlock()
+	return func() { c.removeSubscription(sub) }, nil
 }
 
 // Load loads every row page by page in one turn of store's commit queue, settles ordered indexes, and registers the cache.
-func (c *TableCache) Load(store *ChordStore, ctx context.Context) error {
+func (c *TableCache) Load(store *ChordStore, report func(error), ctx context.Context) error {
+	c.mu.Lock()
+	c.report = report
+	c.mu.Unlock()
 	order := Order{Columns: c.definition.Key, Direction: "asc"}
 	return store.InLine(func() error {
 		var loaded int64
@@ -582,6 +632,8 @@ func (c *TableCache) End(store *ChordStore, err *data.ChordError) {
 	c.mu.Lock()
 	c.ended = err
 	c.overlay = nil
+	c.subscriptions = nil
+	clear(c.subSet)
 	c.mu.Unlock()
 	store.Caches.Unregister(c)
 }

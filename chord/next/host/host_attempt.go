@@ -1889,7 +1889,7 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 				afterCaches()
 				return
 			}
-			awaitTask(host, func() (struct{}, error) { return struct{}{}, a.caches.load(a.opening) }).then(func(_ struct{}, err error) {
+			awaitTask(host, func() (struct{}, error) { return struct{}{}, a.caches.load(host.batch.ReportListener, a.opening) }).then(func(_ struct{}, err error) {
 				if err != nil {
 					failedLoading(err)
 					return

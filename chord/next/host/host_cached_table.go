@@ -54,9 +54,9 @@ func (ac *attemptCaches) owns(value any) (*store.TableCache, bool) {
 	return nil, false
 }
 
-func (ac *attemptCaches) load(ctx context.Context) error {
+func (ac *attemptCaches) load(report func(error), ctx context.Context) error {
 	for _, cache := range ac.caches {
-		if err := cache.Load(ac.store, ctx); err != nil {
+		if err := cache.Load(ac.store, report, ctx); err != nil {
 			return err
 		}
 	}

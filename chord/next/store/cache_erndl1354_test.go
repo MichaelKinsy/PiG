@@ -79,7 +79,7 @@ func TestCachedTablesStoreEndToEndERNDL1354(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := cache.Load(cs, ctx); err != nil {
+	if err := cache.Load(cs, func(err error) { t.Errorf("unexpected listener error: %v", err) }, ctx); err != nil {
 		t.Fatal(err)
 	}
 	if sz, err := cache.Size(); err != nil || sz != 0 {
@@ -88,10 +88,13 @@ func TestCachedTablesStoreEndToEndERNDL1354(t *testing.T) {
 
 	handle := NewTableHandle(def, sqlName, cs, testCacheTableOwner{label: "owner"})
 
-	var feeds []CacheFeed
-	unsub := cache.Subscribe(func(feed CacheFeed) {
-		feeds = append(feeds, feed)
+	var feeds [][]CacheChange
+	unsub, err := cache.Subscribe(func(changes []CacheChange) {
+		feeds = append(feeds, changes)
 	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer unsub()
 
 	commitTable := func(fn func(tc *TableChanges, staged *[]StagedWrite) error) error {
@@ -162,7 +165,7 @@ func TestCachedTablesStoreEndToEndERNDL1354(t *testing.T) {
 	if !slices.Equal(gotOrder, []string{"b", "c", "a"}) {
 		t.Fatalf("ordered recent = %v, want [b c a]", gotOrder)
 	}
-	if len(feeds) != 1 || len(feeds[0].Changes) != 3 {
+	if len(feeds) != 1 || len(feeds[0]) != 3 {
 		t.Fatalf("feeds = %+v", feeds)
 	}
 
