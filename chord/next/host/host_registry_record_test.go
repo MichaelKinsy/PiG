@@ -46,7 +46,7 @@ var rvTwoSum = rvRegistryOf("app.sum", 1)
 
 func TestComposeAWatchedRegistryInTheBatchOfTheCommitThatChangedAContributionOncePerBatch(t *testing.T) {
 	meter := nexttest.Metered(t)
-	doc, err := documents.DefineState("app.names", documents.StateOptions{
+	doc, err := documents.DefineDocument("app.names", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("a", contracts.Int()), contracts.Prop("b", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("a", 0.0, "b", 0.0) },

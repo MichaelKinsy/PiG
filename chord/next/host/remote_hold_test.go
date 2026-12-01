@@ -69,8 +69,8 @@ func rhProp(name string, schema contracts.Schema) contracts.Property {
 	return contracts.Prop(name, schema)
 }
 
-var rhCounter = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("n", documents.StateOptions{
+var rhCounter = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("n", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) },

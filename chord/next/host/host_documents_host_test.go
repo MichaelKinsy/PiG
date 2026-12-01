@@ -21,9 +21,9 @@ import (
 // the held-commit cases of object.test.ts's `a live object failing`. They run on a real host through the restartable and
 // storeRestartable helpers or `loaded`.
 
-func listDefinition(t testing.TB, version int, keyed bool, schema contracts.Schema, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error)) *documents.StateDefinition {
+func listDefinition(t testing.TB, version int, keyed bool, schema contracts.Schema, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error)) *documents.DocumentDefinition {
 	t.Helper()
-	definition, err := documents.DefineState("list", documents.StateOptions{
+	definition, err := documents.DefineDocument("list", documents.DocumentOptions{
 		Schema: schema, Version: version, Keyed: keyed, Migrate: migrate,
 		Initial: func() *delta.JsonObject { return jsonObject("items", []any{}) },
 	})
@@ -101,7 +101,7 @@ func TestSlotAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrA
 	newer := listDefinition(t, 2, false, strItems, func(old *delta.JsonObject, _ int) (*delta.JsonObject, error) { return old, nil })
 	for _, each := range []struct {
 		name         string
-		first, later *documents.StateDefinition
+		first, later *documents.DocumentDefinition
 		message      string
 	}{
 		{"a flipped keyed", listV1, keyedList, "list: declared keyed, its documents are not"},
@@ -111,10 +111,10 @@ func TestSlotAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrA
 		t.Run(each.name, func(t *testing.T) {
 			run := restartable(t, func(attempt int, self Self) {
 				if attempt == 1 {
-					self.State(each.first)
+					self.Document(each.first)
 					return
 				}
-				self.State(each.later)
+				self.Document(each.later)
 			}, loadedOptions{})
 			run.Fail()
 			if err := restartableGet(t, run); err == nil {
@@ -130,9 +130,9 @@ func TestSlotAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrA
 	}
 }
 
-func prefsDefinition(t testing.TB, version int, schema contracts.Schema, persist bool, initial func() *delta.JsonObject) *documents.StateDefinition {
+func prefsDefinition(t testing.TB, version int, schema contracts.Schema, persist bool, initial func() *delta.JsonObject) *documents.DocumentDefinition {
 	t.Helper()
-	definition, err := documents.DefineState("prefs", documents.StateOptions{
+	definition, err := documents.DefineDocument("prefs", documents.DocumentOptions{
 		Schema: schema, Version: version, Persist: persist, Initial: initial,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})
@@ -149,10 +149,10 @@ func TestSlotPersistedSingletonsFailTheActivationBrokenForANewerStoredVersionOrA
 	v2 := prefsDefinition(t, 2, themeN, true, light)
 	edited := prefsDefinition(t, 2, contracts.Obj(contracts.Prop("theme", contracts.Str())), true,
 		func() *delta.JsonObject { return jsonObject("theme", "light") })
-	serve := func(definition *documents.StateDefinition, doc **singletonDoc) func(h FacetHost, _ FacetSelf) error {
+	serve := func(definition *documents.DocumentDefinition, doc **singletonDoc) func(h FacetHost, _ FacetSelf) error {
 		return func(h FacetHost, _ FacetSelf) error {
 			return h.Serve(StoreRestartable, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-				handle := self.(StoreSelf).State(definition).(*documents.Singleton)
+				handle := self.(StoreSelf).Document(definition).(*documents.Singleton)
 				if doc != nil {
 					*doc = &singletonDoc{s: handle}
 				}
@@ -168,7 +168,7 @@ func TestSlotPersistedSingletonsFailTheActivationBrokenForANewerStoredVersionOrA
 	must(t, writerDoc.Change(func(draft *delta.Object) { _ = draft.Set("n", 1.0) }, background))
 	closeHosts(t, writer)
 	for _, each := range []struct {
-		definition *documents.StateDefinition
+		definition *documents.DocumentDefinition
 		message    string
 	}{
 		{prefs, "prefs: stored at version 2, newer than the code's 1"},
@@ -195,7 +195,7 @@ func TestSlotPersistedSingletonsRefusePersistingWithoutAStableIdentityOrAStoreAn
 	// The types refuse it; a plugin may still try (P3).
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(Restartable, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			self.State(prefs)
+			self.Document(prefs)
 			return contracts.MembersImplementation{}, nil
 		}, ServeOptions{})
 	}, loadedOptions{})
@@ -204,7 +204,7 @@ func TestSlotPersistedSingletonsRefusePersistingWithoutAStableIdentityOrAStoreAn
 	}
 	storeless, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(StoreRestartable, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			self.State(prefs)
+			self.Document(prefs)
 			return contracts.MembersImplementation{}, nil
 		}, ServeOptions{})
 	}, loadedOptions{})
@@ -214,10 +214,10 @@ func TestSlotPersistedSingletonsRefusePersistingWithoutAStableIdentityOrAStoreAn
 	chordStore := memoryStore(t)
 	run := storeRestartable(t, func(attempt int, self StoreSelf) {
 		if attempt == 1 {
-			self.State(prefs)
+			self.Document(prefs)
 			return
 		}
-		self.State(inMemory)
+		self.Document(inMemory)
 	}, loadedOptions{Store: chordStore})
 	run.Fail()
 	run.Reference.Retry()
@@ -232,8 +232,8 @@ func TestSlotPersistedSingletonsRefusePersistingWithoutAStableIdentityOrAStoreAn
 
 // --- object.test.ts "a live object failing": the held-commit cases ------------------------------------------------------
 
-var objCounterPersisted = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("counter", documents.StateOptions{
+var objCounterPersisted = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("counter", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Persist: true,
 		Initial:        func() *delta.JsonObject { return jsonObject("n", 0.0) },
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
@@ -254,7 +254,7 @@ func TestObjectALiveObjectFailingLetsACommitAdmittedBeforeTheFailureAdoptAndPubl
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(doubled, func(_ *delta.JsonObject, s Self) (contracts.MembersImplementation, error) {
 			mu.Lock()
-			self, counter = s, &singletonDoc{s: s.(StoreSelf).State(objCounterPersisted).(*documents.Singleton)}
+			self, counter = s, &singletonDoc{s: s.(StoreSelf).Document(objCounterPersisted).(*documents.Singleton)}
 			mu.Unlock()
 			return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{
 				"double": s.Derive([]any{counter.s}, func(values []any) (delta.JsonValue, error) {
@@ -318,7 +318,7 @@ func TestObjectALiveObjectFailingLetsACommitAdmittedBeforeTheFailureAdoptAndPubl
 func TestObjectALiveObjectFailingStartsARetrysFactoryOnlyOnceACommitAdmittedBeforeTheFailureAdopted(t *testing.T) {
 	chordStore, _, holdNextCommit := faultyStore(t)
 	counterV1 := objCounterPersisted
-	counterV2, err := documents.DefineState("counter", documents.StateOptions{
+	counterV2, err := documents.DefineDocument("counter", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("m", contracts.Int())), Version: 2, Persist: true,
 		Initial: func() *delta.JsonObject { return jsonObject("m", 0.0) },
 		Migrate: func(old *delta.JsonObject, _ int) (*delta.JsonObject, error) {
@@ -336,7 +336,7 @@ func TestObjectALiveObjectFailingStartsARetrysFactoryOnlyOnceACommitAdmittedBefo
 			definition = counterV2
 		}
 		mu.Lock()
-		counters = append(counters, &singletonDoc{s: self.State(definition).(*documents.Singleton)})
+		counters = append(counters, &singletonDoc{s: self.Document(definition).(*documents.Singleton)})
 		mu.Unlock()
 	}, loadedOptions{Store: chordStore, CloseTimeout: &closeTimeout})
 	mu.Lock()
@@ -444,7 +444,7 @@ func TestTransactionPersistedDocumentsAHandlersCommitHeldInTheSQLPastCloseTimeou
 	closeTimeout := 20 * time.Millisecond
 	host, errs := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(writer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			counter = &singletonDoc{s: self.(StoreSelf).State(objCounterPersisted).(*documents.Singleton)}
+			counter = &singletonDoc{s: self.(StoreSelf).Document(objCounterPersisted).(*documents.Singleton)}
 			return contracts.MembersImplementation{Methods: map[string]contracts.MethodFunction{
 				"write": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
 					return nil, bumpDoc(counter, ctx)
@@ -476,7 +476,7 @@ func TestTransactionPersistedDocumentsAHandlersCommitHeldInTheSQLPastCloseTimeou
 	// The store stays usable: a new host over it serves the committed value.
 	again, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(writer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			counter = &singletonDoc{s: self.(StoreSelf).State(objCounterPersisted).(*documents.Singleton)}
+			counter = &singletonDoc{s: self.(StoreSelf).Document(objCounterPersisted).(*documents.Singleton)}
 			return contracts.MembersImplementation{Methods: map[string]contracts.MethodFunction{
 				"write": func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return nil, nil },
 			}}, nil

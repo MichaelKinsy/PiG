@@ -1145,8 +1145,8 @@ var PlacedNotes = mustContract(contracts.Remote("app.placed-notes", contracts.Re
 	Ticks:   notesTicks(),
 }))
 
-var notesDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("notes", documents.StateOptions{
+var notesDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("notes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("list", contracts.Arr(contracts.Obj(contracts.Prop("text", contracts.Str()))))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
@@ -1304,14 +1304,14 @@ func appendNote(draft *delta.Object, text any) {
 	_, _ = draft.Array("list").Push(jsonObject("text", text))
 }
 
-// singletonDoc is a singleton document handle (`self.State(def)` of a singleton definition) with Pi's call shapes:
+// singletonDoc is a singleton document handle (`self.Document(def)` of a singleton definition) with Pi's call shapes:
 // `doc.change((draft) => ...)`, `doc.value`, `doc.retire()`. Its `s` is what a derive takes as a source (and what
 // Expose turns into a state member).
 type singletonDoc struct{ s *documents.Singleton }
 
 // stateOf is `self.state(def)` for a singleton definition.
-func stateOf(self Self, definition *documents.StateDefinition) *singletonDoc {
-	return &singletonDoc{s: self.State(definition).(*documents.Singleton)}
+func stateOf(self Self, definition *documents.DocumentDefinition) *singletonDoc {
+	return &singletonDoc{s: self.Document(definition).(*documents.Singleton)}
 }
 
 // Change is `await doc.change((draft) => ..., ctx)`.

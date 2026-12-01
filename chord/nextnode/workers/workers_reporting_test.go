@@ -23,11 +23,11 @@ var fixtureJournal = mustFixture(contracts.Local("test.journal", contracts.Local
 	Members: []contracts.LocalEntry{contracts.Mem("lines", contracts.Arr(contracts.Str())), contracts.Mem("append", contracts.NewMethod(contracts.Str()))},
 }))
 
-func defineLines(options documents.StateOptions) *documents.StateDefinition {
+func defineLines(options documents.DocumentOptions) *documents.DocumentDefinition {
 	options.Schema = contracts.Obj(contracts.Prop("lines", contracts.Arr(contracts.Str())))
 	options.Version = 1
 	options.Initial = func() *delta.JsonObject { return delta.JsonObjectOf("lines", []any{}) }
-	definition, err := documents.DefineState("lines", options)
+	definition, err := documents.DefineDocument("lines", options)
 	if err != nil {
 		panic(err)
 	}
@@ -35,8 +35,8 @@ func defineLines(options documents.StateOptions) *documents.StateDefinition {
 }
 
 var (
-	fixtureLines       = defineLines(documents.StateOptions{})
-	fixtureStoredLines = defineLines(documents.StateOptions{Persist: true, CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false }})
+	fixtureLines       = defineLines(documents.DocumentOptions{})
+	fixtureStoredLines = defineLines(documents.DocumentOptions{Persist: true, CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false }})
 )
 
 // reportLog is the reports a `reporting` facet received and how their transactions ended (`{ received, outcomes }`).
@@ -65,7 +65,7 @@ func reporting(log *reportLog, options reportOptions) host.HostFacet {
 	}
 	return host.HostFacet{Name: "@test/reports", Facet: host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		if err := h.Serve(fixtureJournal, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(lines).(*documents.Singleton)
+			document := self.Document(lines).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"lines": self.Derive([]any{document}, func(values []any) (delta.JsonValue, error) {

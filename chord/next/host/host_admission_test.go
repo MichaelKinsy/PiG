@@ -30,8 +30,8 @@ import (
 
 // --- fixtures (Pi 53-317) -------------------------------------------------------------------------------------------
 
-var admModes = func() *documents.StateDefinition {
-	d, err := documents.DefineState("modes", documents.StateOptions{
+var admModes = func() *documents.DocumentDefinition {
+	d, err := documents.DefineDocument("modes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("modes", contracts.Map(contracts.Str()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("modes", jsonObject()) },
@@ -42,8 +42,8 @@ var admModes = func() *documents.StateDefinition {
 	return d
 }()
 
-var admText = func() *documents.StateDefinition {
-	d, err := documents.DefineState("text", documents.StateOptions{
+var admText = func() *documents.DocumentDefinition {
+	d, err := documents.DefineDocument("text", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("text", contracts.Str())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("text", "t") },
@@ -137,7 +137,7 @@ func admAccessFacet(code admAccessCode, contract *contracts.Contract, accepts co
 			if code.Selves != nil {
 				code.Selves.add(self)
 			}
-			modes := self.State(admModes).(*documents.Singleton)
+			modes := self.Document(admModes).(*documents.Singleton)
 			if code.Opened != nil || code.Broken != nil {
 				self.Open(func(ctx context.Context) (any, error) {
 					if code.Broken != nil && code.Broken.get() {
@@ -259,7 +259,7 @@ func admDocFacet(code admDocCode, contract *contracts.Contract, shares *admLog) 
 			if code.Declare != nil {
 				code.Declare(self, mode)
 			}
-			text := self.State(admText).(*documents.Singleton)
+			text := self.Document(admText).(*documents.Singleton)
 			if code.Opened != nil {
 				self.Open(func(ctx context.Context) (any, error) {
 					if code.OpenIgnoresAbandon {

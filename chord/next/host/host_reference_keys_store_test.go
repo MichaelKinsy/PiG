@@ -105,7 +105,7 @@ func TestReferenceKeysAKeyWhoseFirstPinStillLoadsTheObjectRebindsToAKeyInTheStor
 	seed, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		for id, contract := range providers {
 			if err := h.Serve(contract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-				notes := self.State(kmStored).(*documents.Keyed)
+				notes := self.Document(kmStored).(*documents.Keyed)
 				seeded.Store(id, notes)
 				return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 			}, ServeOptions{}); err != nil {
@@ -126,7 +126,7 @@ func TestReferenceKeysAKeyWhoseFirstPinStillLoadsTheObjectRebindsToAKeyInTheStor
 	host, errs := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		for id, contract := range providers {
 			if err := h.Serve(contract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-				notes := self.State(kmStored).(*documents.Keyed)
+				notes := self.Document(kmStored).(*documents.Keyed)
 				registry.setProvider(id, notes)
 				return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 			}, ServeOptions{}); err != nil {
@@ -135,7 +135,7 @@ func TestReferenceKeysAKeyWhoseFirstPinStillLoadsTheObjectRebindsToAKeyInTheStor
 		}
 		if err := h.Serve(kmExposer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			registry.addExposer(self)
-			self.State(kmOwn)
+			self.Document(kmOwn)
 			notes := self.Get(providers[registry.current()], jsonObject()).Keyed("notes")
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{}); err != nil {

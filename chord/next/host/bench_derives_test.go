@@ -20,8 +20,8 @@ import (
 
 const benchDiamondLayers = 13
 
-var benchListDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("bench.list", documents.StateOptions{
+var benchListDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("bench.list", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Str()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("items", []any{}) },
@@ -62,7 +62,7 @@ func BenchmarkDerives(b *testing.B) {
 	mustLoad(b)(host.Load([]HostFacet{{Name: "@bench/derives", Facet: DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(benchDiamond, func(_ *delta.JsonObject, declared Self) (contracts.MembersImplementation, error) {
 			self = declared
-			list = declared.State(benchListDoc).(*documents.Singleton)
+			list = declared.Document(benchListDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"bottom": benchDiamondOver(declared, list)},
 				Methods: map[string]contracts.MethodFunction{

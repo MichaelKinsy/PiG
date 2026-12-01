@@ -18,7 +18,7 @@ import (
 
 func TestClaimsAnObjectClaimsItsTablesAndDocumentsWhenItDeclaresThemAndReleasesThemAtItsEnd(t *testing.T) {
 	chordStore := memoryStore(t)
-	note, err := documents.DefineState("note", documents.StateOptions{
+	note, err := documents.DefineDocument("note", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Persist: true,
 		Initial:        func() *delta.JsonObject { return jsonObject("n", 0.0) },
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return true },
@@ -31,7 +31,7 @@ func TestClaimsAnObjectClaimsItsTablesAndDocumentsWhenItDeclaresThemAndReleasesT
 	}))
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(notes, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			self.(StoreSelf).State(note)
+			self.(StoreSelf).Document(note)
 			self.(StoreSelf).Table(edits)
 			return storeImplementation(), nil
 		}, ServeOptions{})

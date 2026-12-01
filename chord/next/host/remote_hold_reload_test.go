@@ -471,7 +471,7 @@ func TestHoldsAcrossMoreThanOneSwapKeepsARealSubscriberWhenAChangedConstantLater
 		State:       []contracts.RemoteStateEntry{contracts.StateEntry("x", contracts.Int())},
 		Methods:     []contracts.RemoteMethodEntry{contracts.Meth("set", contracts.NewMethod(contracts.Int()))},
 	}))
-	doc, err := documents.DefineState("wire", documents.StateOptions{
+	doc, err := documents.DefineDocument("wire", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})

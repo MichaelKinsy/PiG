@@ -31,8 +31,8 @@ import (
 // the scopeLoop of host_scope_support_test.go (the clock moves only through advanceHost). A handler or an opener that Pi
 // awaits is a blocking Go function on the task that calls it; what it waits for is a channel the test closes (signal).
 
-var attemptListDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("list", documents.StateOptions{
+var attemptListDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("list", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Str()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("items", []any{}) },
@@ -112,7 +112,7 @@ func (labelOnly) Watch(context.Context) (chord.WatchHandle[delta.JsonValue], err
 }
 
 func TestAttemptFailureKindsFailBrokenReportedTheGetRejectsAtOnceWithAChordErrorNothingIsLeft(t *testing.T) {
-	bad, err := documents.DefineState("bad", documents.StateOptions{
+	bad, err := documents.DefineDocument("bad", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", "x") },
@@ -148,7 +148,7 @@ func TestAttemptFailureKindsFailBrokenReportedTheGetRejectsAtOnceWithAChordError
 		}, "app.broken(1): derive threw"},
 		{"an initial() that fails its schema", func(self Self) (contracts.MembersImplementation, error) {
 			return contracts.MembersImplementation{
-				State: map[string]chord.Watchable[delta.JsonValue]{"label": self.Derive([]any{self.State(bad)}, func([]any) (delta.JsonValue, error) {
+				State: map[string]chord.Watchable[delta.JsonValue]{"label": self.Derive([]any{self.Document(bad)}, func([]any) (delta.JsonValue, error) {
 					return "", nil
 				})},
 			}, nil
@@ -315,7 +315,7 @@ func TestAttemptAnAttemptWaitingForItsPreviousInstancesTeardownIsBoundedByReadyT
 }
 
 func TestAttemptAKeyedDocumentsInitialFailingItsSchemaFailsThatTransactionNotTheObject(t *testing.T) {
-	keys, err := documents.DefineState("keys", documents.StateOptions{
+	keys, err := documents.DefineDocument("keys", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Keyed:   true,
@@ -324,7 +324,7 @@ func TestAttemptAKeyedDocumentsInitialFailingItsSchemaFailsThatTransactionNotThe
 	must(t, err)
 	host, errs := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			handle := self.State(keys).(*documents.Keyed)
+			handle := self.Document(keys).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"label": constant("live")},
 				Methods: map[string]contracts.MethodFunction{"slow": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
@@ -391,7 +391,7 @@ func TestAttemptEndingRejectsTheirCallersAtOnceTheHandlerRunsOnWithItsContextAbo
 	finished := make(chan outcome, 1)
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			list := self.State(attemptListDoc).(*documents.Singleton)
+			list := self.Document(attemptListDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"label": constant("")},
 				Methods: map[string]contracts.MethodFunction{"slow": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
@@ -531,7 +531,7 @@ func TestAttemptEndingRefusesTransactionsAtOnceDocumentsStayReadableUntilTheClos
 	var list *documents.Singleton
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			list = self.State(attemptListDoc).(*documents.Singleton)
+			list = self.Document(attemptListDoc).(*documents.Singleton)
 			self.Open(func(context.Context) (any, error) { return nil, nil }, func(any, NativeCloseReason, context.Context) error {
 				value, _ := list.Value()
 				_, err := list.Change(background, func(*delta.Object) (any, error) { return nil, nil })
@@ -692,7 +692,7 @@ func TestAttemptDeclarationsAreValidOnlyWhileTheFactoryRuns(t *testing.T) {
 		message string
 		declare func()
 	}{
-		{"app.page(1): self.state is valid only in the factory", func() { self.State(attemptListDoc) }},
+		{"app.page(1): self.document is valid only in the factory", func() { self.Document(attemptListDoc) }},
 		{"app.page(1): self.derive is valid only in the factory", func() { self.Derive(nil, func([]any) (delta.JsonValue, error) { return 1.0, nil }) }},
 		{"app.page(1): self.get is valid only in the factory", func() { self.Get(attemptPage, jsonObject("id", 2.0)) }},
 		{"app.page(1): self.open is valid only in the factory", func() {
@@ -757,13 +757,13 @@ func TestAttemptDeclarationsRefuseADocumentDefinitionDeclaredTwice(t *testing.T)
 	}))
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(twice, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			self.State(attemptListDoc)
-			self.State(attemptListDoc)
+			self.Document(attemptListDoc)
+			self.Document(attemptListDoc)
 			return contracts.MembersImplementation{}, nil
 		}, ServeOptions{})
 	}, loadedOptions{})
 	_, err := host.Get(background, twice, jsonObject("n", 2.0), GetOptions{})
-	if err == nil || !hasText(err.Error(), `app.twice(2): state "list" is declared twice`) {
+	if err == nil || !hasText(err.Error(), `app.twice(2): document "list" is declared twice`) {
 		t.Fatalf("get = %v", err)
 	}
 }

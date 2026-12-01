@@ -43,12 +43,12 @@ func TestExample63OptimisticAnswers(t *testing.T) {
 		State:   []contracts.RemoteStateEntry{contracts.StateEntry("title", contracts.Str())},
 		Methods: []contracts.RemoteMethodEntry{contracts.Meth("rename", contracts.NewMethod(contracts.Str()))},
 	}))
-	indexDoc, err := documents.DefineState("index", documents.StateOptions{
+	indexDoc, err := documents.DefineDocument("index", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("titles", contracts.Map(contracts.Str()))), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("titles", jsonObject()) },
 	})
 	must(t, err)
-	titleDoc, err := documents.DefineState("title", documents.StateOptions{
+	titleDoc, err := documents.DefineDocument("title", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("title", contracts.Str())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 	})

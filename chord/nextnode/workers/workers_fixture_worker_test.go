@@ -122,8 +122,8 @@ var (
 		Members: []contracts.LocalEntry{contracts.Mem("echo", contracts.NewMethod(contracts.Int(), contracts.Int()))},
 	}))
 
-	fixtureCounts = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("counts", documents.StateOptions{
+	fixtureCounts = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("counts", documents.DocumentOptions{
 			Schema: contracts.Map(contracts.Int()), Version: 1,
 			Initial: func() *delta.JsonObject { return delta.JsonObjectOf("tasks", 0.0) },
 		})
@@ -336,7 +336,7 @@ const fixtureGoCoreName = "@test/core-go"
 func fixtureGoCore() host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		if err := h.Serve(fixtureBusy, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			doc := self.State(fixtureCounts).(*documents.Singleton)
+			doc := self.Document(fixtureCounts).(*documents.Singleton)
 			setTasks := func(n float64, ctx context.Context) error {
 				_, err := doc.Change(ctx, func(draft *delta.Object) (any, error) { return nil, draft.Set("tasks", n) })
 				return err

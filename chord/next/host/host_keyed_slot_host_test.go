@@ -17,20 +17,20 @@ import (
 )
 
 // Host halves of packages/chord/test/documents/keyed-slot.test.ts (D4 rows): the cases whose assertions are the host's
-// (`self.state(...).at` outside the factory, the `object_failed` reports and the failed state of the reference that a
+// (`self.document(...).at` outside the factory, the `object_failed` reports and the failed state of the reference that a
 // failing keyed document causes). The documents halves are in chord/next/documents/keyed_slot_test.go. They run on a real
 // host through restartable and storeRestartable, as Pi's `restartable` and `storeRestartable`.
 
 var keyedTitleSchema = contracts.Obj(contracts.Prop("title", contracts.Str()))
 
 // keyedDefinition is the keyed `notes.note` (or `notes.memo`) of the upstream file at version.
-func keyedDefinition(t testing.TB, name string, version int, persist bool, schema contracts.Schema, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error), initials ...func() *delta.JsonObject) *documents.StateDefinition {
+func keyedDefinition(t testing.TB, name string, version int, persist bool, schema contracts.Schema, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error), initials ...func() *delta.JsonObject) *documents.DocumentDefinition {
 	t.Helper()
 	initial := func() *delta.JsonObject { return jsonObject("title", "") }
 	if len(initials) > 0 {
 		initial = initials[0]
 	}
-	definition, err := documents.DefineState(name, documents.StateOptions{
+	definition, err := documents.DefineDocument(name, documents.DocumentOptions{
 		Schema: schema, Version: version, Keyed: true, Persist: persist, Migrate: migrate,
 		Initial:        initial,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
@@ -63,10 +63,10 @@ func (h *handles) at(index int) *documents.Keyed {
 
 // seedKeyed writes `entries` (key, title) into store's `notes.note` documents through a host of its own, closes it, and
 // returns the definition's handle of that host (Pi's `seed`).
-func seedKeyed(t testing.TB, chordStore *store.ChordStore, note *documents.StateDefinition, entries ...[2]string) {
+func seedKeyed(t testing.TB, chordStore *store.ChordStore, note *documents.DocumentDefinition, entries ...[2]string) {
 	t.Helper()
 	var made handles
-	run := storeRestartable(t, func(_ int, self StoreSelf) { made.add(self.State(note).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
+	run := storeRestartable(t, func(_ int, self StoreSelf) { made.add(self.Document(note).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
 	for _, entry := range entries {
 		_, err := made.at(0).Change(background, entry[0], setTitle(entry[1]))
 		must(t, err)
@@ -78,7 +78,7 @@ func seedKeyed(t testing.TB, chordStore *store.ChordStore, note *documents.State
 func TestKeyedSlotAtKeyOnlyInTheFactory(t *testing.T) {
 	memo := keyedDefinition(t, "notes.memo", 1, false, keyedTitleSchema, nil)
 	var made handles
-	run := restartable(t, func(_ int, self Self) { made.add(self.State(memo).(*documents.Keyed)) }, loadedOptions{})
+	run := restartable(t, func(_ int, self Self) { made.add(self.Document(memo).(*documents.Keyed)) }, loadedOptions{})
 	// The error is the attempt's: the declaration is valid only while the factory runs.
 	if got := panicText(func() { _, _ = made.at(0).At("a") }); !hasText(got, "valid only in the factory") {
 		t.Fatalf("at(key) outside the factory = %q, want valid only in the factory", got)
@@ -105,7 +105,7 @@ func TestKeyedSlotMigrationOnAccessANewerVersionMigratesEachInMemoryKeyWhenItIsR
 		if attempt == 1 {
 			definition = memoV1
 		}
-		memos.add(self.State(definition).(*documents.Keyed))
+		memos.add(self.Document(definition).(*documents.Keyed))
 	}, loadedOptions{})
 	for _, key := range []string{"a", "b", "c"} {
 		title := key
@@ -154,9 +154,9 @@ func TestKeyedSlotMigrationOnAccessANewerVersionMigratesEachInMemoryKeyWhenItIsR
 }
 
 // persistedOver is Pi's `persisted(store)`: StoreRestartable over store declaring `notes.note` per attempt.
-func persistedOver(t testing.TB, chordStore *store.ChordStore, note *documents.StateDefinition, notes *handles) *restartableRunner {
+func persistedOver(t testing.TB, chordStore *store.ChordStore, note *documents.DocumentDefinition, notes *handles) *restartableRunner {
 	t.Helper()
-	return storeRestartable(t, func(_ int, self StoreSelf) { notes.add(self.State(note).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
+	return storeRestartable(t, func(_ int, self StoreSelf) { notes.add(self.Document(note).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
 }
 
 // failedBroken is the check Pi's tests end with: one `object_failed` report and the reference failed with a broken cause.
@@ -189,7 +189,7 @@ func TestKeyedSlotColdKeyedLoadsTxRetireOfAColdKeyStoredAtANewerVersionOrAnother
 			// Written by other code: a newer version, or the same version with another schema.
 			other := keyedDefinition(t, "notes.note", each.version, true, otherSchema, nil, func() *delta.JsonObject { return jsonObject("title", "", "n", "") })
 			var written handles
-			writer := storeRestartable(t, func(_ int, self StoreSelf) { written.add(self.State(other).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
+			writer := storeRestartable(t, func(_ int, self StoreSelf) { written.add(self.Document(other).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
 			_, err := written.at(0).Change(background, "a", func(draft *delta.Object) (any, error) {
 				if err := draft.Set("title", "kept"); err != nil {
 					return nil, err
@@ -207,7 +207,7 @@ func TestKeyedSlotColdKeyedLoadsTxRetireOfAColdKeyStoredAtANewerVersionOrAnother
 			failedBroken(t, run)
 			closeHosts(t, run.Host)
 			var read handles
-			reader := storeRestartable(t, func(_ int, self StoreSelf) { read.add(self.State(other).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
+			reader := storeRestartable(t, func(_ int, self StoreSelf) { read.add(self.Document(other).(*documents.Keyed)) }, loadedOptions{Store: chordStore})
 			rows, err := store.Read(chordStore, func(executor sqlite.SqliteExecutor) ([]sqlite.SqliteRow, error) {
 				return executor.All("SELECT key FROM chord_documents")
 			}, background)

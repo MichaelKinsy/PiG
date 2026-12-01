@@ -17,7 +17,7 @@ import (
 
 func TestExample24KeyedMembers(t *testing.T) {
 	profile := exObj(exProp("name", exStr()), exProp("status", exStr()))
-	profiles := exDefineState("profiles", documents.StateOptions{
+	profiles := exDefineState("profiles", documents.DocumentOptions{
 		Schema:  profile,
 		Initial: func() *delta.JsonObject { return jsonObject("name", "", "status", "offline") },
 		Keyed:   true,
@@ -30,7 +30,7 @@ func TestExample24KeyedMembers(t *testing.T) {
 	badge := exLocal("example.badge", contracts.Params{exProp("user", exStr())}, contracts.Mem("label", exStr()))
 	host, _ := exOpenHost(t, loadedOptions{}, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(directory, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			handle := self.State(profiles).(*documents.Keyed)
+			handle := self.Document(profiles).(*documents.Keyed)
 			// The keyed handle is the member as it is.
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"profiles": ExposeKeyed(handle)},

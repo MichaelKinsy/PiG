@@ -34,7 +34,7 @@ func notesFacet(t *testing.T) (host.HostFacet, *contracts.Contract) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	doc, err := documents.DefineState("notes", documents.StateOptions{
+	doc, err := documents.DefineDocument("notes", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("text", contracts.Str())), Version: 1, Persist: true,
 		Initial:        func() *delta.JsonObject { return delta.JsonObjectOf("text", "") },
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
@@ -44,7 +44,7 @@ func notesFacet(t *testing.T) (host.HostFacet, *contracts.Contract) {
 	}
 	facet := host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(notes, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			handle := self.(host.StoreSelf).State(doc).(*documents.Singleton)
+			handle := self.(host.StoreSelf).Document(doc).(*documents.Singleton)
 			text := self.Derive([]any{handle}, func(values []any) (delta.JsonValue, error) {
 				return values[0].(*delta.JsonObject).Value("text"), nil
 			})

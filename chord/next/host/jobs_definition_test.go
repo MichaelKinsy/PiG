@@ -20,9 +20,9 @@ import (
 // designed out by the same mechanism: a Go signature takes a string, a struct with the declared fields, an int and a
 // struct with Args and Result, and a Go string holds no lone surrogate.
 
-func jobsProgress(t *testing.T) *documents.StateDefinition {
+func jobsProgress(t *testing.T) *documents.DocumentDefinition {
 	t.Helper()
-	definition, err := documents.DefineState("app.progress", documents.StateOptions{
+	definition, err := documents.DefineDocument("app.progress", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("output", contracts.Str())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("output", "") },
@@ -31,9 +31,9 @@ func jobsProgress(t *testing.T) *documents.StateDefinition {
 	return definition
 }
 
-func jobsKeyedState(t *testing.T) *documents.StateDefinition {
+func jobsKeyedState(t *testing.T) *documents.DocumentDefinition {
 	t.Helper()
-	definition, err := documents.DefineState("app.keyed", documents.StateOptions{
+	definition, err := documents.DefineDocument("app.keyed", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("output", contracts.Str())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("output", "") },
@@ -134,7 +134,7 @@ func TestDefineJobChecksAcceptsAtDeclaration(t *testing.T) {
 
 // definition.test.ts: defineJob takes persist with a resume rule, a persisted state and a JSON-only result (slice 6b §4)
 func TestDefineJobTakesPersistWithAResumeRuleAPersistedStateAndAJSONOnlyResult(t *testing.T) {
-	persistedState, err := documents.DefineState("p.state", documents.StateOptions{
+	persistedState, err := documents.DefineDocument("p.state", documents.DocumentOptions{
 		Schema:         contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version:        1,
 		Initial:        func() *delta.JsonObject { return jsonObject("n", float64(0)) },
@@ -142,7 +142,7 @@ func TestDefineJobTakesPersistWithAResumeRuleAPersistedStateAndAJSONOnlyResult(t
 		CheckpointWhen: func(*documents.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return true },
 	})
 	must(t, err)
-	inMemory, err := documents.DefineState("m.state", documents.StateOptions{
+	inMemory, err := documents.DefineDocument("m.state", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) },
@@ -205,7 +205,7 @@ func TestJobDefinitionKeepsItsAcceptsConcurrencyAndPersistOptionsAfterDefineJob(
 		Args:   func(old any) (any, error) { return old, nil },
 		Result: func(old any) (any, error) { return old, nil },
 	}
-	persisted, err := documents.DefineState("keep.state", documents.StateOptions{
+	persisted, err := documents.DefineDocument("keep.state", documents.DocumentOptions{
 		Version: 1, Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) },
 		Persist: true, CheckpointWhen: func(*documents.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})

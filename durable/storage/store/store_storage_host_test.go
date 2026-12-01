@@ -102,8 +102,8 @@ var liveContract = mustContract(contracts.Local("app.live", contracts.LocalDecla
 	Members: []contracts.LocalEntry{contracts.Mem("n", contracts.Int()), contracts.Mem("bump", contracts.NewMethod())},
 }))
 
-var memoDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("memo", documents.StateOptions{
+var memoDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("memo", documents.DocumentOptions{
 		Schema:         contracts.Obj(contracts.Prop("m", contracts.Int())),
 		Version:        1,
 		Initial:        func() *delta.JsonObject { return delta.JsonObjectOf("m", 1.0) },
@@ -128,7 +128,7 @@ func persistMemo(t *testing.T, store *chordstore.ChordStore) {
 	chordHost := value(host.CreateHost(host.HostOptions{Store: store, OnError: func(host.HostError) {}}))
 	facet := host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(memoContract, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			memo := self.State(memoDoc).(*documents.Singleton)
+			memo := self.Document(memoDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"memo": self.Derive([]any{memo}, func(values []any) (delta.JsonValue, error) { return values[0], nil })},
 				Methods: map[string]contracts.MethodFunction{

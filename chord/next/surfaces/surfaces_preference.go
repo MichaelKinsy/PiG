@@ -46,7 +46,7 @@ func PreferenceContract(name string, pick contracts.Schema) (*contracts.Contract
 // PreferenceFacet is the kit's server facet of the preference choice: every principal's pick in one persisted document
 // of the store store by principal key, and each principal's Choice (none before a choice).
 func PreferenceFacet(choice *contracts.Contract, store string, pick contracts.Schema, none delta.JsonValue) (host.Facet, error) {
-	picks, err := documents.DefineState(store, documents.StateOptions{
+	picks, err := documents.DefineDocument(store, documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("picks", contracts.Map(pick))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return delta.JsonObjectOf("picks", delta.NewJsonObject(0)) },
@@ -72,7 +72,7 @@ func PreferenceFacet(choice *contracts.Contract, store string, pick contracts.Sc
 	}
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		if err := h.Serve(pickStore, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(picks).(*documents.Singleton)
+			document := self.Document(picks).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"picks": self.Derive([]any{document}, func(values []any) (delta.JsonValue, error) {

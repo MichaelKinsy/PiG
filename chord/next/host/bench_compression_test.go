@@ -60,8 +60,8 @@ var (
 		Methods:     []contracts.RemoteMethodEntry{contracts.Meth("export", contracts.NewMethod(contracts.Schema{}, contracts.Str()))},
 	}))
 	benchCompressionResult = benchProse(1, 1024*1024)
-	benchCompressionDoc    = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("doc", documents.StateOptions{
+	benchCompressionDoc    = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("doc", documents.DocumentOptions{
 			Schema:  benchCompressionShape,
 			Version: 1,
 			Initial: func() *delta.JsonObject {
@@ -89,7 +89,7 @@ func benchCompressionLinked(b *testing.B, server, client link.Compression) (serv
 	mustLoad(b)(serverHost.Load([]HostFacet{{Name: "@bench/app", Facet: DefineFacet(func(host FacetHost, _ FacetSelf) error {
 		if err := host.Serve(benchCompressionStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			return contracts.MembersImplementation{
-				State: map[string]chord.Watchable[delta.JsonValue]{"doc": Expose(self.State(benchCompressionDoc))},
+				State: map[string]chord.Watchable[delta.JsonValue]{"doc": Expose(self.Document(benchCompressionDoc))},
 			}, nil
 		}, ServeOptions{}); err != nil {
 			return err

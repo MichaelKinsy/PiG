@@ -13,7 +13,7 @@ import (
 
 func TestCheckNameTakesRestrictedNamesOnly(t *testing.T) {
 	for _, name := range []string{"@app/notes.v_1~x-y", "n", "0-9"} {
-		if err := contracts.CheckName(name, "A state name"); err != nil {
+		if err := contracts.CheckName(name, "A document name"); err != nil {
 			t.Errorf("CheckName(%q) = %v, want nil", name, err)
 		}
 	}
@@ -31,8 +31,8 @@ func TestCheckNameTakesRestrictedNamesOnly(t *testing.T) {
 		{"a[", `"a["`},
 		{"a-Z", `"a-Z"`},
 	} {
-		err := contracts.CheckName(c.name, "A state name")
-		want := "A state name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]"
+		err := contracts.CheckName(c.name, "A document name")
+		want := "A document name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]"
 		if err == nil || err.Error() != want {
 			t.Errorf("CheckName(%q) = %v, want %q", c.name, err, want)
 		}

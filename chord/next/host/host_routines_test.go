@@ -34,8 +34,8 @@ import (
 // threw, and what Pi awaits (a gate, a transaction) is routinesEnv.awaiting, a blocking function on an owned task that
 // settles the handler's Handled. Reading `Date.now()` in a handler is the loop's fake clock.
 
-var routinesDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("doc", documents.StateOptions{
+var routinesDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("doc", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },

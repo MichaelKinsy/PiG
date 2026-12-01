@@ -491,9 +491,9 @@ func (r *recordingSelf) recorded() Recorded {
 }
 
 // State implements Self.
-func (r *recordingSelf) State(definition documents.AnyDefinition) any {
-	r.assertDeclaring("state")
-	what := `state "` + definition.Name + `"`
+func (r *recordingSelf) Document(definition documents.AnyDefinition) any {
+	r.assertDeclaring("document")
+	what := `document "` + definition.Name + `"`
 	if r.documents.has(definition.Name) {
 		panic(declarationError("%s: %s is declared twice", r.object.text, what))
 	}
@@ -529,7 +529,7 @@ func (r *recordingSelf) inertDocuments() *documents.Documents {
 // At implements documents.KeyDeclarer: `state(D).at(key)` of a recorded factory is a source of the recording's own
 // documents (Pi's INERT), pinned for no one.
 func (r *recordingSelf) At(slot *documents.KeyedSlot, key string) (*documents.KeySource, error) {
-	r.assertDeclaring("state(...).at")
+	r.assertDeclaring("document(...).at")
 	if _, err := slot.Pin(key, r.ctx); err != nil {
 		return nil, err
 	}

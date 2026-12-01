@@ -32,8 +32,8 @@ import (
 
 // --- the gate -----------------------------------------------------------------------------------------------------------
 
-var modesDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("gate.modes", documents.StateOptions{
+var modesDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("gate.modes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("modes", contracts.Map(contracts.Str()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("modes", jsonObject()) },

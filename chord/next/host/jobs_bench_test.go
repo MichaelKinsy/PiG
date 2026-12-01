@@ -25,12 +25,12 @@ import (
 // benchstat the median and the p95). The warm-up burst is the harness's own first runs of b.N = 1.
 
 var (
-	benchInMemoryProgress = mustDefineState(documents.DefineState("bench.progress", documents.StateOptions{
+	benchInMemoryProgress = mustDefineState(documents.DefineDocument("bench.progress", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("done", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("done", float64(0)) },
 	}))
-	benchPersistedProgress = mustDefineState(documents.DefineState("bench.progress", documents.StateOptions{
+	benchPersistedProgress = mustDefineState(documents.DefineDocument("bench.progress", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("done", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("done", float64(0)) },

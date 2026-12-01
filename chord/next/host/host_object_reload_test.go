@@ -47,8 +47,8 @@ var reloadPure = mustContract(declareLocal("app.pure", contracts.LocalDeclaratio
 }))
 
 // reloadCounterDoc is `defineState("pure", COUNTER)`.
-var reloadCounterDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("pure", documents.StateOptions{
+var reloadCounterDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("pure", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
@@ -514,7 +514,7 @@ func TestReloadARestartLetsARunningCallFinishOnTheOldAttemptsHandlesANewCallWait
 }
 
 func TestReloadARestartOldWorkWritesADocumentWhoseVersionTheReloadRaisesTheNewCodeMigratesWhatItWrote(t *testing.T) {
-	v2, err := documents.DefineState("doc", documents.StateOptions{
+	v2, err := documents.DefineDocument("doc", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int()), contracts.Prop("unit", contracts.Str())),
 		Version: 2,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0, "unit", "") },
@@ -523,12 +523,12 @@ func TestReloadARestartOldWorkWritesADocumentWhoseVersionTheReloadRaisesTheNewCo
 		},
 	})
 	must(t, err)
-	v1, err := documents.DefineState("doc", documents.StateOptions{
+	v1, err := documents.DefineDocument("doc", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
 	must(t, err)
-	serve := func(h FacetHost, definition *documents.StateDefinition, queue *reloadGateQueue) error {
+	serve := func(h FacetHost, definition *documents.DocumentDefinition, queue *reloadGateQueue) error {
 		return h.Serve(reloadPure, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			doc := stateOf(self, definition)
 			return contracts.MembersImplementation{
@@ -1103,7 +1103,7 @@ func TestALiveFailureAnOlderVersionsMappingFollowsTheAdmittedCommitsStopsAnOlder
 			mu.Lock()
 			defer mu.Unlock()
 			self = declared
-			own = &singletonDoc{s: declared.(StoreSelf).State(state).(*documents.Singleton)}
+			own = &singletonDoc{s: declared.(StoreSelf).Document(state).(*documents.Singleton)}
 			return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{
 				"n": own.Member(),
 			}}, nil
@@ -1163,7 +1163,7 @@ func TestANativeRestartReferencesTakeTheirLastValuesAfterTheAdmittedCommitsKeeps
 		return DefineFacet(func(h FacetHost, _ FacetSelf) error {
 			return h.Serve(typ, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 				mu.Lock()
-				counter = &singletonDoc{s: self.(StoreSelf).State(objCounterPersisted).(*documents.Singleton)}
+				counter = &singletonDoc{s: self.(StoreSelf).Document(objCounterPersisted).(*documents.Singleton)}
 				current := counter
 				mu.Unlock()
 				self.Open(func(ctx context.Context) (any, error) { return nil, open(ctx) },
@@ -1350,12 +1350,12 @@ func TestReloadOldWorkStartsAJobWritesDocumentsAndTablesAndReadsOnTheOldCodeTheN
 	opened := newEventLog()
 	latch, entered := newSignal(), newSignal()
 	checkpoint := func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return true }
-	notes1, err := documents.DefineState("notes", documents.StateOptions{
+	notes1, err := documents.DefineDocument("notes", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("list", contracts.Arr(contracts.Str()))), Version: 1, Persist: true, CheckpointWhen: checkpoint,
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 	})
 	must(t, err)
-	notes2, err := documents.DefineState("notes", documents.StateOptions{
+	notes2, err := documents.DefineDocument("notes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("list", contracts.Arr(contracts.Str())), contracts.Prop("count", contracts.Int())),
 		Version: 2, Persist: true, CheckpointWhen: checkpoint,
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}, "count", 0.0) },
@@ -1388,7 +1388,7 @@ func TestReloadOldWorkStartsAJobWritesDocumentsAndTablesAndReadsOnTheOldCodeTheN
 			contracts.Mem("read", contracts.NewMethod(contracts.Schema{}, contracts.Str())),
 		},
 	}))
-	serve := func(h FacetHost, code string, notesDef *documents.StateDefinition, jobDef *JobDefinition) error {
+	serve := func(h FacetHost, code string, notesDef *documents.DocumentDefinition, jobDef *JobDefinition) error {
 		return h.Serve(storeType, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			selfOpen(self, func(context.Context) error { opened.add(code); return nil }, func(NativeCloseReason) {})
 			notes := stateOf(self, notesDef)

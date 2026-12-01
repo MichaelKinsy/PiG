@@ -21,7 +21,7 @@ import (
 func TestExample66HostData(t *testing.T) {
 	project := mustKind(contracts.NewHostKind("project", contracts.Prop("id", contracts.Str())))
 	address := func(id string) contracts.Address { return project.Address(jsonObject("id", id)) }
-	meta := exDefineState("example.meta", documents.StateOptions{
+	meta := exDefineState("example.meta", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 		Keyed: project, Persist: true,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
@@ -39,7 +39,7 @@ func TestExample66HostData(t *testing.T) {
 	serverStore := memoryStore(t)
 	server, _ := exOpenHost(t, loadedOptions{Store: serverStore}, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(projects, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			handle := self.State(meta).(*documents.Keyed)
+			handle := self.Document(meta).(*documents.Keyed)
 			table := self.(StoreSelf).Table(labels)
 			return exImpl(nil, map[string]contracts.MethodFunction{
 				"describe": exMethod(func(args *delta.JsonObject, ctx context.Context) (delta.JsonValue, error) {

@@ -381,10 +381,10 @@ func TestHostGetNamesADeriveInErrorsByItsMemberWhenExposedElseByItsPosition(t *t
 // The host-keyed keyed members of members.test.ts: `keyed(schema, Session)` members implemented by a host-keyed document
 // handle, read by address through a reference.
 var (
-	hkMeta = exDefineState("meta", documents.StateOptions{
+	hkMeta = exDefineState("meta", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Initial: func() *delta.JsonObject { return jsonObject("title", "") }, Keyed: Session,
 	})
-	hkPlain = exDefineState("plain", documents.StateOptions{
+	hkPlain = exDefineState("plain", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Initial: func() *delta.JsonObject { return jsonObject("title", "") }, Keyed: true,
 	})
 	hkStore = exLocal("test.meta-store", contracts.Params{},
@@ -399,7 +399,7 @@ var (
 func TestHostKeyedKeyedMembersAreReadByAddressThroughAReferencePinnedByAtAddressInAnotherFactoryStringsRefused(t *testing.T) {
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(hkStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			meta := self.State(hkMeta).(*documents.Keyed)
+			meta := self.Document(hkMeta).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(meta)},
 				Methods: map[string]contracts.MethodFunction{
@@ -447,7 +447,7 @@ func TestHostKeyedKeyedMembersRefuseAHandleKeyedOtherwise(t *testing.T) {
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(hkStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			return contracts.MembersImplementation{
-				Keyed:   map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(self.State(hkPlain))},
+				Keyed:   map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(self.Document(hkPlain))},
 				Methods: map[string]contracts.MethodFunction{"set": membersPlainMethod},
 			}, nil
 		}, ServeOptions{})

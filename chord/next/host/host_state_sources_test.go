@@ -71,7 +71,7 @@ func TestNativeSourcesAsDeriveSourcesRefStateIsADeriveSourceAStateMemberCanShowA
 
 // Mirrors "GC of handed-out errors › a failure call's fresh error kept by its listener keeps nothing of its host once the host closes".
 func TestGCOfHandedOutErrorsAFailureCallsFreshErrorKeptByItsListenerKeepsNothingOfItsHostOnceTheHostCloses(t *testing.T) {
-	num, err := documents.DefineState("app.num", documents.StateOptions{
+	num, err := documents.DefineDocument("app.num", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },

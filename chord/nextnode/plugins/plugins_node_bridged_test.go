@@ -36,8 +36,8 @@ var bgCore = bgContract(1)
 // bgClosed counts the closes of the Go core facet's native: its objects that ended.
 var bgClosed atomic.Int32
 
-var bgCount = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("count", documents.StateOptions{
+var bgCount = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("count", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return delta.JsonObjectOf("n", 0.0) },
 	})
@@ -51,7 +51,7 @@ var bgCount = func() *documents.StateDefinition {
 func bgFacet(contract *contracts.Contract) host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(contract, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			counter := self.State(bgCount).(*documents.Singleton)
+			counter := self.Document(bgCount).(*documents.Singleton)
 			self.Open(func(context.Context) (any, error) { return struct{}{}, nil },
 				func(any, host.NativeCloseReason, context.Context) error {
 					bgClosed.Add(1)
@@ -277,7 +277,7 @@ func bgIdx(version float64, extra ...contracts.LocalEntry) *contracts.Contract {
 func bgStandIn(contract *contracts.Contract) host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(contract, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			counter := self.State(bgCount).(*documents.Singleton)
+			counter := self.Document(bgCount).(*documents.Singleton)
 			constant := func(value delta.JsonValue) chord.Watchable[delta.JsonValue] {
 				return self.Derive([]any{counter}, func([]any) (delta.JsonValue, error) { return value, nil })
 			}

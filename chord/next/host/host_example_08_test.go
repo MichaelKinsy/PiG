@@ -27,7 +27,7 @@ func TestExample08Remote(t *testing.T) {
 	})
 	noteStore := exLocal("example.note-store", contracts.Params{exProp("session", exStr())},
 		contracts.Mem("notes", exArr(note)), contracts.Mem("add", contracts.NewMethod(note)))
-	doc := exDefineState("notes", documents.StateOptions{
+	doc := exDefineState("notes", documents.DocumentOptions{
 		Schema:  exObj(exProp("list", exArr(note))),
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 	})

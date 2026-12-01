@@ -22,13 +22,13 @@ func TestExample18Routines(t *testing.T) {
 	catalog := exLocal("example.catalog", contracts.Params{},
 		contracts.Mem("sessions", contracts.Map(session)), contracts.Mem("archive", contracts.NewMethod(exObj(exProp("session", exStr())))))
 	forwardStore := exLocal("example.forwards", contracts.Params{}, contracts.Mem("open", exArr(exStr())), contracts.Mem("cleanups", exArr(exStr())))
-	sessions := exDefineState("example.sessions", documents.StateOptions{
+	sessions := exDefineState("example.sessions", documents.DocumentOptions{
 		Schema: exObj(exProp("sessions", contracts.Map(session))),
 		Initial: func() *delta.JsonObject {
 			return jsonObject("sessions", jsonObject("s1", jsonObject("archived", false), "s2", jsonObject("archived", false)))
 		},
 	})
-	forwardList := exDefineState("example.forward-list", documents.StateOptions{
+	forwardList := exDefineState("example.forward-list", documents.DocumentOptions{
 		Schema:  exObj(exProp("open", exArr(exStr())), exProp("cleanups", exArr(exStr()))),
 		Initial: func() *delta.JsonObject { return jsonObject("open", []any{"s1", "s2"}, "cleanups", []any{}) },
 	})

@@ -36,8 +36,8 @@ var Match = mustContract(contracts.Remote("app.match", contracts.RemoteDeclarati
 }))
 
 // tickerCounter is the state the ticker counts in.
-var tickerCounter = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("ticker-counter", documents.StateOptions{
+var tickerCounter = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("ticker-counter", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },

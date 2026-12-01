@@ -80,7 +80,7 @@ type Self interface {
 	RoutineDeclarations
 	// State is this object's documents of definition, in memory for its life (across its attempts): a *documents.Singleton,
 	// or a *documents.Keyed when the definition is keyed.
-	State(definition documents.AnyDefinition) any
+	Document(definition documents.AnyDefinition) any
 	// Derive is a value computed from sources (JSON watchables and native ones: a writable, a registry value, `ref.state`)
 	// by the pure, synchronous compute; always JSON.
 	Derive(sources []any, compute func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue]
@@ -449,9 +449,9 @@ func (a *attempt) loop() sectionLoop { return a.object.host.loop() }
 func declarationError(format string, args ...any) error { return fmt.Errorf(format, args...) }
 
 // State implements Self.
-func (a *attempt) State(definition documents.AnyDefinition) any {
-	a.assertDeclaring("state")
-	what := `state "` + definition.Name + `"`
+func (a *attempt) Document(definition documents.AnyDefinition) any {
+	a.assertDeclaring("document")
+	what := `document "` + definition.Name + `"`
 	if _, twice := a.declaredNames[definition.Name]; twice {
 		panic(declarationError("%s: %s is declared twice", a.object.text, what))
 	}
@@ -470,7 +470,7 @@ func (a *attempt) State(definition documents.AnyDefinition) any {
 
 // At is `handle.at(key)`: pins key of slot while this attempt's factory's pins are held, and returns its source.
 func (a *attempt) At(slot *documents.KeyedSlot, key string) (*documents.KeySource, error) {
-	a.assertDeclaring("state(...).at")
+	a.assertDeclaring("document(...).at")
 	release, err := slot.Pin(key, a.opening)
 	if err != nil {
 		return nil, err

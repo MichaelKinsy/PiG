@@ -138,7 +138,7 @@ func TestExample67Events(t *testing.T) {
 		State:  []contracts.RemoteStateEntry{contracts.StateEntry("tick", exInt())},
 		Events: []contracts.RemoteEventEntry{contracts.EventEntry("paddle", sampleSchema)},
 	})
-	ticks := exDefineState("ticks", documents.StateOptions{
+	ticks := exDefineState("ticks", documents.DocumentOptions{
 		Schema: exObj(exProp("n", exInt())), Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
 

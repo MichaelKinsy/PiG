@@ -50,23 +50,23 @@ var (
 
 func zeroN() *JsonObject { return obj("n", float64(0)) }
 
-func txMustDefine(name string, keyed, persist bool) *StateDefinition {
-	options := StateOptions{
+func txMustDefine(name string, keyed, persist bool) *DocumentDefinition {
+	options := DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1, Initial: zeroN, Keyed: keyed, Persist: persist,
 	}
 	if persist {
 		options.CheckpointWhen = func(*JsonObject, []delta.Op, CheckpointInfo) bool { return false }
 	}
-	definition, err := DefineState(name, options)
+	definition, err := DefineDocument(name, options)
 	if err != nil {
 		panic(err)
 	}
 	return definition
 }
 
-func mustDefineStr(name string) *StateDefinition {
-	definition, err := DefineState(name, StateOptions{
+func mustDefineStr(name string) *DocumentDefinition {
+	definition, err := DefineDocument(name, DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("s", contracts.Str())),
 		Version: 1, Initial: func() *JsonObject { return obj("s", "") },
 	})

@@ -59,9 +59,9 @@ func stagingFailedReload(t *testing.T, host Host, facets []HostFacet) error {
 	return report.Failed[0].Error
 }
 
-func stagingDoc(t testing.TB, name string, version int, migrate func(old *delta.JsonObject, from int) (*delta.JsonObject, error)) *documents.StateDefinition {
+func stagingDoc(t testing.TB, name string, version int, migrate func(old *delta.JsonObject, from int) (*delta.JsonObject, error)) *documents.DocumentDefinition {
 	t.Helper()
-	definition, err := documents.DefineState(name, documents.StateOptions{
+	definition, err := documents.DefineDocument(name, documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: version,
 		Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) }, Migrate: migrate,
 	})
@@ -85,12 +85,12 @@ func TestStagingAThrowKeepsThePluginOnItsOldCodeReported(t *testing.T) {
 		}, `plugin "@test/app", app.store: boom`},
 		{"a declaration error", func(t *testing.T) Facet {
 			return mustPanicFacet(func(self StoreSelf) {
-				self.State(stagingDoc(t, "d", 1, nil))
-				self.State(stagingDoc(t, "d", 1, nil))
+				self.Document(stagingDoc(t, "d", 1, nil))
+				self.Document(stagingDoc(t, "d", 1, nil))
 			})
-		}, `state "d" is declared twice`},
+		}, `document "d" is declared twice`},
 		{"a document at an older version than the object's", func(t *testing.T) Facet {
-			return mustPanicFacet(func(self StoreSelf) { self.State(stagingDoc(t, "doc", 1, nil)) })
+			return mustPanicFacet(func(self StoreSelf) { self.Document(stagingDoc(t, "doc", 1, nil)) })
 		}, "version 1 is older than its documents' (2)"},
 		{"a broken accepts table", func(*testing.T) Facet {
 			return DefineFacet(func(h FacetHost, _ FacetSelf) error {
@@ -105,7 +105,7 @@ func TestStagingAThrowKeepsThePluginOnItsOldCodeReported(t *testing.T) {
 			host := newHost(t, HostOptions{OnError: noopOnError})
 			defer closeHosts(t, host)
 			v2 := stagingDoc(t, "doc", 2, func(*delta.JsonObject, int) (*delta.JsonObject, error) { return jsonObject("n", float64(0)), nil })
-			mustLoad(t)(host.Load([]HostFacet{{Name: "@test/app", Facet: stagingServeStore("v1", func(self StoreSelf) { self.State(v2) })}}, background))
+			mustLoad(t)(host.Load([]HostFacet{{Name: "@test/app", Facet: stagingServeStore("v1", func(self StoreSelf) { self.Document(v2) })}}, background))
 			ref := mustGet(t, host, stagingStore, jsonObject())
 			err := stagingFailedReload(t, host, []HostFacet{{Name: "@test/app", Facet: c.facet(t)}})
 			if !strings.Contains(err.Error(), c.message) {
@@ -154,7 +154,7 @@ func TestStagingRecordsWithoutActivatingNoNativeOpensNoReferenceBindsNoDocumentI
 	facet := stagingServeStore("v2", func(self StoreSelf) {
 		selfOpen(self, func(context.Context) error { opened.Add(1); return nil }, func(NativeCloseReason) {})
 		self.Get(dep, jsonObject())
-		self.State(stagingDoc(t, "fresh", 1, nil))
+		self.Document(stagingDoc(t, "fresh", 1, nil))
 	})
 	report, err := host.Reload([]HostFacet{{Name: "@test/app", Facet: facet}}, background, ReloadOptions{})
 	must(t, err)
@@ -177,7 +177,7 @@ func TestStagingAFactoryThatUsesTheHandlesItDeclaresIsInertNotAFailure(t *testin
 	items, err := store.DefineTable("items", store.TableOptions{Version: 1, Columns: []store.ColumnProp{store.Col("id", store.Str()), store.Col("name", store.Str())}, Key: []string{"id"}})
 	must(t, err)
 	single := stagingDoc(t, "single", 1, nil)
-	keyed, err := documents.DefineState("keyed", documents.StateOptions{
+	keyed, err := documents.DefineDocument("keyed", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Keyed: true,
 		Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) },
 	})
@@ -187,9 +187,9 @@ func TestStagingAFactoryThatUsesTheHandlesItDeclaresIsInertNotAFailure(t *testin
 		runs.Add(1)
 		// A real attempt's calls would run its transactions and queries: only the recording's are made.
 		_, recording := self.(*recordingSelf)
-		singleHandle := self.State(single).(*documents.Singleton)
+		singleHandle := self.Document(single).(*documents.Singleton)
 		_, _ = singleHandle.Value()
-		keyedHandle := self.State(keyed).(*documents.Keyed)
+		keyedHandle := self.Document(keyed).(*documents.Keyed)
 		table := self.Table(items)
 		if !recording {
 			return

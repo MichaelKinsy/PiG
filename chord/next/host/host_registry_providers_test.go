@@ -80,7 +80,7 @@ func TestProvidersAreServedOnlyWhileTheSetupRuns(t *testing.T) {
 
 // Mirrors "the table's memory › keeps nothing of a closed host: records, tables and followed contributions go with it".
 func TestTheTablesMemoryKeepsNothingOfAClosedHostRecordsTablesAndFollowedContributionsGoWithIt(t *testing.T) {
-	doc, err := documents.DefineState("app.kept", documents.StateOptions{
+	doc, err := documents.DefineDocument("app.kept", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("on", contracts.Bool())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("on", true) },

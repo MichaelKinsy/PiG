@@ -5,7 +5,7 @@
 // # Package layout
 //
 // Pi splits the directory into `index.ts` (for apps) and `internal.ts` (for Chord's layers). Go has one namespace per
-// package, so every name is exported from this package; the app-facing set is DefineState, StateDefinition,
+// package, so every name is exported from this package; the app-facing set is DefineDocument, DocumentDefinition,
 // SingletonHandle, KeyedHandle, Tx, JsonObject and CommitPersistence.
 //
 // # Execution model
@@ -26,7 +26,7 @@
 //
 // # Forced differences
 //
-//   - TypeScript type-level machinery (StateDefinition's `T`, `K` and `P` parameters, HandleOf, Draft<T>, the overloads
+//   - TypeScript type-level machinery (DocumentDefinition's `T`, `K` and `P` parameters, HandleOf, Draft<T>, the overloads
 //     of `draft`/`retire`, the table type parameters of Tx) is designed out: a definition's documents are
 //     *JsonObject, a draft is *delta.Object, and the Go form of an overload is an optional key argument.
 //   - A callback that throws returns an error; an object's `self.tx` callbacks are func(Tx) (any, error)

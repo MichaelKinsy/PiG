@@ -28,7 +28,7 @@ import (
 // `AfterFunc`, and the test advances it. A condition the host reaches in a goroutine of its own is awaited by polling
 // (`eventually`), never by sleeping for an order.
 
-func mustDefineState(definition *documents.StateDefinition, err error) *documents.StateDefinition {
+func mustDefineState(definition *documents.DocumentDefinition, err error) *documents.DocumentDefinition {
 	if err != nil {
 		panic(err)
 	}
@@ -42,13 +42,13 @@ func mustDefineJob(definition *JobDefinition, err error) *JobDefinition {
 	return definition
 }
 
-var jobLogState = mustDefineState(documents.DefineState("app.log", documents.StateOptions{
+var jobLogState = mustDefineState(documents.DefineDocument("app.log", documents.DocumentOptions{
 	Schema:  contracts.Obj(contracts.Prop("list", contracts.Arr(contracts.Str()))),
 	Version: 1,
 	Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 }))
 
-var jobProgress = mustDefineState(documents.DefineState("app.progress", documents.StateOptions{
+var jobProgress = mustDefineState(documents.DefineDocument("app.progress", documents.DocumentOptions{
 	Schema:  contracts.Obj(contracts.Prop("output", contracts.Str())),
 	Version: 1,
 	Initial: func() *delta.JsonObject { return jsonObject("output", "") },

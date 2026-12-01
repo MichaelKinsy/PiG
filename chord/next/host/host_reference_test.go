@@ -31,7 +31,7 @@ import (
 // designed out to Go tests that name the mechanism: Reference.Variant reports bound and the variant.
 
 var (
-	refDoc     = kmDefine("doc", documents.StateOptions{})
+	refDoc     = kmDefine("doc", documents.DocumentOptions{})
 	refCounter = mustContract(contracts.Local("app.counter", contracts.LocalDeclaration{
 		Params:  contracts.Params{},
 		Version: 1, Members: []contracts.LocalEntry{contracts.Mem("doc", kmSchema), contracts.Mem("bump", contracts.NewMethod())},
@@ -46,7 +46,7 @@ func refConstant(value any) chord.Watchable[delta.JsonValue] { return Expose(sta
 
 // refServeCounter is Pi's `serveCounter`: one document, exposed, and a method that increments it.
 func refServeCounter(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-	doc := self.State(refDoc).(*documents.Singleton)
+	doc := self.Document(refDoc).(*documents.Singleton)
 	return contracts.MembersImplementation{
 		State: map[string]chord.Watchable[delta.JsonValue]{"doc": Expose(doc)},
 		Methods: map[string]contracts.MethodFunction{"bump": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
@@ -674,8 +674,8 @@ func TestRemoteReferenceTypesAHeldReferencesVariantMayBeUndefinedBeforeItsFirstB
 
 var (
 	refNote = contracts.Obj(contracts.Prop("title", contracts.Str()))
-	refMemo = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("memo", documents.StateOptions{
+	refMemo = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("memo", documents.DocumentOptions{
 			Schema: refNote, Version: 1, Keyed: true, Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 		})
 		if err != nil {
@@ -706,9 +706,9 @@ var (
 func refTitle(title string) *delta.JsonObject { return jsonObject("title", title) }
 
 // refStoreFactory serves the note store over definition: write and remove change and retire a note; memos receives the handle.
-func refStoreFactory(definition *documents.StateDefinition, memos func(*documents.Keyed)) LocalFactory {
+func refStoreFactory(definition *documents.DocumentDefinition, memos func(*documents.Keyed)) LocalFactory {
 	return func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-		notes := self.State(definition).(*documents.Keyed)
+		notes := self.Document(definition).(*documents.Keyed)
 		memos(notes)
 		return contracts.MembersImplementation{
 			Keyed: kmKeyed(notes),
@@ -927,8 +927,8 @@ func TestKeyedStateMembersRefMemberGetAndWatchWorkAnywhereAtKeyOnlyInAFactory(t 
 }
 
 // refPersisted is a persisted keyed `memo` at version, whose `migrate` (from older versions) throws.
-func refPersistedMemo(version int) *documents.StateDefinition {
-	definition, err := documents.DefineState("memo", documents.StateOptions{
+func refPersistedMemo(version int) *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("memo", documents.DocumentOptions{
 		Schema: refNote, Version: version, Keyed: true, Persist: true,
 		Initial:        func() *delta.JsonObject { return jsonObject("title", "") },
 		Migrate:        func(*delta.JsonObject, int) (*delta.JsonObject, error) { return nil, errors.New("cannot migrate") },
@@ -941,7 +941,7 @@ func refPersistedMemo(version int) *documents.StateDefinition {
 }
 
 // refPersistedNotes serves the note store over definition (persisted) on st, and views pinning one key each.
-func refPersistedNotes(t *testing.T, st store.Store, definition *documents.StateDefinition) (Host, *hostErrors) {
+func refPersistedNotes(t *testing.T, st store.Store, definition *documents.DocumentDefinition) (Host, *hostErrors) {
 	t.Helper()
 	return loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(refNoteStore, refStoreFactory(definition, func(*documents.Keyed) {}), ServeOptions{}); err != nil {

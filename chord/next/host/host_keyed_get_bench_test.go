@@ -25,7 +25,7 @@ func keyedForBench(b *testing.B) (*documents.Keyed, *Reference, Host) {
 	warmGoroutineID()
 	var mu sync.Mutex
 	var notes *documents.Keyed
-	def, err := documents.DefineState("bench.notes", documents.StateOptions{
+	def, err := documents.DefineDocument("bench.notes", documents.DocumentOptions{
 		Schema:  refNote,
 		Version: 1,
 		Initial: func() *documents.JsonObject { return refTitle("") },

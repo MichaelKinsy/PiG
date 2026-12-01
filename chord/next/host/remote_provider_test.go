@@ -766,7 +766,7 @@ func TestProviderRaces(t *testing.T) {
 				State:   []contracts.RemoteStateEntry{contracts.StateEntry("n", contracts.Int()), contracts.StateEntry("seen", contracts.Int())},
 				Methods: []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
 			})
-			N, err := documents.DefineState("n", documents.StateOptions{
+			N, err := documents.DefineDocument("n", documents.DocumentOptions{
 				Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 				Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 			})
@@ -779,7 +779,7 @@ func TestProviderRaces(t *testing.T) {
 			s := rawLinked(t, func(h FacetHost) error {
 				return h.Serve(Counter, func(params *delta.JsonObject, _ data.Principal, self Self) (contracts.MembersImplementation, error) {
 					id := formatNumber(params.Value("id").(float64))
-					n := self.State(N).(*documents.Singleton)
+					n := self.Document(N).(*documents.Singleton)
 					self.Open(func(context.Context) (any, error) { return nil, nil },
 						func(any, NativeCloseReason, context.Context) error {
 							ends.add("counter " + id + " ended")
@@ -860,8 +860,8 @@ var Grid = remoteOneVariant("app.grid", contracts.Params{}, contracts.RemoteDecl
 		contracts.Obj(contracts.Prop("n", contracts.Int()), contracts.Prop("value", contracts.Int()))))},
 })
 
-var gridDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("grid", documents.StateOptions{
+var gridDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("grid", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("cells", contracts.Map(contracts.Int()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("cells", jsonObject()) },
@@ -874,7 +874,7 @@ var gridDoc = func() *documents.StateDefinition {
 
 func serveGrid(host FacetHost) error {
 	return host.Serve(Grid, func(_ *delta.JsonObject, _ data.Principal, self Self) (contracts.MembersImplementation, error) {
-		grid := self.State(gridDoc).(*documents.Singleton)
+		grid := self.Document(gridDoc).(*documents.Singleton)
 		return contracts.MembersImplementation{
 			State: map[string]chord.Watchable[delta.JsonValue]{"grid": Expose(grid), "one": constantNumber(1)},
 			Methods: map[string]contracts.MethodFunction{
@@ -1175,7 +1175,7 @@ func TestProviderOrigins(t *testing.T) {
 		// Ports "carry constants and failed members, and an empty variant's binding, in a first bound (race 24)".
 		t.Run("carry constants and failed members, and an empty variant's binding, in a first bound (race 24)", func(t *testing.T) {
 			Empty := remoteOneVariant("app.empty", contracts.Params{}, contracts.RemoteDeclaration{})
-			N, err := documents.DefineState("n", documents.StateOptions{
+			N, err := documents.DefineDocument("n", documents.DocumentOptions{
 				Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 				Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 			})
@@ -1188,7 +1188,7 @@ func TestProviderOrigins(t *testing.T) {
 					return err
 				}
 				return h.Serve(Halves, func(_ *delta.JsonObject, _ data.Principal, self Self) (contracts.MembersImplementation, error) {
-					n := self.State(N).(*documents.Singleton)
+					n := self.Document(N).(*documents.Singleton)
 					return contracts.MembersImplementation{
 						State: map[string]chord.Watchable[delta.JsonValue]{
 							"one": constantNumber(1),
