@@ -2,6 +2,7 @@ package ai
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 )
@@ -16,15 +17,16 @@ func isOpenRouterImagesAPIOnlyError(status int, body []byte) bool {
 	return strings.Contains(text, "cannot be used with the chat/completions endpoint") && strings.Contains(text, "/images")
 }
 
-// buildOpenRouterImagesAPIPayload is the OpenRouter Images API request (POST /images): the text input becomes the prompt and the image
-// input becomes input_references.
-func buildOpenRouterImagesAPIPayload(model ImageModel, imagesCtx ImagesContext) map[string]any {
-	var prompt []string
-	references := []map[string]any{}
+// buildOpenRouterImagesAPIPayload implements packages/ai/src/api/openrouter-images.ts buildParams (Pi c80b089fb2):
+// text inputs join with "\n\n" (sanitized & trimmed), aspectRatio -> aspect_ratio, size -> resolution,
+// response_format -> "b64_json", and image inputs become input_references.
+func buildOpenRouterImagesAPIPayload(model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions) (map[string]any, error) {
+	var promptParts []string
+	var references []map[string]any
 	for _, item := range imagesCtx.Input {
 		switch v := item.(type) {
 		case TextContent:
-			prompt = append(prompt, v.Text)
+			promptParts = append(promptParts, sanitizeSurrogates(v.Text))
 		case ImageContent:
 			mediaType := v.MimeType
 			if mediaType == "" {
@@ -33,25 +35,31 @@ func buildOpenRouterImagesAPIPayload(model ImageModel, imagesCtx ImagesContext) 
 			references = append(references, map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:" + mediaType + ";base64," + v.Data}})
 		}
 	}
-	payload := map[string]any{"model": model.ID, "prompt": strings.Join(prompt, "\n")}
+	prompt := strings.TrimSpace(strings.Join(promptParts, "\n\n"))
+	if prompt == "" {
+		return nil, errors.New("Image generation request requires a text prompt")
+	}
+	payload := map[string]any{
+		"model":           model.ID,
+		"prompt":          prompt,
+		"response_format": "b64_json",
+	}
+	if options.AspectRatio != "" {
+		payload["aspect_ratio"] = options.AspectRatio
+	}
+	if options.Size != "" {
+		payload["resolution"] = options.Size
+	}
 	if len(references) > 0 {
 		payload["input_references"] = references
 	}
-	return payload
+	return payload, nil
 }
 
-type openRouterImagesAPIResponse struct {
-	Data []struct {
-		B64JSON   string `json:"b64_json"`
-		MediaType string `json:"media_type"`
-	} `json:"data"`
-	Usage *openRouterImagesUsage `json:"usage"`
-}
-
-// finishOpenRouterImagesAPIResponse turns a successful Images API body into the result, after the same response callback the chat path runs.
+// finishOpenRouterImagesAPIResponse implements packages/ai/src/api/openrouter-images.ts parseResponse (Pi c80b089fb2).
 func finishOpenRouterImagesAPIResponse(model ImageModel, options ProviderImagesOptions, resp *http.Response, data []byte, out AssistantImages) AssistantImages {
-	var parsed openRouterImagesAPIResponse
-	if err := json.Unmarshal(data, &parsed); err != nil {
+	var body any
+	if err := json.Unmarshal(data, &body); err != nil {
 		out.StopReason = ImagesStopReasonError
 		out.ErrorMessage = err.Error()
 		return out
@@ -63,18 +71,64 @@ func finishOpenRouterImagesAPIResponse(model ImageModel, options ProviderImagesO
 			return out
 		}
 	}
-	if parsed.Usage != nil {
-		out.Usage = parseOpenRouterImagesUsage(*parsed.Usage, model, true)
+	obj, ok := body.(map[string]any)
+	if !ok || obj == nil {
+		out.StopReason = ImagesStopReasonError
+		out.ErrorMessage = "Provider returned an unexpected response"
+		return out
 	}
-	for _, image := range parsed.Data {
-		if image.B64JSON == "" {
+	if usageVal, hasUsage := obj["usage"]; hasUsage {
+		if _, isObj := usageVal.(map[string]any); isObj {
+			parsed, err := parseOpenRouterImagesUsageValue(usageVal, model, true)
+			if err != nil {
+				out.StopReason = ImagesStopReasonError
+				out.ErrorMessage = err.Error()
+				return out
+			}
+			out.Usage = parsed
+		}
+	}
+	if msg := formatOpenRouterChoiceError(obj["error"]); msg != "" {
+		out.StopReason = ImagesStopReasonError
+		out.ErrorMessage = msg
+		return out
+	}
+	list, ok := obj["data"].([]any)
+	if !ok || len(list) == 0 {
+		out.StopReason = ImagesStopReasonError
+		out.ErrorMessage = "Provider returned no images"
+		return out
+	}
+	images := make([]ContentBlock, 0, len(list))
+	for _, raw := range list {
+		item, ok := raw.(map[string]any)
+		if !ok || item == nil {
 			continue
 		}
-		mediaType := image.MediaType
-		if mediaType == "" {
-			mediaType = "image/png"
+		b64, _ := item["b64_json"].(string)
+		if b64 == "" {
+			continue
 		}
-		out.Output = append(out.Output, ImageContent{MimeType: mediaType, Data: image.B64JSON})
+		if mimeType, payload, isDataURL := parseDataImageURL(b64); isDataURL {
+			images = append(images, ImageContent{MimeType: mimeType, Data: payload})
+			continue
+		}
+		// OpenRouter omits media_type when it cannot determine the format; guessing one would mislabel the image.
+		mediaType, _ := item["media_type"].(string)
+		mediaType = strings.TrimSpace(mediaType)
+		if mediaType == "" {
+			out.StopReason = ImagesStopReasonError
+			out.ErrorMessage = "Provider returned an image without a media type"
+			out.Output = []ContentBlock{}
+			return out
+		}
+		images = append(images, ImageContent{MimeType: mediaType, Data: b64})
 	}
+	if len(images) == 0 {
+		out.StopReason = ImagesStopReasonError
+		out.ErrorMessage = "Provider returned no inline image data"
+		return out
+	}
+	out.Output = images
 	return out
 }

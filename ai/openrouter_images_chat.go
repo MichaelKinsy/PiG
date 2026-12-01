@@ -166,7 +166,7 @@ func mustMarshalJSON(value any) json.RawMessage {
 }
 
 // parseOpenRouterImagesUsageValue is parseUsage over an untyped usage: absent and null counts are 0, and a usage or details value that is not an object has no counts. A count that is not a whole number is not modeled, as the Go usage holds integers.
-func parseOpenRouterImagesUsageValue(value any, model ImageModel) (*Usage, error) {
+func parseOpenRouterImagesUsageValue(value any, model ImageModel, allowDirectCostWithoutByok ...bool) (*Usage, error) {
 	count := func(holder any, key string) (int, error) {
 		member, ok := jsMember(holder, key)
 		if !ok || member == nil {
@@ -228,7 +228,7 @@ func parseOpenRouterImagesUsageValue(value any, model ImageModel) (*Usage, error
 	if cdVal, ok := jsMember(value, "cost_details"); ok {
 		raw.Accounting.CostDetails = mustMarshalJSON(cdVal)
 	}
-	return parseOpenRouterImagesUsage(raw, model), nil
+	return parseOpenRouterImagesUsage(raw, model, allowDirectCostWithoutByok...), nil
 }
 
 func jsKind(value any) string {

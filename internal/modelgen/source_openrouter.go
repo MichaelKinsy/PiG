@@ -201,9 +201,14 @@ func BuildOpenRouterCatalog(listed, imageListed, decisionListed []*Obj) OpenRout
 		if len(input) == 0 {
 			input = Strings("text")
 		}
+		usesImagesEndpoint := model.Includes("endpoints", "/api/v1/images") && !model.Includes("endpoints", "/api/v1/chat/completions")
+		imageAPI := "openrouter-chat-images"
+		if usesImagesEndpoint {
+			imageAPI = "openrouter-images"
+		}
 		image := O("type", "image", "id", model.Str("id"))
 		setDefined(image, "name", model.member("name"))
-		image.Set("api", "openrouter-images").Set("provider", "openrouter").Set("baseUrl", "https://openrouter.ai/api/v1").
+		image.Set("api", imageAPI).Set("provider", "openrouter").Set("baseUrl", "https://openrouter.ai/api/v1").
 			Set("input", input).Set("output", output).Set("cost", OpenRouterImageCost(objectOf(model.member("pricing"))))
 		catalog.Images = append(catalog.Images, image)
 	}

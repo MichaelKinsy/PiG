@@ -137,7 +137,7 @@ func builtinProvider(id string) *ModelsProvider {
 		options.API = withBuiltinStreamWrapper(id, &ProviderStreams{Stream: builtinModuleStream, StreamSimple: builtinModuleStream})
 	}
 	if len(GetImageModels(BuiltinImageProvider(id))) > 0 {
-		options.Images = ProviderImageAPIMap{APIImagesOpenRouter: OpenRouterImagesAPI()}
+		options.Images = ProviderImageAPIMap{APIImagesOpenRouterChat: OpenRouterChatImagesAPI(), APIImagesOpenRouter: OpenRouterImagesAPI()}
 	}
 	return CreateProvider(options)
 }

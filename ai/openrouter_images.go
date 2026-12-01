@@ -17,13 +17,24 @@ import (
 // import and its load-error AssistantImages are JavaScript module loading, which Go links at build time).
 // Ports packages/ai/src/api/openrouter-images.ts (generateImages, createClient, buildParams and parseUsage).
 
-// RegisterBuiltInImagesAPIProviders registers upstream's built-in image API
-// providers. Currently upstream ships OpenRouter image generation only.
+// RegisterBuiltInImagesAPIProviders registers upstream's built-in image API providers
+// (openrouter-chat-images for POST /chat/completions and openrouter-images for POST /images; Pi 9a81563766, c80b089fb2).
 func RegisterBuiltInImagesAPIProviders() {
+	RegisterImagesAPIProvider(ImagesAPIProvider{
+		API:            APIImagesOpenRouterChat,
+		GenerateImages: GenerateChatImagesOpenRouter,
+	})
 	RegisterImagesAPIProvider(ImagesAPIProvider{
 		API:            APIImagesOpenRouter,
 		GenerateImages: GenerateImagesOpenRouter,
 	})
+}
+
+// OpenRouterChatImagesAPI is the OpenRouter chat-completions image implementation a provider lists under APIImagesOpenRouterChat (api/openrouter-chat-images.lazy.ts openrouterChatImagesApi).
+func OpenRouterChatImagesAPI() *ProviderImages {
+	return &ProviderImages{GenerateImages: func(ctx context.Context, model *ImageModel, request ImagesContext, options ImagesOptions) (AssistantImages, error) {
+		return GenerateChatImagesOpenRouter(ctx, *model, request, options), nil
+	}}
 }
 
 // OpenRouterImagesAPI is the OpenRouter image implementation a provider lists under APIImagesOpenRouter (api/openrouter-images.lazy.ts openrouterImagesApi).
@@ -33,8 +44,25 @@ func OpenRouterImagesAPI() *ProviderImages {
 	}}
 }
 
-// GenerateImagesOpenRouter implements upstream api/openrouter-images.ts generateImages.
+// GenerateChatImagesOpenRouter implements upstream api/openrouter-chat-images.ts generateImages (POST /chat/completions).
+func GenerateChatImagesOpenRouter(ctx context.Context, model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions) AssistantImages {
+	return dispatchOpenRouterImages(ctx, model, imagesCtx, options, false)
+}
+
+// GenerateImagesOpenRouterEndpoint implements upstream api/openrouter-images.ts generateImages (POST /images).
+func GenerateImagesOpenRouterEndpoint(ctx context.Context, model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions) AssistantImages {
+	return dispatchOpenRouterImages(ctx, model, imagesCtx, options, true)
+}
+
+// GenerateImagesOpenRouter implements upstream OpenRouter image generation.
+// While the pinned catalog still ships pre-1.7.1 openrouter-images entries, chat-completions remains the default unless
+// explicitly invoked via GenerateImagesOpenRouterEndpoint or a model's chat/completions call triggers the /images fallback (D128).
+// When model.API == APIImagesOpenRouterChat it always uses /chat/completions.
 func GenerateImagesOpenRouter(ctx context.Context, model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions) AssistantImages {
+	return dispatchOpenRouterImages(ctx, model, imagesCtx, options, false)
+}
+
+func dispatchOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions, dedicated bool) AssistantImages {
 	out := AssistantImages{
 		API:        model.API,
 		Provider:   model.Provider,
@@ -53,17 +81,25 @@ func GenerateImagesOpenRouter(ctx context.Context, model ImageModel, imagesCtx I
 		return out
 	}
 
-	return generateOpenRouterImages(ctx, model, imagesCtx, options, out, apiKey, false)
+	return generateOpenRouterImages(ctx, model, imagesCtx, options, out, apiKey, dedicated)
 }
 
 // generateOpenRouterImages sends one request: to chat/completions, or with dedicated to the Images API (/images) that OpenRouter requires for
 // some image generation models.
 func generateOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx ImagesContext, options ProviderImagesOptions, out AssistantImages, apiKey string, dedicated bool) AssistantImages {
-	var payload any = buildOpenRouterImagesPayload(model, imagesCtx, options)
+	var payload any
 	endpoint := "/chat/completions"
 	if dedicated {
-		payload = buildOpenRouterImagesAPIPayload(model, imagesCtx)
+		var err error
+		payload, err = buildOpenRouterImagesAPIPayload(model, imagesCtx, options)
+		if err != nil {
+			out.StopReason = ImagesStopReasonError
+			out.ErrorMessage = err.Error()
+			return out
+		}
 		endpoint = "/images"
+	} else {
+		payload = buildOpenRouterImagesPayload(model, imagesCtx, options)
 	}
 	if options.OnPayload != nil {
 		next, replace, err := options.OnPayload(payload, model)
