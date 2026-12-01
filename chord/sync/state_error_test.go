@@ -108,7 +108,7 @@ func TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename(t *testing.T) {
 // concurrent PutMeta writes for one session are serialized and never corrupt meta.json.
 func TestFileSystemSyncRemoteSerializesConcurrentPutMeta(t *testing.T) {
 	ctx := context.Background()
-	remote := NewFileSystemSyncRemote(osFiles{}, filepath.Join(t.TempDir(), "remote"))
+	remote := NewFileSystemSyncRemote(osFiles{}, t.TempDir())
 	var wg stdsync.WaitGroup
 	errs := make(chan error, 2)
 	metaA := delta.JsonObjectOf("title", strings.Repeat("a", 10))

@@ -125,12 +125,16 @@ func TestFileSystemSyncRemoteCallsTheFileSystemOperationsInPisOrderWithPisArgume
 	remote := NewFileSystemSyncRemote(files, root)
 	const s = "/s1"
 
-	// write: the directory is created recursively, a temporary file is emptied, the body is appended chunk by chunk, and the
-	// temporary file is renamed over the name, so a reader never sees half a file (filesystem.ts write).
+	if err := os.MkdirAll(filepath.Join(root, "s1"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// write: the session directory is checked, snapshots/ is created and flushed, a temporary file is emptied, the body is
+	// appended chunk by chunk, flushed, renamed over the name, and its directory flushed (filesystem.ts write).
 	if err := remote.PutSnapshot(ctx, "s1", 7, chunked([]byte("abcdefgh"), 3)); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
+		"ListDir " + s,
 		"CreateDir " + s + "/snapshots recursive=true",
 		"FlushDir " + s,
 		"WriteFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=0",

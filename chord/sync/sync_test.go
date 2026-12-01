@@ -1195,6 +1195,27 @@ func TestTheDirectoryRemote(t *testing.T) {
 		same(t, "snapshots", listing(t, remote, session).Snapshots, []Seq{5})
 	})
 
+	t.Run("never makes its root or a session's directory: a write into a missing one fails", func(t *testing.T) {
+		root := t.TempDir()
+		remote := NewFileSystemSyncRemote(osFiles{}, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		// The root gone, as a drive unplugged: nothing is written below where it was mounted.
+		noError(t, os.RemoveAll(root))
+		if _, err := remote.PutBatch(background, "session-2", 0, 5, "laptop", bytes(), PutBatchOptions{}); !IsNotFound(err) {
+			t.Fatalf("PutBatch into missing root err = %v, want not_found", err)
+		}
+		if err := remote.PutMeta(background, "session-3", delta.JsonObjectOf("title", "t")); !IsNotFound(err) {
+			t.Fatalf("PutMeta into missing root err = %v, want not_found", err)
+		}
+		if err := remote.PutSnapshot(background, session, 5, bytes()); !IsNotFound(err) {
+			t.Fatalf("PutSnapshot into missing root err = %v, want not_found", err)
+		}
+		if _, err := os.Stat(root); !IsNotFound(err) {
+			t.Fatalf("missing root was recreated: stat err = %v", err)
+		}
+	})
+
 	t.Run("writes a description before the session's first slot", func(t *testing.T) {
 		root := t.TempDir()
 		var mu stdsync.Mutex

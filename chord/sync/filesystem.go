@@ -46,9 +46,10 @@ func CheckSessionID(sessionID string) (string, error) {
 //
 // Every file is flushed to disk before it is renamed into place, and its directory after, before the write resolves:
 // a slot answered created survives a power loss with its body. A session's `slots` and `batches` are made once, before
-// its first file, with their names flushed in the session's directory and the session's in the root (the root's own name
-// is the host's to flush, which made it). The head of a session's history is kept in a file, written after each slot,
-// so creating one reads a few files, not every slot.
+// its first file, with their names flushed in the session's directory and the session's in the root. The root is the
+// host's: never made here (a missing root fails the write: it may be a drive not connected), and its own name is the
+// host's to flush. The head of a session's history is kept in a file, written after each slot, so creating one reads a
+// few files, not every slot.
 //
 //	{root}/{session}/slots/{after}.json     { after, to, device, archive?, folded? }, written once
 //	{root}/{session}/batches/{after}.batch  the commits (or an archive), until folded
@@ -201,6 +202,11 @@ func (remote *FileSystemSyncRemote) chainEnd(ctx context.Context, sessionID stri
 // is missing, not while the directories are: after a crash between the creates and the flushes they exist, maybe only
 // in memory.
 func (remote *FileSystemSyncRemote) makeDirectories(ctx context.Context, sessionID string) error {
+	// The root is never made: missing (a drive or share not connected), the write fails rather than going to the
+	// disk below where it would be mounted.
+	if _, err := remote.fs.ListDir(ctx, remote.root); err != nil {
+		return err
+	}
 	for _, directory := range []string{"slots", "batches"} {
 		path, err := remote.path(ctx, sessionID, directory)
 		if err != nil {
@@ -235,16 +241,19 @@ func (remote *FileSystemSyncRemote) GetSnapshot(ctx context.Context, sessionID s
 func (remote *FileSystemSyncRemote) PutSnapshot(ctx context.Context, sessionID string, to Seq, body SyncBody) error {
 	defer remote.queued(sessionID)()
 	// Made at each snapshot, not with the session's other directories: snapshots are rare, and a session written
-	// before those were made once has none.
+	// before those were made once has none. Its session's directory must be there: neither it nor the root is made.
+	sessionDir, err := remote.path(ctx, sessionID)
+	if err != nil {
+		return errors.Join(err, body.Close())
+	}
+	if _, err := remote.fs.ListDir(ctx, sessionDir); err != nil {
+		return errors.Join(err, body.Close())
+	}
 	snapshotsDir, err := remote.path(ctx, sessionID, "snapshots")
 	if err != nil {
 		return errors.Join(err, body.Close())
 	}
 	if err := remote.fs.CreateDir(ctx, snapshotsDir, true); err != nil {
-		return errors.Join(err, body.Close())
-	}
-	sessionDir, err := remote.path(ctx, sessionID)
-	if err != nil {
 		return errors.Join(err, body.Close())
 	}
 	if err := remote.fs.FlushDir(ctx, sessionDir); err != nil {
