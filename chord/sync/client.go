@@ -31,6 +31,8 @@ const (
 	outboxPage = 100
 	// pageBytes is about how much one outbox page holds: the count of the next page follows the size of the commits read.
 	pageBytes = 1024 * 1024
+	// firstPage is how many commits an outbox read takes before it knows their size (ERNDL-1156, Pi 5162b01056).
+	firstPage = 10
 	// BatchBytes is where an upload ends a batch: once its lines (before compression) reach this size. One commit larger
 	// than this is a batch of its own.
 	BatchBytes = 8 * 1024 * 1024
@@ -210,11 +212,7 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 				return UploadResult{Type: Uploaded, Head: *uploaded}, nil
 			}
 			to = rng.to
-			if rng.lines != nil {
-				body = EncodeLogLines(SliceLogLines(rng.lines))
-			} else {
-				body = EncodeLogLines(newOutboxLines(options.Source, synced, to))
-			}
+			body = EncodeLogLines(SliceLogLines(rng.lines))
 		}
 		after := synced
 		result, err := options.Store.PutBatch(ctx, options.SessionID, after, to, options.Device, body, PutBatchOptions{Archive: archive})
@@ -307,103 +305,40 @@ type encodedOutboxLine struct {
 	units  int
 }
 
-// outboxRange is where the next batch after `after` ends: the outbox read a page at a time, holding one page, until the
-// lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`. A batch within
-// the first page comes with its lines already encoded, so its body needs no second read (ERNDL-1155, Pi a76721496f).
+// outboxRange is the next batch after `after`: where it ends and its encoded lines, the outbox read a page at a time
+// until the lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`.
+// Keeping the batch's lines avoids reading each multi-page batch twice (ERNDL-1156, Pi 5162b01056).
 func outboxRange(ctx context.Context, s store.Store, after Seq) (outboxRangeResult, bool, error) {
-	pages := &outboxPages{store: s, after: after, limit: outboxPage}
-	first, err := pages.next(ctx)
-	if err != nil {
-		return outboxRangeResult{}, false, err
-	}
+	pages := &outboxPages{store: s, after: after, limit: firstPage}
 	var to Seq
 	ok := false
 	bytes := 0
-	onFirst := true
+	var lines []string
 scan:
-	for page := first; len(page) > 0; {
+	for {
+		page, err := pages.next(ctx)
+		if err != nil {
+			return outboxRangeResult{}, false, err
+		}
+		if len(page) == 0 {
+			break
+		}
 		for _, item := range page {
 			if ok && bytes+item.units > BatchBytes {
 				break scan
 			}
 			bytes += item.units
+			lines = append(lines, item.line)
 			to, ok = item.commit.Seq, true
 		}
 		if bytes >= BatchBytes {
 			break
 		}
-		nextPage, err := pages.next(ctx)
-		if err != nil {
-			return outboxRangeResult{}, false, err
-		}
-		if len(nextPage) == 0 {
-			break
-		}
-		onFirst = false
-		page = nextPage
 	}
 	if !ok {
 		return outboxRangeResult{}, false, nil
 	}
-	if !onFirst {
-		return outboxRangeResult{to: to}, true, nil
-	}
-	lines := make([]string, 0, len(first))
-	for _, item := range first {
-		if item.commit.Seq <= to {
-			lines = append(lines, item.line)
-		}
-	}
 	return outboxRangeResult{to: to, lines: lines}, true, nil
-}
-
-// outboxLines is the encoded log lines of the outbox commits after `after` through `to`, a page at a time, as the body
-// is read.
-type outboxLines struct {
-	pages *outboxPages
-	at    Seq
-	to    Seq
-	page  []encodedOutboxLine
-	done  bool
-}
-
-func newOutboxLines(s store.Store, after, to Seq) *outboxLines {
-	return &outboxLines{pages: &outboxPages{store: s, after: after, limit: outboxPage}, at: after, to: to}
-}
-
-func (source *outboxLines) Next(ctx context.Context) (string, bool, error) {
-	if source.done {
-		return "", false, nil
-	}
-	if len(source.page) == 0 {
-		if source.at >= source.to {
-			source.done = true
-			return "", false, nil
-		}
-		page, err := source.pages.next(ctx)
-		if err != nil {
-			source.done = true
-			return "", false, err
-		}
-		if len(page) == 0 {
-			source.done = true
-			return "", false, &OutboxUnavailableError{fmt.Sprintf("The outbox ends at %d, before %d", source.at, source.to)}
-		}
-		source.page = page
-	}
-	item := source.page[0]
-	source.page = source.page[1:]
-	if item.commit.Seq > source.to {
-		source.done = true
-		return "", false, nil
-	}
-	source.at = item.commit.Seq
-	return item.line, true, nil
-}
-
-func (source *outboxLines) Close() error {
-	source.done = true
-	return nil
 }
 
 // outboxPages is pages of the outbox after a sequence, each about pageBytes, each commit encoded once into its log

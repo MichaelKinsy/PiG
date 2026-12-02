@@ -1705,8 +1705,8 @@ func TestUploadCostSmallBatchReusesFirstPageERNDL1155(t *testing.T) {
 	many.commit(batches)
 	rngMany, ok, err := outboxRange(background, many.store(), LogStart)
 	noError(t, err)
-	if !ok || rngMany.lines != nil || rngMany.to != lastSeq(many.store()) {
-		t.Fatalf("multi-page outboxRange = (to=%d, lines=%d, ok=%v), want streamed (nil lines)", rngMany.to, len(rngMany.lines), ok)
+	if !ok || len(rngMany.lines) != count+1 || rngMany.to != lastSeq(many.store()) {
+		t.Fatalf("multi-page outboxRange = (to=%d, lines=%d, ok=%v), want all %d lines kept for single read (ERNDL-1156)", rngMany.to, len(rngMany.lines), ok, count+1)
 	}
 	same(t, "many upload", many.upload(), UploadResult{Type: Uploaded, Head: lastSeq(many.store())})
 	replica := newDevice(t, "replica", manyRemote)
