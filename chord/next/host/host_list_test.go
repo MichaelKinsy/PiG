@@ -802,7 +802,7 @@ func TestListDeclarationAndMemory(t *testing.T) {
 		mustGet(t, host, bad, jsonObject())
 		want := []string{
 			"app.bad: self.list: a list has a name",
-			"app.bad: self.list: { first: n } is required, a positive integer",
+			"app.bad: self.list: { first: n } is a positive integer; omit the options for a whole list",
 			"app.bad: self.list: one source, [[namedQuery, args]]",
 			`app.bad: list "a" is declared twice`,
 		}

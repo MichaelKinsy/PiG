@@ -232,7 +232,7 @@ func TestOrderedWindowERNDL1317(t *testing.T) {
 
 	currentRows = ordRowsOf("abcdefg")
 	read := OrderedRead{Provider: "app.src", Member: "rows", Order: rowsMember.Data}
-	win := newOrderedWindow(source, read, 3, orderedFrom{kind: orderedFromFirst}, 0, owner, context.Background())
+	win := newOrderedWindow(source, read, WindowPages{First: 3}, orderedFrom{kind: orderedFromFirst}, 0, owner, context.Background())
 	loop.Run(func() {
 		_ = batch.Within(func() error { win.open(); return nil }, context.Background())
 	})

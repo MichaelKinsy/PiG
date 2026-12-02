@@ -20,12 +20,32 @@ import (
 // maxSafeInteger is JavaScript's Number.MAX_SAFE_INTEGER: Pi's `Number.isSafeInteger` bound of a page size.
 const maxSafeInteger = 1<<53 - 1
 
+// WindowPages is how a list loads its rows: pages of First rows (a first page, then one per More), or the whole list
+// at once (Whole=true, no end ever, so no More; ERNDL-1411).
+type WindowPages struct {
+	Whole bool
+	First int
+}
+
 // firstOf checks the page size `{ first: n }` of a live query or a list: a positive integer (a bound is required).
 func firstOf(label, declaration string, first int64) error {
 	if first < 1 || first > maxSafeInteger {
 		return declarationError("%s: self.%s: { first: n } is required, a positive integer", label, declaration)
 	}
 	return nil
+}
+
+// pagesOf resolves optional ListOptions: omitted means a whole list (ERNDL-1411); given options require a positive
+// integer First.
+func pagesOf(label string, options []ListOptions) (WindowPages, error) {
+	if len(options) == 0 {
+		return WindowPages{Whole: true}, nil
+	}
+	first := int64(options[0].First)
+	if first < 1 || first > maxSafeInteger {
+		return WindowPages{}, declarationError("%s: self.list: { first: n } is a positive integer; omit the options for a whole list", label)
+	}
+	return WindowPages{First: options[0].First}, nil
 }
 
 // listName checks a list's name (non-empty, once per object: its bookmarks are kept by it) and remembers it in listed.
@@ -205,12 +225,12 @@ func liveReader(at ReaderSite, declaration string, query contracts.NamedQuery[de
 }
 
 // listReader is the reader of `self.list(name, [[query, args]], { first })`; memory is what the object keeps of the list.
-func listReader(at ReaderSite, name string, source ListSource, first int, memory *ListMemory, serving func() bool) (*reader, *list, error) {
+func listReader(at ReaderSite, name string, source ListSource, pages WindowPages, memory *ListMemory, serving func() bool) (*reader, *list, error) {
 	given, err := givenQuery(at, `list "`+name+`"`, source.Query, source.Args)
 	if err != nil {
 		return nil, nil, err
 	}
-	l := newList(name, at.Site, readerOwnerOf(at, given), first, memory, serving, at.Go)
+	l := newList(name, at.Site, readerOwnerOf(at, given), pages, memory, serving, at.Go)
 	return newReader(given, l, at.Wake, at.Go), l, nil
 }
 
@@ -289,10 +309,10 @@ func orderedListReader(
 	at orderedSite,
 	name string,
 	member *ReferenceOrdered,
-	first int,
+	pages WindowPages,
 	memory *ListMemory,
 	serving func() bool,
 ) (*reader, *orderedList) {
-	ol := newOrderedList(name, at.batch, at.loop, orderedListOwner{at: at, member: member}, member, first, memory, serving)
+	ol := newOrderedList(name, at.batch, at.loop, orderedListOwner{at: at, member: member}, member, pages, memory, serving)
 	return newReader(newGivenOrdered(member, at.batch), ol, at.wake, at.spawn), ol
 }

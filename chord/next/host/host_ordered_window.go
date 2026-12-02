@@ -86,7 +86,7 @@ type orderedWindow struct {
 	source    *OrderedSource
 	read      OrderedRead
 	ctx       context.Context
-	first     int
+	pages     WindowPages
 	owner     orderedWindowOwner
 	data      *contracts.OrderedData
 	keys      orderedRowKeys
@@ -107,7 +107,7 @@ var _ RowsListener = (*orderedWindow)(nil)
 func newOrderedWindow(
 	source *OrderedSource,
 	read OrderedRead,
-	first int,
+	pages WindowPages,
 	from orderedFrom,
 	asked int,
 	owner orderedWindowOwner,
@@ -117,7 +117,7 @@ func newOrderedWindow(
 		source:    source,
 		read:      read,
 		ctx:       ctx,
-		first:     first,
+		pages:     pages,
 		owner:     owner,
 		data:      read.Order,
 		keys:      orderedRowKeys{data: read.Order},
@@ -225,7 +225,7 @@ func (w *orderedWindow) whole(rows []delta.JsonValue) error {
 	var count int
 	var moves bool
 	if w.firstPage {
-		count = min(w.first*(1+asked), len(rows))
+		count = pageRows(w.pages, 1+asked, len(rows))
 		moves = true
 	} else {
 		var err error
@@ -235,7 +235,7 @@ func (w *orderedWindow) whole(rows []delta.JsonValue) error {
 		}
 		moves = asked > 0 && w.end != nil
 		if moves {
-			count = min(count+asked*w.first, len(rows))
+			count = min(count+pageRows(w.pages, asked, len(rows)), len(rows))
 		}
 	}
 	// Project before mutating state so a throwing projection leaves the window unchanged (ERNDL-1381).
@@ -368,7 +368,7 @@ func (w *orderedWindow) extend() ([]delta.Op, error) {
 		return nil, nil
 	}
 	before := w.rows
-	count := min(len(before)+w.first, len(rows))
+	count := min(len(before)+pageRows(w.pages, 1, len(rows)), len(rows))
 	behind, err := w.rowsOf(rows, len(before), count)
 	if err != nil {
 		return nil, err
@@ -473,4 +473,12 @@ func (w *orderedWindow) projectValue(value any) (row delta.JsonValue, err error)
 		}
 	}()
 	return w.project(value), nil
+}
+
+// pageRows is the rows count pages take of a source of total rows: every row for a whole list (ERNDL-1411).
+func pageRows(pages WindowPages, count, total int) int {
+	if pages.Whole {
+		return total
+	}
+	return min(pages.First*count, total)
 }

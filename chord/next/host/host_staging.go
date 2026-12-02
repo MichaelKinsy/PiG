@@ -674,10 +674,11 @@ func (r *recordingSelf) Count(query contracts.NamedQuery[delta.JsonValue, delta.
 
 // List implements Self: the checks an attempt makes on its declaration (the page size, the one source, the name, the query
 // given), no read, no bookmark touched.
-func (r *recordingSelf) List(name string, sources []ListSource, options ListOptions) *ListHandle {
+func (r *recordingSelf) List(name string, sources []ListSource, options ...ListOptions) *ListHandle {
 	r.assertDeclaring("list")
 	label := r.object.text
-	if err := firstOf(label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(label, options)
+	if err != nil {
 		panic(err)
 	}
 	source, err := oneSource(label, sources)
@@ -692,14 +693,19 @@ func (r *recordingSelf) List(name string, sources []ListSource, options ListOpti
 	}
 	r.checkNamed(source.Query, `list "`+name+`"`)
 	val := r.recordedHandle(listReadNode(name, nil))
-	return &ListHandle{value: val, more: func(context.Context) error { return errInert }}
+	h := &ListHandle{value: val}
+	if !pages.Whole {
+		h.more = func(context.Context) error { return errInert }
+	}
+	return h
 }
 
 // ListOrdered implements Self (ERNDL-1317).
-func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle {
+func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle {
 	r.assertDeclaring("list")
 	label := r.object.text
-	if err := firstOf(label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(label, options)
+	if err != nil {
 		panic(err)
 	}
 	if r.ownOrdered != nil {
@@ -717,7 +723,11 @@ func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ListO
 		panic(err)
 	}
 	val := r.recordedHandle(listReadNode(name, nil))
-	return &ListHandle{value: val, more: func(context.Context) error { return errInert }}
+	h := &ListHandle{value: val}
+	if !pages.Whole {
+		h.more = func(context.Context) error { return errInert }
+	}
+	return h
 }
 
 // Ordered implements Self (ERNDL-1317).

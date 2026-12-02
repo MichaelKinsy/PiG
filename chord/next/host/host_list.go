@@ -48,7 +48,21 @@ type ListHandle struct {
 func (h *ListHandle) Value() chord.Watchable[delta.JsonValue] { return h.value }
 
 // More loads one more page behind the last one; it returns once its rows are in Value, or with ctx's error.
-func (h *ListHandle) More(ctx context.Context) error { return h.more(ctx) }
+func (h *ListHandle) More(ctx context.Context) error {
+	if h.more == nil {
+		return nil
+	}
+	return h.more(ctx)
+}
+
+// WholeList is what `self.List` / `self.ListOrdered` return when read whole (ERNDL-1411): its value for a state
+// member; nothing to load, so no `More`.
+type WholeList struct {
+	value chord.Watchable[delta.JsonValue]
+}
+
+// Value is every row in order (`moreAfter` is always false).
+func (w *WholeList) Value() chord.Watchable[delta.JsonValue] { return w.value }
 
 // ListMemory is what an object keeps of a list across its attempts (a reload, a restart): the bookmarks, whether the last
 // page was open at its end, and the order they are positions of. It goes with the object. Go form: a lock guards it (a
@@ -113,7 +127,7 @@ type list struct {
 	state.FramedSource
 	name    string
 	site    store.ReadSite
-	first   int
+	pages   WindowPages
 	memory  *ListMemory
 	serving func() bool
 	rows    store.DecodedRows
@@ -144,8 +158,12 @@ func closedChannel() chan struct{} {
 	return done
 }
 
-func newList(name string, site store.ReadSite, owner state.FramedOwner, first int, memory *ListMemory, serving func() bool, spawn func(task func())) *list {
-	l := &list{name: name, site: site, first: first, memory: memory, serving: serving, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
+func newList(name string, site store.ReadSite, owner state.FramedOwner, pages WindowPages, memory *ListMemory, serving func() bool, spawn func(task func())) *list {
+	if pages.Whole && memory != nil {
+		// ERNDL-1411: a whole list forgets any end kept by prior paged code at its declaration.
+		memory.clear()
+	}
+	l := &list{name: name, site: site, pages: pages, memory: memory, serving: serving, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
 	l.Init(site.Batch, owner)
 	return l
 }
@@ -167,7 +185,7 @@ func (l *list) openTarget(target store.LiveTarget, ctx context.Context) (load fu
 			return nil
 		}
 		return func() {
-			tiling := newTiling(l.site, target, l.first, l, ctx, l.spawn)
+			tiling := newTiling(l.site, target, l.pages, l, ctx, l.spawn)
 			l.mu.Lock()
 			l.retired = false
 			previous := l.next
@@ -176,7 +194,11 @@ func (l *list) openTarget(target store.LiveTarget, ctx context.Context) (load fu
 			if previous != nil {
 				previous.close()
 			}
-			load = tiling.openPages(l.memory.opening(tiling.signature()))
+			if l.pages.Whole {
+				load = tiling.openPages(nil, true)
+			} else {
+				load = tiling.openPages(l.memory.opening(tiling.signature()))
+			}
 		}
 	})
 	return load
@@ -347,7 +369,11 @@ func (l *list) adopted(tiling *tiling) {
 	if !l.Ready() && !tiling.complete() {
 		return
 	}
-	l.memory.keep(tiling.signature(), tiling.bookmarks(), tiling.open())
+	if l.pages.Whole {
+		l.memory.clear()
+	} else {
+		l.memory.keep(tiling.signature(), tiling.bookmarks(), tiling.open())
+	}
 	rows, err := l.rows.Decode(tiling.rows(), tiling.target, tiling.context())
 	if err != nil {
 		l.FailWith(err)

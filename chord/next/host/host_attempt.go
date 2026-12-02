@@ -137,10 +137,10 @@ type Self interface {
 	// bookmarks, so loaded rows stay live, `More` sends only the new rows, and a row that moves leaves no gap and no
 	// duplicate. name is the list's within this object: its bookmarks survive a reload by it. One source; its arguments may
 	// be a watchable of them.
-	List(name string, sources []ListSource, options ListOptions) *ListHandle
+	List(name string, sources []ListSource, options ...ListOptions) *ListHandle
 	// ListOrdered is a list over a reference's ordered member (ERNDL-1317): rows from the start of its order through the
 	// list's end, read from its provider's rows in memory. Refuses this object's own self.Ordered source.
-	ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle
+	ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle
 	// Ordered is the implementation of an ordered member (ERNDL-1317): another runtime's rows in the member's order,
 	// attached only while a list reads it.
 	Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource
@@ -679,10 +679,11 @@ func (a *attempt) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonVa
 }
 
 // List implements Self.
-func (a *attempt) List(name string, sources []ListSource, options ListOptions) *ListHandle {
+func (a *attempt) List(name string, sources []ListSource, options ...ListOptions) *ListHandle {
 	a.assertDeclaring("list")
 	at := a.readerSite()
-	if err := firstOf(at.Label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(at.Label, options)
+	if err != nil {
 		panic(err)
 	}
 	source, err := oneSource(at.Label, sources)
@@ -693,21 +694,26 @@ func (a *attempt) List(name string, sources []ListSource, options ListOptions) *
 	if err := listName(at.Label, name, a.listed); err != nil {
 		panic(err)
 	}
-	reader, list, err := listReader(at, name, source, options.First, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
+	reader, list, err := listReader(at, name, source, pages, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
 	if err != nil {
 		panic(err)
 	}
 	a.readers = append(a.readers, reader)
 	// Its value is `{ rows, moreAfter }` of the query's items.
-	return &ListHandle{value: Expose(list), more: list.more, list: list}
+	h := &ListHandle{value: Expose(list), list: list}
+	if !pages.Whole {
+		h.more = list.more
+	}
+	return h
 }
 
 // ListOrdered implements Self (ERNDL-1317).
-func (a *attempt) ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle {
+func (a *attempt) ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle {
 	a.assertDeclaring("list")
 	host := a.object.host
 	label := a.object.text
-	if err := firstOf(label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(label, options)
+	if err != nil {
 		panic(err)
 	}
 	member, ok := rows.(*ReferenceOrdered)
@@ -722,9 +728,13 @@ func (a *attempt) ListOrdered(name string, rows OrderedRows, options ListOptions
 	}
 	spawn := func(task func()) { goTask(a.loop(), task, task) }
 	site := orderedSiteOf(host, label, a.dependencyMoved, spawn)
-	reader, ol := orderedListReader(site, name, member, options.First, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
+	reader, ol := orderedListReader(site, name, member, pages, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
 	a.readers = append(a.readers, reader)
-	return &ListHandle{value: Expose(ol), more: ol.more}
+	h := &ListHandle{value: Expose(ol)}
+	if !pages.Whole {
+		h.more = ol.more
+	}
+	return h
 }
 
 // Ordered implements Self (ERNDL-1317).

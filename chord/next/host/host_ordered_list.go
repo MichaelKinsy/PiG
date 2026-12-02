@@ -17,7 +17,7 @@ type orderedList struct {
 	batch    *state.Batch
 	loop     sectionLoop
 	member   *ReferenceOrdered
-	first    int
+	pages    WindowPages
 	memory   *ListMemory
 	serving  func() bool
 	requests orderedListRequests
@@ -38,16 +38,20 @@ func newOrderedList(
 	loop sectionLoop,
 	owner state.FramedOwner,
 	member *ReferenceOrdered,
-	first int,
+	pages WindowPages,
 	memory *ListMemory,
 	serving func() bool,
 ) *orderedList {
+	if pages.Whole && memory != nil {
+		// ERNDL-1411: a whole list forgets any end kept by prior paged code at its declaration.
+		memory.clear()
+	}
 	l := &orderedList{
 		name:    name,
 		batch:   batch,
 		loop:    loop,
 		member:  member,
-		first:   first,
+		pages:   pages,
 		memory:  memory,
 		serving: serving,
 	}
@@ -70,10 +74,12 @@ func (l *orderedList) OpenTarget(target any, ctx context.Context) func() {
 	read := l.readOf(source)
 	asked := l.requests.reading(read)
 	from := orderedFrom{kind: orderedFromFirst}
-	if end, kept := l.memory.openingOrdered(read); kept {
-		from = orderedFrom{kind: orderedFromEnd, end: end}
+	if !l.pages.Whole {
+		if end, kept := l.memory.openingOrdered(read); kept {
+			from = orderedFrom{kind: orderedFromEnd, end: end}
+		}
 	}
-	window := newOrderedWindow(source, read, l.first, from, asked, l, ctx)
+	window := newOrderedWindow(source, read, l.pages, from, asked, l, ctx)
 	l.next = window
 	settled := make(chan struct{})
 	l.settled = settled
@@ -276,6 +282,10 @@ func (l *orderedList) settle() {
 }
 
 func (l *orderedList) keep(window *orderedWindow) {
+	if l.pages.Whole {
+		l.memory.clear()
+		return
+	}
 	l.memory.keepOrdered(window.read, window.end)
 }
 
