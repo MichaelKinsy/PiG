@@ -218,9 +218,16 @@ func (p *Piglet) resolvePackage(alias string) packageResolution {
 	if !exists {
 		result.err = fmt.Errorf("package %q is not declared", alias)
 	} else {
-		result.root, result.err = p.materialize(source, sourceref.BareReject)
-		if result.err == nil {
+		if lockedRoot, used, lockErr := p.resolveLockedPackage(alias, source); lockErr != nil {
+			result.err = lockErr
+		} else if used {
+			result.root = lockedRoot
 			result.resources, result.err = packagecontent.ValidatePackage(result.root)
+		} else {
+			result.root, result.err = p.materialize(source, sourceref.BareReject)
+			if result.err == nil {
+				result.resources, result.err = packagecontent.ValidatePackage(result.root)
+			}
 		}
 	}
 	if p.packageResults == nil {
@@ -228,6 +235,38 @@ func (p *Piglet) resolvePackage(alias string) packageResolution {
 	}
 	p.packageResults[alias] = result
 	return result
+}
+
+func (p *Piglet) resolveLockedPackage(alias, source string) (string, bool, error) {
+	ref, err := sourceref.Parse(source, sourceref.Options{Bare: sourceref.BareReject, AllowContributed: true})
+	if err != nil {
+		return "", false, err
+	}
+	if ref.Kind != sourceref.KindNPM && ref.Kind != sourceref.KindGit {
+		return "", false, nil
+	}
+	if p.lockFile == nil {
+		if p.requireLocked {
+			return "", false, fmt.Errorf("package %q (%s) is not locked (run 'pig piglet lock')", alias, source)
+		}
+		return "", false, nil
+	}
+	entry, ok := p.lockFile.Packages[alias]
+	if !ok {
+		if p.requireLocked {
+			return "", false, fmt.Errorf("package %q (%s) is missing from lock file (run 'pig piglet lock')", alias, source)
+		}
+		return "", false, nil
+	}
+	if entry.Source != source {
+		return "", false, fmt.Errorf("lock file entry for package %q has source %q, manifest has %q (run 'pig piglet lock')", alias, entry.Source, source)
+	}
+	cwd, scope := p.materializationContext()
+	dir, err := resolveLockedSource(cwd, scope, entry, p.installScripts, p.sourceCache, p.offline)
+	if err != nil {
+		return "", false, err
+	}
+	return dir, true, nil
 }
 
 func (p *Piglet) materialize(source string, bare sourceref.BarePolicy) (string, error) {

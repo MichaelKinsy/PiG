@@ -72,6 +72,8 @@ func RunCommand(args []string, stdout, stderr io.Writer) int {
 		return cmdValidate(rest, stdout, stderr)
 	case "schema":
 		return cmdSchema(rest, stdout, stderr)
+	case "lock":
+		return cmdLock(rest, stdout, stderr)
 	case "add":
 		return cmdAdd(rest, stdout, stderr)
 	case "update":
@@ -103,8 +105,10 @@ const pigletUsageText = `Usage:
   pig piglet list [--json]         List source and Piglet Binary facets
   pig piglet show <name>           Show source/effective Piglet details and records
   pig piglet show --record <path>   Validate and show a Piglet record
-  pig piglet validate <name|path> [--allow-install-scripts]
+  pig piglet validate <name|path> [--locked] [--allow-install-scripts]
                                    Validate schema and resolve every origin
+  pig piglet lock <name|path> [--cooldown <duration|0>] [--allow-install-scripts]
+                                   Resolve remote inputs, verify cache, write piglet.lock.json
   pig piglet schema                Print the published Piglet JSON Schema v1
   pig piglet add <path|npm:ref|git:ref> [--allow-install-scripts]
                                       Install one validated Piglet source
@@ -118,7 +122,7 @@ const pigletUsageText = `Usage:
   pig piglet prune [--keep <n>] [--max-size <size>] [--dry-run]
                                       Remove old built Piglet Binaries, keeping the newest n
                                       of each Piglet and target (default 2); pulled installs stay
-  pig piglet build <name> --format <script|binary|image> --out <destination> [--sign-key <key>]
+  pig piglet build <name> --format <script|binary|image> --out <destination> [--locked] [--sign-key <key>]
                                       Write a source script or build an artifact
   pig piglet keygen <key-path>     Create an ed25519 Piglet Binary signing key pair
   pig piglet verify <binary> [--source <name|path>] [--workspace <dir>]
@@ -130,7 +134,7 @@ const pigletUsageText = `Usage:
                                       Show an extends chain with each link's changes
   pig piglet trust [list|add|revoke|require]
                                       Manage trusted Piglet Binary signer keys
-                                      (image, --locked, and --record are reserved)
+                                      (image and --record are reserved)
 
 Catalog refs require a Piglet source resolver supplied by an installed product.
 
@@ -817,12 +821,15 @@ func cmdValidate(args []string, stdout, stderr io.Writer) int {
 	nameOrPath := ""
 	workspace := ""
 	allowInstallScripts := false
+	locked := false
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		switch arg {
 		case "--json":
 			jsonMode = true
 		case "--no-input":
+		case "--locked":
+			locked = true
 		case allowInstallScriptsFlag:
 			allowInstallScripts = true
 		case "--workspace":
@@ -833,18 +840,18 @@ func cmdValidate(args []string, stdout, stderr io.Writer) int {
 			i++
 			workspace = args[i]
 		case "-h", "--help":
-			_, _ = fmt.Fprintln(stdout, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--allow-install-scripts] [--json] [--no-input]")
+			_, _ = fmt.Fprintln(stdout, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--locked] [--allow-install-scripts] [--json] [--no-input]")
 			return 0
 		default:
 			if strings.HasPrefix(arg, "-") || nameOrPath != "" {
-				_, _ = fmt.Fprintln(stderr, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--allow-install-scripts] [--json] [--no-input]")
+				_, _ = fmt.Fprintln(stderr, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--locked] [--allow-install-scripts] [--json] [--no-input]")
 				return 2
 			}
 			nameOrPath = arg
 		}
 	}
 	if nameOrPath == "" {
-		_, _ = fmt.Fprintln(stderr, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--allow-install-scripts] [--json] [--no-input]")
+		_, _ = fmt.Fprintln(stderr, "Usage: pig piglet validate <name-or-path> [--workspace <dir>] [--locked] [--allow-install-scripts] [--json] [--no-input]")
 		return 2
 	}
 	output := pigletValidationOutput{Extensions: []pigletResolvedResource{}, Skills: []pigletResolvedResource{}, Errors: []string{}}
@@ -857,7 +864,7 @@ func cmdValidate(args []string, stdout, stderr io.Writer) int {
 	if workspace == "" {
 		workspace, _ = os.Getwd()
 	}
-	resolution, err := ResolveEffectiveWithOptions(resolved, ResolveOptions{Workspace: workspace, AllowInstallScripts: allowInstallScripts})
+	resolution, err := ResolveEffectiveWithOptions(resolved, ResolveOptions{Workspace: workspace, AllowInstallScripts: allowInstallScripts, Locked: locked})
 	if err != nil {
 		output.Errors = append(output.Errors, err.Error())
 		return renderPigletValidation(output, jsonMode, stdout, stderr)

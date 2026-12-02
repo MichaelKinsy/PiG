@@ -1,5 +1,7 @@
 package packagemanager
 
+import "fmt"
+
 // InstallOption adjusts how one managed install runs its package manager. With no option an install behaves as Pi's does.
 type InstallOption func(*installOptions)
 
@@ -7,6 +9,7 @@ type installOptions struct {
 	ignoreScripts bool
 	progress      ProgressCallback
 	output        CommandOutput
+	minReleaseAgeMinutes int64
 }
 
 // Ports packages/coding-agent/src/core/package-manager.ts (PackageCommandOutput, PackageManagerOptions.commandOutput).
@@ -32,6 +35,16 @@ func WithIgnoreScripts() InstallOption {
 	return func(options *installOptions) { options.ignoreScripts = true }
 }
 
+// WithMinReleaseAge instructs npm or pnpm to refuse versions published more
+// recently than minutes ago. Values <= 0 have no effect.
+func WithMinReleaseAge(minutes int64) InstallOption {
+	return func(options *installOptions) {
+		if minutes > 0 {
+			options.minReleaseAgeMinutes = minutes
+		}
+	}
+}
+
 // WithProgressReporter receives the progress events a managed Git install raises while it runs, such as the warning for a failed `git clean`. Pi's package manager emits them through the callback set with setProgressCallback.
 func WithProgressReporter(progress ProgressCallback) InstallOption {
 	return func(options *installOptions) { options.progress = progress }
@@ -51,4 +64,21 @@ func (options installOptions) ignoreScriptsArgs() []string {
 		return []string{"--ignore-scripts"}
 	}
 	return nil
+}
+
+// minReleaseAgeArgs returns the cooldown flag supported by manager, if requested.
+func (options installOptions) minReleaseAgeArgs(manager string) []string {
+	if options.minReleaseAgeMinutes <= 0 {
+		return nil
+	}
+	switch manager {
+	case "pnpm":
+		return []string{fmt.Sprintf("--config.minimumReleaseAge=%d", options.minReleaseAgeMinutes)}
+	case "bun":
+		return []string{fmt.Sprintf("--minimum-release-age=%d", options.minReleaseAgeMinutes*60)}
+	default:
+		// npm's --min-release-age is expressed in days; round up so a 24h cooldown is at least 1 day.
+		days := (options.minReleaseAgeMinutes + 1439) / 1440
+		return []string{fmt.Sprintf("--min-release-age=%d", days)}
+	}
 }

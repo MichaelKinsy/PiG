@@ -51,7 +51,7 @@ Options:
   --builder <name>               Select auto, native, container, or a configured Binary builder
   --verification <basic>         Select the registered verification policy
   --workspace <path>             Resolve workspace-bound Piglet inputs from this path
-  --locked                       Reserved for Binary and Image artifact locking; currently fails
+  --locked                       Require sibling piglet.lock.json and verified cached remote inputs
   --record <path>                Reserved for an explicit artifact record; currently fails
   --verbose                      Stream toolchain output prefixed by member
   --json                         Emit structured output
@@ -93,7 +93,7 @@ func runBinaryBuild(ctx context.Context, progress *buildprogress.Reporter, pigle
 	fail := func(name string, err error) int {
 		return renderBuildError(jsonMode, name, progress.Failure(err), 1, stdout, stderr)
 	}
-	p, err := loadPiglet(pigletName, opts.Workspace)
+	p, err := loadPigletWithOptions(pigletName, piglet.ResolveOptions{Workspace: opts.Workspace, Locked: opts.Locked})
 	if err != nil {
 		return fail(pigletName, err)
 	}
@@ -194,6 +194,14 @@ func writeBuildJSON(output pigletBuildOutput, stdout io.Writer) {
 }
 
 func loadPiglet(name string, workspaces ...string) (*piglet.Piglet, error) {
+	workspace := ""
+	if len(workspaces) > 0 {
+		workspace = workspaces[0]
+	}
+	return loadPigletWithOptions(name, piglet.ResolveOptions{Workspace: workspace})
+}
+
+func loadPigletWithOptions(name string, resolveOpts piglet.ResolveOptions) (*piglet.Piglet, error) {
 	path, err := resolvePigletPath(name)
 	if err != nil {
 		return nil, fmt.Errorf("piglet %q: %w", name, err)
@@ -202,11 +210,7 @@ func loadPiglet(name string, workspaces ...string) (*piglet.Piglet, error) {
 	if err != nil {
 		return nil, fmt.Errorf("piglet %q: %w", name, err)
 	}
-	workspace := ""
-	if len(workspaces) > 0 {
-		workspace = workspaces[0]
-	}
-	resolution, err := piglet.ResolveEffectiveWithOptions(path, piglet.ResolveOptions{Workspace: workspace})
+	resolution, err := piglet.ResolveEffectiveWithOptions(path, resolveOpts)
 	if err != nil {
 		return nil, fmt.Errorf("piglet %q: %w", name, err)
 	}
@@ -425,8 +429,11 @@ func parseArgs(args []string) (pigletName string, opts Options, jsonOut bool, ou
 	if opts.Format == "" {
 		return fail(fmt.Errorf("--format is required: script, binary, or image"))
 	}
-	if opts.Format != "script" && (opts.Locked || opts.Record != "") {
-		return fail(fmt.Errorf("--locked and --record Piglet artifact builds are not implemented"))
+	if opts.Format != "script" && opts.Record != "" {
+		return fail(fmt.Errorf("--record Piglet artifact builds are not implemented"))
+	}
+	if opts.Format == "image" && opts.Locked {
+		return fail(fmt.Errorf("--locked Piglet image builds are not implemented"))
 	}
 	if opts.Format != "script" && opts.Verification != "basic" {
 		return fail(fmt.Errorf("verification policy %q is not registered; available: basic", opts.Verification))

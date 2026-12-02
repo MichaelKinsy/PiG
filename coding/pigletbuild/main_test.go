@@ -58,8 +58,14 @@ func TestParseArgsAcceptsFormatsAndArtifactBoundaries(t *testing.T) {
 	if _, opts, _, _, err := parseArgs([]string{"release", "--format", "script", "--locked", "--record", "record.json"}); err != nil || !opts.Locked || opts.Record != "record.json" {
 		t.Fatalf("script artifact boundary parse: opts=%+v err=%v", opts, err)
 	}
-	if _, _, _, _, err := parseArgs([]string{"release", "--format", "binary", "--locked"}); err == nil || !strings.Contains(err.Error(), "not implemented") {
-		t.Fatalf("binary locked error = %v", err)
+	if _, opts, _, _, err := parseArgs([]string{"release", "--format", "binary", "--locked"}); err != nil || !opts.Locked {
+		t.Fatalf("binary locked parse: opts=%+v err=%v", opts, err)
+	}
+	if _, _, _, _, err := parseArgs([]string{"release", "--format", "image", "--locked"}); err == nil || !strings.Contains(err.Error(), "not implemented") {
+		t.Fatalf("image locked error = %v", err)
+	}
+	if _, _, _, _, err := parseArgs([]string{"release", "--format", "binary", "--record", "record.json"}); err == nil || !strings.Contains(err.Error(), "not implemented") {
+		t.Fatalf("binary record error = %v", err)
 	}
 	if _, _, _, _, err := parseArgs([]string{"release"}); err == nil || !strings.Contains(err.Error(), "--format is required") {
 		t.Fatalf("missing format error = %v", err)
