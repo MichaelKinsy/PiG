@@ -31,16 +31,36 @@ type whereClause struct {
 	value  any
 }
 
+// HeldTerm is one stored equality term of a cache's where clause (ERNDL-1390).
+type HeldTerm struct {
+	Column string
+	Value  sqlite.SqliteValue
+}
+
+// HeldConditions renders `+"c" = ?` equality terms so SQLite does not switch away from the mirrored/write index.
+func HeldConditions(pairs []HeldTerm, params *[]sqlite.SqliteValue) []string {
+	if len(pairs) == 0 {
+		return nil
+	}
+	terms := make([]string, len(pairs))
+	for i, p := range pairs {
+		*params = append(*params, p.Value)
+		terms[i] = "+" + Quote(p.Column) + " = ?"
+	}
+	return terms
+}
+
 // EqKey is the equality part of an index (byEq columns, byPrefix eq columns, ordered by columns) and its where filter.
 type EqKey struct {
 	Columns  []string
 	where    []whereClause
+	held     []HeldTerm
 	isText   []bool
 	interner *Interner
 }
 
-// NewEqKey builds an EqKey over columns with optional where clauses.
-func NewEqKey(columns []Column, where contracts.IndexWhere, interner *Interner) *EqKey {
+// NewEqKey builds an EqKey over columns with optional where clauses and optional cache-level held terms.
+func NewEqKey(columns []Column, where contracts.IndexWhere, interner *Interner, held ...HeldTerm) *EqKey {
 	names := make([]string, len(columns))
 	isText := make([]bool, len(columns))
 	for i, c := range columns {
@@ -59,7 +79,7 @@ func NewEqKey(columns []Column, where contracts.IndexWhere, interner *Interner) 
 			clauses[i] = whereClause{column: k, value: normalizeCacheScalar(where[k])}
 		}
 	}
-	return &EqKey{Columns: names, where: clauses, isText: isText, interner: interner}
+	return &EqKey{Columns: names, where: clauses, held: held, isText: isText, interner: interner}
 }
 
 func normalizeCacheScalar(v any) any {
@@ -166,21 +186,22 @@ func (eq *EqKey) PartsOf(values []any) (string, bool) {
 
 // Condition renders SQL equality predicates for values + where clauses, appending bound params.
 func (eq *EqKey) Condition(values []any, params *[]sqlite.SqliteValue) []string {
-	terms := make([]string, 0, len(eq.Columns)+len(eq.where))
+	terms := make([]string, 0, len(eq.Columns)+len(eq.where)+len(eq.held))
 	for i, col := range eq.Columns {
 		*params = append(*params, ToSqlite(normalizeCacheScalar(values[i])))
 		terms = append(terms, Quote(col)+" = ?")
 	}
-	return append(terms, whereSQLTerms(eq.where, params)...)
+	return append(terms, eq.WhereTerms(params)...)
 }
 
-func whereSQLTerms(clauses []whereClause, params *[]sqlite.SqliteValue) []string {
-	terms := make([]string, 0, len(clauses))
-	for _, w := range clauses {
-		*params = append(*params, ToSqlite(w.value))
-		terms = append(terms, Quote(w.column)+" = ?")
+// WhereTerms renders the index's own where terms and the cache's held terms with unary `+` (ERNDL-1390).
+func (eq *EqKey) WhereTerms(params *[]sqlite.SqliteValue) []string {
+	all := make([]HeldTerm, 0, len(eq.where)+len(eq.held))
+	for _, w := range eq.where {
+		all = append(all, HeldTerm{Column: w.column, Value: ToSqlite(w.value)})
 	}
-	return terms
+	all = append(all, eq.held...)
+	return HeldConditions(all, params)
 }
 
 type cacheIndexEntry struct {
@@ -369,7 +390,7 @@ func (idx *CacheIndex) Statement(values []any) Statement {
 	}
 	pfx, _ := values[0].(string)
 	terms = append(terms, prefixRangeSQL(idx.prefix, pfx, &params))
-	terms = append(terms, whereSQLTerms(idx.eq.where, &params)...)
+	terms = append(terms, idx.eq.WhereTerms(&params)...)
 	return Statement{SQL: idx.sel + " WHERE " + strings.Join(terms, " AND "), Params: params}
 }
 

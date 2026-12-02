@@ -27,6 +27,8 @@ const (
 // CacheSpec declares what columns, interned text columns, optional row mapper/schema, indexes, and ordered indexes a TableCache maintains.
 type CacheSpec struct {
 	Columns []string
+	// Where filters which rows the cache keeps (ERNDL-1390): non-opt str/int/bool columns (not host).
+	Where contracts.IndexWhere
 	// Intern lists additional cached str() columns whose values are interned besides key and index columns (ERNDL-1380).
 	Intern []string
 	// Map converts each decoded cached row into the owner's compact record (ERNDL-1380).
@@ -53,6 +55,7 @@ type cacheSubscription struct {
 
 // CacheForms holds the normalized index/ordered forms of a TableCache for member checking.
 type CacheForms struct {
+	Where   delta.JsonValue
 	Indexes map[string]delta.JsonValue
 	Ordered map[string]delta.JsonValue
 }
@@ -65,12 +68,19 @@ type TableCache struct {
 	Key      []string
 	Forms    CacheForms
 	ReadBack string
+	// HeldTerms is the cache's where as stored equality terms for index SQL reads and bulk write key selection (ERNDL-1390).
+	HeldTerms []HeldTerm
 	// Commits is this cache's owner's commit feed (self.SubscribeCommit, ERNDL-1389).
 	Commits *CommitFeed
 
 	definition   *TableDefinition
 	sql          *TableSql
 	names        map[string]bool
+	reads        map[string]bool
+	where        []cacheWhereTerm
+	loadWhere    *WhereNode
+	loadOrder    []string
+	selected     []string
 	codec        *RowCodec
 	keyColumns   []Column
 	interned     []string
@@ -107,6 +117,21 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 	for _, c := range cols {
 		names[c.Name] = true
 	}
+	whereTerms, err := parseCacheWhere(definition, spec.Where, fullLabel+": where")
+	if err != nil {
+		return nil, err
+	}
+	reads := make(map[string]bool, len(cols)+len(whereTerms))
+	for name := range names {
+		reads[name] = true
+	}
+	heldTerms := make([]HeldTerm, len(whereTerms))
+	whereCols := make([]Column, len(whereTerms))
+	for i, wt := range whereTerms {
+		reads[wt.column.Name] = true
+		heldTerms[i] = HeldTerm{Column: wt.column.Name, Value: wt.stored}
+		whereCols[i] = wt.column
+	}
 	keyCols := make([]Column, len(definition.Key))
 	for i, k := range definition.Key {
 		keyCols[i] = definition.ByName[k]
@@ -125,6 +150,29 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 			physical = append(physical, VersionColumn(c.Name))
 		}
 	}
+	selected := slices.Clone(physical)
+	for _, wc := range whereCols {
+		if !names[wc.Name] {
+			selected = append(selected, wc.Name)
+		}
+	}
+	var freeKey []string
+	for _, k := range definition.Key {
+		fixed := false
+		for _, wc := range whereCols {
+			if wc.Name == k {
+				fixed = true
+				break
+			}
+		}
+		if !fixed {
+			freeKey = append(freeKey, k)
+		}
+	}
+	loadOrder := freeKey
+	if len(loadOrder) == 0 {
+		loadOrder = slices.Clone(definition.Key)
+	}
 	sel := "SELECT " + strings.Join(quoteAll(physical), ", ") + " FROM " + Quote(sqlObj.Table)
 	var commitFeed *CommitFeed
 	if len(commits) > 0 && commits[0] != nil {
@@ -138,16 +186,27 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 		Label:      fullLabel,
 		Columns:    cols,
 		Key:        slices.Clone(definition.Key),
-		ReadBack:   sqlObj.GetManyColumns(physical),
+		ReadBack:   sqlObj.GetManyColumns(selected),
+		HeldTerms:  heldTerms,
 		definition: definition,
 		sql:        sqlObj,
 		names:      names,
+		reads:      reads,
+		where:      whereTerms,
+		loadWhere:  buildCacheLoadWhere(whereTerms),
+		loadOrder:  loadOrder,
+		selected:   selected,
 		codec:      NewRowCodec(cols, definition.Key, definition.Name),
 		keyColumns: keyCols,
 		interner:   interner,
 		physical:   physical,
 		rows:       map[RowKey]CachedRow{},
 		subSet:     map[*cacheSubscription]struct{}{},
+	}
+	if len(whereCols) > 0 {
+		if _, err := cache.findMirror(whereCols, freeKey, fullLabel+": where"); err != nil {
+			return nil, err
+		}
 	}
 	indexes, err := cache.compileIndexes(spec, sel)
 	if err != nil {
@@ -176,7 +235,7 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 	for name, form := range spec.Ordered {
 		orderedForms[name] = contracts.OrderedNormal(form)
 	}
-	cache.Forms = CacheForms{Indexes: indexForms, Ordered: orderedForms}
+	cache.Forms = CacheForms{Where: contracts.WhereNormal(spec.Where), Indexes: indexForms, Ordered: orderedForms}
 
 	internedSet := map[string]bool{}
 	for _, k := range definition.Key {
@@ -380,14 +439,38 @@ func (c *TableCache) AdoptedSize() int {
 	return len(c.rows)
 }
 
-// Caches reports whether any of columns is cached.
-func (c *TableCache) Caches(columns []string) bool {
-	for _, col := range columns {
-		if c.names[col] {
+// AssignsWhere reports whether any of columns is in the cache's where clause (ERNDL-1390).
+func (c *TableCache) AssignsWhere(columns []string) bool {
+	for _, wt := range c.where {
+		if slices.Contains(columns, wt.column.Name) {
 			return true
 		}
 	}
 	return false
+}
+
+// Caches reports whether any of columns is cached or in the cache's where clause.
+func (c *TableCache) Caches(columns []string) bool {
+	for _, col := range columns {
+		if c.reads[col] {
+			return true
+		}
+	}
+	return false
+}
+
+// Holds reports whether stored matches every equality in the cache's where clause (ERNDL-1390).
+func (c *TableCache) Holds(stored sqlite.SqliteRow) bool {
+	for _, wt := range c.where {
+		if !sameStoredScalar(stored[wt.column.Name], wt.stored) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameStoredScalar(a, b sqlite.SqliteValue) bool {
+	return normalizeCacheScalar(a) == normalizeCacheScalar(b)
 }
 
 // KeyOfKey computes the RowKey of a key map.
@@ -700,7 +783,7 @@ func (c *TableCache) Load(store *ChordStore, report func(error), ctx context.Con
 	c.mu.Lock()
 	c.report = report
 	c.mu.Unlock()
-	order := Order{Columns: c.definition.Key, Direction: "asc"}
+	order := Order{Columns: c.loadOrder, Direction: "asc"}
 	return store.InLine(func() error {
 		var loaded int64
 		var after []sqlite.SqliteValue
@@ -708,7 +791,7 @@ func (c *TableCache) Load(store *ChordStore, report func(error), ctx context.Con
 			if err := c.assertLive(); err != nil {
 				return err
 			}
-			stmt := c.sql.Select(nil, order, after, cacheLoadPage, c.physical)
+			stmt := c.sql.Select(c.loadWhere, order, after, cacheLoadPage, c.selected)
 			page, err := Read(store, func(executor sqlite.SqliteExecutor) ([]sqlite.SqliteRow, error) {
 				return executor.All(stmt.SQL, stmt.Params...)
 			}, ctx)
@@ -733,8 +816,8 @@ func (c *TableCache) Load(store *ChordStore, report func(error), ctx context.Con
 				break
 			}
 			last := page[len(page)-1]
-			after = make([]sqlite.SqliteValue, len(c.definition.Key))
-			for i, col := range c.definition.Key {
+			after = make([]sqlite.SqliteValue, len(order.Columns))
+			for i, col := range order.Columns {
 				after[i] = last[col]
 			}
 		}
@@ -945,7 +1028,7 @@ func (c *TableCache) buildEqKey(columns []Column, where contracts.IndexWhere, wh
 			return nil, err
 		}
 	}
-	return NewEqKey(columns, where, c.interner), nil
+	return NewEqKey(columns, where, c.interner, c.HeldTerms...), nil
 }
 
 func (c *TableCache) findMirror(leading []Column, then []string, what string) (string, error) {
@@ -1013,4 +1096,58 @@ func selectCachedColumns(definition *TableDefinition, spec CacheSpec, label stri
 
 func isHostColumn(col Column) bool {
 	return col.Type == ColStr && col.Host != nil
+}
+
+type cacheWhereTerm struct {
+	column Column
+	value  any
+	stored sqlite.SqliteValue
+}
+
+func parseCacheWhere(definition *TableDefinition, where contracts.IndexWhere, what string) ([]cacheWhereTerm, error) {
+	if where == nil {
+		return nil, nil
+	}
+	if len(where) == 0 {
+		return nil, errors.New(what + ": at least one column")
+	}
+	names := make([]string, 0, len(where))
+	for name := range where {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	terms := make([]cacheWhereTerm, 0, len(names))
+	for _, name := range names {
+		col, ok := definition.ByName[name]
+		if !ok {
+			return nil, fmt.Errorf(`%s: unknown column "%s"`, what, name)
+		}
+		if col.Optional || col.Type == ColNum || col.Type == ColJson || (col.Type == ColStr && col.Host != nil) {
+			return nil, fmt.Errorf(`%s: column "%s" is not a non-opt str(), int() or bool() column`, what, name)
+		}
+		checked, err := CheckScalar(col.Type, where[name], fmt.Sprintf(`%s: column "%s"`, what, name))
+		if err != nil {
+			return nil, err
+		}
+		terms = append(terms, cacheWhereTerm{
+			column: col,
+			value:  checked,
+			stored: ToSqlite(checked),
+		})
+	}
+	return terms, nil
+}
+
+func buildCacheLoadWhere(terms []cacheWhereTerm) *WhereNode {
+	if len(terms) == 0 {
+		return nil
+	}
+	nodes := make([]WhereNode, len(terms))
+	for i, t := range terms {
+		nodes[i] = WhereNode{Op: WhereEq, Column: t.column.Name, Value: t.value}
+	}
+	if len(nodes) == 1 {
+		return &nodes[0]
+	}
+	return &WhereNode{Op: WhereAnd, Nodes: nodes}
 }

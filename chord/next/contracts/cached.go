@@ -14,17 +14,20 @@ import (
 type FactDeclaration struct {
 	Row     Schema
 	Key     []string
+	// Where is the condition on the table's own columns the cache's rows hold (ERNDL-1390).
+	Where   IndexWhere
 	Indexes map[string]IndexForm
 	Ordered map[string]OrderedForm
 }
 
-// FactData is a cache as a contract version keeps it: its row snapshot, key, and forms in normal form.
+// FactData is a cache as a contract version keeps it: its row snapshot, key, where, and forms in normal form.
 type FactData struct {
 	Row     *Snapshot
 	Key     []string
+	Where   delta.JsonValue
 	Indexes map[string]delta.JsonValue
 	Ordered map[string]delta.JsonValue
-	// Normal is `{ row, key, indexes, ordered }` as plain JSON, names sorted: the fingerprint's input.
+	// Normal is `{ row, key, where?, indexes, ordered }` as plain JSON, names sorted: the fingerprint's input.
 	Normal delta.JsonValue
 }
 
@@ -99,6 +102,23 @@ func buildFactData(fact FactDeclaration, path string) (*FactData, error) {
 			return nil, err
 		}
 	}
+	if fact.Where != nil {
+		if len(fact.Where) == 0 {
+			return nil, fail("%s.where: at least one column", path)
+		}
+		for col, val := range fact.Where {
+			switch v := val.(type) {
+			case string, bool, int, int32, int64:
+			case float64:
+				if float64(int64(v)) != v {
+					return nil, fail(`%s.where: "%s" holds no string, integer or boolean`, path, col)
+				}
+			default:
+				return nil, fail(`%s.where: "%s" holds no string, integer or boolean`, path, col)
+			}
+		}
+	}
+	whereNorm := WhereNormal(fact.Where)
 	indexes := make(map[string]delta.JsonValue, len(fact.Indexes))
 	for name, form := range fact.Indexes {
 		if err := checkCachedForm(fields, form, path+".indexes."+name); err != nil {
@@ -133,15 +153,27 @@ func buildFactData(fact FactDeclaration, path string) (*FactData, error) {
 		}
 		return sortedDict(entries)
 	}
-	normal := delta.JsonObjectOf(
-		"row", row.Normal,
-		"key", keyVals,
-		"indexes", sortedMap(indexes),
-		"ordered", sortedMap(ordered),
-	)
+	var normal *delta.JsonObject
+	if fact.Where != nil {
+		normal = delta.JsonObjectOf(
+			"row", row.Normal,
+			"key", keyVals,
+			"where", whereNorm,
+			"indexes", sortedMap(indexes),
+			"ordered", sortedMap(ordered),
+		)
+	} else {
+		normal = delta.JsonObjectOf(
+			"row", row.Normal,
+			"key", keyVals,
+			"indexes", sortedMap(indexes),
+			"ordered", sortedMap(ordered),
+		)
+	}
 	return &FactData{
 		Row:     row,
 		Key:     slices.Clone(fact.Key),
+		Where:   whereNorm,
 		Indexes: indexes,
 		Ordered: ordered,
 		Normal:  normal,

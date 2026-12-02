@@ -26,7 +26,11 @@ func (s *stagedChangedKeys) Apply(step *Step) ([]StoreWrite, error) {
 	if cache == nil || (s.assigned != nil && !cache.Caches(s.assigned)) {
 		return nil, nil
 	}
-	if err := selectChangedKeys(step, cache, s.where, s.key); err != nil {
+	var kept []HeldTerm
+	if s.assigned == nil || !cache.AssignsWhere(s.assigned) {
+		kept = cache.HeldTerms
+	}
+	if err := selectChangedKeys(step, cache, s.where, kept, s.key); err != nil {
 		return nil, err
 	}
 	return nil, nil
@@ -37,9 +41,10 @@ func StageChangedKeys(table string, key []string, where WhereNode, assigned []st
 	return &stagedChangedKeys{table: table, key: key, where: where, assigned: assigned}
 }
 
-func selectChangedKeys(step *Step, cache *TableCache, where WhereNode, key []string) error {
+func selectChangedKeys(step *Step, cache *TableCache, where WhereNode, kept []HeldTerm, key []string) error {
 	var params []sqlite.SqliteValue
-	cond := WhereSql(where, &params)
+	conds := append([]string{WhereSql(where, &params)}, HeldConditions(kept, &params)...)
+	cond := strings.Join(conds, " AND ")
 	rows, err := step.All("SELECT "+strings.Join(quoteAll(key), ", ")+" FROM "+Quote(cache.Table)+" WHERE "+cond, params...)
 	if err != nil {
 		return err
@@ -65,7 +70,7 @@ func ChangedKeysOf(step *Step, table string, key []string, column, value string)
 	if cache == nil {
 		return nil
 	}
-	return selectChangedKeys(step, cache, WhereNode{Op: WhereEq, Column: column, Value: value}, key)
+	return selectChangedKeys(step, cache, WhereNode{Op: WhereEq, Column: column, Value: value}, cache.HeldTerms, key)
 }
 
 type appliedCacheChanges struct {
@@ -217,7 +222,7 @@ func readBackCache(cache *TableCache, keys map[string][]sqlite.SqliteValue, step
 			}
 		}
 		var after CachedRow
-		if found != nil {
+		if found != nil && cache.Holds(found) {
 			after, err = cache.RecordOf(found, ctx)
 			if err != nil {
 				return err

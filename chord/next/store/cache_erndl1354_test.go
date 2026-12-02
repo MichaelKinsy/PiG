@@ -323,3 +323,97 @@ func TestTableCacheMappedRecordsAndInternERNDL1380(t *testing.T) {
 		t.Fatal("expected interned column status value 'open' to be held in interner")
 	}
 }
+
+func TestTableCacheWhereFilterERNDL1390(t *testing.T) {
+	ctx := background
+	cs := memoryStore(t)
+
+	tbl, err := DefineTable("items1390", TableOptions{
+		Version: 1,
+		Columns: []ColumnProp{
+			Col("id", Str()),
+			Col("active", Bool()),
+			Col("label", Str()),
+		},
+		Key: []string{"id"},
+		Indexes: IndexRecords{
+			{Name: "by_active_id", Columns: []string{"active", "id"}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := &NamedClaimant{Label: "erndl1390"}
+	ownerTables, err := NewStoreOwnerTables(cs, "erndl1390", cl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ot, err := ownerTables.Declare(tbl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ownerTables.Prepare(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	// Pre-populate one active and one archived row before cache Load.
+	handle := NewTableHandle(tbl, ot.Sql.Table, cs, testCacheTableOwner{label: "erndl1390"})
+	commitRows := func(fn func(tc *TableChanges) error) {
+		t.Helper()
+		var staged []StagedWrite
+		tc := NewTableChanges(handle, &staged)
+		if err := fn(tc); err != nil {
+			t.Fatal(err)
+		}
+		refresh := NewCacheRefresh([]*TableChanges{tc}, ctx)
+		staged = append(staged, refresh.Write)
+		if _, err := cs.Commit(staged, CommitFence{
+			Admit: func() bool { return true },
+			Adopt: func(int64, []int64, int) error { return refresh.Adopt() },
+		}, ctx); err != nil {
+			refresh.Discarded()
+			t.Fatal(err)
+		}
+	}
+	commitRows(func(tc *TableChanges) error {
+		if err := tc.Put(map[string]any{"id": "a", "active": true, "label": "one"}); err != nil {
+			return err
+		}
+		return tc.Put(map[string]any{"id": "b", "active": false, "label": "two"})
+	})
+
+	// Cache keeps only active=true rows, without even caching the "active" column.
+	interner := NewInterner()
+	cache, err := NewTableCache(tbl, ot.Sql.Table, CacheSpec{
+		Columns: []string{"id", "label"},
+		Where:   contracts.IndexWhere{"active": true},
+	}, interner, "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cache.Load(cs, func(err error) { t.Errorf("unexpected error: %v", err) }, ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer cache.End(cs, &data.ChordError{Code: "released", Reason: "ended", Message: "ended"})
+
+	if sz, err := cache.Size(); err != nil || sz != 1 {
+		t.Fatalf("loaded size = %d, %v (want 1 active row)", sz, err)
+	}
+	if row, err := cache.Get(map[string]any{"id": "b"}); err != nil || row != nil {
+		t.Fatalf("archived row b should not be in cache: %v, %v", row, err)
+	}
+
+	// Row leaving where (active: true -> false) is removed from cache; row entering (false -> true) is inserted.
+	commitRows(func(tc *TableChanges) error {
+		if err := tc.Put(map[string]any{"id": "a", "active": false, "label": "one"}); err != nil {
+			return err
+		}
+		return tc.Put(map[string]any{"id": "b", "active": true, "label": "two"})
+	})
+	if row, err := cache.Get(map[string]any{"id": "a"}); err != nil || row != nil {
+		t.Fatalf("row a leaving where should be removed: %v, %v", row, err)
+	}
+	if row, err := cache.Get(map[string]any{"id": "b"}); err != nil || row == nil || row["label"] != "two" {
+		t.Fatalf("row b entering where should be cached: %v, %v", row, err)
+	}
+}

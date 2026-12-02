@@ -98,6 +98,11 @@ func checkCachedFact(cache *store.TableCache, fact *contracts.FactData, what str
 	if !slices.Equal(cache.Key, fact.Key) {
 		return fmt.Errorf("%s: the cache's key is %v, the facts declare %v", what, cache.Key, fact.Key)
 	}
+	if !data.SameJson(cache.Forms.Where, fact.Where, "") {
+		heldJSON, _ := jsstring.MarshalJSON(cache.Forms.Where)
+		declJSON, _ := jsstring.MarshalJSON(fact.Where)
+		return fmt.Errorf("%s: the cache holds the rows where %s, the facts declare %s", what, string(heldJSON), string(declJSON))
+	}
 	for _, pair := range []struct {
 		kind     string
 		declared map[string]delta.JsonValue

@@ -85,13 +85,13 @@ func FormNormal(form IndexForm) delta.JsonValue {
 		for i, c := range f.Columns {
 			cols[i] = c
 		}
-		return delta.JsonObjectOf("eq", cols, "where", whereNormal(f.Where))
+		return delta.JsonObjectOf("eq", cols, "where", WhereNormal(f.Where))
 	case *ByPrefixForm:
 		eq := make([]any, len(f.Eq))
 		for i, c := range f.Eq {
 			eq[i] = c
 		}
-		return delta.JsonObjectOf("prefix", f.Column, "eq", eq, "where", whereNormal(f.Where))
+		return delta.JsonObjectOf("prefix", f.Column, "eq", eq, "where", WhereNormal(f.Where))
 	default:
 		return nil
 	}
@@ -110,7 +110,7 @@ func OrderedNormal(form OrderedForm) delta.JsonValue {
 	return delta.JsonObjectOf("by", FormNormal(form.By), "order", order, "direction", dir)
 }
 
-func whereNormal(where IndexWhere) []any {
+func WhereNormal(where IndexWhere) []any {
 	if len(where) == 0 {
 		return []any{}
 	}
