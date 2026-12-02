@@ -890,6 +890,43 @@ func launchCommand(remote RemotePlatform, file string, loginShell bool) string {
 	return quotePosix(file)
 }
 
+// windowsArgument matches arguments a Windows shell takes unquoted: cmd.exe and PowerShell quote differently, so
+// others are refused (Pi 492bd42e57).
+var windowsArgument = regexp.MustCompile(`^[A-Za-z0-9._:/=@+-]+$`)
+
+// RunDaemonOptions configures RunDaemon.
+type RunDaemonOptions struct {
+	Stdin   string
+	Timeout time.Duration
+}
+
+// RunDaemon runs the daemon at file (as DeployDaemon answered) once with args over ssh, options.Stdin on its standard
+// input, as the daemon starts for a connection (through the login shell when target.LoginShell is true). Returns its
+// stdout or an *SshError with its stderr. On Windows, args must be plain words (letters, digits and `._:/=@+-`).
+func RunDaemon(ctx context.Context, target SshConnectOptions, remote RemotePlatform, file string, args []string, options RunDaemonOptions) (string, error) {
+	if remote.Platform == "windows" {
+		for _, arg := range args {
+			if !windowsArgument.MatchString(arg) {
+				return "", NewSshError("Arguments must be plain words on Windows", nil, "")
+			}
+		}
+	}
+	parts := make([]string, 0, 1+len(args))
+	parts = append(parts, launchCommand(remote, file, target.LoginShell))
+	if remote.Platform == "windows" {
+		parts = append(parts, args...)
+	} else {
+		for _, arg := range args {
+			parts = append(parts, quotePosix(arg))
+		}
+	}
+	runOpts := sshRun{timeout: options.Timeout}
+	if options.Stdin != "" {
+		runOpts.stdin = []byte(options.Stdin)
+	}
+	return runSsh(ctx, target.SshTarget, strings.Join(parts, " "), runOpts)
+}
+
 // sshState is what an SSH connection learned about its remote system, and the daemon it verified last.
 type sshState struct {
 	mu       sync.Mutex
