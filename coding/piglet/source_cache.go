@@ -21,41 +21,58 @@ import (
 const sourceCacheHashBufferSize = 32 * 1024
 
 // HashSourceTree computes a deterministic content hash over the directory (or
-// single file) at root. Build and VCS output directories (.git, node_modules,
-// target, dist, build, __pycache__, .venv, venv) are excluded. Symlinks other
-// than .md documentation links are rejected so a cached or locked tree cannot
-// smuggle out-of-tree targets.
+// single file) at root. Each file is hashed independently and combined into a
+// versioned manifest of length-prefixed relative paths, permissions, and file
+// digests so record boundaries are unambiguous. Only VCS metadata (.git) and
+// uncached package-manager install trees (node_modules, .venv, venv, __pycache__)
+// are excluded on import; published cache entries are verified strictly with no
+// exclusions so unverified files cannot hide in a cached directory.
 func HashSourceTree(root string) (string, error) {
+	return hashSourceTreeWithPolicy(root, true)
+}
+
+func hashSourceTreeStrict(root string) (string, error) {
+	return hashSourceTreeWithPolicy(root, false)
+}
+
+func hashSourceTreeWithPolicy(root string, excludeImportOnly bool) (string, error) {
 	info, err := os.Stat(root)
 	if err != nil {
 		return "", err
 	}
+	manifest := sha256.New()
+	_, _ = manifest.Write([]byte("piglet-tree-v1\n"))
+	buffer := make([]byte, sourceCacheHashBufferSize)
 	if !info.IsDir() {
-		hash := sha256.New()
-		_, _ = hash.Write([]byte(filepath.Base(root)))
-		_, _ = hash.Write([]byte{0})
-		_, _ = hash.Write([]byte(info.Mode().Perm().String()))
-		_, _ = hash.Write([]byte{0})
-		if err := copyFileIntoHash(hash, root, make([]byte, sourceCacheHashBufferSize)); err != nil {
+		fileDigest, err := hashFileSHA256(root, buffer)
+		if err != nil {
 			return "", err
 		}
-		return "sha256:" + hex.EncodeToString(hash.Sum(nil)), nil
+		writeFramedManifestEntry(manifest, filepath.Base(root), info.Mode().Perm().String(), fileDigest)
+		return "sha256:" + hex.EncodeToString(manifest.Sum(nil)), nil
 	}
-	hash := sha256.New()
-	buffer := make([]byte, sourceCacheHashBufferSize)
+	type treeEntry struct {
+		rel  string
+		perm string
+		path string
+	}
+	var entries []treeEntry
 	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
 		if entry.Type()&os.ModeSymlink != 0 {
-			if strings.EqualFold(filepath.Ext(entry.Name()), ".md") {
+			if excludeImportOnly && strings.EqualFold(filepath.Ext(entry.Name()), ".md") {
 				return nil
 			}
 			return fmt.Errorf("symlink %s is not supported in locked Piglet sources", path)
 		}
 		if entry.IsDir() {
 			if path != root && isExcludedSourceCacheDir(entry.Name()) {
-				return filepath.SkipDir
+				if excludeImportOnly {
+					return filepath.SkipDir
+				}
+				return fmt.Errorf("unexpected directory %s in cached Piglet source", path)
 			}
 			return nil
 		}
@@ -67,39 +84,53 @@ func HashSourceTree(root string) (string, error) {
 		if err != nil {
 			return err
 		}
-		_, _ = hash.Write([]byte(filepath.ToSlash(relative)))
-		_, _ = hash.Write([]byte{0})
-		_, _ = hash.Write([]byte(info.Mode().Perm().String()))
-		_, _ = hash.Write([]byte{0})
-		if err := copyFileIntoHash(hash, path, buffer); err != nil {
-			return err
-		}
-		_, _ = hash.Write([]byte{0})
+		entries = append(entries, treeEntry{
+			rel:  filepath.ToSlash(relative),
+			perm: info.Mode().Perm().String(),
+			path: path,
+		})
 		return nil
 	})
 	if err != nil {
 		return "", err
 	}
-	return "sha256:" + hex.EncodeToString(hash.Sum(nil)), nil
+	slices.SortFunc(entries, func(a, b treeEntry) int {
+		return strings.Compare(a.rel, b.rel)
+	})
+	for _, e := range entries {
+		fileDigest, err := hashFileSHA256(e.path, buffer)
+		if err != nil {
+			return "", err
+		}
+		writeFramedManifestEntry(manifest, e.rel, e.perm, fileDigest)
+	}
+	return "sha256:" + hex.EncodeToString(manifest.Sum(nil)), nil
+}
+
+func writeFramedManifestEntry(dst io.Writer, rel, perm, fileDigest string) {
+	_, _ = fmt.Fprintf(dst, "%d:%s %s %s\n", len(rel), rel, perm, fileDigest)
+}
+
+func hashFileSHA256(path string, buffer []byte) (string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = file.Close() }()
+	h := sha256.New()
+	if _, err := io.CopyBuffer(h, file, buffer); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func isExcludedSourceCacheDir(name string) bool {
 	switch name {
-	case ".git", "node_modules", "target", "dist", "build", "__pycache__", ".venv", "venv":
+	case ".git", "node_modules", "__pycache__", ".venv", "venv":
 		return true
 	default:
 		return false
 	}
-}
-
-func copyFileIntoHash(dst io.Writer, path string, buffer []byte) error {
-	file, err := os.Open(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = file.Close() }()
-	_, err = io.CopyBuffer(dst, file, buffer)
-	return err
 }
 
 // SourceCache is a content-addressed directory cache for remote Piglet sources
@@ -158,7 +189,7 @@ func (c *SourceCache) Lookup(digest string) (string, bool, error) {
 	if !info.IsDir() {
 		return "", false, fmt.Errorf("cached source %s is not a directory", digest)
 	}
-	actual, err := HashSourceTree(dir)
+	actual, err := hashSourceTreeStrict(dir)
 	if err != nil {
 		return "", false, fmt.Errorf("verify cached source %s: %w", digest, err)
 	}

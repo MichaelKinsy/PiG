@@ -47,9 +47,21 @@ func cmdLock(args []string, stdout, stderr io.Writer) int {
 			_, _ = fmt.Fprintln(stdout, usage)
 			return 0
 		case "--json":
+			if hasInline {
+				_, _ = fmt.Fprintf(stderr, "error: --json does not accept a value\n%s\n", usage)
+				return 2
+			}
 			jsonMode = true
 		case "--no-input":
+			if hasInline {
+				_, _ = fmt.Fprintf(stderr, "error: --no-input does not accept a value\n%s\n", usage)
+				return 2
+			}
 		case "--allow-install-scripts":
+			if hasInline {
+				_, _ = fmt.Fprintf(stderr, "error: --allow-install-scripts does not accept a value (omit the flag to keep scripts disabled)\n%s\n", usage)
+				return 2
+			}
 			allowInstallScripts = true
 		case "--workspace":
 			v, ok := take("--workspace")

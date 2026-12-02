@@ -864,7 +864,7 @@ func cmdValidate(args []string, stdout, stderr io.Writer) int {
 	if workspace == "" {
 		workspace, _ = os.Getwd()
 	}
-	resolution, err := ResolveEffectiveWithOptions(resolved, ResolveOptions{Workspace: workspace, AllowInstallScripts: allowInstallScripts, Locked: locked})
+	resolution, err := ResolveEffectiveWithOptions(resolved, ResolveOptions{Workspace: workspace, AllowInstallScripts: allowInstallScripts, Locked: locked, Offline: locked})
 	if err != nil {
 		output.Errors = append(output.Errors, err.Error())
 		return renderPigletValidation(output, jsonMode, stdout, stderr)

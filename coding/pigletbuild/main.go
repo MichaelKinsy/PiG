@@ -93,7 +93,7 @@ func runBinaryBuild(ctx context.Context, progress *buildprogress.Reporter, pigle
 	fail := func(name string, err error) int {
 		return renderBuildError(jsonMode, name, progress.Failure(err), 1, stdout, stderr)
 	}
-	p, err := loadPigletWithOptions(pigletName, piglet.ResolveOptions{Workspace: opts.Workspace, Locked: opts.Locked})
+	p, err := loadPigletWithOptions(pigletName, piglet.ResolveOptions{Workspace: opts.Workspace, Locked: opts.Locked, Offline: opts.Locked})
 	if err != nil {
 		return fail(pigletName, err)
 	}

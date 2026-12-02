@@ -56,12 +56,13 @@ type LockedInput struct {
 // CapabilitySnapshot captures the resolved effective Piglet's surface so a
 // lock refresh can print a concise, reviewable diff of what changed.
 type CapabilitySnapshot struct {
-	Packages   []string `json:"packages,omitempty"`
-	Extensions []string `json:"extensions,omitempty"`
-	Skills     []string `json:"skills,omitempty"`
-	Themes     []string `json:"themes,omitempty"`
-	Tools      []string `json:"tools,omitempty"`
-	Frontend   string   `json:"frontend,omitempty"`
+	Packages      []string `json:"packages,omitempty"`
+	Extensions    []string `json:"extensions,omitempty"`
+	Skills        []string `json:"skills,omitempty"`
+	Themes        []string `json:"themes,omitempty"`
+	ToolsExplicit bool     `json:"toolsExplicit,omitempty"`
+	Tools         []string `json:"tools,omitempty"`
+	Frontend      string   `json:"frontend,omitempty"`
 }
 
 // LockPathFor returns the sibling lock file path for a Piglet manifest file.
@@ -403,6 +404,7 @@ func snapshotCapabilities(p *Piglet) *CapabilitySnapshot {
 	}
 	slices.Sort(snap.Themes)
 	if p.BuiltinTools != nil {
+		snap.ToolsExplicit = true
 		snap.Tools = slices.Clone(*p.BuiltinTools)
 		slices.Sort(snap.Tools)
 	}
@@ -429,6 +431,13 @@ func diffLockFiles(prev, next *PigletLockFile) LockDiff {
 			Skills:     diffStringSlice(prevCap.Skills, next.Capability.Skills),
 			Themes:     diffStringSlice(prevCap.Themes, next.Capability.Themes),
 			Tools:      diffStringSlice(prevCap.Tools, next.Capability.Tools),
+		}
+		if prevCap.ToolsExplicit != next.Capability.ToolsExplicit {
+			if next.Capability.ToolsExplicit {
+				cd.Tools.Changed = append(cd.Tools.Changed, "allowlist:explicit")
+			} else {
+				cd.Tools.Changed = append(cd.Tools.Changed, "allowlist:unrestricted")
+			}
 		}
 		if prevCap.Frontend != next.Capability.Frontend {
 			cd.Frontend = fmt.Sprintf("%s -> %s", emptyNone(prevCap.Frontend), emptyNone(next.Capability.Frontend))

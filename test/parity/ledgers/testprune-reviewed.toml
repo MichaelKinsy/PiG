@@ -1842,3 +1842,9 @@ commit = "787a4186fc33de65801292ae9205267b5ec8b9af"
 class = "CITE"
 cite = "packages/chord/src/contracts/fingerprint.ts:1"
 reason = "Pi v1.7.0 Chord Protocol v2 updates contract normal form and fingerprint expectations."
+
+[[entry]]
+path = "coding/piglet/cli_test.go"
+commit = "ee30bca4c0cbca6d059e554235eec468f0fdacbd"
+class = "NOBEHAVIOR"
+reason = "Additive D666 adds `pig piglet lock` subcommand and enables `--locked` on binary builds; updated help surface assertion accordingly (Pi has no Piglets)."
