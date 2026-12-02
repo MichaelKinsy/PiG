@@ -411,7 +411,7 @@ func (rows *TxRows) Next(ctx context.Context) (store.Row, bool, error) {
 			return nil, false, nil
 		}
 		options := store.PageOptions{After: rows.after}
-		page, err := rows.tx.Page(rows.table, rows.q, store.RowsPage, options)
+		page, err := rows.tx.Page(rows.table, rows.q, store.RowsPageFor(rows.q), options)
 		if err != nil {
 			rows.finished = true
 			return nil, false, err

@@ -50,8 +50,17 @@ type TableOwner interface {
 	Fail(err *data.ChordError)
 }
 
-// RowsPage is the rows `Rows` reads per page (rule 17).
+// RowsPage is the minimum number of rows `Rows` reads per page (rule 17).
 const RowsPage = 100
+
+// RowsPageFor returns the page size for Rows over q: at least RowsPage, or the total values bound in inArray lists
+// when larger, so each list is bound at most once per that many rows (ERNDL-1403).
+func RowsPageFor(q *Query) int64 {
+	if q == nil || q.Condition == nil {
+		return RowsPage
+	}
+	return max(int64(RowsPage), ListedValues(*q.Condition))
+}
 
 // Table is a table of this object: reads of committed state, the context first (Go's form of Pi's context last). Writes
 // go through `self.tx`. Pi's type parameters (the columns and the key) are designed out: a row is a Row, a key any.
@@ -134,7 +143,7 @@ func (rows *RowsIterator) Next(ctx context.Context) (Row, bool, error) {
 			return nil, false, nil
 		}
 		options := PageOptions{After: rows.after}
-		page, err := rows.handle.Page(rows.ctx, rows.q, RowsPage, options)
+		page, err := rows.handle.Page(rows.ctx, rows.q, RowsPageFor(rows.q), options)
 		if err != nil {
 			rows.finished = true
 			return nil, false, err
