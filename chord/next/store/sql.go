@@ -353,11 +353,48 @@ func exprSql(node ExprNode, params *[]sqlite.SqliteValue) string {
 
 var comparisons = map[WhereOp]string{WhereEq: "=", WhereNe: "<>", WhereLt: "<", WhereLte: "<=", WhereGt: ">", WhereGte: ">="}
 
-// ConditionSql is how the parts of a condition that depend on where it runs are rendered: a column's name, and an
-// `exists`.
+// ListTerm is an `inArray`'s term: its column and its list.
+type ListTerm struct {
+	Column string
+	Values []Scalar
+}
+
+// ListValues is the values of one bound list (`ListJson`): what an `inArray` reads, and a read's list CTE.
+const ListValues = "SELECT value FROM json_each(?)"
+
+// ListValue is an `eq`'s or a list's value as SQLite compares it: as stored (a boolean as 0 or 1), a lone surrogate
+// replaced by U+FFFD as in stored text (a bound text parameter is so; `ListJson` makes a list's so).
+func ListValue(value Scalar) sqlite.SqliteValue {
+	if text, ok := value.(string); ok && !utf8.ValidString(text) {
+		return jsstring.StreamText(text)
+	}
+	return ToSqlite(value)
+}
+
+// ListJson is a list's values as the JSON array its statement binds, each as `ListValue` has it: `json_each` reads a
+// JSON escape's code unit as it stands, so a lone surrogate is replaced first, as the store keeps text.
+func ListJson(values []Scalar) string {
+	encoded := make([]any, len(values))
+	for index, value := range values {
+		encoded[index] = ListValue(value)
+	}
+	text, _ := jsstring.MarshalJSON(encoded)
+	return string(text)
+}
+
+// InlineList renders an `inArray` as one bound JSON array (`inArray` binds its values so: one text whatever the count,
+// and no adapter's limit on bound variables applies); `json_each` parses it at every run of the statement.
+func InlineList(column string, term ListTerm, params *[]sqlite.SqliteValue) string {
+	*params = append(*params, ListJson(term.Values))
+	return column + " IN (" + ListValues + ")"
+}
+
+// ConditionSql is how the parts of a condition that depend on where it runs are rendered: a column's name, an
+// `exists`, and an `inArray` (`column` rendered already) with its term. A nil `List` defaults to `InlineList`.
 type ConditionSql struct {
 	Column func(name string) string
 	Exists func(node ExistsNode, params *[]sqlite.SqliteValue) string
+	List   func(column string, term ListTerm, params *[]sqlite.SqliteValue) string
 }
 
 // ownColumns is a write's condition: its table's columns unqualified; an `exists` never reaches one (refused when
@@ -365,6 +402,7 @@ type ConditionSql struct {
 var ownColumns = ConditionSql{
 	Column: Quote,
 	Exists: func(ExistsNode, *[]sqlite.SqliteValue) string { panic("exists is rendered by a read") },
+	List:   InlineList,
 }
 
 // WhereSql is a condition with its operands bound; SQL's `NULL` rules are the vocabulary's. The optional render
@@ -393,13 +431,11 @@ func WhereSql(node WhereNode, params *[]sqlite.SqliteValue, renders ...Condition
 	case WhereIsNull:
 		return name(node.Column) + " IS NULL"
 	case WhereInArray:
-		values := make([]any, len(node.Values))
-		for index, value := range node.Values {
-			values[index] = ToSqlite(value)
+		list := render.List
+		if list == nil {
+			list = InlineList
 		}
-		text, _ := jsstring.MarshalJSON(values)
-		*params = append(*params, string(text))
-		return name(node.Column) + " IN (SELECT value FROM json_each(?))"
+		return list(name(node.Column), ListTerm{Column: node.Column, Values: node.Values}, params)
 	case WherePrefix:
 		prefix, _ := node.Value.(string)
 		upper, bounded := PrefixUpperBound(prefix)
