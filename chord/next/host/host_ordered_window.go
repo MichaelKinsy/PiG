@@ -2,6 +2,7 @@ package host
 
 import (
 	"context"
+	"fmt"
 
 	chordctx "github.com/MichaelKinsy/PiG/chord/context"
 	"github.com/MichaelKinsy/PiG/chord/delta"
@@ -35,9 +36,21 @@ type orderedChange struct {
 	ops  []delta.Op
 }
 
+type windowFailureKind uint8
+
+const (
+	windowFailureSource windowFailureKind = iota
+	windowFailureRow
+)
+
+type windowFailure struct {
+	kind windowFailureKind
+	err  error
+}
+
 type orderedWindowOwner interface {
 	shown(window *orderedWindow, change orderedChange)
-	failed(window *orderedWindow, err error)
+	failed(window *orderedWindow, failure windowFailure)
 	retired(window *orderedWindow)
 }
 
@@ -76,6 +89,7 @@ type orderedWindow struct {
 	owner     orderedWindowOwner
 	data      *contracts.OrderedData
 	keys      orderedRowKeys
+	project   OrderedProjection
 	firstPage bool
 	hasRows   bool
 	rows      []delta.JsonValue
@@ -106,6 +120,7 @@ func newOrderedWindow(
 		owner:     owner,
 		data:      read.Order,
 		keys:      orderedRowKeys{data: read.Order},
+		project:   source.project,
 		firstPage: from.kind == orderedFromFirst,
 		asked:     asked,
 	}
@@ -138,7 +153,12 @@ func (w *orderedWindow) ask() {
 		w.asked++
 		return
 	}
-	ops := w.extend()
+	ops, err := w.extend()
+	if err != nil {
+		w.asked++
+		w.rowFailed(err)
+		return
+	}
 	w.took++
 	if len(ops) > 0 {
 		w.owner.shown(w, orderedChange{kind: orderedChangeOps, ops: ops})
@@ -147,13 +167,19 @@ func (w *orderedWindow) ask() {
 
 func (w *orderedWindow) sourceChanged(rows []delta.JsonValue, splices []SourceSplice) {
 	var ops []delta.Op
+	var err error
 	usedSplices := splices != nil && w.hasRows && !w.failed
 	if usedSplices {
-		ops = w.follow(rows, splices)
+		ops, err = w.follow(rows, splices)
+	} else {
+		err = w.whole(rows)
+	}
+	if err != nil {
+		w.rowFailed(err)
+		return
 	}
 	w.failed = false
 	if !usedSplices {
-		w.whole(rows)
 		w.owner.shown(w, orderedChange{kind: orderedChangeWhole})
 	} else if len(ops) > 0 {
 		w.owner.shown(w, orderedChange{kind: orderedChangeOps, ops: ops})
@@ -162,7 +188,12 @@ func (w *orderedWindow) sourceChanged(rows []delta.JsonValue, splices []SourceSp
 
 func (w *orderedWindow) sourceFailed(err error) {
 	w.failed = true
-	w.owner.failed(w, err)
+	w.owner.failed(w, windowFailure{kind: windowFailureSource, err: err})
+}
+
+func (w *orderedWindow) rowFailed(err error) {
+	w.failed = true
+	w.owner.failed(w, windowFailure{kind: windowFailureRow, err: err})
 }
 
 func (w *orderedWindow) sourceRetired() {
@@ -170,38 +201,49 @@ func (w *orderedWindow) sourceRetired() {
 	w.owner.retired(w)
 }
 
-func (w *orderedWindow) whole(rows []delta.JsonValue) {
+func (w *orderedWindow) whole(rows []delta.JsonValue) error {
 	asked := w.asked
 	var count int
 	var moves bool
 	if w.firstPage {
-		w.firstPage = false
 		count = min(w.first*(1+asked), len(rows))
 		moves = true
 	} else {
-		count = w.through(rows)
+		var err error
+		count, err = w.through(rows)
+		if err != nil {
+			return err
+		}
 		moves = asked > 0 && w.end != nil
 		if moves {
 			count = min(count+asked*w.first, len(rows))
 		}
 	}
+	// Project before mutating state so a throwing projection leaves the window unchanged (ERNDL-1381).
+	shown, err := w.rowsOf(rows, 0, count)
+	if err != nil {
+		return err
+	}
+	w.firstPage = false
 	if moves {
 		if count < len(rows) {
-			w.end = contracts.EndOf(w.data, rows[count-1])
+			w.end = contracts.EndOf(w.data, shown[count-1])
 		} else {
 			w.end = nil
 		}
 	}
 	w.took += asked
 	w.asked = 0
-	copied := make([]delta.JsonValue, count)
-	copy(copied, rows[:count])
-	w.set(copied, len(rows))
+	w.set(shown, len(rows))
+	return nil
 }
 
-func (w *orderedWindow) follow(rows []delta.JsonValue, splices []SourceSplice) []delta.Op {
+func (w *orderedWindow) follow(rows []delta.JsonValue, splices []SourceSplice) ([]delta.Op, error) {
 	before := w.rows
-	reached := w.clipped(before, splices)
+	reached, err := w.clipped(before, splices)
+	if err != nil {
+		return nil, err
+	}
 	length := len(before)
 	for _, s := range reached {
 		length += len(s.inserted) - s.removedLen
@@ -215,10 +257,10 @@ func (w *orderedWindow) follow(rows []delta.JsonValue, splices []SourceSplice) [
 		ops = append(ops, delta.Op{"s", delta.Path{"moreAfter"}, moreAfter})
 	}
 	w.moreAfter = moreAfter
-	return ops
+	return ops, nil
 }
 
-func (w *orderedWindow) clipped(before []delta.JsonValue, splices []SourceSplice) []orderedWindowSplice {
+func (w *orderedWindow) clipped(before []delta.JsonValue, splices []SourceSplice) ([]orderedWindowSplice, error) {
 	length := len(before)
 	end := w.end
 	var reached []orderedWindowSplice
@@ -232,23 +274,24 @@ func (w *orderedWindow) clipped(before []delta.JsonValue, splices []SourceSplice
 			reach = s.At + s.Removed
 		}
 		taken := max(min(s.At+s.Removed, length)-s.At, 0)
-		put := 0
+		var rowsIn []delta.JsonValue
 		if !past {
 			if end == nil {
-				put = len(s.Inserted)
-			} else {
-				for put < len(s.Inserted) && contracts.CompareToEnd(w.data, s.Inserted[put], end) <= 0 {
-					put++
+				var err error
+				rowsIn, err = w.rowsIn(s.Inserted)
+				if err != nil {
+					return nil, err
 				}
-				past = put < len(s.Inserted)
+			} else {
+				var err error
+				rowsIn, past, err = w.fitting(s.Inserted, end)
+				if err != nil {
+					return nil, err
+				}
 			}
 		}
-		if taken == 0 && put == 0 {
+		if taken == 0 && len(rowsIn) == 0 {
 			continue
-		}
-		rowsIn := s.Inserted
-		if put != len(s.Inserted) {
-			rowsIn = s.Inserted[:put]
 		}
 		reached = append(reached, orderedWindowSplice{
 			at:         min(s.At, length),
@@ -257,7 +300,32 @@ func (w *orderedWindow) clipped(before []delta.JsonValue, splices []SourceSplice
 			before:     before,
 		})
 	}
-	return reached
+	return reached, nil
+}
+
+func (w *orderedWindow) fitting(values []delta.JsonValue, end contracts.OrderedEnd) ([]delta.JsonValue, bool, error) {
+	if w.project == nil {
+		put := 0
+		for put < len(values) && contracts.CompareToEnd(w.data, values[put], end) <= 0 {
+			put++
+		}
+		if put == len(values) {
+			return values, false, nil
+		}
+		return values[:put], true, nil
+	}
+	var rows []delta.JsonValue
+	for _, v := range values {
+		row, err := w.projectValue(v)
+		if err != nil {
+			return nil, false, err
+		}
+		if contracts.CompareToEnd(w.data, row, end) > 0 {
+			return rows, true, nil
+		}
+		rows = append(rows, row)
+	}
+	return rows, false, nil
 }
 
 func (w *orderedWindow) splice(before []delta.JsonValue, reached []orderedWindowSplice, ops *[]delta.Op) {
@@ -275,23 +343,25 @@ func (w *orderedWindow) splice(before []delta.JsonValue, reached []orderedWindow
 	w.rows = after
 }
 
-func (w *orderedWindow) extend() []delta.Op {
+func (w *orderedWindow) extend() ([]delta.Op, error) {
 	rows, ok := w.source.Rows()
 	if !ok || w.end == nil {
-		return nil
+		return nil, nil
 	}
 	before := w.rows
 	count := min(len(before)+w.first, len(rows))
+	behind, err := w.rowsOf(rows, len(before), count)
+	if err != nil {
+		return nil, err
+	}
 	if count < len(rows) {
-		w.end = contracts.EndOf(w.data, rows[count-1])
+		w.end = contracts.EndOf(w.data, behind[len(behind)-1])
 	} else {
 		w.end = nil
 	}
 	if count == len(before) {
-		return nil
+		return nil, nil
 	}
-	behind := make([]any, count-len(before))
-	copy(behind, rows[len(before):count])
 	ops := []delta.Op{{"p", delta.Path{"rows"}, len(before), 0, behind}}
 	next := make([]delta.JsonValue, 0, count)
 	next = append(next, before...)
@@ -300,7 +370,7 @@ func (w *orderedWindow) extend() []delta.Op {
 	if count == len(rows) {
 		ops = append(ops, delta.Op{"s", delta.Path{"moreAfter"}, false})
 	}
-	return ops
+	return ops, nil
 }
 
 func (w *orderedWindow) set(rows []delta.JsonValue, length int) {
@@ -319,19 +389,69 @@ func (w *orderedWindow) countRowsCopied(n int) {
 	}
 }
 
-func (w *orderedWindow) through(rows []delta.JsonValue) int {
+func (w *orderedWindow) through(rows []delta.JsonValue) (int, error) {
 	end := w.end
 	if end == nil {
-		return len(rows)
+		return len(rows), nil
 	}
 	low, high := 0, len(rows)
 	for low < high {
 		middle := int(uint(low+high) >> 1)
-		if contracts.CompareToEnd(w.data, rows[middle], end) <= 0 {
+		row := rows[middle]
+		if w.project != nil {
+			var err error
+			row, err = w.projectValue(row)
+			if err != nil {
+				return 0, err
+			}
+		}
+		if contracts.CompareToEnd(w.data, row, end) <= 0 {
 			low = middle + 1
 		} else {
 			high = middle
 		}
 	}
-	return low
+	return low, nil
+}
+
+func (w *orderedWindow) rowsOf(values []delta.JsonValue, from, to int) ([]delta.JsonValue, error) {
+	if w.project == nil {
+		copied := make([]delta.JsonValue, to-from)
+		copy(copied, values[from:to])
+		return copied, nil
+	}
+	rows := make([]delta.JsonValue, to-from)
+	for at := from; at < to; at++ {
+		row, err := w.projectValue(values[at])
+		if err != nil {
+			return nil, err
+		}
+		rows[at-from] = row
+	}
+	return rows, nil
+}
+
+func (w *orderedWindow) rowsIn(values []delta.JsonValue) ([]delta.JsonValue, error) {
+	if w.project == nil {
+		return values, nil
+	}
+	return w.rowsOf(values, 0, len(values))
+}
+
+func (w *orderedWindow) projectValue(value any) (row delta.JsonValue, err error) {
+	if w.ctx != nil {
+		if metrics := chordctx.Telemetry(w.ctx).Metrics(); metrics != nil {
+			metrics.Counter("chord.ordered.projected", telemetry.InstrumentOptions{}).Add(1, nil)
+		}
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			if e, ok := r.(error); ok {
+				err = e
+			} else {
+				err = fmt.Errorf("%v", r)
+			}
+		}
+	}()
+	return w.project(value), nil
 }

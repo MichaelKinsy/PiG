@@ -82,9 +82,20 @@ type orderedState struct {
 	timer   Timer
 }
 
-// OrderedSource is an ordered member's source: its runtime's rows while a window reads them, each change told to the
-// windows. Returned by self.Ordered(attach).
+// OrderedProjection projects one owner value of an ordered source into the member's row (ERNDL-1381).
+type OrderedProjection func(value any) delta.JsonValue
+
+// OrderedSourceOptions configures self.Ordered (ERNDL-1381).
+type OrderedSourceOptions struct {
+	// Project turns each owner value into a member row on demand (only rows entering a window or compared with its end).
+	// When set, every observer advance call outside a batch applies at once in its own batch instead of queuing.
+	Project OrderedProjection
+}
+
+// OrderedSource is an ordered member's source: its runtime's rows (or owner values with Project) while a window reads
+// them, each change told to the windows. Returned by self.Ordered(attach, opts...).
 type OrderedSource struct {
+	project   OrderedProjection
 	attachFn  FollowAttach[[]delta.JsonValue]
 	owner     orderedOwner
 	windows   map[RowsListener]struct{}
@@ -102,8 +113,9 @@ type OrderedSource struct {
 
 func (*OrderedSource) orderedRows() {}
 
-func newOrderedSource(attach FollowAttach[[]delta.JsonValue], owner orderedOwner) *OrderedSource {
+func newOrderedSource(attach FollowAttach[[]delta.JsonValue], owner orderedOwner, project OrderedProjection) *OrderedSource {
 	return &OrderedSource{
+		project:  project,
 		attachFn: attach,
 		owner:    owner,
 		windows:  map[RowsListener]struct{}{},
@@ -297,8 +309,9 @@ func (s *OrderedSource) resolved(pending *orderedPending, attached *FollowAttach
 		detach = func() {}
 	}
 	if end != nil && end.Kind == chord.WatchFailed {
-		s.cleanUp(detach)
+		// The failure first: its report comes before a throwing detach's (ERNDL-1381).
 		s.fail(end.Error)
+		s.cleanUp(detach)
 		return
 	}
 	if end == nil {
@@ -396,13 +409,20 @@ func (s *OrderedSource) advance(pending *orderedPending, call chord.WatchCall[[]
 	if s.state.kind != orderedAttached || s.state.pending != pending {
 		return
 	}
-	if !s.owner.batch.Running() {
-		s.queued = append(s.queued, call)
-		s.schedule()
+	if s.owner.batch.Running() {
+		s.applyQueued()
+		s.apply(call)
 		return
 	}
-	s.applyQueued()
-	s.apply(call)
+	if s.project != nil {
+		_ = s.owner.batch.Within(func() error {
+			s.apply(call)
+			return nil
+		}, s.owner.ctx)
+		return
+	}
+	s.queued = append(s.queued, call)
+	s.schedule()
 }
 
 func (s *OrderedSource) end(pending *orderedPending, end chord.WatchEnd) {

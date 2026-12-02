@@ -210,7 +210,7 @@ func TestOrderedWindowERNDL1317(t *testing.T) {
 		loop:   loop,
 		batch:  batch,
 		report: func(error) {},
-	})
+	}, nil)
 
 	type record struct {
 		rows      []string
@@ -311,9 +311,9 @@ func (o *testOrderedWindowOwner) shown(w *orderedWindow, ch orderedChange) {
 		o.onShown(w, ch)
 	}
 }
-func (o *testOrderedWindowOwner) failed(w *orderedWindow, err error) {
+func (o *testOrderedWindowOwner) failed(w *orderedWindow, f windowFailure) {
 	if o.onFailed != nil {
-		o.onFailed(w, err)
+		o.onFailed(w, f.err)
 	}
 }
 func (o *testOrderedWindowOwner) retired(w *orderedWindow) {
@@ -624,4 +624,139 @@ func ordNextValue(t *testing.T, ch <-chan chord.WatchCall[delta.JsonValue], ctx 
 	}
 	t.Fatalf("expected WatchCallValue, got %+v", ev)
 	return nil
+}
+
+func TestOrderedSourceProjectionAndFailureERNDL1381(t *testing.T) {
+	rowsMember := ordMember(t)
+	SourceContract := mustContract(contracts.Local("app.proj_source", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{{Name: "rows", Value: rowsMember}},
+	}))
+	ScreenContract := mustContract(contracts.Local("app.proj_screen", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{
+			{Name: "items", Value: contracts.ListOf(ordRowSchema())},
+			{Name: "more", Value: contracts.NewMethod()},
+		},
+	}))
+
+	var projections atomic.Int32
+	var failID atomic.Value
+	failID.Store("")
+	var currentObs FollowObserver[any]
+	var mu sync.Mutex
+	ownerValues := []delta.JsonValue{"a", "b", "c", "d", "e", "f", "g"}
+	errs := &hostErrors{}
+
+	h := newHost(t, HostOptions{OnError: errs.push})
+	defer closeHosts(t, h)
+
+	plugin := HostFacet{
+		Name: "@test/proj-ordered",
+		Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+			if err := fh.Serve(SourceContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				src := self.Ordered(func(obs FollowObserver[any], _ context.Context) (*FollowAttachment[[]delta.JsonValue], error) {
+					mu.Lock()
+					currentObs = obs
+					snap := append([]delta.JsonValue(nil), ownerValues...)
+					mu.Unlock()
+					return &FollowAttachment[[]delta.JsonValue]{Value: snap, Detach: func() {}}, nil
+				}, OrderedSourceOptions{
+					Project: func(v any) delta.JsonValue {
+						id := v.(string)
+						projections.Add(1)
+						if failID.Load().(string) == id {
+							panic("boom on " + id)
+						}
+						return ordRow(id)
+					},
+				})
+				return contracts.MembersImplementation{Ordered: map[string]any{"rows": src}}, nil
+			}, ServeOptions{}); err != nil {
+				return err
+			}
+			return fh.Serve(ScreenContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				src := self.Get(SourceContract, jsonObject())
+				list := self.ListOrdered("items", src.Ordered("rows"), ListOptions{First: 2})
+				return contracts.MembersImplementation{
+					State: map[string]chord.Watchable[delta.JsonValue]{"items": list.Value()},
+					Methods: map[string]contracts.MethodFunction{
+						"more": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
+							return nil, list.More(ctx)
+						},
+					},
+				}, nil
+			}, ServeOptions{})
+		}),
+	}
+	mustLoad(t)(h.Load([]HostFacet{plugin}, background))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	ref := mustGet(t, h, ScreenContract, jsonObject())
+	defer ref.Release()
+	waitLive(t, ref)
+
+	watch, err := ref.Member("items").Watch(ctx)
+	if err != nil {
+		t.Fatalf("Watch items: %v", err)
+	}
+	defer func() { _, _ = watch.Stop() }()
+	watch.Start(func(context.Context, chord.WatchCall[delta.JsonValue]) error { return nil })
+
+	// First page of 2 out of 7 values: only 2 projected.
+	firstObj := watch.Value().(*delta.JsonObject)
+	if got := ordIDs(firstObj.Value("rows").([]any)); !slices.Equal(got, []string{"a", "b"}) {
+		t.Fatalf("initial rows = %v, want [a b]", got)
+	}
+	if got := projections.Load(); got != 2 {
+		t.Fatalf("initial projections = %d, want 2 (lazy projection)", got)
+	}
+
+	// Splice in place past the window end ("z" at index 7): 0 additional projections.
+	beforeProj := projections.Load()
+	mu.Lock()
+	ownerValues = append(ownerValues, "z")
+	obs := currentObs
+	mu.Unlock()
+	obs.Advance(chord.WatchCall[any]{
+		Kind:  chord.WatchCallValue,
+		Value: ownerValues,
+		Ops:   []delta.Op{{"p", delta.Path{}, 7, 0, []any{"z"}}},
+	}, ctx)
+	if got := projections.Load(); got != beforeProj {
+		t.Fatalf("projections after tail insert = %d, want %d", got, beforeProj)
+	}
+
+	// Throwing projection on "c" during more() fails the list with query_failed and keeps last rows; next value heals.
+	failID.Store("c")
+	if _, err := ref.Call("more", nil, ctx); err == nil {
+		t.Fatal("expected more() to fail when project panics on 'c'")
+	}
+	eventually(t, "query_failed reported", func() bool {
+		for _, e := range errs.All() {
+			if e.Kind == ErrQueryFailed {
+				return true
+			}
+		}
+		return false
+	})
+
+	// Heal: clear failure and advance; pending more() heals to 4 rows.
+	failID.Store("")
+	obs.Advance(chord.WatchCall[any]{
+		Kind:  chord.WatchCallValue,
+		Value: ownerValues,
+		Ops:   []delta.Op{{"r", ownerValues}},
+	}, ctx)
+	eventually(t, "healed to 4 rows", func() bool {
+		val, ok := watch.Value().(*delta.JsonObject)
+		if !ok {
+			return false
+		}
+		return len(val.Value("rows").([]any)) == 4
+	})
 }

@@ -213,7 +213,7 @@ func (l *orderedList) shown(window *orderedWindow, change orderedChange) {
 	l.requests.shown(window.took)
 }
 
-func (l *orderedList) failed(window *orderedWindow, err error) {
+func (l *orderedList) failed(window *orderedWindow, failure windowFailure) {
 	if l.Detached() {
 		return
 	}
@@ -223,10 +223,12 @@ func (l *orderedList) failed(window *orderedWindow, err error) {
 		return
 	}
 	if l.next == nil {
-		l.requests.failed(err)
+		l.requests.failed(failure.err)
 	}
-	l.Quiet()
-	l.FailWith(err)
+	if failure.kind == windowFailureSource {
+		l.Quiet()
+	}
+	l.FailWith(failure.err)
 }
 
 func (l *orderedList) retired(window *orderedWindow) {

@@ -143,7 +143,7 @@ type Self interface {
 	ListOrdered(name string, rows OrderedRows, options ListOptions) *ListHandle
 	// Ordered is the implementation of an ordered member (ERNDL-1317): another runtime's rows in the member's order,
 	// attached only while a list reads it.
-	Ordered(attach FollowAttach[[]delta.JsonValue]) *OrderedSource
+	Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource
 	// Job is this object's job definition (§15), once per job name: Run runs each started run outside transactions, Finish
 	// records its outcome in one. Starts are taken once the object is live.
 	Job(definition *JobDefinition, implementation JobImplementation) JobHandle
@@ -710,11 +710,15 @@ func (a *attempt) ListOrdered(name string, rows OrderedRows, options ListOptions
 }
 
 // Ordered implements Self (ERNDL-1317).
-func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue]) *OrderedSource {
+func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource {
 	a.assertDeclaring("ordered")
 	host := a.object.host
 	label := a.object.text
 	liveCtx := chordctx.WithAbortSignal(a.ctx, a.opening)
+	var project OrderedProjection
+	if len(options) > 0 {
+		project = options[0].Project
+	}
 	source := newOrderedSource(attach, orderedOwner{
 		label:   label,
 		ctx:     liveCtx,
@@ -722,7 +726,7 @@ func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue]) *OrderedSource
 		metrics: host.telemetry.Metrics(),
 		batch:   host.batch,
 		report:  func(err error) { host.report(HostError{Kind: ErrFollowFailed, Object: label, Error: err}) },
-	})
+	}, project)
 	a.orderedSources = append(a.orderedSources, source)
 	return source
 }

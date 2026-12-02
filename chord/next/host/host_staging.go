@@ -716,7 +716,7 @@ func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ListO
 }
 
 // Ordered implements Self (ERNDL-1317).
-func (r *recordingSelf) Ordered(_ FollowAttach[[]delta.JsonValue]) *OrderedSource {
+func (r *recordingSelf) Ordered(_ FollowAttach[[]delta.JsonValue], _ ...OrderedSourceOptions) *OrderedSource {
 	r.assertDeclaring("ordered")
 	if r.ownOrdered == nil {
 		r.ownOrdered = &OrderedSource{}
