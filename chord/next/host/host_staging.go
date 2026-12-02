@@ -729,6 +729,18 @@ func (r *recordingSelf) Ordered(_ FollowAttach[[]delta.JsonValue], _ ...OrderedS
 	return r.ownOrdered
 }
 
+// OrderedOver implements Self during staging (ERNDL-1399).
+func (r *recordingSelf) OrderedOver(over any, _ OrderedOverAttach, _ ...OrderedSourceOptions) *OrderedSource {
+	r.assertDeclaring("ordered")
+	if _, ok := over.(inertWritable); !ok {
+		panic(notWritableOrdered(r.object.text))
+	}
+	if r.ownOrdered == nil {
+		r.ownOrdered = &OrderedSource{}
+	}
+	return r.ownOrdered
+}
+
 // checkNamed refuses what a reader was given when it cannot be a named query: a table, or no handle of this recording (a
 // recorded `Queries`' or an inert reference's).
 func (r *recordingSelf) checkNamed(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], declaration string) {

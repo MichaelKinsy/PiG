@@ -39,7 +39,15 @@ type SourceSplice struct {
 type RowsListener interface {
 	sourceChanged(rows []delta.JsonValue, splices []SourceSplice)
 	sourceFailed(err error)
+	sourceRestarted()
 	sourceRetired()
+}
+
+// OrderedOverAttach attaches observer for one input value of self.OrderedOver(over, attach) (ERNDL-1399).
+type OrderedOverAttach func(input any, observer FollowObserver[any], ctx context.Context) (*FollowAttachment[[]delta.JsonValue], error)
+
+func notWritableOrdered(label string) error {
+	return fmt.Errorf("%s: self.ordered(over, attach) takes a writable as its input", label)
 }
 
 type orderedStartKind uint8
@@ -95,21 +103,29 @@ type OrderedSourceOptions struct {
 // OrderedSource is an ordered member's source: its runtime's rows (or owner values with Project) while a window reads
 // them, each change told to the windows. Returned by self.Ordered(attach, opts...).
 type OrderedSource struct {
-	project   OrderedProjection
-	attachFn  FollowAttach[[]delta.JsonValue]
-	owner     orderedOwner
-	windows   map[RowsListener]struct{}
-	winOrder  []RowsListener
-	state     orderedState
-	hasRows   bool
-	rows      []delta.JsonValue
-	failure   error
-	failing   bool
-	delay     time.Duration
-	queued    []chord.WatchCall[[]delta.JsonValue]
-	scheduled bool
-	checking  bool
+	project     OrderedProjection
+	attachFn    FollowAttach[[]delta.JsonValue]
+	over        *state.WritableSource[any]
+	overAttach  OrderedOverAttach
+	owner       orderedOwner
+	windows     map[RowsListener]struct{}
+	winOrder    []RowsListener
+	state       orderedState
+	hasRows     bool
+	rows        []delta.JsonValue
+	failure     error
+	failing     bool
+	delay       time.Duration
+	queued      []chord.WatchCall[[]delta.JsonValue]
+	scheduled   bool
+	checking    bool
+	input       any
+	inputKey    *struct{}
+	moving      bool
+	reconciling bool
 }
+
+var _ state.Dependent = (*OrderedSource)(nil)
 
 func (*OrderedSource) orderedRows() {}
 
@@ -121,6 +137,79 @@ func newOrderedSource(attach FollowAttach[[]delta.JsonValue], owner orderedOwner
 		windows:  map[RowsListener]struct{}{},
 		state:    orderedState{kind: orderedIdle},
 	}
+}
+
+func newOrderedSourceOver(over *state.WritableSource[any], attach OrderedOverAttach, owner orderedOwner, project OrderedProjection) *OrderedSource {
+	s := &OrderedSource{
+		project:    project,
+		over:       over,
+		overAttach: attach,
+		owner:      owner,
+		windows:    map[RowsListener]struct{}{},
+		state:      orderedState{kind: orderedIdle},
+		input:      over.Value(),
+		inputKey:   new(struct{}),
+	}
+	over.DependentSet().Add(s)
+	return s
+}
+
+// InputKey returns the identity token of the current input for self.OrderedOver, or nil for fixed sources.
+func (s *OrderedSource) InputKey() *struct{} { return s.inputKey }
+
+// Invalidate implements state.Dependent: marks over as changed and schedules reconciliation outside the batch.
+func (s *OrderedSource) Invalidate() {
+	s.moving = true
+	if s.reconciling {
+		return
+	}
+	s.reconciling = true
+	s.owner.loop.Queue(func() {
+		s.reconciling = false
+		s.movedOn()
+	})
+}
+
+// SourceRetired implements state.Dependent.
+func (s *OrderedSource) SourceRetired(map[state.Dependent]struct{}) {}
+
+func (s *OrderedSource) reconcile() {
+	s.movedOn()
+}
+
+func (s *OrderedSource) movedOn() bool {
+	if !s.moving || s.over == nil {
+		return false
+	}
+	s.moving = false
+	if s.state.kind == orderedDetached || s.over.Value() == s.input {
+		return false
+	}
+	s.restart(s.over.Value())
+	return true
+}
+
+func (s *OrderedSource) restart(input any) {
+	prev := s.state
+	s.input = input
+	s.inputKey = new(struct{})
+	s.reset()
+	if prev.kind == orderedWaiting && prev.timer != nil {
+		prev.timer.Stop()
+	}
+	if (prev.kind == orderedAttached || prev.kind == orderedEnded) && prev.detach != nil {
+		s.letGo(prev.detach)
+	}
+	if len(s.windows) == 0 {
+		return
+	}
+	_ = s.owner.batch.Within(func() error {
+		for _, w := range s.winOrder {
+			w.sourceRestarted()
+		}
+		return nil
+	}, s.owner.ctx)
+	s.start("input")
 }
 
 // Label names its object in errors.
@@ -179,6 +268,9 @@ func (s *OrderedSource) close(window RowsListener) {
 
 func (s *OrderedSource) detach() {
 	prev := s.state
+	if s.over != nil {
+		s.over.DependentSet().Delete(s)
+	}
 	s.enter(orderedState{kind: orderedDetached})
 	s.queued = nil
 	s.hasRows = false
@@ -252,6 +344,8 @@ func (s *OrderedSource) start(reason string) {
 		}
 		obs := orderedSourceObserver{pending: pending, loop: s.owner.loop}
 		attachFn := s.attachFn
+		overAttach := s.overAttach
+		input := s.input
 		ctx := s.owner.ctx
 		report := s.owner.report
 		loop := s.owner.loop
@@ -268,7 +362,11 @@ func (s *OrderedSource) start(reason string) {
 						}
 					}
 				}()
-				attached, err = attachFn(obs, ctx)
+				if overAttach != nil {
+					attached, err = overAttach(input, obs, ctx)
+				} else {
+					attached, err = attachFn(obs, ctx)
+				}
 			}()
 			loop.Run(func() {
 				if err != nil {
@@ -288,10 +386,19 @@ func (s *OrderedSource) start(reason string) {
 }
 
 func (s *OrderedSource) rejected(err error) {
+	if s.movedOn() {
+		return
+	}
 	s.fail(err)
 }
 
 func (s *OrderedSource) resolved(pending *orderedPending, attached *FollowAttachment[[]delta.JsonValue]) {
+	if s.movedOn() {
+		if attached != nil && attached.Detach != nil {
+			s.cleanUp(attached.Detach)
+		}
+		return
+	}
 	hasLast, last, end := pending.hasLast, pending.last, pending.end
 	releaseOrderedPending(pending)
 	if attached == nil {
@@ -401,6 +508,9 @@ func (s *OrderedSource) current(pending *orderedPending) bool {
 }
 
 func (s *OrderedSource) advance(pending *orderedPending, call chord.WatchCall[[]delta.JsonValue]) {
+	if s.movedOn() {
+		return
+	}
 	if s.current(pending) {
 		pending.hasLast = true
 		pending.last = call
@@ -426,6 +536,9 @@ func (s *OrderedSource) advance(pending *orderedPending, call chord.WatchCall[[]
 }
 
 func (s *OrderedSource) end(pending *orderedPending, end chord.WatchEnd) {
+	if s.movedOn() {
+		return
+	}
 	if s.current(pending) {
 		if pending.end == nil {
 			copyEnd := end

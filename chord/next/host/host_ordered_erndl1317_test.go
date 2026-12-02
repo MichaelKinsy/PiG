@@ -316,6 +316,7 @@ func (o *testOrderedWindowOwner) failed(w *orderedWindow, f windowFailure) {
 		o.onFailed(w, f.err)
 	}
 }
+func (o *testOrderedWindowOwner) restarted(*orderedWindow) {}
 func (o *testOrderedWindowOwner) retired(w *orderedWindow) {
 	if o.onRetired != nil {
 		o.onRetired(w)
@@ -759,4 +760,122 @@ func TestOrderedSourceProjectionAndFailureERNDL1381(t *testing.T) {
 		}
 		return len(val.Value("rows").([]any)) == 4
 	})
+}
+
+func TestOrderedOverChangingInputERNDL1399(t *testing.T) {
+	rowsMember := ordMember(t)
+	SourceContract := mustContract(contracts.Local("app.over_source", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{
+			{Name: "rows", Value: rowsMember},
+			{Name: "setFilter", Value: contracts.NewMethod(contracts.Str())},
+		},
+	}))
+	ScreenContract := mustContract(contracts.Local("app.over_screen", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{
+			{Name: "items", Value: contracts.ListOf(ordRowSchema())},
+			{Name: "more", Value: contracts.NewMethod()},
+		},
+	}))
+
+	var detached atomic.Int32
+	var attached []string
+	var mu sync.Mutex
+	datasets := map[string][]delta.JsonValue{
+		"alpha": {"a1", "a2", "a3", "a4"},
+		"beta":  {"b1", "b2", "b3", "b4"},
+	}
+
+	h := newHost(t, HostOptions{})
+	defer closeHosts(t, h)
+
+	plugin := HostFacet{
+		Name: "@test/erndl1399",
+		Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+			if err := fh.Serve(SourceContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				filter := self.Writable("alpha")
+				src := self.OrderedOver(filter, func(input any, _ FollowObserver[any], _ context.Context) (*FollowAttachment[[]delta.JsonValue], error) {
+					key := input.(string)
+					mu.Lock()
+					attached = append(attached, key)
+					snap := append([]delta.JsonValue(nil), datasets[key]...)
+					mu.Unlock()
+					return &FollowAttachment[[]delta.JsonValue]{
+						Value:  snap,
+						Detach: func() { detached.Add(1) },
+					}, nil
+				}, OrderedSourceOptions{
+					Project: func(v any) delta.JsonValue { return ordRow(v.(string)) },
+				})
+				return contracts.MembersImplementation{
+					Ordered: map[string]any{"rows": src},
+					Methods: map[string]contracts.MethodFunction{
+						"setFilter": func(arg delta.JsonValue, _ context.Context) (delta.JsonValue, error) {
+							return nil, filter.Set(arg.(string))
+						},
+					},
+				}, nil
+			}, ServeOptions{}); err != nil {
+				return err
+			}
+			return fh.Serve(ScreenContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				src := self.Get(SourceContract, jsonObject())
+				list := self.ListOrdered("items", src.Ordered("rows"), ListOptions{First: 2})
+				return contracts.MembersImplementation{
+					State: map[string]chord.Watchable[delta.JsonValue]{"items": list.Value()},
+					Methods: map[string]contracts.MethodFunction{
+						"more": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
+							return nil, list.More(ctx)
+						},
+					},
+				}, nil
+			}, ServeOptions{})
+		}),
+	}
+	mustLoad(t)(h.Load([]HostFacet{plugin}, background))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	srcRef := mustGet(t, h, SourceContract, jsonObject())
+	defer srcRef.Release()
+	screenRef := mustGet(t, h, ScreenContract, jsonObject())
+	defer screenRef.Release()
+	waitLive(t, screenRef)
+
+	watch, err := screenRef.Member("items").Watch(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _, _ = watch.Stop() }()
+	watch.Start(func(context.Context, chord.WatchCall[delta.JsonValue]) error { return nil })
+
+	// First page of "alpha": [a1, a2], then more -> [a1, a2, a3, a4].
+	if got := ordIDs(watch.Value().(*delta.JsonObject).Value("rows").([]any)); !slices.Equal(got, []string{"a1", "a2"}) {
+		t.Fatalf("alpha first page = %v, want [a1 a2]", got)
+	}
+	if _, err := screenRef.Call("more", nil, ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := ordIDs(watch.Value().(*delta.JsonObject).Value("rows").([]any)); !slices.Equal(got, []string{"a1", "a2", "a3", "a4"}) {
+		t.Fatalf("alpha after more = %v, want [a1 a2 a3 a4]", got)
+	}
+
+	// Switch writable to "beta": previous attachment detaches, window restarts at first page [b1, b2] (not 4 rows).
+	if _, err := srcRef.Call("setFilter", "beta", ctx); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "beta first page", func() bool {
+		val, ok := watch.Value().(*delta.JsonObject)
+		if !ok {
+			return false
+		}
+		return slices.Equal(ordIDs(val.Value("rows").([]any)), []string{"b1", "b2"})
+	})
+	if detached.Load() < 1 {
+		t.Fatalf("expected alpha attachment to detach, detached=%d", detached.Load())
+	}
 }

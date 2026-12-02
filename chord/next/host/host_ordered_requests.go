@@ -11,10 +11,12 @@ type OrderedRead struct {
 	Provider string
 	Member   string
 	Order    *contracts.OrderedData
+	// Input identifies the current input of a self.OrderedOver source (ERNDL-1399); nil for fixed sources.
+	Input *struct{}
 }
 
 func sameOrderedRead(a, b OrderedRead) bool {
-	return a.Provider == b.Provider && a.Member == b.Member && contracts.SameOrder(a.Order, b.Order)
+	return a.Provider == b.Provider && a.Member == b.Member && a.Input == b.Input && contracts.SameOrder(a.Order, b.Order)
 }
 
 type orderedWaiter struct {
@@ -77,6 +79,7 @@ func (r *orderedListRequests) failed(err error) {
 func (r *orderedListRequests) ended() {
 	r.forSuccessor = 0
 	r.serve(r.requested)
+	r.hasAsking = false
 }
 
 func (r *orderedListRequests) wait() *orderedWaiter {

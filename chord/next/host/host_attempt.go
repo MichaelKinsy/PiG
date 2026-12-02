@@ -144,6 +144,8 @@ type Self interface {
 	// Ordered is the implementation of an ordered member (ERNDL-1317): another runtime's rows in the member's order,
 	// attached only while a list reads it.
 	Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource
+	// OrderedOver is an ordered member over a changing writable input (ERNDL-1399).
+	OrderedOver(over any, attach OrderedOverAttach, options ...OrderedSourceOptions) *OrderedSource
 	// Job is this object's job definition (§15), once per job name: Run runs each started run outside transactions, Finish
 	// records its outcome in one. Starts are taken once the object is live.
 	Job(definition *JobDefinition, implementation JobImplementation) JobHandle
@@ -736,6 +738,32 @@ func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue], options ...Ord
 		project = options[0].Project
 	}
 	source := newOrderedSource(attach, orderedOwner{
+		label:   label,
+		ctx:     liveCtx,
+		loop:    host.loop(),
+		metrics: host.telemetry.Metrics(),
+		batch:   host.batch,
+		report:  func(err error) { host.report(HostError{Kind: ErrFollowFailed, Object: label, Error: err}) },
+	}, project)
+	a.orderedSources = append(a.orderedSources, source)
+	return source
+}
+
+// OrderedOver implements Self (ERNDL-1399).
+func (a *attempt) OrderedOver(over any, attach OrderedOverAttach, options ...OrderedSourceOptions) *OrderedSource {
+	a.assertDeclaring("ordered")
+	host := a.object.host
+	label := a.object.text
+	writable, ok := over.(*state.WritableSource[any])
+	if !ok || writable == nil {
+		panic(notWritableOrdered(label))
+	}
+	var project OrderedProjection
+	if len(options) > 0 {
+		project = options[0].Project
+	}
+	liveCtx := chordctx.WithAbortSignal(a.ctx, a.opening)
+	source := newOrderedSourceOver(writable, attach, orderedOwner{
 		label:   label,
 		ctx:     liveCtx,
 		loop:    host.loop(),

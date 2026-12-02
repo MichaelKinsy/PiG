@@ -67,11 +67,7 @@ func (l *orderedList) OpenTarget(target any, ctx context.Context) func() {
 		l.next.close()
 	}
 	l.settle()
-	read := OrderedRead{
-		Provider: l.member.Provider(),
-		Member:   l.member.Member,
-		Order:    l.member.Data,
-	}
+	read := l.readOf(source)
 	asked := l.requests.reading(read)
 	from := orderedFrom{kind: orderedFromFirst}
 	if end, kept := l.memory.openingOrdered(read); kept {
@@ -133,6 +129,11 @@ func (l *orderedList) more(ctx context.Context) error {
 	var waiter *orderedWaiter
 	var syncErr error
 	l.loop.Run(func() {
+		if active := l.next; active != nil {
+			active.source.reconcile()
+		} else if l.current != nil {
+			l.current.source.reconcile()
+		}
 		if l.inGap {
 			waiter = l.requests.askNext()
 			return
@@ -149,9 +150,9 @@ func (l *orderedList) more(ctx context.Context) error {
 			}
 			return
 		}
-		if next != nil {
+		if window.opening() {
 			waiter = l.requests.ask()
-			next.ask()
+			window.ask()
 			return
 		}
 		if failure != nil {
@@ -279,3 +280,29 @@ func (l *orderedList) keep(window *orderedWindow) {
 }
 
 var _ = contracts.SameOrder
+
+func (l *orderedList) restarted(window *orderedWindow) {
+	if l.Detached() {
+		return
+	}
+	read := l.readOf(window.source)
+	latest := l.next
+	if latest == nil {
+		latest = l.current
+	}
+	switch window {
+	case latest:
+		window.restart(read, l.requests.reading(read))
+	case l.current:
+		window.restart(read, 0)
+	}
+}
+
+func (l *orderedList) readOf(source *OrderedSource) OrderedRead {
+	return OrderedRead{
+		Provider: l.member.Provider(),
+		Member:   l.member.Member,
+		Order:    l.member.Data,
+		Input:    source.InputKey(),
+	}
+}

@@ -52,6 +52,7 @@ type orderedWindowOwner interface {
 	shown(window *orderedWindow, change orderedChange)
 	failed(window *orderedWindow, failure windowFailure)
 	retired(window *orderedWindow)
+	restarted(window *orderedWindow)
 }
 
 type orderedWindowSplice struct {
@@ -132,6 +133,8 @@ func newOrderedWindow(
 
 func (w *orderedWindow) current() bool { return w.hasRows && !w.failed }
 
+func (w *orderedWindow) opening() bool { return !w.hasRows && !w.failed && !w.retired }
+
 func (w *orderedWindow) open() {
 	start := w.source.open(w)
 	switch start.kind {
@@ -199,6 +202,22 @@ func (w *orderedWindow) rowFailed(err error) {
 func (w *orderedWindow) sourceRetired() {
 	w.retired = true
 	w.owner.retired(w)
+}
+
+func (w *orderedWindow) sourceRestarted() {
+	w.owner.restarted(w)
+}
+
+func (w *orderedWindow) restart(read OrderedRead, asked int) {
+	w.read = read
+	w.hasRows = false
+	w.rows = nil
+	w.firstPage = true
+	w.end = nil
+	w.moreAfter = false
+	w.asked = asked
+	w.took = 0
+	w.failed = false
 }
 
 func (w *orderedWindow) whole(rows []delta.JsonValue) error {
