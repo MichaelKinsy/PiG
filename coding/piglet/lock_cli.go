@@ -110,6 +110,7 @@ func cmdLock(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if jsonMode {
+		//portlint:allow jsonescape PiG-only `pig piglet lock --json` output with no Pi counterpart (Pi has no Piglets)
 		data, err := json.MarshalIndent(pigletLockJSONOutput{
 			Piglet:   result.Lock.Piglet,
 			LockPath: result.LockPath,
@@ -138,8 +139,8 @@ func parseCooldownMinutes(raw string) (int64, error) {
 		return 0, nil
 	}
 	// Support plain days suffix (e.g. "1d", "3d") in addition to Go durations ("24h", "30m").
-	if strings.HasSuffix(s, "d") {
-		n, err := strconv.ParseInt(strings.TrimSuffix(s, "d"), 10, 64)
+	if before, ok := strings.CutSuffix(s, "d"); ok {
+		n, err := strconv.ParseInt(before, 10, 64)
 		if err != nil || n < 0 {
 			return 0, fmt.Errorf("invalid day duration")
 		}

@@ -32,11 +32,13 @@ const (
 // packages) for a Piglet manifest so builds and validations are repeatable and
 // verified against content hashes.
 type PigletLockFile struct {
-	Version    int                    `json:"version"`
-	Piglet     string                 `json:"piglet"`
-	LockedAt   string                 `json:"lockedAt,omitempty"`
-	Cooldown   string                 `json:"cooldown,omitempty"`
-	Parents    map[string]LockedInput `json:"parents,omitempty"`
+	Version  int    `json:"version"`
+	Piglet   string `json:"piglet"`
+	LockedAt string `json:"lockedAt,omitempty"`
+	Cooldown string `json:"cooldown,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
+	Parents map[string]LockedInput `json:"parents,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
 	Packages   map[string]LockedInput `json:"packages,omitempty"`
 	Capability *CapabilitySnapshot    `json:"capabilities,omitempty"`
 }
@@ -56,13 +58,18 @@ type LockedInput struct {
 // CapabilitySnapshot captures the resolved effective Piglet's surface so a
 // lock refresh can print a concise, reviewable diff of what changed.
 type CapabilitySnapshot struct {
-	Packages      []string `json:"packages,omitempty"`
-	Extensions    []string `json:"extensions,omitempty"`
-	Skills        []string `json:"skills,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
+	Packages []string `json:"packages,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
+	Extensions []string `json:"extensions,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
+	Skills []string `json:"skills,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
 	Themes        []string `json:"themes,omitempty"`
 	ToolsExplicit bool     `json:"toolsExplicit,omitempty"`
-	Tools         []string `json:"tools,omitempty"`
-	Frontend      string   `json:"frontend,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lockfile schema with no Pi counterpart (Pi has no Piglets)
+	Tools    []string `json:"tools,omitempty"`
+	Frontend string   `json:"frontend,omitempty"`
 }
 
 // LockPathFor returns the sibling lock file path for a Piglet manifest file.
@@ -177,6 +184,7 @@ func WriteLockFile(path string, lf *PigletLockFile) error {
 	if err := lf.Validate(); err != nil {
 		return err
 	}
+	//portlint:allow jsonescape PiG-only piglet.lock.json written and read by Go encoding/json (Pi has no Piglets)
 	data, err := json.MarshalIndent(lf, "", "  ")
 	if err != nil {
 		return fmt.Errorf("encode piglet lock file: %w", err)
@@ -237,13 +245,19 @@ type LockResult struct {
 
 // LockDiff summarizes changes between a previous lock file and a new one.
 type LockDiff struct {
-	PackagesAdded   []string          `json:"packagesAdded,omitempty"`
-	PackagesRemoved []string          `json:"packagesRemoved,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
+	PackagesAdded []string `json:"packagesAdded,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
+	PackagesRemoved []string `json:"packagesRemoved,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
 	PackagesChanged []LockedInputDiff `json:"packagesChanged,omitempty"`
-	ParentsAdded    []string          `json:"parentsAdded,omitempty"`
-	ParentsRemoved  []string          `json:"parentsRemoved,omitempty"`
-	ParentsChanged  []LockedInputDiff `json:"parentsChanged,omitempty"`
-	Capabilities    *CapabilityDiff   `json:"capabilities,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
+	ParentsAdded []string `json:"parentsAdded,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
+	ParentsRemoved []string `json:"parentsRemoved,omitempty"`
+	//portlint:allow emptydrop PiG-only Piglet lock diff schema with no Pi counterpart (Pi has no Piglets)
+	ParentsChanged []LockedInputDiff `json:"parentsChanged,omitempty"`
+	Capabilities   *CapabilityDiff   `json:"capabilities,omitempty"`
 }
 
 // LockedInputDiff describes one changed locked input.

@@ -36,7 +36,7 @@ func hashSourceTreeStrict(root string) (string, error) {
 }
 
 func hashSourceTreeWithPolicy(root string, excludeImportOnly bool) (string, error) {
-	info, err := os.Stat(root)
+	info, err := os.Stat(root) //perf:ok cold: hashes a Piglet source tree during lock/build, never in a hot loop
 	if err != nil {
 		return "", err
 	}
@@ -94,7 +94,7 @@ func hashSourceTreeWithPolicy(root string, excludeImportOnly bool) (string, erro
 	if err != nil {
 		return "", err
 	}
-	slices.SortFunc(entries, func(a, b treeEntry) int {
+	slices.SortFunc(entries, func(a, b treeEntry) int { //perf:ok cold: sorts file entries once per source-tree hash during lock/build
 		return strings.Compare(a.rel, b.rel)
 	})
 	for _, e := range entries {
@@ -179,7 +179,7 @@ func (c *SourceCache) Lookup(digest string) (string, bool, error) {
 	if err != nil {
 		return "", false, err
 	}
-	info, err := os.Stat(dir)
+	info, err := os.Stat(dir) //perf:ok cold: once per remote source cache lookup during lock/build
 	if errors.Is(err, os.ErrNotExist) {
 		return "", false, nil
 	}

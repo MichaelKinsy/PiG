@@ -6,9 +6,9 @@ import "fmt"
 type InstallOption func(*installOptions)
 
 type installOptions struct {
-	ignoreScripts bool
-	progress      ProgressCallback
-	output        CommandOutput
+	ignoreScripts        bool
+	progress             ProgressCallback
+	output               CommandOutput
 	minReleaseAgeMinutes int64
 }
 
@@ -78,7 +78,7 @@ func (options installOptions) minReleaseAgeArgs(manager string) []string {
 		return []string{fmt.Sprintf("--minimum-release-age=%d", options.minReleaseAgeMinutes*60)}
 	default:
 		// npm's --min-release-age is expressed in days; round up so a 24h cooldown is at least 1 day.
-		days := (options.minReleaseAgeMinutes + 1439) / 1440
+		days := (options.minReleaseAgeMinutes + 1439) / 1440 //portlint:allow numbers intentional integer ceiling division for npm --min-release-age whole days (PiG-only cooldown option)
 		return []string{fmt.Sprintf("--min-release-age=%d", days)}
 	}
 }

@@ -1279,7 +1279,7 @@ func planPigletAdd(source resolvedPigletAddSource, pigletsDir string) (pigletAdd
 	files := map[string][]byte{filepath.Join(pigletsDir, p.Name+".yaml"): pigletData}
 	var origin *pigletOrigin
 	if source.originSource != "" {
-		record, err := newPigletOrigin(source.originSource, source.materializedRoot, pigletData, time.Now())
+		record, err := newPigletOrigin(source.originSource, source.materializedRoot, pigletData, time.Now()) //portlint:allow clock PiG-only piglet add timestamp (Pi has no Piglets); package's clock seam belongs to LockOptions, not piglet add
 		if err != nil {
 			return pigletAddCandidate{}, err
 		}
