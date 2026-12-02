@@ -1,6 +1,8 @@
 package store
 
 import (
+	"iter"
+
 	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/sqlite"
 )
@@ -157,6 +159,35 @@ func (v *CacheView) Size() (int, error) {
 		}
 	}
 	return size, nil
+}
+
+// Rows returns an iterator over every row as the group's steps so far leave it (ERNDL-1395):
+// without an overlay the adopted rows' iterator; with one, adopted rows unchanged by the overlay
+// followed by present overlay rows (O(adopted keys + overlay keys)).
+func (v *CacheView) Rows() (iter.Seq[CachedRow], error) {
+	if err := v.assertOpen(); err != nil {
+		return nil, err
+	}
+	if v.overlay == nil {
+		return v.cache.AdoptedRows(), nil
+	}
+	overlay := v.overlay
+	return func(yield func(CachedRow) bool) {
+		for key := range v.cache.AdoptedKeys() {
+			if _, changed := overlay.rows[key]; !changed {
+				if !yield(v.cache.Adopted(key)) {
+					return
+				}
+			}
+		}
+		for _, pending := range overlay.rows {
+			if pending.row != nil {
+				if !yield(pending.row) {
+					return
+				}
+			}
+		}
+	}, nil
 }
 
 // CacheViewIndex reads one byEq/byPrefix index through a CacheView.

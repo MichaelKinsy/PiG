@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -386,6 +387,14 @@ func (c *TableCache) Size() (int, error) {
 	return len(c.rows), nil
 }
 
+// Rows returns an iterator over every adopted row (no copy; ERNDL-1395).
+func (c *TableCache) Rows() (iter.Seq[CachedRow], error) {
+	if err := c.assertLive(); err != nil {
+		return nil, err
+	}
+	return c.AdoptedRows(), nil
+}
+
 // RowSchema constructs the contracts.Obj schema of the cached columns (without defaults).
 func (c *TableCache) RowSchema() (contracts.Schema, bool) {
 	if c.mapFn != nil {
@@ -422,6 +431,32 @@ func (c *TableCache) Adopted(rk RowKey) CachedRow {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	return c.rows[rk]
+}
+
+// AdoptedRows yields every adopted row without a liveness check (ERNDL-1395).
+func (c *TableCache) AdoptedRows() iter.Seq[CachedRow] {
+	return func(yield func(CachedRow) bool) {
+		c.mu.RLock()
+		defer c.mu.RUnlock()
+		for _, row := range c.rows {
+			if !yield(row) {
+				return
+			}
+		}
+	}
+}
+
+// AdoptedKeys yields every adopted row key without a liveness check (ERNDL-1395).
+func (c *TableCache) AdoptedKeys() iter.Seq[RowKey] {
+	return func(yield func(RowKey) bool) {
+		c.mu.RLock()
+		defer c.mu.RUnlock()
+		for key := range c.rows {
+			if !yield(key) {
+				return
+			}
+		}
+	}
 }
 
 // HasAdopted reports whether rk exists in adopted rows.

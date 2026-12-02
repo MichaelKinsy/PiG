@@ -417,3 +417,104 @@ func TestTableCacheWhereFilterERNDL1390(t *testing.T) {
 		t.Fatalf("row b entering where should be cached: %v, %v", row, err)
 	}
 }
+
+func TestTableCacheRowsAndOverlayRowsERNDL1395(t *testing.T) {
+	ctx := background
+	cs := memoryStore(t)
+
+	tbl, err := DefineTable("items1395", TableOptions{
+		Version: 1,
+		Columns: []ColumnProp{
+			Col("id", Str()),
+			Col("v", Int()),
+		},
+		Key: []string{"id"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := &NamedClaimant{Label: "erndl1395"}
+	ownerTables, err := NewStoreOwnerTables(cs, "erndl1395", cl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ot, err := ownerTables.Declare(tbl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ownerTables.Prepare(ctx); err != nil {
+		t.Fatal(err)
+	}
+	interner := NewInterner()
+	cache, err := NewTableCache(tbl, ot.Sql.Table, CacheSpec{}, interner, "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cache.Load(cs, func(err error) { t.Errorf("unexpected error: %v", err) }, ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	handle := NewTableHandle(tbl, ot.Sql.Table, cs, testCacheTableOwner{label: "erndl1395"})
+	var staged []StagedWrite
+	tc := NewTableChanges(handle, &staged)
+	for _, r := range []map[string]any{
+		{"id": "a", "v": int64(1)},
+		{"id": "b", "v": int64(2)},
+		{"id": "c", "v": int64(3)},
+	} {
+		if err := tc.Put(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refresh := NewCacheRefresh([]*TableChanges{tc}, ctx)
+	staged = append(staged, refresh.Write)
+	if _, err := cs.Commit(staged, CommitFence{
+		Admit: func() bool { return true },
+		Adopt: func(int64, []int64, int) error { return refresh.Adopt() },
+	}, ctx); err != nil {
+		refresh.Discarded()
+		t.Fatal(err)
+	}
+
+	// Owner handle Rows() yields all adopted rows.
+	seq, err := cache.Rows()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]int64{}
+	for row := range seq {
+		got[row["id"].(string)] = row["v"].(int64)
+	}
+	if len(got) != 3 || got["a"] != 1 || got["b"] != 2 || got["c"] != 3 {
+		t.Fatalf("cache.Rows() = %v", got)
+	}
+
+	// CacheView.Rows() through an overlay sees updates, deletions, and inserts.
+	ov := NewCacheOverlay(nil)
+	ov.Record(CacheChange{Key: "a", Before: cache.Adopted("a"), After: nil}, nil)
+	ov.Record(CacheChange{Key: "b", Before: cache.Adopted("b"), After: CachedRow{"id": "b", "v": int64(20)}}, nil)
+	ov.Record(CacheChange{Key: "d", Before: nil, After: CachedRow{"id": "d", "v": int64(4)}}, nil)
+	scope := &CheckScope{Open: true}
+	view := NewCacheView(cache, ov, scope)
+	vseq, err := view.Rows()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vgot := map[string]int64{}
+	for row := range vseq {
+		vgot[row["id"].(string)] = row["v"].(int64)
+	}
+	if len(vgot) != 3 || vgot["b"] != 20 || vgot["c"] != 3 || vgot["d"] != 4 {
+		t.Fatalf("view.Rows() = %v, want {b:20 c:3 d:4}", vgot)
+	}
+
+	// Closed scope rejects view.Rows(); ended cache rejects cache.Rows().
+	scope.Open = false
+	if _, err := view.Rows(); err == nil {
+		t.Fatal("expected error from closed view.Rows()")
+	}
+	cache.End(cs, &data.ChordError{Code: "released", Reason: "ended", Message: "ended"})
+	if _, err := cache.Rows(); err == nil {
+		t.Fatal("expected error from ended cache.Rows()")
+	}
+}
