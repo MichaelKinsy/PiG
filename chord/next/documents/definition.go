@@ -118,7 +118,7 @@ func newDocumentDefinition(name string, options DocumentOptions) (*DocumentDefin
 	if err != nil {
 		return nil, err
 	}
-	fingerprint, err := contracts.FingerprintOf(snapshot.Normal)
+	fingerprint, err := contracts.SchemaFingerprint(options.Schema, name)
 	if err != nil {
 		return nil, err
 	}

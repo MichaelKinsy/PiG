@@ -92,6 +92,18 @@ func NormalFormWithFollowed(kind Kind, params *ParamsData, members *MembersData,
 	return normal
 }
 
+// SchemaFingerprint is the fingerprint of schema's normal form (annotations left out, keys sorted), a document's: what
+// an app keeps with a stored shape of its own to tell, at its next declaration, the same shape built anew (the same
+// fingerprint) from a changed one at the same version. Returns an error naming name for a schema outside Chord's
+// vocabulary.
+func SchemaFingerprint(schema Schema, name string) (string, error) {
+	snapshot, err := SnapshotSchema(schema, name)
+	if err != nil {
+		return "", err
+	}
+	return FingerprintOf(snapshot.Normal)
+}
+
 // FingerprintOf is Hash64 of `JSON.stringify({ normalFormVersion, value: normal })`: the fingerprint of a normal form.
 func FingerprintOf(normal delta.JsonValue) (string, error) {
 	text, err := jsstring.MarshalJSON(delta.JsonObjectOf("normalFormVersion", float64(NormalFormVersion), "value", normal))
