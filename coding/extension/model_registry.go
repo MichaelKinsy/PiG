@@ -93,6 +93,8 @@ type ExtensionOAuthConfig struct {
 	Login          func(context.Context, ai.OAuthLoginCallbacks) (ai.Credential, error)
 	RefreshToken   func(context.Context, ai.Credential) (ai.Credential, error)
 	GetAPIKey      func(ai.Credential) string
+	// GetAPIKeyContext is the error-returning form of GetAPIKey for callbacks that cross a process boundary and may fail. When set, it takes precedence over GetAPIKey.
+	GetAPIKeyContext func(context.Context, ai.Credential) (string, error)
 	ModifyModels   func([]*ai.Model, ai.Credential) ([]*ai.Model, error)
 }
 

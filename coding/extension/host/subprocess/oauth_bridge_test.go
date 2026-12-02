@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -328,4 +329,119 @@ func TestOAuthManualCodeCallbackCarriesThePrompt(t *testing.T) {
 	if value := answer(t, ai.OAuthLoginCallbacks{OnManualCodeInput: func() (string, error) { plain++; return "plain", nil }}, `{"message":"Enter the emailed code"}`); value != "plain" || plain != 1 {
 		t.Fatalf("a caller without a prompt callback answered %q after %d plain inputs", value, plain)
 	}
+}
+
+func TestAttachProviderOperations_WiresOAuthCallbacks(t *testing.T) {
+	rig := newOAuthProxyRig(t)
+	go func() {
+		for {
+			req, err := tryReadFramed(rig.client)
+			if err != nil || req.Request == nil {
+				return
+			}
+			switch req.Request.Method {
+			case MethodOAuthGetAPIKey:
+				var w OAuthCredentialsWire
+				_ = json.Unmarshal(req.Request.Args, &w)
+				res, _ := json.Marshal(OAuthAPIKeyResult{APIKey: "bridged:" + w.Access})
+				writeFramed(t, rig.client, Envelope{Type: MsgResponse, ID: req.ID, Response: &ResponsePayload{Result: res}})
+			case MethodOAuthRefresh:
+				var w OAuthCredentialsWire
+				_ = json.Unmarshal(req.Request.Args, &w)
+				res, _ := json.Marshal(OAuthCredentialsWire{Access: "refreshed:" + w.Access, Refresh: w.Refresh, Expires: 9999999999999})
+				writeFramed(t, rig.client, Envelope{Type: MsgResponse, ID: req.ID, Response: &ResponsePayload{Result: res}})
+			}
+		}
+	}()
+
+	raw := json.RawMessage(`{"name":"Sub OAuth","oauth":{"name":"Sub OAuth","has_login":true,"has_refresh":true,"has_get_api_key":true}}`)
+	var cfg extension.ProviderConfig
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		t.Fatalf("unmarshal config: %v", err)
+	}
+	if cfg.OAuth == nil {
+		t.Fatal("expected decoded OAuth config")
+	}
+	rig.host.attachProviderOperations(rig.me, ProviderDecl{Name: "sub-oauth", Config: raw}, &cfg)
+
+	if cfg.OAuth.Login == nil {
+		t.Fatal("expected Login callback to be wired")
+	}
+	if cfg.OAuth.GetAPIKey == nil {
+		t.Fatal("expected GetAPIKey callback to be wired")
+	}
+	if got := cfg.OAuth.GetAPIKey(extension.OAuthCredentials{Access: "tok-1", Expires: 4102444800000}); got != "bridged:tok-1" {
+		t.Fatalf("GetAPIKey = %q, want %q", got, "bridged:tok-1")
+	}
+	if cfg.OAuth.RefreshToken == nil {
+		t.Fatal("expected RefreshToken callback to be wired")
+	}
+	refreshed, err := cfg.OAuth.RefreshToken(t.Context(), extension.OAuthCredentials{Access: "stale", Refresh: "r1", Expires: 1})
+	if err != nil {
+		t.Fatalf("RefreshToken error: %v", err)
+	}
+	if refreshed.Access != "refreshed:stale" || refreshed.Refresh != "r1" {
+		t.Fatalf("RefreshToken = %+v, want Access=%q Refresh=%q", refreshed, "refreshed:stale", "r1")
+	}
+	if cfg.OAuth.GetAPIKeyContext == nil {
+		t.Fatal("expected GetAPIKeyContext callback to be wired")
+	}
+	if got, err := cfg.OAuth.GetAPIKeyContext(t.Context(), extension.OAuthCredentials{Access: "tok-1", Expires: 4102444800000}); err != nil || got != "bridged:tok-1" {
+		t.Fatalf("GetAPIKeyContext = (%q, %v), want (%q, nil)", got, err, "bridged:tok-1")
+	}
+
+	t.Run("has_refresh true and has_get_api_key false leaves GetAPIKey nil", func(t *testing.T) {
+		raw := json.RawMessage(`{"name":"Refresh Only","oauth":{"name":"Refresh Only","has_refresh":true,"has_get_api_key":false}}`)
+		var cfg extension.ProviderConfig
+		if err := json.Unmarshal(raw, &cfg); err != nil {
+			t.Fatalf("unmarshal config: %v", err)
+		}
+		rig.host.attachProviderOperations(rig.me, ProviderDecl{Name: "refresh-only", Config: raw}, &cfg)
+		if cfg.OAuth.RefreshToken == nil {
+			t.Fatal("expected RefreshToken callback to be wired")
+		}
+		if cfg.OAuth.GetAPIKey != nil {
+			t.Fatal("expected GetAPIKey to remain nil when has_get_api_key is false")
+		}
+		if cfg.OAuth.GetAPIKeyContext != nil {
+			t.Fatal("expected GetAPIKeyContext to remain nil when has_get_api_key is false")
+		}
+	})
+
+	t.Run("failing getApiKey RPC propagates error", func(t *testing.T) {
+		failRig := newOAuthProxyRig(t)
+		go func() {
+			req, err := tryReadFramed(failRig.client)
+			if err != nil || req.Request == nil {
+				return
+			}
+			writeFramed(t, failRig.client, Envelope{
+				Type: MsgResponse,
+				ID:   req.ID,
+				Response: &ResponsePayload{
+					Error: &ErrorInfo{Code: "INTERNAL", Message: "getApiKey exploded"},
+				},
+			})
+		}()
+
+		raw := json.RawMessage(`{"name":"Failing Key","oauth":{"name":"Failing Key","has_get_api_key":true}}`)
+		var cfg extension.ProviderConfig
+		if err := json.Unmarshal(raw, &cfg); err != nil {
+			t.Fatalf("unmarshal config: %v", err)
+		}
+		failRig.host.attachProviderOperations(failRig.me, ProviderDecl{Name: "failing-key", Config: raw}, &cfg)
+		if cfg.OAuth.GetAPIKeyContext == nil {
+			t.Fatal("expected GetAPIKeyContext callback to be wired")
+		}
+		key, err := cfg.OAuth.GetAPIKeyContext(t.Context(), extension.OAuthCredentials{Access: "tok-err", Expires: 4102444800000})
+		if err == nil {
+			t.Fatalf("expected error from failing getApiKey RPC, got key=%q", key)
+		}
+		if !strings.Contains(err.Error(), "getApiKey exploded") {
+			t.Fatalf("GetAPIKeyContext error = %q, want substring %q", err.Error(), "getApiKey exploded")
+		}
+		if key != "" {
+			t.Fatalf("expected empty key on error, got %q", key)
+		}
+	})
 }

@@ -573,7 +573,17 @@ func (r *ModelRegistry) composeProvider(base *ai.ModelsProvider, extension *Prov
 		if extension.OAuth != nil {
 			legacy := extension.OAuth
 			auth.OAuth = &ai.OAuthAuth{Name: legacy.Name, IsSubscription: legacy.IsSubscription, Login: adaptExtensionOAuthLogin(legacy.Login), Refresh: legacy.RefreshToken, ToAuth: func(credential ai.Credential) (ai.ModelAuth, error) {
-				return ai.ModelAuth{APIKey: legacy.GetAPIKey(credential)}, nil
+				if legacy.GetAPIKeyContext != nil {
+					key, err := legacy.GetAPIKeyContext(context.Background(), credential)
+					if err != nil {
+						return ai.ModelAuth{}, err
+					}
+					return ai.ModelAuth{APIKey: key}, nil
+				}
+				if legacy.GetAPIKey != nil {
+					return ai.ModelAuth{APIKey: legacy.GetAPIKey(credential)}, nil
+				}
+				return ai.ModelAuth{APIKey: credential.Access}, nil
 			}}
 		}
 	}

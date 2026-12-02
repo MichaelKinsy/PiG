@@ -78,7 +78,7 @@ func encodeClassifierOptions(o ai.ClassifierOptions) map[string]any {
 	return values
 }
 
-// attachProviderOperations wires the implementations a provider declaration names to the extension that owns them: the streamSimple callback, the image and classifier APIs, refreshModels and oauth.modifyModels.
+// attachProviderOperations wires the implementations a provider declaration names to the extension that owns them: the streamSimple callback, the image and classifier APIs, refreshModels and oauth callbacks (login, refreshToken, getApiKey, modifyModels).
 // pig additive (D19): connection-owned callbacks carry the image and classifier implementations across the SDK boundary without changing registry scope.
 func (h *Host) attachProviderOperations(me *managedExt, provider ProviderDecl, cfg *extension.ProviderConfig) {
 	if provider.StreamSimple {
@@ -103,8 +103,23 @@ func (h *Host) attachProviderOperations(me *managedExt, provider ProviderDecl, c
 	if provider.RefreshModels {
 		cfg.RefreshModels = h.providerRefreshModels(me, provider.Name)
 	}
-	if cfg.OAuth != nil && oauthModifiesModels(provider.Config) {
-		cfg.OAuth.ModifyModels = providerModifyModels(me, provider.Name)
+	if cfg.OAuth != nil {
+		if oauthCfg, ok := decodeProviderOAuthConfig(provider.Config); ok {
+			proxy := &oauthProxy{host: h, me: me, name: provider.Name, cfg: oauthCfg}
+			if oauthCfg.HasLogin {
+				cfg.OAuth.Login = proxy.Login
+			}
+			if oauthCfg.HasRefresh {
+				cfg.OAuth.RefreshToken = proxy.RefreshTokenContext
+			}
+			if oauthCfg.HasGetAPIKey {
+				cfg.OAuth.GetAPIKey = proxy.GetAPIKey
+				cfg.OAuth.GetAPIKeyContext = proxy.GetAPIKeyContext
+			}
+			if oauthCfg.HasModifyModels {
+				cfg.OAuth.ModifyModels = providerModifyModels(me, provider.Name)
+			}
+		}
 	}
 }
 
@@ -232,12 +247,15 @@ func (h *Host) providerRefreshModels(me *managedExt, provider string) func(exten
 	}
 }
 
-// oauthModifiesModels reports whether a provider config's oauth descriptor declares modifyModels.
-func oauthModifiesModels(config json.RawMessage) bool {
+// decodeProviderOAuthConfig decodes the oauth capability descriptor from a provider config's raw JSON.
+func decodeProviderOAuthConfig(config json.RawMessage) (ProviderOAuthConfig, bool) {
 	var probe struct {
 		OAuth *ProviderOAuthConfig `json:"oauth"`
 	}
-	return json.Unmarshal(config, &probe) == nil && probe.OAuth != nil && probe.OAuth.HasModifyModels
+	if json.Unmarshal(config, &probe) != nil || probe.OAuth == nil {
+		return ProviderOAuthConfig{}, false
+	}
+	return *probe.OAuth, true
 }
 
 // providerModifyModels is oauth.modifyModels of a provider config registered by an extension (types.ts:2034): the callback runs in the extension with the chat models
