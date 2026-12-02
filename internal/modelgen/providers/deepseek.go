@@ -50,8 +50,8 @@ func deepseek() ProviderDefinition {
 			"supportsStrictMode", true,
 		))},
 		Finalize: func(model ChatModel, _ *ProviderContext) {
-			// DeepSeek V4 Pro accepts plain system text in place mid-conversation.
-			if model.Str("id") == "deepseek-v4-pro" {
+			// DeepSeek /models reports system_prompt_update "in-history" for Flash and "leading-only" for V4 Pro (Pi #12658).
+			if model.Str("id") == "deepseek-flash" {
 				MergeCompat(model, O("supportsMidConvoSystemMessages", true))
 			}
 		},
