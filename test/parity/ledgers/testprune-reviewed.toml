@@ -1842,3 +1842,10 @@ commit = "787a4186fc33de65801292ae9205267b5ec8b9af"
 class = "CITE"
 cite = "packages/chord/src/contracts/fingerprint.ts:1"
 reason = "Pi v1.7.0 Chord Protocol v2 updates contract normal form and fingerprint expectations."
+
+[[entry]]
+path = "coding/cli/self_update_windows_test.go"
+commit = "f124a7f8fe2974e70ae18210d68e85a18c827afc"
+class = "NOBEHAVIOR"
+cite = ""
+reason = "The D39 standalone-binary update is PiG's own mechanism: Pi self-updates only through the npm registry (package-manager-cli.ts) and has no standalone-binary replacement, so no Pi line governs these expectations. The commit turns the Windows refusal expectations (the unsupported-tier remediation and an untouched running executable) into the rename-aside replacement the mechanism now performs: the child update reports the new release, the replaced pig.exe holds the downloaded payload, exactly one pig.exe.old-<pid> holds the pre-update image, the receipt records the new release, and the next start removes the renamed-aside image."
