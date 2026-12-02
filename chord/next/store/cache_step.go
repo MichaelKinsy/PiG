@@ -135,6 +135,13 @@ func (r *CacheRefresh) Adopt() error {
 	for _, app := range nonEmpty {
 		app.cache.Tell(app.changes)
 	}
+	if len(nonEmpty) > 0 {
+		changed := make([]CacheChanges, len(nonEmpty))
+		for i, app := range nonEmpty {
+			changed[i] = CacheChanges{Cache: app.cache, Changes: app.changes}
+		}
+		TellOwners(changed)
+	}
 	return nil
 }
 

@@ -65,6 +65,8 @@ type TableCache struct {
 	Key      []string
 	Forms    CacheForms
 	ReadBack string
+	// Commits is this cache's owner's commit feed (self.SubscribeCommit, ERNDL-1389).
+	Commits *CommitFeed
 
 	definition   *TableDefinition
 	sql          *TableSql
@@ -92,7 +94,7 @@ type TableCache struct {
 }
 
 // NewTableCache validates spec against definition and constructs an unloaded TableCache.
-func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, interner *Interner, label string) (*TableCache, error) {
+func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, interner *Interner, label string, commits ...*CommitFeed) (*TableCache, error) {
 	if definition == nil {
 		return nil, errors.New(label + ": expected table definition")
 	}
@@ -124,8 +126,15 @@ func NewTableCache(definition *TableDefinition, table string, spec CacheSpec, in
 		}
 	}
 	sel := "SELECT " + strings.Join(quoteAll(physical), ", ") + " FROM " + Quote(sqlObj.Table)
+	var commitFeed *CommitFeed
+	if len(commits) > 0 && commits[0] != nil {
+		commitFeed = commits[0]
+	} else {
+		commitFeed = NewCommitFeed()
+	}
 	cache := &TableCache{
 		Table:      table,
+		Commits:    commitFeed,
 		Label:      fullLabel,
 		Columns:    cols,
 		Key:        slices.Clone(definition.Key),

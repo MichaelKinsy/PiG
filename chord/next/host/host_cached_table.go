@@ -14,13 +14,15 @@ import (
 type attemptCaches struct {
 	store    *store.ChordStore
 	interner *store.Interner
+	commits  *store.CommitFeed
 	caches   []*store.TableCache
 }
 
-func newAttemptCaches(chordStore *store.ChordStore) *attemptCaches {
+func newAttemptCaches(chordStore *store.ChordStore, commits *store.CommitFeed) *attemptCaches {
 	return &attemptCaches{
 		store:    chordStore,
 		interner: store.NewInterner(),
+		commits:  commits,
 	}
 }
 
@@ -30,7 +32,7 @@ func (ac *attemptCaches) declare(definition *store.TableDefinition, table string
 			return nil, fmt.Errorf(`%s: table "%s" is cached twice`, label, definition.Name)
 		}
 	}
-	cache, err := store.NewTableCache(definition, table, spec, ac.interner, label)
+	cache, err := store.NewTableCache(definition, table, spec, ac.interner, label, ac.commits)
 	if err != nil {
 		return nil, err
 	}
@@ -55,6 +57,7 @@ func (ac *attemptCaches) owns(value any) (*store.TableCache, bool) {
 }
 
 func (ac *attemptCaches) load(report func(error), ctx context.Context) error {
+	ac.commits.Start(report)
 	for _, cache := range ac.caches {
 		if err := cache.Load(ac.store, report, ctx); err != nil {
 			return err

@@ -157,6 +157,8 @@ type StoreSelf interface {
 	Table(definition *store.TableDefinition) store.Table
 	// Cache declares a synchronous in-memory cache of a table this factory declared (ERNDL-1354).
 	Cache(table store.Table, spec store.CacheSpec) *store.TableCache
+	// SubscribeCommit calls listener once per adopted commit that changed any of this object's caches (ERNDL-1389).
+	SubscribeCommit(listener store.CommitListener)
 	// Query is a live query (decision "Live queries over an object's own tables"): the rows of q (at most limit, in its
 	// order) over table, a table this factory declared, as a JSON watchable (a state member, a derive source). Run before
 	// the object goes live, and again in the commit step of every commit of this object that writes table (one query per
@@ -366,6 +368,7 @@ type attempt struct {
 	tables     []declaredTable
 	tableNames map[string]struct{}
 	caches     *attemptCaches
+	commits    *store.CommitFeed
 	// queries are its own live queries, run at activation (after the tables are prepared; with followed members at its
 	// reader step, and then only while followed, ERNDL-1242), detached at its end.
 	queries []*ownLiveQuery
@@ -521,13 +524,26 @@ func (a *attempt) Cache(given store.Table, spec store.CacheSpec) *store.TableCac
 		panic(undeclaredTable(label, "cache"))
 	}
 	if a.caches == nil {
-		a.caches = newAttemptCaches(handle.Store)
+		a.caches = newAttemptCaches(handle.Store, a.commitFeed())
 	}
 	cache, err := a.caches.declare(handle.Definition, handle.Sql.Table, spec, label)
 	if err != nil {
 		panic(err)
 	}
 	return cache
+}
+
+// SubscribeCommit implements StoreSelf (ERNDL-1389).
+func (a *attempt) SubscribeCommit(listener store.CommitListener) {
+	a.assertDeclaring("subscribeCommit")
+	a.commitFeed().Listen(listener)
+}
+
+func (a *attempt) commitFeed() *store.CommitFeed {
+	if a.commits == nil {
+		a.commits = store.NewCommitFeed()
+	}
+	return a.commits
 }
 
 // attemptTableOwner is the attempt as the owner of its table handles.
@@ -1713,6 +1729,9 @@ func (a *attempt) detach() {
 	}
 	if a.caches != nil {
 		a.caches.end(ended)
+	}
+	if a.commits != nil {
+		a.commits.End()
 	}
 	for _, follow := range a.follows {
 		follow.detach()

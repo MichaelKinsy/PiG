@@ -618,7 +618,7 @@ func (r *recordingSelf) Cache(given store.Table, spec store.CacheSpec) *store.Ta
 	}
 	chordStore := r.assertPersistable(`cache of "` + definition.Name + `"`)
 	if r.caches == nil {
-		r.caches = newAttemptCaches(chordStore)
+		r.caches = newAttemptCaches(chordStore, store.NewCommitFeed())
 	}
 	sqlName := store.TableSqlName(r.served.contract.Name, definition.Name)
 	cache, err := r.caches.declare(definition, sqlName, spec, label)
@@ -626,6 +626,11 @@ func (r *recordingSelf) Cache(given store.Table, spec store.CacheSpec) *store.Ta
 		panic(err)
 	}
 	return cache
+}
+
+// SubscribeCommit implements StoreSelf during staging (ERNDL-1389): inert.
+func (r *recordingSelf) SubscribeCommit(_ store.CommitListener) {
+	r.assertDeclaring("subscribeCommit")
 }
 
 func (r *recordingSelf) Queries(given store.Table, _ QueriesOptions, builders map[string]QueryBuilder) map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue] {

@@ -3,6 +3,8 @@ package host
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
@@ -316,4 +318,122 @@ func TestCachedTableChangeFeedHostERNDL1354(t *testing.T) {
 	if _, err := firstCache.Subscribe(func([]store.CacheChange) {}); err == nil {
 		t.Fatal("Subscribe on ended cache succeeded, want error")
 	}
+}
+
+func TestSubscribeCommitMultiTableAndPanicERNDL1389(t *testing.T) {
+	ctx := context.Background()
+	st := memoryStore(t)
+	defer func() { _ = st.Close(ctx) }()
+
+	tblA, err := store.DefineTable("a1389", store.TableOptions{
+		Version: 1,
+		Columns: []store.ColumnProp{store.Col("id", store.Str()), store.Col("v", store.Int())},
+		Key:     []string{"id"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tblB, err := store.DefineTable("b1389", store.TableOptions{
+		Version: 1,
+		Columns: []store.ColumnProp{store.Col("id", store.Str()), store.Col("v", store.Int())},
+		Key:     []string{"id"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ownerContract := mustContract(contracts.Local("app.commit_feed_owner", contracts.LocalDeclaration{
+		Version: 1,
+		Params:  contracts.Params{},
+		Members: []contracts.LocalEntry{
+			{Name: "writeBoth", Value: contracts.NewMethod(contracts.Int())},
+		},
+	}))
+
+	var order []string
+	var commitCount int
+	var panickerCalls int
+	errs := &hostErrors{}
+
+	h := newHost(t, HostOptions{Store: st, OnError: errs.push})
+	defer closeHosts(t, h)
+
+	plugin := HostFacet{
+		Name: "@test/erndl1389",
+		Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+			return fh.Serve(ownerContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				ss := self.(StoreSelf)
+				tA := ss.Table(tblA)
+				tB := ss.Table(tblB)
+				// Declare SubscribeCommit BEFORE self.Cache to verify either declaration order works (ERNDL-1389).
+				var cA, cB *store.TableCache
+				ss.SubscribeCommit(func(commit store.CommitChanges) {
+					commitCount++
+					chA, err := commit.Changes(cA)
+					if err != nil {
+						t.Errorf("Changes(cA): %v", err)
+					}
+					chB, err := commit.Changes(cB)
+					if err != nil {
+						t.Errorf("Changes(cB): %v", err)
+					}
+					order = append(order, fmt.Sprintf("commit:%d:%d", len(chA), len(chB)))
+				})
+				ss.SubscribeCommit(func(store.CommitChanges) {
+					panickerCalls++
+					panic("commit listener boom")
+				})
+				cA = ss.Cache(tA, store.CacheSpec{})
+				cB = ss.Cache(tB, store.CacheSpec{})
+				if _, err := cA.Subscribe(func([]store.CacheChange) { order = append(order, "tableA") }); err != nil {
+					return contracts.MembersImplementation{}, err
+				}
+				return contracts.MembersImplementation{
+					Methods: map[string]contracts.MethodFunction{
+						"writeBoth": func(arg delta.JsonValue, callCtx context.Context) (delta.JsonValue, error) {
+							n := int64(arg.(float64))
+							return ss.Tx(func(tx documents.Tx) (any, error) {
+								if err := tx.Put(tA, map[string]any{"id": "k", "v": n}); err != nil {
+									return nil, err
+								}
+								return nil, tx.Put(tB, map[string]any{"id": "k", "v": n})
+							}, callCtx)
+						},
+					},
+				}, nil
+			}, ServeOptions{})
+		}),
+	}
+	mustLoad(t)(h.Load([]HostFacet{plugin}, ctx))
+
+	ref := mustGet(t, h, ownerContract, jsonObject())
+	defer ref.Release()
+	waitLive(t, ref)
+
+	if _, err := ref.Call("writeBoth", float64(1), ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ref.Call("writeBoth", float64(2), ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	// Per-table listener runs before commit listener; commit listener runs once per commit with both tables;
+	// panicking commit listener is removed after first commit and reported as listener_error.
+	wantOrder := []string{"tableA", "commit:1:1", "tableA", "commit:1:1"}
+	if !slices.Equal(order, wantOrder) {
+		t.Fatalf("order = %v, want %v", order, wantOrder)
+	}
+	if commitCount != 2 {
+		t.Fatalf("commitCount = %d, want 2", commitCount)
+	}
+	if panickerCalls != 1 {
+		t.Fatalf("panickerCalls = %d, want 1 (removed after panic)", panickerCalls)
+	}
+	eventually(t, "listener_error reported", func() bool {
+		for _, e := range errs.All() {
+			if e.Kind == HostErrorKind("listener_error") {
+				return true
+			}
+		}
+		return false
+	})
 }
