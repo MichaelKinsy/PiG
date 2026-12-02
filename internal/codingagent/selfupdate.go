@@ -702,8 +702,11 @@ func replaceRunningExecutable(ctx context.Context, exePath, tmpPath string, comm
 		return fmt.Errorf("preserve current executable: %w", err)
 	}
 	if err := fsretry.Rename(ctx, tmpPath, exePath, nil); err != nil {
-		if restoreErr := fsretry.Rename(ctx, backupPath, exePath, nil); restoreErr != nil {
-			return fmt.Errorf("replace %s: %w; restore previous executable: %w; previous executable preserved at %s", exePath, err, restoreErr, backupPath)
+		// Once the old image is aside, nothing may stop the restore: a
+		// canceled update context would otherwise end the retries and leave
+		// the executable path empty.
+		if restoreErr := fsretry.Rename(context.WithoutCancel(ctx), backupPath, exePath, nil); restoreErr != nil {
+			return fmt.Errorf("replace %s: %w; restore previous executable: %w; %s", exePath, err, restoreErr, preserveAside(ctx, backupPath, exePath))
 		}
 		return fmt.Errorf("replace %s: %w", exePath, err)
 	}
@@ -711,8 +714,8 @@ func replaceRunningExecutable(ctx context.Context, exePath, tmpPath string, comm
 		if err := commit(); err != nil {
 			// This process runs from backupPath, so the new file at exePath is
 			// not a running image and the rename back replaces it.
-			if restoreErr := fsretry.Rename(ctx, backupPath, exePath, nil); restoreErr != nil {
-				return fmt.Errorf("commit standalone ownership: %w; restore previous executable: %w; previous executable preserved at %s", err, restoreErr, backupPath)
+			if restoreErr := fsretry.Rename(context.WithoutCancel(ctx), backupPath, exePath, nil); restoreErr != nil {
+				return fmt.Errorf("commit standalone ownership: %w; restore previous executable: %w; %s", err, restoreErr, preserveAside(ctx, backupPath, exePath))
 			}
 			return fmt.Errorf("commit standalone ownership: %w; previous executable restored", err)
 		}
@@ -721,6 +724,22 @@ func replaceRunningExecutable(ctx context.Context, exePath, tmpPath string, comm
 	// lives, and Windows refuses to delete it; the next start removes it.
 	_ = os.Remove(backupPath)
 	return nil
+}
+
+// preserveAside moves a backup a failed restore left beside the executable to
+// a name CleanupWindowsStandaloneUpdateBackups does not match, and reports
+// where the previous executable is: preserved out of the cleanup's
+// exe.old-<pid> pattern when the move succeeds, or at the backup path, which
+// the next Windows start removes, when it does not. The move retries like a
+// restore and ignores cancellation: the update has already failed and the file
+// is the only copy of the previous executable left.
+// pig divergence (D39): the Windows startup cleanup owns exe.old-<pid>, so a backup a failed restore reports as preserved must leave that pattern.
+func preserveAside(ctx context.Context, backupPath, exePath string) string {
+	preserved := fmt.Sprintf("%s.update-failed-%d", exePath, os.Getpid())
+	if err := fsretry.Rename(context.WithoutCancel(ctx), backupPath, preserved, nil); err == nil {
+		return fmt.Sprintf("previous executable preserved at %s", preserved)
+	}
+	return fmt.Sprintf("previous executable at %s, which the next Windows start removes", backupPath)
 }
 
 // downloadBinaryToFile streams a verified candidate into the target directory
