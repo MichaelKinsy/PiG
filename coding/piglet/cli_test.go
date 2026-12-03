@@ -44,11 +44,11 @@ func TestPigletHelpListsCurrentSurface(t *testing.T) {
 		}
 	}
 	got := slices.Sorted(maps.Keys(commands))
-	want := []string{"add", "build", "keygen", "lineage", "list", "prune", "publish", "pull", "remove", "schema", "show", "tree", "trust", "update", "validate", "verify"}
+	want := []string{"add", "build", "keygen", "lineage", "list", "lock", "prune", "publish", "pull", "remove", "schema", "show", "tree", "trust", "update", "validate", "verify"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("Piglet help commands = %v, want %v\n%s", got, want, stdout.String())
 	}
-	for _, want := range []string{"add <path|npm:ref|git:ref>", "publish <name|path> --to github --repo <owner/repo> --sign-key <key>", "Catalog refs require", "image, --locked, and --record are reserved"} {
+	for _, want := range []string{"add <path|npm:ref|git:ref>", "lock <name|path>", "publish <name|path> --to github --repo <owner/repo> --sign-key <key>", "Catalog refs require", "image and --record are reserved"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Errorf("Piglet help missing %q:\n%s", want, stdout.String())
 		}

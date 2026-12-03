@@ -163560,7 +163560,7 @@
       "recommendedDisposition": "pending",
       "confidence": "low",
       "basis": [
-        "100 normalized-name Pig candidates are ambiguous."
+        "101 normalized-name Pig candidates are ambiguous."
       ],
       "alternatives": [
         "ported",
@@ -163614,6 +163614,7 @@
         "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#typeScriptRuntimeSetting.Store",
         "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#viewLoaderAnimation.Store",
         "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#viewWidgetBuilders.Store",
+        "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.Store",
         "go:github.com/MichaelKinsy/PiG/extensions/sdk#busHandlerSeq.Store",
         "go:github.com/MichaelKinsy/PiG/extensions/sdk#diagnosticBytes.Store",
         "go:github.com/MichaelKinsy/PiG/extensions/sdk#hostTheme.Store",
@@ -381721,22 +381722,24 @@
     {
       "id": "pkg:mcp/.#Root",
       "upstreamShapeHash": "sha256:039d9651fdc95a1122446460185d28cb6dff238467f057ab29f265b00ce82dc1",
-      "recommendedDisposition": "partial",
+      "recommendedDisposition": "pending",
       "confidence": "low",
       "basis": [
-        "Exactly one normalized declared Go symbol name matches; package context, semantic shape, and production closure remain unverified."
+        "2 normalized-name Pig candidates are ambiguous."
       ],
       "alternatives": [
         "ported",
-        "pending",
+        "partial",
         "deferred",
         "designed-out",
         "divergence"
       ],
       "pigCandidates": [
-        "go:github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime#Root"
+        "go:github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime#Root",
+        "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.Root"
       ],
       "missingClosure": [
+        "candidate-disambiguation",
         "shape-translation-review",
         "production-reachability",
         "required-layers",

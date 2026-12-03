@@ -189795,6 +189795,28 @@
       "shapeHash": "sha256:b8c44ede429ad805b0c4f597d402ee0a0c2c340d12d48f9ca209ace560cb34f6"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#CapabilityDiff",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "CapabilityDiff",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "CapabilityDiff"
+      },
+      "shapeHash": "sha256:32e6aeac2a73cf6aab4a65ad35e275406394fb5983557eb0eb0f60b1fbc3c746"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#CapabilitySnapshot",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "CapabilitySnapshot",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "CapabilitySnapshot"
+      },
+      "shapeHash": "sha256:e7ceedc460b81dec6f6408316005b161d1ae7a5123bc80884ae95c9522658af7"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#CheckProvenance",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "CheckProvenance",
@@ -189859,6 +189881,28 @@
         "type": "untyped string"
       },
       "shapeHash": "sha256:7eabd192b9f1c379102c8dc793881875f1f949f6b752e15a20b93080cb0b311d"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#DefaultLockMinReleaseAgeMinutes",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "DefaultLockMinReleaseAgeMinutes",
+      "kind": "constant",
+      "exported": true,
+      "shape": {
+        "type": "int64"
+      },
+      "shapeHash": "sha256:174925e07fe689a1ad77b2d12cbd9cc333fd8ebd4214c53530f5a51a06e5b3e3"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#DefaultSourceCache",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "DefaultSourceCache",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() *SourceCache"
+      },
+      "shapeHash": "sha256:a8f8523f4c887905b450da9ae87f6f3c195854fe861fee75b665a55e844e1445"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#Discovery",
@@ -189936,6 +189980,17 @@
         "type": "untyped string"
       },
       "shapeHash": "sha256:7eabd192b9f1c379102c8dc793881875f1f949f6b752e15a20b93080cb0b311d"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#HashSourceTree",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "HashSourceTree",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(root string) (string, error)"
+      },
+      "shapeHash": "sha256:005dc38a2634055b614b96c0cc93327ddaf306ae7e2f97fba61de69403750d9f"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#InspectCommand",
@@ -190037,6 +190092,116 @@
       "shapeHash": "sha256:f7c7d5bbbab5e64b384a33305bb9e12018a90dfca48b1203cecb47e2b6931355"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockDiff",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockDiff",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "LockDiff"
+      },
+      "shapeHash": "sha256:c9764a683dd9c165d21603c4ebc22fbc3c984bfad1b866249e402eb79ab615bd"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockDiff.Empty",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockDiff.Empty",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() bool"
+      },
+      "shapeHash": "sha256:f632619397f10a7f0e472ad47d2824ec7e080d15ac9eb0994e24800757b3fb96"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockOptions",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockOptions",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "LockOptions"
+      },
+      "shapeHash": "sha256:e950367866bfa23b09904470f805b10b6aba019a679fc80344607fe31bbfb032"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockPathFor",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockPathFor",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(pigletPath string) string"
+      },
+      "shapeHash": "sha256:8447d36c83dbbe7590f71041d084fa9933ccc72d9b028e023a39eb11f431b461"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockPiglet",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockPiglet",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(pigletPath string, opts LockOptions) (*LockResult, error)"
+      },
+      "shapeHash": "sha256:59230b9a38d1f89046819d5a65100f3a5bfaf47cc4aca639f2a7594f850eae87"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockResult",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockResult",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "LockResult"
+      },
+      "shapeHash": "sha256:9010bc6f5ef6260eb3c8627f078e8d9cc6f213ea3b7edafe8efea9f0752acedb"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockedInput",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockedInput",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "LockedInput"
+      },
+      "shapeHash": "sha256:999696792ede697e9f06ea8369119fee5eec1a1157cbcca7c24b82795b8884fe"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockedInput.PinnedSource",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockedInput.PinnedSource",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() (string, error)"
+      },
+      "shapeHash": "sha256:60c06af2ab8dbe05a093fcda297ca37ab0155078bcee1a108937479e218ba9ff"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockedInput.validate",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockedInput.validate",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(isParent bool) error"
+      },
+      "shapeHash": "sha256:6c7b1ce436232f7d59606bf8ef97fa32090a0bf7b497f489bf3908909c12be00"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#LockedInputDiff",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "LockedInputDiff",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "LockedInputDiff"
+      },
+      "shapeHash": "sha256:77d9d47dd39250a639f559cfb38cfb248cc01aeff2b8a1512b6d10dd64584267"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#MCPAdapterExtensionName",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "MCPAdapterExtensionName",
@@ -190125,6 +190290,17 @@
       "shapeHash": "sha256:57afbc3d68079df504146a6c519d1fc9a7066527446a656bb5cb1df2f8bdb610"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#NewSourceCache",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "NewSourceCache",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(root string) *SourceCache"
+      },
+      "shapeHash": "sha256:ae959878ea862566599fedba01b06b2ad266fd408ff4f7665c9dafed291f5c56"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#OverlayBase",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "OverlayBase",
@@ -190156,6 +190332,17 @@
         "type": "func(data []byte) (*Piglet, error)"
       },
       "shapeHash": "sha256:9b4c42ad1a2b7846a3cf9c7e3ad694dee1868249b532d5064fe2611ee870d297"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#ParseLockFile",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "ParseLockFile",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(data []byte) (*PigletLockFile, error)"
+      },
+      "shapeHash": "sha256:a7a55745edca2d1958bc838a9ff379ae86289a63c526af4752b8070897c9648d"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#Piglet",
@@ -190345,6 +190532,17 @@
       "shapeHash": "sha256:54bd9873cecefe75dc2723d287c9e7d889470a3dc22dae2ed1696b4b83f511df"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#Piglet.resolveLockedPackage",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "Piglet.resolveLockedPackage",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(alias string, source string) (string, bool, error)"
+      },
+      "shapeHash": "sha256:c8a8cda6e4d94954aecb1335dfc335a52dd34262eb0e3c514565395a4cdcc35e"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#Piglet.resolvePackage",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "Piglet.resolvePackage",
@@ -190367,6 +190565,39 @@
       "shapeHash": "sha256:7a131d2d5c70b257c0daca7850be2194c8694fc0741e5cf9a333e269676a309a"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#PigletLockFile",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "PigletLockFile",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "PigletLockFile"
+      },
+      "shapeHash": "sha256:a43919e471bb65763e3881fe45e96b04cbbaaab6e3cd7f3ebd57d6955bb13e28"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#PigletLockFile.Validate",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "PigletLockFile.Validate",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() error"
+      },
+      "shapeHash": "sha256:6af1cd6889de8772da28bb1f2998d0262659331d5ba93f6bf1933b49a3efd5e9"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#PigletLockVersion",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "PigletLockVersion",
+      "kind": "constant",
+      "exported": true,
+      "shape": {
+        "type": "untyped int"
+      },
+      "shapeHash": "sha256:e464e6de3ad35418f6e6dfe34abdf0de696ea4b2b49704e3c41e4184b74f805f"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#PromptRef",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "PromptRef",
@@ -190387,6 +190618,17 @@
         "type": "ProvenanceCheck"
       },
       "shapeHash": "sha256:49dbaf87208f8832ae07546a6bc449e103fbee89a1b9a409ecee14cd4957ac02"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#ReadLockFile",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "ReadLockFile",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(path string) (*PigletLockFile, error)"
+      },
+      "shapeHash": "sha256:599126f6b1cefc15eb7bc07130be5a09a286ea8cbede3f505b61d5f9e95df26f"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#RecordComponent",
@@ -190860,6 +191102,72 @@
         "type": "Slots"
       },
       "shapeHash": "sha256:6b6d9973e106a27f4929fabc2905cae09bdc3ffb1f786fac707f7dd1f912d379"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache",
+      "kind": "type",
+      "exported": true,
+      "shape": {
+        "type": "SourceCache"
+      },
+      "shapeHash": "sha256:6a61cbb9943e32df3adcb4e4a70e420a627a45aef65989cfe26f7d42e74191c2"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.ListCachedDigests",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache.ListCachedDigests",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() ([]string, error)"
+      },
+      "shapeHash": "sha256:34b2aa70ff5c7796966504aa03e6b3674b9ea322ae54af4e029f0e1afc55883f"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.Lookup",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache.Lookup",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(digest string) (string, bool, error)"
+      },
+      "shapeHash": "sha256:149172e604a64098a03bc0770be7732d72115a8bc9b4aa8896360fb8186b3f5e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.Root",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache.Root",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() string"
+      },
+      "shapeHash": "sha256:31cac5b359d9888bdbe3fe08c486b2e404a728edce6e0aaaa60e59ceafc92fb5"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.Store",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache.Store",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(srcDir string, expectedDigest string) (string, string, error)"
+      },
+      "shapeHash": "sha256:28217eed90b86c4cec3adf0b752cb955209d97efe7b80d368a2e4140ad916c5b"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceCache.entryDir",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "SourceCache.entryDir",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(digest string) (string, error)"
+      },
+      "shapeHash": "sha256:48fd507ed3841afefd20c9e8e85bab906eb03533fe01016c251edbe6dca33207"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#SourceLineage",
@@ -191346,6 +191654,17 @@
       "shapeHash": "sha256:041a8bd664c0666c3505675cbb55d42c35584ec47653bb6db76f70b21dd6f89c"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#VerifyTree",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "VerifyTree",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(dir string, expectedDigest string) error"
+      },
+      "shapeHash": "sha256:2d4d7e63dd615f1e81b87cc962f25e1ab3ff1759fa1c285e245bf56b3881f35b"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#ViewClientNone",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "ViewClientNone",
@@ -191388,6 +191707,17 @@
         "type": "untyped string"
       },
       "shapeHash": "sha256:7eabd192b9f1c379102c8dc793881875f1f949f6b752e15a20b93080cb0b311d"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#WriteLockFile",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "WriteLockFile",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(path string, lf *PigletLockFile) error"
+      },
+      "shapeHash": "sha256:ddaca3ca9a1b7da3edcb84a2d5df7eb093f3e579ce765ccdf0eee4f2b6d44028"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#agentEnvironmentActiveEnv",
@@ -191940,6 +192270,17 @@
       "shapeHash": "sha256:bab0e5ace95d5f2ceb0d72a95d8b031c60d0da9d88a05b835eaa5205ea4f1d16"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#cmdLock",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "cmdLock",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(args []string, stdout io.Writer, stderr io.Writer) int"
+      },
+      "shapeHash": "sha256:bab0e5ace95d5f2ceb0d72a95d8b031c60d0da9d88a05b835eaa5205ea4f1d16"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#cmdPrune",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "cmdPrune",
@@ -192171,6 +192512,17 @@
       "shapeHash": "sha256:1c5835796bed659ddb1d6e8574af0a892706674c6b0dddb1e4885e46bc4c767c"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#copyTreeForCache",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "copyTreeForCache",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(srcRoot string, dstRoot string) error"
+      },
+      "shapeHash": "sha256:df82a63aa676a8d2c209e3d9ecda5933f0c4a3d9f6d723364bdba0e4a0aa7820"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#defaultPruneKeep",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "defaultPruneKeep",
@@ -192180,6 +192532,28 @@
         "type": "untyped int"
       },
       "shapeHash": "sha256:e464e6de3ad35418f6e6dfe34abdf0de696ea4b2b49704e3c41e4184b74f805f"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#diffLockFiles",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "diffLockFiles",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(prev *PigletLockFile, next *PigletLockFile) LockDiff"
+      },
+      "shapeHash": "sha256:818872869c6684853eb1ddab381e7438585b64a7d7b3778749438499d9400c8e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#diffLockedMaps",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "diffLockedMaps",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(prev map[string]LockedInput, next map[string]LockedInput) (added []string, removed []string, changed []LockedInputDiff)"
+      },
+      "shapeHash": "sha256:bdcf06c5258fd74062b0961f3e9123fb4864f51abf1bfae4c60bb8d980e12a56"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#diffNamed",
@@ -192202,6 +192576,17 @@
         "type": "func(base *Piglet, child *Piglet) LinkChanges"
       },
       "shapeHash": "sha256:0daf01b025b3be23f02f94259901e4fcc3e4253ab5b9da94878cf440ffdcb2c9"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#diffStringSlice",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "diffStringSlice",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(prev []string, next []string) SetChange"
+      },
+      "shapeHash": "sha256:b165c341abffa02fd6f610716f9d38c95b94eb66979d88b0ac4b4045b904f3d3"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#digestFile",
@@ -192268,6 +192653,17 @@
         "type": "func(base *Discovery, child *Discovery) bool"
       },
       "shapeHash": "sha256:0a83c248c6256be669f62fb849485144d82d2114ead68ae585b3b369f983a178"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#emptyNone",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "emptyNone",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(s string) string"
+      },
+      "shapeHash": "sha256:391a9e96555d5038a6d0791e7a3018d91114729515dc2d23dd81c51a27a6b139"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#ensureNoSymlinkEscape",
@@ -192490,6 +192886,39 @@
       "shapeHash": "sha256:1b5961b9fb71105083690c7edc92ed128bdae1fa0a1b0d45a7b99aec0ccb07de"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#hashFileSHA256",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "hashFileSHA256",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(path string, buffer []byte) (string, error)"
+      },
+      "shapeHash": "sha256:d91577fd7822e0a839f0d229c6778b317700a6667b30091d43df3c011b5b62f4"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#hashSourceTreeStrict",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "hashSourceTreeStrict",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(root string) (string, error)"
+      },
+      "shapeHash": "sha256:005dc38a2634055b614b96c0cc93327ddaf306ae7e2f97fba61de69403750d9f"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#hashSourceTreeWithPolicy",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "hashSourceTreeWithPolicy",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(root string, excludeImportOnly bool) (string, error)"
+      },
+      "shapeHash": "sha256:d093b2fa83aca5ae98d4b335cde05e3fc957d19bf32c306acd948a7dc76789a9"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#inTableOrder",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "inTableOrder",
@@ -192543,6 +192972,17 @@
         "type": "func(path string) bool"
       },
       "shapeHash": "sha256:3669eb7349cb8bcae461655862e7429d36ba1b77f74bc7b6eea72428d185bbe8"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#isExcludedSourceCacheDir",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "isExcludedSourceCacheDir",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(name string) bool"
+      },
+      "shapeHash": "sha256:99b2f0daea2fa02fc914a648e106daded5256ebd450a525affbca76e1bb1f7d3"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#isExplicitPigletPath",
@@ -193018,6 +193458,17 @@
       "shapeHash": "sha256:7a9b00d3f2861afdb9924b97eb0b93534263f573ff4129b3dc9e49607a2da14d"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#parseCooldownMinutes",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "parseCooldownMinutes",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(raw string) (int64, error)"
+      },
+      "shapeHash": "sha256:f688cc7c2e321190373ff099478d00ec848e2c268ec27c7141d312685e183a27"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#parsePullArgs",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "parsePullArgs",
@@ -193236,6 +193687,17 @@
         "type": "pigletListOutput"
       },
       "shapeHash": "sha256:e6086d93579baa33c250ab0687a3e90e1c5491e79c8237d768d380bd18cfe219"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#pigletLockJSONOutput",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "pigletLockJSONOutput",
+      "kind": "type",
+      "exported": false,
+      "shape": {
+        "type": "pigletLockJSONOutput"
+      },
+      "shapeHash": "sha256:9a4d0e61f52a5aece7dc1f255450f2d7d7424d5400f3c7e57398a25a83264493"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#pigletNamePattern",
@@ -194074,6 +194536,17 @@
       "shapeHash": "sha256:9bf7368da3bc69aa581875f2cc01440e259f45eb140122f1e571864b762df2fc"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#renderLockDiff",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "renderLockDiff",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(w io.Writer, hadPrevious bool, diff LockDiff)"
+      },
+      "shapeHash": "sha256:b3421771385ce63fb0defe5cd2c7546731778e948e6ac1c1bbf37e41a4a8a223"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#renderPigletListJSON",
       "package": "github.com/MichaelKinsy/PiG/coding/piglet",
       "name": "renderPigletListJSON",
@@ -194127,6 +194600,17 @@
         "type": "func(stdout io.Writer, records []RecordInfo)"
       },
       "shapeHash": "sha256:8a01928b48d3a675c1b6bda85fae140ffb478d0935529c53ca73b550513cd159"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#renderSetChange",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "renderSetChange",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(w io.Writer, label string, ch SetChange)"
+      },
+      "shapeHash": "sha256:dccb43394d6e86ca9dfe8435bbc9d3162ef99c5c937c7442864cb555bbda0002"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#renderSlots",
@@ -194226,6 +194710,28 @@
         "type": "func(childPath string, raw string) (string, string, error)"
       },
       "shapeHash": "sha256:c4642606564f3e2c2ad46e3e323aab88e105ad64b9c5c8fcb4a0bdfe3ceae103"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#resolveExtendsSourceWithOptions",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "resolveExtendsSourceWithOptions",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(childPath string, raw string, options ResolveOptions) (string, string, bool, error)"
+      },
+      "shapeHash": "sha256:368a643594ee30c4c4fa96fb568b219d095cbdc1cb008b5ca483e4317bbe426e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#resolveLockedSource",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "resolveLockedSource",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(cwd string, scope string, entry LockedInput, allowInstallScripts bool, cache *SourceCache, offline bool) (string, error)"
+      },
+      "shapeHash": "sha256:411f98de054881412f3a95c4da35ff59d00946899f3fd57766d027f5b72a2781"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#resolveMountSource",
@@ -194567,6 +195073,28 @@
         "type": "[]string"
       },
       "shapeHash": "sha256:a1c330895d4124c2ac5e7956eaa7a61082b08546669578b38030562429ad3b1e"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#snapshotCapabilities",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "snapshotCapabilities",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(p *Piglet) *CapabilitySnapshot"
+      },
+      "shapeHash": "sha256:38bb7340323f1e6b0f0c0dc5ec1bd4a893bb259b17cf5de51163e5dc881886b4"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#sourceCacheHashBufferSize",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "sourceCacheHashBufferSize",
+      "kind": "constant",
+      "exported": false,
+      "shape": {
+        "type": "untyped int"
+      },
+      "shapeHash": "sha256:e464e6de3ad35418f6e6dfe34abdf0de696ea4b2b49704e3c41e4184b74f805f"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#sourceChain",
@@ -195282,6 +195810,17 @@
         "type": "func(path string, lock agentEnvironmentLock) error"
       },
       "shapeHash": "sha256:222fd549247751fb8aa700c49a573b03a43ca51cefe5a4b418d2c0bf1fe87e93"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#writeFramedManifestEntry",
+      "package": "github.com/MichaelKinsy/PiG/coding/piglet",
+      "name": "writeFramedManifestEntry",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(dst io.Writer, rel string, perm string, fileDigest string)"
+      },
+      "shapeHash": "sha256:12a894cd93fbde6c552fdc8f19ad1f72c8f1e92edb9cb1bbe95424fcdfeb95db"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/piglet#writePigletCommandJSON",
@@ -199330,6 +199869,17 @@
         "type": "func(name string, workspaces ...string) (*github.com/MichaelKinsy/PiG/coding/piglet.Piglet, error)"
       },
       "shapeHash": "sha256:81d23f88c626eab2fdee291ce282006e29bfcfbdd4e349078be17e77eb2c2130"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/pigletbuild#loadPigletWithOptions",
+      "package": "github.com/MichaelKinsy/PiG/coding/pigletbuild",
+      "name": "loadPigletWithOptions",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(name string, resolveOpts github.com/MichaelKinsy/PiG/coding/piglet.ResolveOptions) (*github.com/MichaelKinsy/PiG/coding/piglet.Piglet, error)"
+      },
+      "shapeHash": "sha256:49aacabc5ad357dc10da4473024d436adb2012af83f0afcf96733f0b7c2c3111"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/pigletbuild#loadScriptPiglet",
@@ -287951,6 +288501,17 @@
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#PigletRecordsDir",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "PigletRecordsDir",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func() string"
+      },
+      "shapeHash": "sha256:31cac5b359d9888bdbe3fe08c486b2e404a728edce6e0aaaa60e59ceafc92fb5"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#PigletSourceCacheDir",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "PigletSourceCacheDir",
       "kind": "function",
       "exported": true,
       "shape": {

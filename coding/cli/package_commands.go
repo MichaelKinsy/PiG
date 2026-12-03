@@ -323,6 +323,9 @@ func init() {
 		if !options.AllowInstallScripts {
 			installOptions = append(installOptions, packagemanager.WithIgnoreScripts())
 		}
+		if options.MinReleaseAge > 0 {
+			installOptions = append(installOptions, packagemanager.WithMinReleaseAge(options.MinReleaseAge))
+		}
 		kind := packagemanager.DetectSourceKind(source)
 		switch kind {
 		case "local":
