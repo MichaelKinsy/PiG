@@ -328,6 +328,8 @@ type ProviderOAuth struct {
 	// RefreshToken refreshes expired credentials; ctx is the refresh's AbortSignal (types.ts:1944 refreshToken(credentials, signal)).
 	RefreshToken func(ctx context.Context, creds OAuthCredentials) (OAuthCredentials, error) `json:"-"`
 	GetAPIKey    func(creds OAuthCredentials) string                                         `json:"-"`
+	// GetAPIKeyContext is the error-returning form of GetAPIKey for callbacks that cross a process boundary and may fail. When set, it takes precedence over GetAPIKey.
+	GetAPIKeyContext func(ctx context.Context, creds OAuthCredentials) (string, error) `json:"-"`
 	// ModifyModels is the synchronous credential-dependent projection of the provider's chat models (types.ts:2034). Pi's callback may throw and the exception reaches the caller of the model listing; here the returned error is the listing's error.
 	ModifyModels func(models []Model, creds OAuthCredentials) ([]Model, error) `json:"-"`
 }
