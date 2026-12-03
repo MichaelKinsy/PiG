@@ -52261,6 +52261,29 @@
       "tests": []
     },
     {
+      "id": "BF-c207661",
+      "title": "Subprocess extensions registering an OAuth provider no longer panic when resolving credentials…",
+      "symptom": "Subprocess extensions registering an OAuth provider no longer panic when resolving credentials: `attachProviderOperations` wires the bridged `login`, `refreshToken`, and `getApiKey` callbacks onto `ProviderConfig.OAuth` (propagating `getApiKey` RPC errors), and `composeProvider` falls back to the stored access token when `GetAPIKey` is nil (#602).",
+      "rootCause": "Subprocess-registered ProviderConfig left ProviderOAuth callbacks nil after JSON decode, and composeProvider dereferenced legacy.GetAPIKey without a nil guard.",
+      "rootCauseSource": "release note",
+      "userImpact": "Credential or permission exposure",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "Subprocess extensions registering an OAuth provider no longer panic when resolving credentials: `attachProviderOperations` wires the bridged `login`, `refreshToken`, and `getApiKey` callbacks onto `ProviderConfig.OAuth` (propagating `getApiKey` RPC errors), and `composeProvider` falls back to the stored access token when `GetAPIKey` is nil (#602).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "c207661a93",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "coding/extension/host/subprocess/oauth_bridge_test.go::TestAttachProviderOperations_WiresOAuthCallbacks",
+        "internal/codingagent/model_registry_test.go::TestModelRegistry_RegisterProvider_OAuthGetAPIKeyFallbackAndCallback"
+      ]
+    },
+    {
       "id": "BF-c21aaa6",
       "title": "fix(nix): the install check reads Pi's version from --version and PiG's from pig version",
       "symptom": "fix(nix): the install check reads Pi's version from --version and PiG's from pig version",

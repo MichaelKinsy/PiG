@@ -89,6 +89,11 @@ func legacyProviderInput(id string, config providerConfig) ProviderConfigInput {
 		if callbacks.GetAPIKey != nil {
 			input.OAuth.GetAPIKey = func(credential ai.Credential) string { return callbacks.GetAPIKey(credential.OAuthCredentials()) }
 		}
+		if callbacks.GetAPIKeyContext != nil {
+			input.OAuth.GetAPIKeyContext = func(ctx context.Context, credential ai.Credential) (string, error) {
+				return callbacks.GetAPIKeyContext(ctx, credential.OAuthCredentials())
+			}
+		}
 		if callbacks.ModifyModels != nil {
 			input.OAuth.ModifyModels = func(models []*ai.Model, credential ai.Credential) ([]*ai.Model, error) {
 				return callbacks.ModifyModels(models, credential.OAuthCredentials())

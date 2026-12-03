@@ -7,6 +7,7 @@ package codingagent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -338,6 +339,111 @@ func TestModelRegistry_RegisterProvider_OAuthDetection(t *testing.T) {
 	if !r.HasConfiguredAuth("corp-ai") {
 		t.Fatal("expected HasConfiguredAuth=true after wiring auth with stored oauth creds")
 	}
+}
+
+func TestModelRegistry_RegisterProvider_OAuthGetAPIKeyFallbackAndCallback(t *testing.T) {
+	t.Run("nil GetAPIKey falls back to credential access token", func(t *testing.T) {
+		dir := t.TempDir()
+		auth, err := ai.NewAuthStorage(filepath.Join(dir, "auth.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := auth.Set("corp-nil-key", ai.Credential{Type: ai.CredentialOAuth, Access: "fallback-access-token", Refresh: "r1", Expires: 4102444800000}); err != nil {
+			t.Fatal(err)
+		}
+		r := NewModelRegistry(dir)
+		r.SetAuthStorage(auth)
+		if err := r.RegisterExtensionProvider("corp-nil-key", extension.ProviderConfig{
+			API:           ai.APIOpenAICompletions,
+			BaseURL:       "https://corp.test",
+			OAuth:         &extension.ProviderOAuth{Name: "Corp Nil Key"},
+			Models:        []extension.ProviderModelConfig{{ID: "m1", Name: "M1"}},
+			RefreshModels: func(extension.RefreshModelsContext) ([]extension.ProviderModelConfig, error) { return nil, nil },
+		}); err != nil {
+			t.Fatal(err)
+		}
+		res, err := r.ResolveRegistryProviderAuth(t.Context(), "corp-nil-key")
+		if err != nil {
+			t.Fatalf("ResolveRegistryProviderAuth error: %v", err)
+		}
+		if res == nil || res.Auth.APIKey != "fallback-access-token" {
+			t.Fatalf("ResolveRegistryProviderAuth = %+v, want APIKey=%q", res, "fallback-access-token")
+		}
+	})
+
+	t.Run("GetAPIKey callback is invoked", func(t *testing.T) {
+		dir := t.TempDir()
+		auth, err := ai.NewAuthStorage(filepath.Join(dir, "auth.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := auth.Set("corp-cb-key", ai.Credential{Type: ai.CredentialOAuth, Access: "raw-access", Refresh: "r1", Expires: 4102444800000}); err != nil {
+			t.Fatal(err)
+		}
+		r := NewModelRegistry(dir)
+		r.SetAuthStorage(auth)
+		called := false
+		if err := r.RegisterExtensionProvider("corp-cb-key", extension.ProviderConfig{
+			API:     ai.APIOpenAICompletions,
+			BaseURL: "https://corp.test",
+			OAuth: &extension.ProviderOAuth{
+				Name: "Corp Callback Key",
+				GetAPIKey: func(creds extension.OAuthCredentials) string {
+					called = true
+					return "derived:" + creds.Access
+				},
+			},
+			Models:        []extension.ProviderModelConfig{{ID: "m1", Name: "M1"}},
+			RefreshModels: func(extension.RefreshModelsContext) ([]extension.ProviderModelConfig, error) { return nil, nil },
+		}); err != nil {
+			t.Fatal(err)
+		}
+		res, err := r.ResolveRegistryProviderAuth(t.Context(), "corp-cb-key")
+		if err != nil {
+			t.Fatalf("ResolveRegistryProviderAuth error: %v", err)
+		}
+		if !called {
+			t.Fatal("expected GetAPIKey callback to be invoked")
+		}
+		if res == nil || res.Auth.APIKey != "derived:raw-access" {
+			t.Fatalf("ResolveRegistryProviderAuth = %+v, want APIKey=%q", res, "derived:raw-access")
+		}
+	})
+
+	t.Run("GetAPIKeyContext error propagates from ResolveRegistryProviderAuth", func(t *testing.T) {
+		dir := t.TempDir()
+		auth, err := ai.NewAuthStorage(filepath.Join(dir, "auth.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := auth.Set("corp-err-key", ai.Credential{Type: ai.CredentialOAuth, Access: "raw-access", Refresh: "r1", Expires: 4102444800000}); err != nil {
+			t.Fatal(err)
+		}
+		r := NewModelRegistry(dir)
+		r.SetAuthStorage(auth)
+		wantErr := errors.New("extension getApiKey failed")
+		if err := r.RegisterExtensionProvider("corp-err-key", extension.ProviderConfig{
+			API:     ai.APIOpenAICompletions,
+			BaseURL: "https://corp.test",
+			OAuth: &extension.ProviderOAuth{
+				Name: "Corp Err Key",
+				GetAPIKey: func(extension.OAuthCredentials) string {
+					return ""
+				},
+				GetAPIKeyContext: func(context.Context, extension.OAuthCredentials) (string, error) {
+					return "", wantErr
+				},
+			},
+			Models:        []extension.ProviderModelConfig{{ID: "m1", Name: "M1"}},
+			RefreshModels: func(extension.RefreshModelsContext) ([]extension.ProviderModelConfig, error) { return nil, nil },
+		}); err != nil {
+			t.Fatal(err)
+		}
+		res, err := r.ResolveRegistryProviderAuth(t.Context(), "corp-err-key")
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("ResolveRegistryProviderAuth = (%+v, %v), want error %v", res, err, wantErr)
+		}
+	})
 }
 
 func TestModelRegistry_GetAvailable(t *testing.T) {
