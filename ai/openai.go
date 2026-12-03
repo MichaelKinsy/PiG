@@ -1105,7 +1105,7 @@ func decodeOpenAIReasoningDetail(raw json.RawMessage) (*openAIReasoningDetail, b
 	}
 	var requiredValue string
 	requiredRaw, hasRequired := values[required]
-	// Normalize signature-only reasoning.text deltas (text omitted or null, non-empty string signature; Pi a9ee7a3580, #9534).
+	// pig divergence (D122): normalize signature-only reasoning.text deltas (text omitted or null, non-empty string signature; Pi a9ee7a3580, #9534).
 	var sigVal string
 	signatureOnly := typ == "reasoning.text" &&
 		(!hasRequired || bytes.Equal(requiredRaw, []byte("null"))) &&

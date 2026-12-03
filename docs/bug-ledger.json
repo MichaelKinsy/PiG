@@ -1585,6 +1585,28 @@
       ]
     },
     {
+      "id": "BF-07cc27e",
+      "title": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi…",
+      "symptom": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi, ERNDL-1406)",
+      "rootCause": "Port upstream Pi ERNDL-1406 (..): - Normalize lone surrogates in inArray lists and cursor bounds to U+FFFD via ListValue/ListJson/boundText so json_each and arms match stored text. - Add ConditionSql.List, ListTerm, ListValues, and InlineList to chord/next/store/sql.go. - Elide fixed equality columns from cursor row values (\u003c 30 order columns), place bounds before the condition in WHERE, and render listed-lead continuations as UNION ALL arms over MATERIALIZED list CTEs in chord/next/store/read_plan.go. - Add TestListTextERNDL1406 and TestReadPlanSeekBoundsERNDL1406.",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong display",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "07cc27e0ff",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/read_plan_seek_test.go::TestListTextERNDL1406",
+        "chord/next/store/read_plan_seek_test.go::TestReadPlanSeekBoundsERNDL1406"
+      ]
+    },
+    {
       "id": "BF-07d55d4",
       "title": "Print, JSON and RPC modes: a stdout write that fails with ENOBUFS, EAGAIN or EWOULDBLOCK (a slow or…",
       "symptom": "Print, JSON and RPC modes: a stdout write that fails with ENOBUFS, EAGAIN or EWOULDBLOCK (a slow or non-blocking pipe) is now retried every 10 ms without losing or repeating bytes, as Pi does; any other write error still ends the process with exit code 1.",
@@ -15662,6 +15684,25 @@
       ]
     },
     {
+      "id": "BF-42167c1",
+      "title": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "symptom": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "rootCause": "- internal/modelgen/providers/groq.go: set supportsStrictMode to false for openai-completions because Groq does not constrain tool-call arguments to strict schemas.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "42167c1d44",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-4218936",
       "title": "Fix in shipped code",
       "symptom": "Fix in shipped code",
@@ -23117,6 +23158,31 @@
       ]
     },
     {
+      "id": "BF-5da8d73",
+      "title": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete…",
+      "symptom": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models \u0026 context_length)",
+      "rootCause": "- tui/keys_decode.go: reject DEL (0x7f) and C1 (0x80-0x9f) in printableCodepoint (#12728). - tui/text_input.go, tui/tree_select.go: decode Kitty CSI-u and modifyOtherKeys via DecodePrintableKey (#12728). - tui/keybindings.go, tui/editor.go: add shift+backspace and shift+delete to tui.editor.deleteCharBackward/Forward defaults and drop hardcoded Editor checks (#12740). - tui/file_autocomplete.go: pass \"--\" before fd pattern query and strip fd's leading \"./\" prefix on leading-hyphen paths (#12720). - internal/codingagent/llama/{client,provider}.go: expose all unloaded non-failed models when router autoload is enabled (#12730), and fall back to top-level context_length for unloaded models…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "5da8d73aa7",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "internal/codingagent/interactive_post_login_discovery_test.go::TestPostLoginModelSelectionRules",
+        "internal/codingagent/interactive_post_login_integration_test.go::TestPostLoginModelBranches",
+        "internal/codingagent/llama/provider_test.go::TestContextWindowUsesTopLevelContextLengthForUnloadedModels",
+        "internal/codingagent/llama/provider_test.go::TestRefreshModelsExposesUnloadedPresetsOnlyWhenRouterAutoloadIsEnabled",
+        "tui/key_csiu_text_test.go::TestTextInputDecodesModifyOtherKeysAndShiftBackspace"
+      ]
+    },
+    {
       "id": "BF-5dbfed1",
       "title": "A scripted faux response can carry `DurationMs`",
       "symptom": "A scripted faux response can carry `DurationMs`.",
@@ -29617,6 +29683,27 @@
         "ai/rereview_cure_test.go::TestGoogleStreamTruthyNonStringBlockReasonBlocksPrompt",
         "ai/rereview_cure_test.go::TestOpenRouterImagesOnResponseCallbackErrorIsUnwrapped",
         "ai/rereview_cure_test.go::TestPrepareResponsesPromptAndConvertResponsesMessagesSeparation"
+      ]
+    },
+    {
+      "id": "BF-6aeabd9",
+      "title": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "symptom": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "rootCause": "- chord/sync/client.go: add firstPage = 10 initial outbox page limit before commit sizes are known; keep encoded lines in outboxRange across multi-page batches and remove redundant outboxLines second pass. - chord/sync/sync_test.go: update TestUploadCostSmallBatchReusesFirstPageERNDL1155 to expect single-read lines kept across multi-page batches.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "6aeabd9bb3",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go::TestUploadCostSmallBatchReusesFirstPageERNDL1155"
       ]
     },
     {
@@ -46994,6 +47081,27 @@
       "tests": []
     },
     {
+      "id": "BF-a719838",
+      "title": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "symptom": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "rootCause": "- coding/cli/credential_print.go: accept providers with runtime.HasConfiguredAuth(provider.ID) in printableProviders when --model is given without --provider. - coding/cli/credential_print_test.go: add TestResolveCredentialForPrintModelWithEnvKey12783.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a71983890e",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "coding/cli/credential_print_test.go::TestResolveCredentialForPrintModelWithEnvKey12783"
+      ]
+    },
+    {
       "id": "BF-a739b6d",
       "title": "The Bedrock endpoint region is read from the WHATWG hostname of the base URL, as Pi's `new URL` does…",
       "symptom": "The Bedrock endpoint region is read from the WHATWG hostname of the base URL, as Pi's `new URL` does: full-width and mixed-case hosts, tabs and newlines inside the URL, and other schemes are handled as in Pi, and a URL without a scheme no longer yields a region.",
@@ -49656,6 +49764,31 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-b2e6a7e",
+      "title": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi…",
+      "symptom": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi, #12682)",
+      "rootCause": "- durable/ids.go: add Identity, IsWellFormedString, ToWellFormedString, IdentityProblem, CheckIdentity, and TypeError. - durable/{tasks,documents}.go, durable/session/{guard,transaction}.go: enforce identity validation on DefineTask, DefineDoc/Family, ResolveAddress (with ToWellFormedString on document keys), GuardedStorage direct reads (StorageRequestError), and CreateSubmission. - durable/storage/sqlite/{migrations,commit,storage}.go: remove encodeIndexedString, store/query indexed strings as plain text, and add SQLite schema migration v3 with lone-surrogate/NUL refusal guard. - durable/storage/store/{tables,documents,migrations,storage}.go: evolve Tasks and Submissions to v2 plain text…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b2e6a7e0e6",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "durable/ids_pi_test.go::TestIdentityValidationPlainText12682",
+        "durable/storage/sqlite/rows_storage_test.go::TestSqliteStorageStoresEachDocumentsAddressScopeAndLifetimeInItsColumns",
+        "durable/storage/sqlite/rows_test.go::TestAddressPartsAreTheAddressColumns",
+        "durable/storage/store/tables_test.go::TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord",
+        "durable/storage/store/tables_test.go::TestTaskRowColumnsAreTheIndexedFieldsOfTheRecord"
+      ]
     },
     {
       "id": "BF-b30b8aa",
@@ -52736,6 +52869,25 @@
         "ai/providers/bedrock/bedrock_models_upstream_stripped_test.go::TestBedrockUpstreamModelCatalog",
         "ai/strip_built_test.go::TestBuiltStrippedProvidersMatchTheStripState"
       ]
+    },
+    {
+      "id": "BF-c12c99f",
+      "title": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "symptom": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "rootCause": "- internal/codingagent/skills_loader.go: strings.Clone name and description in loadValidatedSkillFile so short skill metadata strings do not pin the full SKILL.md backing buffer.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "c12c99f90b",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
     },
     {
       "id": "BF-c13e751",
@@ -64339,6 +64491,27 @@
       ]
     },
     {
+      "id": "BF-e72b11d",
+      "title": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "symptom": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "rootCause": "- chord/next/store/expression.go: add ListedValues(WhereNode) counting total inArray list elements (including inside exists). - chord/next/store/table_handle.go, chord/next/documents/transaction.go: add RowsPageFor(q) returning max(RowsPage, ListedValues(*q.Condition)) and use it in RowsIterator.Next and TxRows.Next so a list of n keys is bound at most once per n rows. - chord/next/store/table_handle_test.go: add TestRowsPageForInArrayListsERNDL1403.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e72b11d81e",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/table_handle_test.go::TestRowsPageForInArrayListsERNDL1403"
+      ]
+    },
+    {
       "id": "BF-e73e536",
       "title": "Codemode scripts no longer fail immediately when both codemode workers are busy, for example with parallel…",
       "symptom": "Codemode scripts no longer fail immediately when both codemode workers are busy, for example with parallel codemode calls or in-process subagents.",
@@ -64480,6 +64653,25 @@
         {
           "hash": "e7b494ac64",
           "date": "2026-10-31"
+        }
+      ],
+      "tests": []
+    },
+    {
+      "id": "BF-e7cd7cb",
+      "title": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "symptom": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "rootCause": "- internal/modelgen/providers/deepseek.go: merge supportsMidConvoSystemMessages=true on deepseek-flash (in-history) rather than deepseek-v4-pro (leading-only).",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong output or ordering",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e7cd7cb13f",
+          "date": "2026-12-02"
         }
       ],
       "tests": []
