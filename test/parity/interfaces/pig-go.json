@@ -155816,6 +155816,17 @@
       "shapeHash": "sha256:6b6de3174d0e379119e35df965106a6a9bf45ebdd881a502b34ccb97ca0bc59b"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#decodeProviderOAuthConfig",
+      "package": "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess",
+      "name": "decodeProviderOAuthConfig",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(config encoding/json.RawMessage) (ProviderOAuthConfig, bool)"
+      },
+      "shapeHash": "sha256:225042222678ca74a73b7fe80972e7925454e22fe28780dd92a726213471bfa8"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#decodeSetModelObject",
       "package": "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess",
       "name": "decodeSetModelObject",
@@ -163536,17 +163547,6 @@
         "type": "oauthLoginSession"
       },
       "shapeHash": "sha256:f69c646b20d2ac313a51c5a5c461c76d95c1d6874042396fdf46b2d3b8f63a5e"
-    },
-    {
-      "id": "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#oauthModifiesModels",
-      "package": "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess",
-      "name": "oauthModifiesModels",
-      "kind": "function",
-      "exported": false,
-      "shape": {
-        "type": "func(config encoding/json.RawMessage) bool"
-      },
-      "shapeHash": "sha256:e06575754353e1d102009485b216b09a25652fc5683342c04c3a33df11dc9b20"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/coding/extension/host/subprocess#oauthProxy",

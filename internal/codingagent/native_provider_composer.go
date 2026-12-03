@@ -574,7 +574,7 @@ func (r *ModelRegistry) composeProvider(base *ai.ModelsProvider, extension *Prov
 			legacy := extension.OAuth
 			auth.OAuth = &ai.OAuthAuth{Name: legacy.Name, IsSubscription: legacy.IsSubscription, Login: adaptExtensionOAuthLogin(legacy.Login), Refresh: legacy.RefreshToken, ToAuth: func(credential ai.Credential) (ai.ModelAuth, error) {
 				if legacy.GetAPIKeyContext != nil {
-					key, err := legacy.GetAPIKeyContext(context.Background(), credential)
+					key, err := legacy.GetAPIKeyContext(context.Background(), credential) //portlint:allow ctxbackground ai.OAuthAuth.ToAuth signature does not carry a context.Context
 					if err != nil {
 						return ai.ModelAuth{}, err
 					}
