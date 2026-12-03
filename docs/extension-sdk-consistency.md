@@ -14,15 +14,15 @@ Regenerate with `go run ./test/parity/cmd/sdksurface`.
 
 ## Summary
 
-229 surfaces.
+230 surfaces.
 
 | Runtime | implemented | exercised by a conformance fixture | holes |
 |---|---|---|---|
-| Node runtime | 227 | 227 | 0 |
-| Go | 229 | 229 | 0 |
-| Rust | 229 | 229 | 0 |
-| Python | 229 | 229 | 0 |
-| Lisp | 229 | 229 | 0 |
+| Node runtime | 228 | 228 | 0 |
+| Go | 230 | 230 | 0 |
+| Rust | 230 | 230 | 0 |
+| Python | 230 | 230 | 0 |
+| Lisp | 230 | 230 | 0 |
 
 ## pi (ExtensionAPI)
 
@@ -40,6 +40,7 @@ Regenerate with `go run ./test/parity/cmd/sdksurface`.
 | `pi.sendMessage` | exercised | exercised | exercised | exercised | exercised |
 | `pi.sendUserMessage` | exercised | exercised | exercised | exercised | exercised |
 | `pi.appendEntry` | exercised | exercised | exercised | exercised | exercised |
+| `pi.appendUsage` | exercised | exercised | exercised | exercised | exercised |
 | `pi.setSessionName` | exercised | exercised | exercised | exercised | exercised |
 | `pi.getSessionName` | exercised | exercised | exercised | exercised | exercised |
 | `pi.setLabel` | exercised | exercised | exercised | exercised | exercised |

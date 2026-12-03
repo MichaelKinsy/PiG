@@ -1,4 +1,6 @@
-import { isJsonRpcRequest, isJsonRpcResponse, JSON_RPC_ERROR_CODES, McpAbortError, McpConnectionClosedError, normalizeOwnRequestId, parseJsonRpcMessage, toError, } from "../protocol/jsonrpc.js";
+import { standardRequestHeaders } from "../protocol/http-headers.js";
+import { isJsonRpcNotification, isJsonRpcRequest, isJsonRpcResponse, isObject, JSON_RPC_ERROR_CODES, McpAbortError, McpConnectionClosedError, normalizeOwnRequestId, parseJsonRpcMessage, toError, } from "../protocol/jsonrpc.js";
+import { STATELESS_PROTOCOL_VERSION } from "../protocol/types.js";
 import { DEFAULT_MAX_MESSAGE_BYTES, TransportEvents, } from "./transport.js";
 const MAX_ERROR_BODY_BYTES = 8 * 1024;
 const ERROR_MESSAGE_BODY_CHARS = 500;
@@ -194,7 +196,24 @@ function describeHttpFailure(status, body) {
     const snippet = text.length > ERROR_MESSAGE_BODY_CHARS ? `${text.slice(0, ERROR_MESSAGE_BODY_CHARS - 3)}...` : text;
     return `MCP HTTP request failed with status ${status}${snippet ? `: ${snippet}` : ""}`;
 }
+/** The JSON-RPC error in an HTTP error body, which servers on the stateless revision send with 4xx statuses. */
+export function jsonRpcErrorIn(body) {
+    let parsed;
+    try {
+        parsed = JSON.parse(body);
+    }
+    catch {
+        return undefined;
+    }
+    if (!isObject(parsed) || parsed.jsonrpc !== "2.0" || !isObject(parsed.error))
+        return undefined;
+    const { code, message, data } = parsed.error;
+    if (typeof code !== "number" || typeof message !== "string")
+        return undefined;
+    return { code, message, ...(data === undefined ? {} : { data }) };
+}
 export class StreamableHttpTransport extends TransportEvents {
+    sendsHeaders = true;
     url;
     options;
     fetch;
@@ -203,6 +222,11 @@ export class StreamableHttpTransport extends TransportEvents {
     closed = false;
     sessionIdValue;
     protocolVersion;
+    /**
+     * MCP 2026-07-28: no session, `Mcp-Method` and `Mcp-Name` headers, response streams that cannot be
+     * resumed, and closing a request's response stream cancels it.
+     */
+    stateless = false;
     getStreamStarted = false;
     /** Access token of the latest request, which `close()` reuses instead of asking the auth provider. */
     lastToken;
@@ -227,14 +251,36 @@ export class StreamableHttpTransport extends TransportEvents {
     }
     setProtocolVersion(version) {
         this.protocolVersion = version;
+        this.stateless = version === STATELESS_PROTOCOL_VERSION;
+        // A server that answered `initialize` with the stateless revision may have started a session.
+        if (this.stateless)
+            this.sessionIdValue = undefined;
     }
-    async send(message, { signal } = {}) {
+    async send(message, { signal, headers } = {}) {
         if (!this.started || this.closed)
             throw new McpConnectionClosedError();
+        const statelessRequest = this.stateless && isJsonRpcRequest(message);
+        // Aborting the request's response stream already cancelled it.
+        if (this.stateless && isJsonRpcNotification(message) && message.method === "notifications/cancelled")
+            return;
         const response = await this.authorizedFetch("POST", {
-            headers: { accept: "application/json, text/event-stream", "content-type": "application/json" },
+            headers: {
+                accept: "application/json, text/event-stream",
+                "content-type": "application/json",
+                ...(statelessRequest ? { ...headers, ...standardRequestHeaders(message.method, message.params) } : {}),
+            },
             body: JSON.stringify(message),
+            // Closing the connection cancels a stateless request, also before its response arrives.
+            ...(statelessRequest && signal ? { signal } : {}),
         }, signal);
+        if (statelessRequest && response.status >= 400 && response.status < 500 && response.status !== 401) {
+            const body = (await readBodyText(response, MAX_ERROR_BODY_BYTES).catch(() => ({ text: "" }))).text;
+            const error = jsonRpcErrorIn(body);
+            if (!error)
+                throw new McpHttpError(response.status, describeHttpFailure(response.status, body), body);
+            this.emitMessage({ jsonrpc: "2.0", id: message.id, error });
+            return;
+        }
         await this.checkResponse(response);
         this.captureSession(response);
         if (!isJsonRpcRequest(message)) {
@@ -260,7 +306,7 @@ export class StreamableHttpTransport extends TransportEvents {
             return;
         }
         if (type === "text/event-stream" && response.body) {
-            void this.consumeResponseStream(response.body, message.id);
+            void this.consumeResponseStream(response.body, message.id, signal);
             return;
         }
         await discard(response);
@@ -288,7 +334,8 @@ export class StreamableHttpTransport extends TransportEvents {
     }
     /**
      * Fetch with auth headers. A 401 (or a 403 asking for more scope) is handed to the auth provider
-     * once, and the request is retried with whatever credentials it left behind.
+     * once, and the request is retried with whatever credentials it left behind. `init.signal` aborts
+     * the fetch itself.
      *
      * `signal` only stops dispatch: getting a token or the authorization recovery can take a while, and a
      * request its sender gave up on in the meantime must not reach the server. It does not abort the shared
@@ -296,6 +343,7 @@ export class StreamableHttpTransport extends TransportEvents {
      */
     async authorizedFetch(method, init, signal) {
         const onUnauthorized = this.options.authProvider?.onUnauthorized?.bind(this.options.authProvider);
+        const fetchSignal = init.signal ? AbortSignal.any([this.controller.signal, init.signal]) : this.controller.signal;
         for (let attempt = 0;; attempt++) {
             const { headers, token } = await this.headers(init.headers);
             if (signal?.aborted)
@@ -304,7 +352,7 @@ export class StreamableHttpTransport extends TransportEvents {
                 method,
                 headers,
                 body: init.body,
-                signal: this.controller.signal,
+                signal: fetchSignal,
             });
             if (attempt > 0 || !onUnauthorized || !needsAuthorization(response))
                 return response;
@@ -335,7 +383,7 @@ export class StreamableHttpTransport extends TransportEvents {
     }
     captureSession(response) {
         const sessionId = response.headers.get("mcp-session-id");
-        if (sessionId)
+        if (sessionId && !this.stateless)
             this.sessionIdValue = sessionId;
     }
     async checkResponse(response) {
@@ -379,9 +427,10 @@ export class StreamableHttpTransport extends TransportEvents {
     /**
      * Read the SSE stream answering one request. When the stream ends or breaks before the response
      * arrives and the server assigned event IDs, resume it with GET and `Last-Event-ID`, as the
-     * server may close response streams at will. Otherwise only this request fails.
+     * server may close response streams at will. Otherwise, and always on the stateless revision,
+     * only this request fails.
      */
-    async consumeResponseStream(body, requestId) {
+    async consumeResponseStream(body, requestId, signal) {
         const cursor = { lastEventId: undefined, retryMs: undefined, received: false };
         let answered = false;
         const onMessage = (message) => {
@@ -400,11 +449,12 @@ export class StreamableHttpTransport extends TransportEvents {
                     failure = error;
                 }
             }
-            if (answered || this.closed)
+            // An aborted `signal`: the request settled without this stream (timed out, cancelled).
+            if (answered || this.closed || signal?.aborted)
                 return;
             if (failure !== undefined && !this.isRetryable(failure))
                 break;
-            if (cursor.lastEventId === undefined || attempt >= this.maxRetries())
+            if (this.stateless || cursor.lastEventId === undefined || attempt >= this.maxRetries())
                 break;
             if (cursor.received)
                 attempt = 0;

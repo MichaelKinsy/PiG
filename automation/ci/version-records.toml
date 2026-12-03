@@ -334,3 +334,12 @@ paths = [
   "docs/parity/equivalence/lw-body-4cfaf24153.md",
   "docs/site/docs/bug-ledger.md",
 ]
+
+[[record]]
+version = "1.7.0"
+reason = "Historical 0.9.0 release notes and D26 record noting Pi 1.7.0's removal of install telemetry."
+paths = [
+  "docs/release/0.9.0-release-notes-draft.md",
+  "docs/parity/divergences/D26.md",
+  "docs/parity/DIVERGENCES.md",
+]

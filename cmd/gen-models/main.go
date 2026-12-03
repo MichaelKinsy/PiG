@@ -457,6 +457,9 @@ type jsonCost struct {
 	CacheWrite  float64        `json:"cacheWrite"`
 	ImageOutput *float64       `json:"imageOutput,omitempty"`
 	Tiers       []jsonCostTier `json:"tiers,omitzero"`
+	// PerImage is carried by Pi v1.8.0's radius data (data/radius.json, flux-3-image*) and read by no Pi code:
+	// Pi's catalog passes the JSON through untyped, so the field is accepted here and stays in the model's record.
+	PerImage any `json:"perImage,omitempty"`
 }
 
 // jsNumber marshals like JSON.stringify: a number that is not finite is null, and negative zero is 0.
@@ -915,9 +918,13 @@ func unsupportedFields(row modelRow) []string {
 	add(len(row.PromptCache) > 0, "promptCache")
 	add(row.MaxTokens != 0, "maxTokens")
 	add(row.Reasoning, "reasoning")
-	add(row.Enabled != nil, "enabled")
-	add(row.Lab != "", "lab")
-	add(len(row.Providers) > 0, "providers")
+	// Radius catalog metadata (enabled, lab, providers) is carried on radius image/classifier rows in Pi v1.8.0
+	// (data/radius.json) and is not part of BaseModel/ImageModel/ClassifierModel; keep rejecting it on other providers.
+	if row.Provider != "radius" {
+		add(row.Enabled != nil, "enabled")
+		add(row.Lab != "", "lab")
+		add(len(row.Providers) > 0, "providers")
+	}
 	if row.Type == "image" {
 		add(row.ContextWindow != 0, "contextWindow")
 	}

@@ -413,6 +413,10 @@ export class Markdown {
         this.defaultStylePrefix = sentinelIndex >= 0 ? styled.slice(0, sentinelIndex) : "";
         return this.defaultStylePrefix;
     }
+    /** Style plain block text with the enclosing context (e.g. a blockquote's), else the default text style. */
+    applyBlockTextStyle(text, styleContext) {
+        return styleContext ? styleContext.applyText(text) : this.applyDefaultStyle(text);
+    }
     getStylePrefix(styleFn) {
         const sentinel = "\u0000";
         const styled = styleFn(sentinel);
@@ -475,7 +479,7 @@ export class Markdown {
                     rendered = latexToken.raw.trim();
                 }
                 for (const line of rendered.split("\n")) {
-                    lines.push(this.applyDefaultStyle(line));
+                    lines.push(this.applyBlockTextStyle(line, styleContext));
                 }
                 if (nextTokenType && nextTokenType !== "space") {
                     lines.push("");
@@ -586,7 +590,7 @@ export class Markdown {
             case "html":
                 // Render HTML as plain text (escaped for terminal), without its comments
                 if ("raw" in token && typeof token.raw === "string") {
-                    lines.push(this.applyDefaultStyle(stripHtmlComments(token.raw).trim()));
+                    lines.push(this.applyBlockTextStyle(stripHtmlComments(token.raw).trim(), styleContext));
                 }
                 break;
             case "space":
@@ -736,7 +740,7 @@ export class Markdown {
                     : "- ";
             const taskMarker = item.task ? `[${item.checked ? "x" : " "}] ` : "";
             const marker = bullet + taskMarker;
-            const firstPrefix = indent + this.theme.listBullet(marker);
+            const firstPrefix = indent + this.theme.listBullet(marker) + (styleContext?.stylePrefix ?? "");
             const continuationPrefix = indent + " ".repeat(visibleWidth(marker));
             const itemWidth = Math.max(1, width - visibleWidth(firstPrefix));
             let renderedAnyLine = false;

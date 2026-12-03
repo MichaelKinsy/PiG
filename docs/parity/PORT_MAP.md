@@ -31,7 +31,7 @@ Package scope, one line each:
 - `packages/evals` is the evaluation tooling and `packages/telemetry` is the standalone telemetry library.
 - `packages/schema` is the eval-free JSON Schema validator (drafts 2020-12 and 7, compiled to closures); the Go package is `schema` (with `schema/formats`).
 
-Outside the packages: `apps/p2` is ported on its own line; `apps/p2-mac` is `p2`'s native macOS app (outside 0.8.0, alongside `apps/p2`); `apps/p3` gained code in Pi `v1.6.0` (`faac585884ae`) and moves from design documents only to its own port line outside 0.8.0 (post-0.8.0 `p3` port line starts after 0.8.0 ships, per the 2026-11-13 owner decision). The map has no rows for directories under `apps/`; `make port-map-drift` and `make upstream-mirror` fail when the mirror holds a directory under `apps/` that this paragraph and `APPS` in `automation/ci/check-port-map-drift.py` do not name. (Owner decision, 2026-11-13T14:59:07Z; reviewer ruling, 2026-11-24T06:56Z.)
+Outside the packages: `apps/p2` is ported on its own line; `apps/p2-mac` is `p2`'s native macOS app (outside 0.8.0, alongside `apps/p2`); `apps/p3` gained code in Pi `v1.6.0` (`faac585884ae`) and moves from design documents only to its own port line outside 0.8.0 (post-0.8.0 `p3` port line starts after 0.8.0 ships, per the 2026-11-13 owner decision); `apps/p3-mac`, `apps/p3-windows`, and `apps/p4` were added in Pi `v1.8.0` and remain outside the package port map on their own app lines. The map has no rows for directories under `apps/`; `make port-map-drift` and `make upstream-mirror` fail when the mirror holds a directory under `apps/` that this paragraph and `APPS` in `automation/ci/check-port-map-drift.py` do not name. (Owner decision, 2026-11-13T14:59:07Z; reviewer ruling, 2026-11-24T06:56Z.)
 
 The drift gate also rejects explicit production comments claiming to port an
 upstream file while its row remains not-started, deferred, or n/a. Such conflicts
@@ -368,6 +368,9 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/ai/src/telemetry.ts` | `ai/telemetry.go` | ✅ |
 | `packages/ai/src/lazy-bedrock-provider.ts` | `(designed out: registerLazyBedrockProvider only replaces how the first Bedrock request imports its module, for Node bundles that split at dynamic imports; Go links Bedrock when a program imports ai/providers/bedrock (ai/all does, as does cmd/pig; a pig_strip_bedrock_converse_stream build or a Piglet's strip.apis removes it, D92), and the API stream is ai.BedrockConverseStreamAPI, ai/api_streams.go; no upstream test covers the file, the Pi test for lazy loading is packages/ai/test/lazy-module-load.test.ts, ai/lazy_module_load_upstream_test.go)` | n/a |
 | `packages/ai/src/lazy-oauth.ts` | `(designed out: registerLazyOAuthFlows only replaces how each OAuth flow module is imported, for Node bundles that split at dynamic imports; Go links the flows, ai/oauth_registry.go, and ai/oauth_load_oracle_test.go TestOAuthFlowLoadersMatchPi proves each flow it registers resolves with no registration and that Go's built-in OAuth set equals Pi's providers with auth.oauth; no upstream test covers the file)` | n/a |
+| `packages/ai/src/api/openrouter-chat-images.lazy.ts` | n/a (Go has no dynamic JS import; registered directly in `ai/openrouter_images.go`) | n/a |
+| `packages/ai/src/api/openrouter-chat-images.ts` | `ai/openrouter_images.go` | ✅ |
+| `packages/ai/src/api/openrouter-images-shared.ts` | `ai/openrouter_images.go` | ✅ |
 
 ## `packages/coding-agent/src/`
 
@@ -638,6 +641,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/coding-agent/src/modes/interactive/components/pi-logo.ts` | `(designed out: D2 draws the PiG mark, coding/piglogin, instead of Pi's logo)` | n/a |
 | `packages/coding-agent/src/modes/interactive/components/themed-text.ts` | `tui/themed_text.go (ThemedText, NewDynamicBorderToken); tui/themed_text_upstream_test.go; internal/codingagent/themed_notices_upstream_test.go` | ✅ |
 | `packages/coding-agent/src/modes/interactive/theme/system-theme.ts` | `tui/system_theme.go; tui/theme_terminal_colors.go; tui/system_theme_upstream_test.go; tui/system_theme_oracle_test.go` | ✅ |
+| `packages/coding-agent/src/core/mcp-config-schema.ts` | `internal/codingagent/configschema/mcp.go` | ✅ |
 
 ## `packages/tui/src/`
 
@@ -725,6 +729,9 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/mcp/src/output-limit.ts` | `mcp/output_limit.go` | ✅ |
 | `packages/mcp/src/transports/lines.ts` | `mcp/lines.go` | ✅ |
 | `packages/mcp/src/transports/pipe.ts` | `mcp/pipe.go` | ✅ |
+| `packages/mcp/src/config-schema.ts` | `internal/codingagent/configschema/mcp.go` | ✅ |
+| `packages/mcp/src/protocol/http-headers.ts` | `mcp/http_headers.go` | ✅ |
+| `packages/mcp/src/protocol/stateless.ts` | `mcp/stateless.go` | ✅ |
 
 ## `packages/codemode/src/`
 
@@ -1011,7 +1018,6 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/host/read-declarations.ts` | `chord/next/host/host_read_declarations.go` | ✅ |
 | `packages/chord/src/host/reference-events.ts` | `chord/next/host/host_reference_events.go` | ✅ |
 | `packages/chord/src/host/route-admission.ts` | `chord/next/host/host_route_admission.go` | ✅ |
-| `packages/chord/src/host/tiling.ts` | `chord/next/host/host_tiling.go` | ✅ |
 | `packages/chord/src/node/app/app.ts` | `chord/nextnode/app/app.go, chord/nextnode/app/app_bases.go (App.BasesBuilt and App.BaseWatched), chord/nextnode/plugins/node/host.mjs (exportHostData, importHostData, deleteHostData control requests; their Go side is a pig divergence with no Pi file, D462); Pi 22fe46c7b: AppWeb's fields are unchanged (chord/nextnode/app/app_surfaces.go); Pi 7ae9ff8c7: the ingest facet takes Admit, which the app answers true for every link (chord/nextnode/app/app.go)`; Pi f57cd9484: the server's store is the workers' (app_workers_store_test.go) | ✅ |
 | `packages/chord/src/node/app/archive.ts` | `chord/nextnode/app/archive.go` | ✅ |
 | `packages/chord/src/node/app/blobs.ts` | `chord/nextnode/app/blobs.go` | ✅ |
@@ -1111,6 +1117,46 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/store/host-column.ts` | `chord/next/store/host_column.go, chord/next/store/columns.go (ColumnSchema.Host, the Go form of Pi's HostColumnSchema.host)` | ✅ |
 | `packages/chord/src/store/host-data.ts` | `chord/next/store/host_data.go` | ✅ |
 | `packages/chord/src/store/import-migration.ts` | `chord/next/store/import_migration.go` | ✅ |
+| `packages/chord/src/contracts/cache-forms.ts` | `chord/next/contracts/cache_forms.go` | ✅ |
+| `packages/chord/src/contracts/cached.ts` | `chord/next/contracts/cached.go` | ✅ |
+| `packages/chord/src/contracts/images.ts` | `chord/next/contracts/images.go` | ✅ |
+| `packages/chord/src/contracts/ordered.ts` | `chord/next/contracts/ordered.go` | ✅ |
+| `packages/chord/src/contracts/ticks.ts` | `chord/next/contracts/ticks.go` | ✅ |
+| `packages/chord/src/host/cached-member.ts` | `chord/next/host/host_cached_member.go` | ✅ |
+| `packages/chord/src/host/cached-table.ts` | `chord/next/host/host_cached_table.go` | ✅ |
+| `packages/chord/src/host/list-lifecycle.ts` | `chord/next/host/list.go` | ✅ |
+| `packages/chord/src/host/list-ops.ts` | `chord/next/host/host_list_ops.go` | ✅ |
+| `packages/chord/src/host/list-requests.ts` | `chord/next/host/host_ordered_requests.go` | ✅ |
+| `packages/chord/src/host/list-window.ts` | `chord/next/host/list.go` | ✅ |
+| `packages/chord/src/host/member-demand.ts` | `chord/next/host/host_member_demand.go` | ✅ |
+| `packages/chord/src/host/member-reads.ts` | `chord/next/host/host_member_reads.go` | ✅ |
+| `packages/chord/src/host/ordered-list.ts` | `chord/next/host/host_ordered_list.go` | ✅ |
+| `packages/chord/src/host/ordered-member.ts` | `chord/next/host/host_ordered_member.go` | ✅ |
+| `packages/chord/src/host/ordered-source.ts` | `chord/next/host/host_ordered_source.go` | ✅ |
+| `packages/chord/src/host/ordered-window.ts` | `chord/next/host/host_ordered_window.go` | ✅ |
+| `packages/chord/src/host/own-query.ts` | `chord/next/host/host_own_query.go` | ✅ |
+| `packages/chord/src/host/query-facade.ts` | `chord/next/host/host_query_facade.go` | ✅ |
+| `packages/chord/src/host/sorted-splices.ts` | `chord/next/host/host_sorted_splices.go` | ✅ |
+| `packages/chord/src/link/telling.ts` | `chord/next/link/telling.go` | ✅ |
+| `packages/chord/src/node/app/sync-directory.ts` | `chord/nextnode/app/sync.go` | ✅ |
+| `packages/chord/src/node/plugins/content-reads.ts` | `chord/nextnode/plugins/node/pi/` | ✅ |
+| `packages/chord/src/node/plugins/fingerprints.ts` | `chord/nextnode/plugins/node/pi/` | ✅ |
+| `packages/chord/src/node/surfaces/base-process.ts` | `chord/nextnode/surfaces/client/pi/` | ✅ |
+| `packages/chord/src/node/surfaces/node-base.ts` | `chord/nextnode/surfaces/client/pi/` | ✅ |
+| `packages/chord/src/node/workers/runs.ts` | `chord/nextnode/workers/workers_runs.go` | ✅ |
+| `packages/chord/src/state/follow.ts` | `chord/next/state/follow.go` | ✅ |
+| `packages/chord/src/store/cache-check.ts` | `chord/next/store/cache_check.go` | ✅ |
+| `packages/chord/src/store/cache-commit.ts` | `chord/next/store/cache_commit.go` | ✅ |
+| `packages/chord/src/store/cache-index.ts` | `chord/next/store/cache_index.go` | ✅ |
+| `packages/chord/src/store/cache-ordered.ts` | `chord/next/store/cache_ordered.go` | ✅ |
+| `packages/chord/src/store/cache-overlay.ts` | `chord/next/store/cache_overlay.go` | ✅ |
+| `packages/chord/src/store/cache-step.ts` | `chord/next/store/cache_step.go` | ✅ |
+| `packages/chord/src/store/cache.ts` | `chord/next/store/cache.go` | ✅ |
+| `packages/chord/src/store/caches.ts` | `chord/next/store/caches.go` | ✅ |
+| `packages/chord/src/store/interner.ts` | `chord/next/store/interner.go` | ✅ |
+| `packages/chord/src/store/ranged.ts` | `chord/next/store/ranged.go` | ✅ |
+| `packages/chord/src/store/window-rows.ts` | `chord/next/store/window.go` | ✅ |
+| `packages/chord/src/store/window.ts` | `chord/next/store/window.go` | ✅ |
 
 ## `packages/protocol/src/`
 
@@ -1234,6 +1280,16 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/durable/src/tool-search/tool-search.ts` | `durable/toolsearch/` | ✅ |
 | `packages/durable/src/harness/telemetry.ts` | `durable/harness/telemetry.go`; the Durable core's use of the vocabulary: `durable/core/telemetry.go` (notices), `durable/core/session/telemetry.go` (phase spans, metrics), `durable/core/host/cf/src/facade/telemetry.ts` (spans and metrics in the TypeScript host) | ✅ |
 | `packages/durable/src/harness/parks.ts` | `durable/harness/parks.go` | ✅ |
+| `packages/durable/src/images/encode.ts` | `durable/images/encode.go` | ✅ |
+| `packages/durable/src/images/pi-images/cloudflare.ts` | `durable/images/piimages/cloudflare/cloudflare.go` | ✅ |
+| `packages/durable/src/images/pi-images/index.ts` | `durable/images/piimages/piimages.go` | ✅ |
+| `packages/durable/src/images/pi-images/installed.ts` | `durable/images/piimages/piimages.go` | ✅ |
+| `packages/durable/src/images/pi-images/node-worker.ts` | n/a (Go uses goroutines, not Node worker_threads; `durable/images/piimages/node/node.go`) | n/a |
+| `packages/durable/src/images/pi-images/node.ts` | `durable/images/piimages/node/node.go` | ✅ |
+| `packages/durable/src/images/pi-images/processor.ts` | `durable/images/piimages/piimages.go` | ✅ |
+| `packages/durable/src/images/pi-images/wasm.d.ts` | n/a (TypeScript WASM declaration only) | n/a |
+| `packages/durable/src/images/thread.ts` | `durable/images/images.go` | ✅ |
+| `packages/durable/src/storage/store/migrations.ts` | `durable/storage/store/migrations.go` | ✅ |
 
 ## `packages/env/src/`
 

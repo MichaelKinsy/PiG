@@ -1,7 +1,7 @@
 /**
  * The `mcpServers` configuration shape that MCP clients share, so configurations can be copied between
  * them: stdio servers (`command`, `args`, `env`, `cwd`), Streamable HTTP servers (`url`, `headers`,
- * `oauth`), and `enabled`, `description` and `timeout` for both.
+ * `oauth`), and `enabled`, `description`, `timeout` and `protocol` for both.
  *
  * ```json
  * {
@@ -14,7 +14,11 @@
  *
  * Applications add fields of their own: {@link validateMcpServerConfig} keeps fields it does not know
  * for the caller to check afterwards.
+ *
+ * The shape itself lives in `config-schema.ts`: a JSON Schema the configuration types derive from,
+ * whose parts applications compose into published schemas for their config files.
  */
+import { STATELESS_PROTOCOL_VERSION } from "./protocol/types.js";
 const SERVER_NAME = /^[A-Za-z0-9_-]+$/;
 /**
  * Validate one entry of the `mcpServers` shape (configuration files are a trust boundary). Server
@@ -52,9 +56,12 @@ function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function validateBaseFields(entry) {
-    const { enabled, timeout, description } = entry;
+    const { enabled, timeout, description, protocol } = entry;
     if (enabled !== undefined && typeof enabled !== "boolean")
         return "enabled must be a boolean";
+    if (protocol !== undefined && protocol !== "auto" && protocol !== STATELESS_PROTOCOL_VERSION) {
+        return `protocol must be "auto" or "${STATELESS_PROTOCOL_VERSION}"`;
+    }
     if (description !== undefined && typeof description !== "string")
         return "description must be a string";
     if (timeout !== undefined && (typeof timeout !== "number" || !(timeout > 0))) {

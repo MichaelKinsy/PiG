@@ -281,7 +281,7 @@ Locked by: `internal/coding/pigidentity` `TestIdentityValuesAreThePiGBrand`, `Te
 
 PORT_MAP path: `packages/ai/src/utils/identity.ts`, `packages/coding-agent/src/core/client-identity.ts`, `packages/coding-agent/src/core/telemetry.ts` (setting/env gate ported; the install-report ping it also gates is D64), `packages/ai/src/auth/oauth/openai-codex.ts`, `packages/ai/src/auth/oauth/xai.ts`, `packages/coding-agent/src/cli/setup.ts`.
 
-SCRUTINIZED:approved 2026-11-20 text-sha256:003ea442cc3693d0, re-approved by principle (owner decision 29) in the 2026-11-20 records review
+SCRUTINIZED:approved 2026-12-03 text-sha256:d455e141a2bb864c, re-approved by principle (owner decision 29) in the 2026-11-20 records review
 
 ## D27 Word segmentation always uses ICU's warm dictionary-engine cache
 
@@ -1445,7 +1445,7 @@ Why not: Pi's cases expect the dialog only for Pi's official distribution; PiG s
 
 Remove when: never; the first-run setup is PiG's.
 
-SCRUTINIZED:approved 2026-11-17 text-sha256:4be01b23b1aafffb
+SCRUTINIZED:approved 2026-12-03 text-sha256:0455e2366925aa79
 
 ## D89 Tool renderer resolvers of subprocess extensions answer once per tool, off the UI loop, and cannot wrap next()
 

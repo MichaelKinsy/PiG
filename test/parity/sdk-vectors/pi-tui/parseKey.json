@@ -1,6 +1,6 @@
 {
- "pin": "1.7.0",
- "package": "pi-tui@1.7.0",
+ "pin": "1.8.0",
+ "package": "pi-tui@1.8.0",
  "module": "pi-tui",
  "export": "parseKey",
  "cases": [

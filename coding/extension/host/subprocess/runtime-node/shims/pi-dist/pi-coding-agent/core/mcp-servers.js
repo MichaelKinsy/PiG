@@ -3,10 +3,10 @@
  *
  * The core only validates and stores registrations. The MCP extension (built in, or another
  * extension that handles `mcp_servers_change`) connects them next to the servers from `mcp.json`.
- * The `mcpServers` shape itself (stdio and HTTP fields, `oauth`, `enabled`, `description`, `timeout`)
- * is pi-mcp's; this file adds pi's fields to it.
+ * The configuration types are those of the published `mcp.json` schema (`mcp-config-schema.ts`:
+ * pi-mcp's shared `mcpServers` fields and pi's own), as validated here.
  */
-import { validateMcpServerConfig as validateMcpServerFields, } from "../../pi-mcp/index.js";
+import { validateMcpServerConfig as validateMcpServerFields } from "../../pi-mcp/index.js";
 /**
  * Regular expression for a tool name pattern where `*` matches any characters, as `toolExposure`,
  * `--tools`, and `--exclude-tools` accept them.
@@ -37,9 +37,10 @@ const MCP_RESOURCE_TOOLS = new Set([
 export function isMcpToolName(name) {
     return name.startsWith("mcp__") || MCP_RESOURCE_TOOLS.has(name);
 }
-const MCP_EXPOSURES = ["codemode", "deferred", "direct", "hidden"];
+/** The exposures a server or tool may have, as validated configs name them. */
+export const MCP_EXPOSURES = ["codemode", "deferred", "direct", "hidden"];
 /** Older exposure names, accepted in configs and replaced by their current name when validated. */
-const MCP_EXPOSURE_ALIASES = { "codemode-deferred": "codemode" };
+export const MCP_EXPOSURE_ALIASES = { "codemode-deferred": "codemode" };
 /**
  * Whether pi's Client ID Metadata Documents list a redirect URI for the loopback `callbackUrl`: they list
  * `/callback` on localhost and 127.0.0.1, on any port. Without `callbackUrl`, pi uses such a URI.
@@ -53,8 +54,9 @@ export function isClientMetadataDocumentCallback(callbackUrl) {
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+const EXPOSURE_VALUES = new Set(MCP_EXPOSURES);
 function isExposure(value) {
-    return typeof value === "string" && MCP_EXPOSURES.includes(value);
+    return typeof value === "string" && EXPOSURE_VALUES.has(value);
 }
 /** The exposure an alias stands for; other values are returned unchanged. */
 function resolveExposureAlias(value) {

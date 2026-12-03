@@ -10,10 +10,10 @@ Use counts (`uses`) are the number of the 255 scanned npm packages that import t
 
 | Module | Rows | type-only (identity by kind) | Node served | Go gaps | Rust gaps | Python gaps | Lisp gaps |
 |---|---|---|---|---|---|---|---|
-| `pi-coding-agent` | 928 | 310 | 918 | 258 | 258 | 258 | 258 |
-| `pi-tui` | 375 | 87 | 374 | 105 | 105 | 105 | 105 |
+| `pi-coding-agent` | 930 | 312 | 920 | 260 | 260 | 260 | 260 |
+| `pi-tui` | 376 | 87 | 375 | 106 | 106 | 106 | 106 |
 | `pi-ai` | 114 | 207 | 114 | 82 | 82 | 82 | 82 |
-| `pi-ai/compat` | 174 | 214 | 174 | 139 | 139 | 139 | 139 |
+| `pi-ai/compat` | 175 | 214 | 175 | 140 | 140 | 140 | 140 |
 | `pi-agent-core` | 45 | 35 | 45 | 45 | 45 | 45 | 45 |
 
 ## Lanes that own gaps
@@ -23,7 +23,7 @@ Use counts (`uses`) are the number of the 255 scanned npm packages that import t
 | C2AgentLoop | C2Sessions lane follow-up (pi-agent-core Agent loop in the SDKs) | 0.5.2 | 172 | The pi-agent-core Agent class and its loop functions (agentLoop, runAgentLoop, runToolCall, streamProxy, setDefaultStreamFn) as an in-process loop in each SDK over the host's model streaming, with a conformance row per SDK that runs a turn through the hooks |
 | C2SessionsEmbedder | C2Sessions lane (createAgentSession family, E1/E6), designed out pending an owner divergence | 0.5.2 | 8 | AgentSession.agent returns pi-agent-core's Agent, the object whose beforeToolCall, afterToolCall, convertToLlm, transformContext, getApiKey and streamFunction hooks are in-process functions of the embedder that drive the model loop; and createReplacedSessionContext returns an object of closures over the replaced session. Neither value has a wire form (a function does not cross the extension socket, and the host owns the loop), so they are not ported to any SDK. Closing row: an owner-approved numbered divergence for these two members, after which the cells become divergence:D<n> |
 | C2SessionsGraph | C2Sessions lane follow-up (session graph objects of a child session) | 0.5.2 | 16 | AgentSession.extensionRunner, settingsManager, resourceLoader and modelRuntime as session graph handles of the child's own objects (the way AgentSession.sessionManager is one, CallChildSessionSessionManager), for each SDK, with a conformance row that reads the child's value through the handle |
-| SdkExportsLedger | SdkExportsLedger lane (Pi application internals no extension scan imports) | 0.5.2 | 1592 | Owner decision per export, listed with usage counts in handoffs/0.5.2/sdk-exports-internals.md: a numbered divergence in docs/parity/DIVERGENCES.md (cells become divergence:D<n>), or a real lane with a port and a conformance row |
+| SdkExportsLedger | SdkExportsLedger lane (Pi application internals no extension scan imports) | 0.5.2 | 1608 | Owner decision per export, listed with usage counts in handoffs/0.5.2/sdk-exports-internals.md: a numbered divergence in docs/parity/DIVERGENCES.md (cells become divergence:D<n>), or a real lane with a port and a conformance row |
 | SdkPiAiHelpers | SdkPiAiHelpers lane (pi-ai pure helpers, StringEnum, host getters, E17-E22) | 0.5.2 | 328 | Pure helpers with vector tests from Pi at the pin; host getters and the pi-ai compat calls with a conformance row per SDK |
 | SdkSessionGraph | SdkSessionGraph lane (SessionManager/SettingsManager/ModelRuntime/resource loader, E2-E5) | 0.5.2 | 252 | Host calls for session open/list/inMemory, scoped settings, standalone model runtime, resource loader and package manager, with a conformance row per SDK |
 | SdkTuiHelpers | SdkTuiHelpers lane (pi-tui helpers, keys, keybindings, theme and rendering helpers, E8-E16) | 0.5.2 | 148 | Pure helpers ported per SDK with vector tests from Pi at the pin (test/parity/sdk-vectors), keybinding and theme helpers with a conformance row per SDK |
@@ -559,6 +559,7 @@ None.
 | `RpcClient.stop` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `RpcClient.switchSession` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `RpcClient.waitForIdle` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
+| `SHELL_COMMAND_ENV_VAR` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `SessionManager` | 37 | served | native:SessionManager | native:SessionManager | native:SessionManager | native:pig:sm |
 | `SessionManager._persist` | 0 | served | gap:SdkSessionGraph | gap:SdkSessionGraph | gap:SdkSessionGraph | gap:SdkSessionGraph |
 | `SessionManager.appendCompaction` | 0 | served | native:SessionManager.AppendCompaction | native:SessionManager::append_compaction | native:SessionManager.append_compaction | native:pig:sm-append-compaction |
@@ -579,6 +580,7 @@ None.
 | `SessionManager.createBranchedSession` | 0 | served | native:SessionManager.CreateBranchedSession | native:SessionManager::create_branched_session | native:SessionManager.create_branched_session | native:pig:sm-create-branched-session |
 | `SessionManager.getBranch` | 0 | served | native:SessionManager.GetBranch | native:SessionManager::get_branch | native:SessionManager.get_branch | native:pig:session-get-branch |
 | `SessionManager.getChildren` | 0 | served | native:SessionManager.GetChildren | native:SessionManager::get_children | native:SessionManager.get_children | native:pig:session-get-children |
+| `SessionManager.getCustomSessionDir` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `SessionManager.getCwd` | 0 | served | native:SessionManager.GetCwd | native:SessionManager::get_cwd | native:SessionManager.get_cwd | native:pig:session-get-cwd |
 | `SessionManager.getEntries` | 0 | served | native:SessionManager.GetEntries | native:SessionManager::get_entries | native:SessionManager.get_entries | native:pig:session-get-entries |
 | `SessionManager.getEntry` | 0 | served | native:SessionManager.GetEntry | native:SessionManager::get_entry | native:SessionManager.get_entry | native:pig:session-get-entry |
@@ -1292,6 +1294,7 @@ None.
 | `colorToRgb` | 3 | served | native:tui.ColorToRgb | native:tui::color_to_rgb | native:tui.color_to_rgb | native:pig:tui-color-to-rgb |
 | `compositeTuiLine` | 3 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `decodeKittyPrintable` | 5 | served | native:tui.DecodeKittyPrintable | native:tui::decode_kitty_printable | native:tui.decode_kitty_printable | native:pig:tui-decode-kitty-printable |
+| `decodePrintableKey` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `deleteAllKittyImages` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `deleteKittyImage` | 2 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `detectCapabilities` | 1 | served | native:tui.DetectCapabilities | native:tui::detect_capabilities | native:tui.detect_capabilities | native:pig:tui-detect-capabilities |
@@ -1557,6 +1560,7 @@ None.
 | `findEnvKeys` | 0 | served | gap:SdkPiAiHelpers | gap:SdkPiAiHelpers | gap:SdkPiAiHelpers | gap:SdkPiAiHelpers |
 | `formatThrownValue` | 1 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `formatUserAgent` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
+| `generateChatImagesOpenRouter` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `generateImages` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `generateImagesOpenRouter` | 0 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |
 | `getApiProvider` | 1 | served | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger | gap:SdkExportsLedger |

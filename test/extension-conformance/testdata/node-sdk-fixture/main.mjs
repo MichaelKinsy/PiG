@@ -2068,6 +2068,7 @@ export default function (pi) {
   pi.registerCommand("set_label", { description: "Set an entry label", handler: async () => pi.setLabel("label-entry", "conformance-label") });
   pi.registerShortcut("ctrl+alt+y", { description: "Conformance shortcut", handler: async () => {} });
   pi.registerCommand("append_entry", { description: "Append a custom entry", handler: async () => pi.appendEntry("conformance-entry", "hello-entry") });
+  pi.registerCommand("append_usage", { description: "Append a usage entry", handler: async () => pi.appendUsage({ kind: "subagent", provider: "anthropic", model: "claude-sonnet-4-6", usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, totalTokens: 15, cost: { input: 0.001, output: 0.002, cacheRead: 0, cacheWrite: 0, total: 0.003 } }, note: "conformance-usage" }) });
   // An entry and a message with the optional member left out, then with it written as null.
   pi.registerCommand("entry_null_members", { description: "Append entries and send messages with an omitted and a null member", handler: async () => {
     pi.appendEntry("conformance-null-omitted");

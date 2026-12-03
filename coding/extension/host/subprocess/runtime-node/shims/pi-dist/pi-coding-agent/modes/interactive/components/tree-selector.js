@@ -1,4 +1,4 @@
-import { Container, CURSOR_MARKER, getKeybindings, Input, Spacer, sliceByColumn, Text, truncateToWidth, visibleWidth, wrapTextWithAnsi, } from "../../../../../pi-tui.mjs";
+import { Container, CURSOR_MARKER, decodePrintableKey, getKeybindings, Input, Spacer, sliceByColumn, Text, truncateToWidth, visibleWidth, wrapTextWithAnsi, } from "../../../../../pi-tui.mjs";
 import { formatReadLineRange } from "../../../core/tools/render-utils.js";
 import { shortenHomePath } from "../../../utils/paths.js";
 import { theme } from "../theme/theme.js";
@@ -947,6 +947,13 @@ class TreeList {
             this.showLabelTimestamps = !this.showLabelTimestamps;
         }
         else {
+            const printable = decodePrintableKey(keyData);
+            if (printable !== undefined) {
+                this.searchQuery += printable;
+                this.foldedNodes.clear();
+                this.applyFilter();
+                return;
+            }
             const hasControlChars = [...keyData].some((ch) => {
                 const code = ch.charCodeAt(0);
                 return code < 32 || code === 0x7f || (code >= 0x80 && code <= 0x9f);

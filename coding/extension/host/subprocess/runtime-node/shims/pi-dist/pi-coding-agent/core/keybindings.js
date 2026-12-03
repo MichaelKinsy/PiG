@@ -4,9 +4,10 @@ import { join } from "path";
 import { Compile } from "../../../typebox-compile.mjs";
 import { getAgentDir } from "../config.js";
 import { stripBom } from "../utils/text.js";
+import { isWSL } from "../utils/wsl.js";
 import { KeybindingValueSchema } from "./key-id-schema.js";
 export function useWindowsKeybindings(platform = process.platform, env = process.env) {
-    return platform === "win32" || (platform === "linux" && Boolean(env.WSL_DISTRO_NAME || env.WSL_INTEROP));
+    return platform === "win32" || isWSL(platform, env);
 }
 const windowsKeybindings = useWindowsKeybindings();
 const APP_KEYBINDINGS = {

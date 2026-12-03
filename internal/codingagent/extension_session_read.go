@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/MichaelKinsy/PiG/coding/extension"
 	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
 	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
 	"github.com/MichaelKinsy/PiG/internal/jsnumber"
@@ -767,6 +768,27 @@ func BindAppendEntryAction(bridge HostActionBinder, current func() (*Session, er
 			return nil
 		}
 		return appended(entry, direct)
+	})
+}
+
+// BindAppendUsageAction binds the host's appendUsage action (upstream pi.appendUsage, Pi #12654).
+func BindAppendUsageAction(bridge HostActionBinder, current func() (*Session, error), appended func(entry UsageEntry) error) {
+	bridge.SetHostAction("appendUsage", func(record extension.UsageRecord) error {
+		sess, err := current()
+		if err != nil {
+			return err
+		}
+		if sess == nil {
+			return fmt.Errorf("session not available")
+		}
+		entry, err := sess.AppendUsage(record.Kind, record.Provider, record.Model, record.Usage, record.Note)
+		if err != nil {
+			return err
+		}
+		if appended == nil {
+			return nil
+		}
+		return appended(entry)
 	})
 }
 

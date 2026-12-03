@@ -56,6 +56,9 @@ export interface MinimatchOptions {
     /**
      * A number indicating the level of optimization that should be done
      * to the pattern prior to parsing and using it for matches.
+     * At level 2 or higher, throws RangeError if splitting `**` and `..`
+     * would make more than `braceExpandMax` patterns, or add more than
+     * 1,000,000 path portions.
      */
     optimizationLevel?: number;
     /** operating system platform */
@@ -74,7 +77,8 @@ export interface MinimatchOptions {
      * max number of `{...}` patterns to expand. Default 100_000.
      *
      * At `optimizationLevel` 2 or higher, this also limits the
-     * patterns made when `**` is followed by `..`.
+     * patterns made when `**` is followed by `..`. Over this limit,
+     * construction throws a RangeError.
      */
     braceExpandMax?: number;
     /**
@@ -172,7 +176,6 @@ export declare class Minimatch {
     levelOneOptimize(globParts: string[][]): string[][];
     firstPhasePreProcess(globParts: string[][]): string[][];
     secondPhasePreProcess(globParts: string[][]): string[][];
-    partsMatch(a: string[], b: string[], emptyGSMatch?: boolean): false | string[];
     parseNegate(): void;
     braceExpand(): string[];
     parse(pattern: string): ParseReturn;

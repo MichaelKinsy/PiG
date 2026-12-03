@@ -492,6 +492,10 @@ without setting."
   "DATA NIL leaves the entry without a data member, as Pi's appendEntry(customType) does; :NULL writes the member as null, as appendEntry(customType, null) does."
   (ctx-call-host ctx "appendEntry" (if (null data) (obj "customType" custom-type) (obj "customType" custom-type "data" data))) nil)
 
+(defun ctx-append-usage (ctx record)
+  "Record model usage that the session's own messages do not carry (upstream pi.appendUsage)."
+  (ctx-call-host ctx "appendUsage" record) nil)
+
 (defun ctx-set-session-name (ctx name)
   (ctx-call-host ctx "setSessionName" (obj "name" name)) nil)
 

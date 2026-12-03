@@ -424,6 +424,14 @@ func (g *GraphExtensionRunner) bindBridges(actionIDs, contextIDs callbackIDs) {
 				return actions.AppendEntry(customType, data)
 			})
 		}
+		if actions.AppendUsage != nil {
+			bridge.SetHostAction("appendUsage", func(record extension.UsageRecord) error {
+				if err := live(); err != nil {
+					return err
+				}
+				return actions.AppendUsage(record)
+			})
+		}
 		if actions.SetSessionName != nil {
 			bridge.SetHostAction("setSessionName", func(name string) error {
 				if err := live(); err != nil {

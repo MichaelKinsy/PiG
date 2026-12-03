@@ -538,6 +538,16 @@ func (h *rpcHost) bindExtensionActions(session *coding.Session, st *rpcModeSessi
 				})
 				return nil
 			})
+		codingagent.BindAppendUsageAction(bridge, func() (*codingagent.Session, error) { return current().Inner(), nil },
+			func(entry codingagent.UsageEntry) error {
+				if h.detached.Load() {
+					return nil
+				}
+				if stored, ok := current().Inner().GetEntry(entry.ID); ok {
+					h.writeRPC(map[string]any{"type": "entry_appended", "entry": stored.Raw()})
+				}
+				return nil
+			})
 	}
 
 	return detach

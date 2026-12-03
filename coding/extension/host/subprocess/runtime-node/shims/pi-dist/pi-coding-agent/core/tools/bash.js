@@ -4,7 +4,7 @@ import { constants as osConstants } from "node:os";
 import { spawn } from "child_process";
 import { Type } from "../../../../typebox.mjs";
 import { waitForChildProcess } from "../../utils/child-process.js";
-import { getShellConfig, getShellEnv, killProcessTree, trackDetachedChildPid, untrackDetachedChildPid, } from "../../utils/shell.js";
+import { getShellConfig, getShellEnv, killProcessTree, SHELL_COMMAND_ENV_VAR, trackDetachedChildPid, untrackDetachedChildPid, } from "../../utils/shell.js";
 import { OutputAccumulator } from "./output-accumulator.js";
 import { BASH_UPDATE_THROTTLE_MS, createShellRenderers } from "./renderers/bash.js";
 import { wrapToolDefinition } from "./tool-definition-wrapper.js";
@@ -72,11 +72,13 @@ export function createLocalShellOperations(shellName, resolveShellConfig) {
             catch {
                 throw new Error(`Working directory does not exist: ${cwd}\nCannot execute ${shellName} commands.`);
             }
-            const commandFromStdin = shellConfig.commandTransport === "stdin";
-            const child = spawn(shellConfig.shell, commandFromStdin ? shellConfig.args : [...shellConfig.args, command], {
+            const transport = shellConfig.commandTransport ?? "argv";
+            const commandFromStdin = transport === "stdin";
+            const shellEnv = env ?? getShellEnv();
+            const child = spawn(shellConfig.shell, transport === "argv" ? [...shellConfig.args, command] : shellConfig.args, {
                 cwd,
                 detached: process.platform !== "win32",
-                env: env ?? getShellEnv(),
+                env: transport === "env" ? { ...shellEnv, [SHELL_COMMAND_ENV_VAR]: command } : shellEnv,
                 stdio: [commandFromStdin ? "pipe" : "ignore", "pipe", "pipe"],
                 windowsHide: true,
             });

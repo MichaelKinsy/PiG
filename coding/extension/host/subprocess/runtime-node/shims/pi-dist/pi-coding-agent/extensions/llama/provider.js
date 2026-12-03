@@ -19,11 +19,10 @@ function modelIsSelectable(model, routerAutoload) {
     // llama.cpp reports idle-slept models as "sleeping"; requests wake them automatically.
     if (model.status.value === "sleeping")
         return true;
-    // Unloaded presets are routable only when llama.cpp router autoload can load them on first use.
-    return routerAutoload && model.status.value === "unloaded" && !model.status.failed && model.source === "preset";
+    return routerAutoload && model.status.value === "unloaded" && !model.status.failed;
 }
 async function routerAutoloadEnabled(client, catalog, signal) {
-    if (!catalog.some((model) => model.status.value === "unloaded" && model.source === "preset"))
+    if (!catalog.some((model) => model.status.value === "unloaded"))
         return false;
     try {
         return (await client.props({ signal })).models_autoload === true;
@@ -53,7 +52,8 @@ function contextWindowOf(model, cachedContextWindow) {
         return configuredContext;
     if (cachedContextWindow && cachedContextWindow > 0)
         return cachedContextWindow;
-    const trainingContextWindow = model.meta?.n_ctx_train;
+    // Unloaded models have no `meta`; the router reports their trained context as `context_length`.
+    const trainingContextWindow = model.meta?.n_ctx_train ?? model.context_length;
     return trainingContextWindow && trainingContextWindow > 0 ? trainingContextWindow : 128000;
 }
 /**
@@ -207,7 +207,7 @@ export function createLlamaProvider() {
             if (context.signal.aborted)
                 return;
             const selectable = catalog.filter((model) => modelIsSelectable(model, routerAutoload));
-            // Only loaded models expose their chat template without side effects. Unloaded autoload presets would
+            // Only loaded models expose their chat template without side effects. Unloaded models would
             // need to be loaded, while querying sleeping models may wake them. Those models remain without thinking
             // support until they are loaded and a later catalog refresh discovers it. Decision models need no
             // template, and llama.cpp reports them in the catalog regardless of their status.

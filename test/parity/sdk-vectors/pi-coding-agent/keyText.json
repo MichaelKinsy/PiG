@@ -1,6 +1,6 @@
 {
- "pin": "1.7.0",
- "package": "pi-coding-agent@1.7.0",
+ "pin": "1.8.0",
+ "package": "pi-coding-agent@1.8.0",
  "module": "pi-coding-agent",
  "export": "keyText",
  "cases": [
@@ -97,12 +97,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -389,12 +393,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -681,12 +689,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -973,12 +985,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -1265,12 +1281,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -1557,12 +1577,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -1849,12 +1873,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -2141,12 +2169,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -2433,12 +2465,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -2725,12 +2761,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -3017,12 +3057,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -3315,12 +3359,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -3613,12 +3661,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -3911,12 +3963,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -4209,12 +4265,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -4507,12 +4567,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -4805,12 +4869,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -5103,12 +5171,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -5401,12 +5473,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -5699,12 +5775,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -5997,12 +6077,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -6289,12 +6373,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -6581,12 +6669,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -6873,12 +6965,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -7165,12 +7261,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -7457,12 +7557,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -7749,12 +7853,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -8041,12 +8149,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -8333,12 +8445,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -8625,12 +8741,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -8917,12 +9037,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -9215,12 +9339,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -9513,12 +9641,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -9811,12 +9943,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -10109,12 +10245,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -10407,12 +10547,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -10705,12 +10849,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -11003,12 +11151,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -11301,12 +11453,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -11599,12 +11755,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -11897,12 +12057,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -12189,12 +12353,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -12481,12 +12649,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -12773,12 +12945,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -13065,12 +13241,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -13357,12 +13537,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -13649,12 +13833,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -13941,12 +14129,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -14233,12 +14425,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -14525,12 +14721,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -14817,12 +15017,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -15115,12 +15319,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -15413,12 +15621,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -15711,12 +15923,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -16009,12 +16225,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -16307,12 +16527,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -16605,12 +16829,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -16903,12 +17131,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -17201,12 +17433,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"
@@ -17499,12 +17735,16 @@
       "description": "Page down"
      },
      "tui.editor.deleteCharBackward": {
-      "defaultKeys": "backspace",
+      "defaultKeys": [
+       "backspace",
+       "shift+backspace"
+      ],
       "description": "Delete character backward"
      },
      "tui.editor.deleteCharForward": {
       "defaultKeys": [
        "delete",
+       "shift+delete",
        "ctrl+d"
       ],
       "description": "Delete character forward"

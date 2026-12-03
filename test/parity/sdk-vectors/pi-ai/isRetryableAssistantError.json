@@ -1,6 +1,6 @@
 {
- "pin": "1.7.0",
- "package": "pi-ai@1.7.0",
+ "pin": "1.8.0",
+ "package": "pi-ai@1.8.0",
  "module": "pi-ai",
  "export": "isRetryableAssistantError",
  "cases": [
@@ -1232,7 +1232,7 @@
      "timestamp": 1
     }
    ],
-   "result": false
+   "result": true
   },
   {
    "name": "case 0042",

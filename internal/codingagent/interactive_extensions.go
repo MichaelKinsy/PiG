@@ -750,6 +750,17 @@ func (m *InteractiveMode) wireSubprocessHostCallbacks() func() {
 		})
 		return nil
 	})
+	BindAppendUsageAction(b, func() (*Session, error) {
+		if m.currentSession() == nil {
+			return nil, fmt.Errorf("session not available")
+		}
+		return m.currentSession(), nil
+	}, func(_ UsageEntry) error {
+		m.runOnMain(m.runCtx, func() {
+			m.tuiInst.Render()
+		})
+		return nil
+	})
 	stopSessionState := m.watchReplicatedState(b)
 	return func() {
 		stopSessionState()

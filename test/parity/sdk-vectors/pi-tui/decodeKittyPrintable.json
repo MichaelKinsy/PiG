@@ -1,6 +1,6 @@
 {
- "pin": "1.7.0",
- "package": "pi-tui@1.7.0",
+ "pin": "1.8.0",
+ "package": "pi-tui@1.8.0",
  "module": "pi-tui",
  "export": "decodeKittyPrintable",
  "cases": [
@@ -2088,14 +2088,18 @@
    "args": [
     "\u001b[127;130:3u"
    ],
-   "result": ""
+   "result": {
+    "$": "undefined"
+   }
   },
   {
    "name": "case 0242",
    "args": [
     "\u001b[127:;2u"
    ],
-   "result": ""
+   "result": {
+    "$": "undefined"
+   }
   },
   {
    "name": "case 0243",

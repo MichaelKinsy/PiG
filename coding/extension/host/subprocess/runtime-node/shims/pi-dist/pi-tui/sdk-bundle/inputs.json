@@ -7,7 +7,7 @@
     },
     {
       "path": "pi-dist/pi-tui/autocomplete.js",
-      "sha256": "bf0d3ffea23e7f214d2fe0a3dc7e3ee789b4090f84f231e32e3b96b5e0dc78f8"
+      "sha256": "b42e20a04df31aebdf16cc43e72cbe8bf3ae05f717cf9f75a50130622a9fcb5f"
     },
     {
       "path": "pi-dist/pi-tui/colors.js",
@@ -27,7 +27,7 @@
     },
     {
       "path": "pi-dist/pi-tui/components/editor.js",
-      "sha256": "c3f4e58f2dad80e0f18a97b4c01ffce98568e5bb56d12f547593f4f61ca672c3"
+      "sha256": "767e76b064eb117f8eb32ed99840cf918e2af722e14255b994059837b66bcb1c"
     },
     {
       "path": "pi-dist/pi-tui/components/h-stack.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "pi-dist/pi-tui/components/input.js",
-      "sha256": "9f5ab3dfb1d49a67f977a7eb247d05b06fd14d4226d0485e3a0a8fcb16649c29"
+      "sha256": "8e3a91af835e45f9f4c31b86188089434930db284a6b9870a4415ecc42410901"
     },
     {
       "path": "pi-dist/pi-tui/components/loader.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "pi-dist/pi-tui/components/markdown.js",
-      "sha256": "4367664faec20f19046e5cc1a00ba01f10a2d5722454b4a0342408d2f19ad709"
+      "sha256": "2126d62e8f270a24b9a6a94118e9ec326f8439f1bcb9efd51b3d77b138122588"
     },
     {
       "path": "pi-dist/pi-tui/components/mouse-region.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "pi-dist/pi-tui/index.js",
-      "sha256": "98758d0eb05ebb364e729654b8da25790bbdcc3adf8b353b1bf522b5d07a7005"
+      "sha256": "28be0de1af9ea137035b0acc66f2704fff72c435cc3d387f1fdd1f9e3ed21fb1"
     },
     {
       "path": "pi-dist/pi-tui/kill-ring.js",

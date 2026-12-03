@@ -1,4 +1,4 @@
-upstream_version = "1.7.0"
+upstream_version = "1.8.0"
 
 [[contract]]
 id = "coding-agent/extension-input/remapped-confirm"
@@ -933,7 +933,7 @@ id = "tui/input/edit-state-machine"
 upstream_id = "input:packages/tui/src/components/input.ts#Input.handleInput"
 family = "tui-components"
 kind = "single-line-input-state-machine"
-claim = "Input preserves configured submit/cancel/edit actions, grapheme cursor and deletion, word movement, kill/yank/undo chains, atomic cleaned paste, Kitty CSI-u text (modifyOtherKeys sequences are rejected as control input), and C0/C1 rejection"
+claim = "Input preserves configured submit/cancel/edit actions, grapheme cursor and deletion, word movement, kill/yank/undo chains, atomic cleaned paste, Kitty CSI-u and xterm modifyOtherKeys printable text, and C0/C1 rejection"
 status = "ported"
 pig_targets = [
   "tui/text_input.go#HandleInput",
@@ -945,7 +945,7 @@ evidence = [
   "tui/text_input_test.go#TestTextInputUndoCoalescesWordCharsAndSpacesSeparately",
   "tui/text_input_test.go#TestTextInputBracketedPasteCleansInput",
   "tui/keys_decode_test.go#TestTextInputDecodesKittyPrintable",
-  "tui/key_csiu_text_test.go#TestTextInputIgnoresModifyOtherKeysText",
+  "tui/key_csiu_text_test.go#TestTextInputDecodesModifyOtherKeysAndShiftBackspace",
   "test/parity/scenarios/extensions-runtime/11-subprocess-tool-ui-dialogs.toml",
 ]
 
@@ -953,7 +953,7 @@ evidence = [
 path = "packages/tui/src/components/input.ts"
 start = "\thandleInput(data: string): void {"
 end = "\n\tprivate insertCharacter("
-sha256 = "e70a6d1a1e91dbdab4b0a6f6a1ede4f827e003304e1b021e21f0b6f1532a535c"
+sha256 = "c648416447e502b1f5966685e1bc2972942d00463c2c2c416658907b71dc4fd7"
 keybindings = [
   "tui.editor.cursorLeft",
   "tui.editor.cursorLineEnd",
@@ -1126,7 +1126,7 @@ evidence = [
 path = "packages/coding-agent/src/modes/interactive/interactive-mode.ts"
 start = "\t\t\tcase \"entry_appended\":"
 end = "\t\t\t\t} else if (event.entry.type === \"compaction\") {"
-sha256 = "ae5f33ac5e6cba30a8a23ac0a80e1c8ff682f666932634e7c98763f903fca4cb"
+sha256 = "7c0e6bccf539b3aa14ad36f7c9633f0b7da8fb57554247136f1f899d3d75df2c"
 keybindings = []
 
 [[contract]]
@@ -1403,7 +1403,42 @@ path = "packages/tui/src/components/editor.ts"
 start = "\tprivate submitValue(): void {"
 end = "\n\tprivate handleBackspace()"
 sha256 = "a911681463db938b62ced2849f6729151b9a235c83406e030b14468cf6270f90"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "tui/editor/history-whitespace"
@@ -1420,7 +1455,42 @@ path = "packages/tui/src/components/editor.ts"
 start = "\taddToHistory(text: string): void {"
 end = "\n\tprivate isEditorEmpty()"
 sha256 = "31065ffce409d79169f09fa5fe377748dca677f9b1a30b845f1dd7a04bb965fd"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "tui/editor/atomic-paste-segments"
@@ -1437,7 +1507,42 @@ path = "packages/tui/src/components/editor.ts"
 start = "function segmentWithMarkers("
 end = "\n/**\n * Represents a chunk of text for word-wrap layout."
 sha256 = "9a0203b22bee2bafbff8df9ace3cead39273e533808bf1c5ea6a687ad5f0710c"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "tui/editor/word-action-state"
@@ -1454,7 +1559,42 @@ path = "packages/tui/src/components/editor.ts"
 start = "\tprivate moveWordBackwards(): void {"
 end = "\n\t// Slash menu only allowed on the first line of the editor"
 sha256 = "6a13f41a16e52d6adf7843dbfbced6dab8d92a9503c0025d9a40c151a1696af3"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "coding-agent/custom-editor/active-keybinding-manager"
@@ -1892,7 +2032,7 @@ evidence = [
 path = "packages/coding-agent/src/modes/interactive/components/tree-selector.ts"
 start = "\thandleInput(keyData: string): void {\n\t\tconst kb = getKeybindings();\n\t\tif (kb.matches(keyData, \"tui.select.up\"))"
 end = "\n\t/**\n\t * Whether a node can be folded."
-sha256 = "6a8545e87892e819d1f92bfd30b1a9856625ec20829d816e54be2377701e9519"
+sha256 = "e3152b61da3c97e82d13fb2f05e623c38e361707fdd5b79356e6af4b3b4b27bb"
 keybindings = ["app.message.copy", "app.tree.editLabel", "app.tree.filter.all", "app.tree.filter.cycleBackward", "app.tree.filter.cycleForward", "app.tree.filter.default", "app.tree.filter.labeledOnly", "app.tree.filter.noTools", "app.tree.filter.userOnly", "app.tree.foldOrUp", "app.tree.toggleLabelTimestamp", "app.tree.unfoldOrDown", "tui.editor.cursorLeft", "tui.editor.cursorRight", "tui.editor.deleteCharBackward", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.pageDown", "tui.select.pageUp", "tui.select.up"]
 
 [[contract]]
@@ -1919,7 +2059,7 @@ evidence = [
 path = "packages/coding-agent/src/modes/interactive/components/tree-selector.ts"
 start = "\thandleInput(keyData: string): void {\n\t\tconst kb = getKeybindings();\n\t\tif (kb.matches(keyData, \"tui.select.up\"))"
 end = "\n\t/**\n\t * Whether a node can be folded."
-sha256 = "6a8545e87892e819d1f92bfd30b1a9856625ec20829d816e54be2377701e9519"
+sha256 = "e3152b61da3c97e82d13fb2f05e623c38e361707fdd5b79356e6af4b3b4b27bb"
 keybindings = ["app.message.copy", "app.tree.editLabel", "app.tree.filter.all", "app.tree.filter.cycleBackward", "app.tree.filter.cycleForward", "app.tree.filter.default", "app.tree.filter.labeledOnly", "app.tree.filter.noTools", "app.tree.filter.userOnly", "app.tree.foldOrUp", "app.tree.toggleLabelTimestamp", "app.tree.unfoldOrDown", "tui.editor.cursorLeft", "tui.editor.cursorRight", "tui.editor.deleteCharBackward", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.pageDown", "tui.select.pageUp", "tui.select.up"]
 
 [[contract]]
@@ -1942,7 +2082,7 @@ evidence = [
 path = "packages/coding-agent/src/modes/interactive/components/tree-selector.ts"
 start = "\thandleInput(keyData: string): void {\n\t\tconst kb = getKeybindings();\n\t\tif (kb.matches(keyData, \"tui.select.up\"))"
 end = "\n\t/**\n\t * Whether a node can be folded."
-sha256 = "6a8545e87892e819d1f92bfd30b1a9856625ec20829d816e54be2377701e9519"
+sha256 = "e3152b61da3c97e82d13fb2f05e623c38e361707fdd5b79356e6af4b3b4b27bb"
 keybindings = ["app.message.copy", "app.tree.editLabel", "app.tree.filter.all", "app.tree.filter.cycleBackward", "app.tree.filter.cycleForward", "app.tree.filter.default", "app.tree.filter.labeledOnly", "app.tree.filter.noTools", "app.tree.filter.userOnly", "app.tree.foldOrUp", "app.tree.toggleLabelTimestamp", "app.tree.unfoldOrDown", "tui.editor.cursorLeft", "tui.editor.cursorRight", "tui.editor.deleteCharBackward", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.pageDown", "tui.select.pageUp", "tui.select.up"]
 [[contract]]
 id = "coding-agent/tree-selector/label-input-state-machine"
@@ -2038,8 +2178,43 @@ evidence = [
 path = "packages/tui/src/components/editor.ts"
 start = "\thandleInput(data: string): void {\n\t\tconst kb = getKeybindings();"
 end = "\n\tprivate layoutText("
-sha256 = "b99a0aa0c659764a266ee5f79dd23244ac663c772ecf7827fe8f807ba5592110"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+sha256 = "36eee10b6f3470bf18f85648da8d4a489ccb8a9194f524650dd2e934d9b02cbc"
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "coding-agent/trust-selector/input-state-machine"
@@ -3132,7 +3307,7 @@ evidence = [
 path = "packages/tui/src/components/markdown.ts"
 start = "\tprivate renderToken("
 end = "\n\tprivate renderInlineTokens("
-sha256 = "40cae20c5d9c9773257145293912516a99d30ebb72ad3b35519e7717d183ca3f"
+sha256 = "faf485e8f7debf72104e3712aa050daff63530b55f71fc64c04ae8df2140f0fe"
 keybindings = []
 
 [[contract]]
@@ -3223,7 +3398,7 @@ evidence = [
 path = "packages/tui/src/components/markdown.ts"
 start = "\tprivate renderList("
 end = "\n\tprivate getLongestWordWidth("
-sha256 = "0bbbea22e5c32024d37376dcb72873f3dd55e2bf066ee0943a13d04f10029148"
+sha256 = "d10e9cd52b361f07c520eee4f69a505e1f6f50d8cb6283542546c355aad102a6"
 keybindings = []
 
 [[contract]]
@@ -3551,8 +3726,43 @@ evidence = [
 path = "packages/tui/src/components/editor.ts"
 start = "\thandleInput(data: string): void {"
 end = "\tprivate layoutText(contentWidth: number): LayoutLine[] {"
-sha256 = "67075e7c07be0b80601fdb53dea1e1b5ef065aa3ad3a72b33ff60718bd0f22c9"
-keybindings = ['matchesKey:"shift+backspace"', 'matchesKey:"shift+delete"', 'matchesKey:"shift+space"', "tui.editor.cursorDown", "tui.editor.cursorLeft", "tui.editor.cursorLineEnd", "tui.editor.cursorLineStart", "tui.editor.cursorRight", "tui.editor.cursorUp", "tui.editor.cursorWordLeft", "tui.editor.cursorWordRight", "tui.editor.deleteCharBackward", "tui.editor.deleteCharForward", "tui.editor.deleteToLineEnd", "tui.editor.deleteToLineStart", "tui.editor.deleteWordBackward", "tui.editor.deleteWordForward", "tui.editor.historyNext", "tui.editor.historyPrevious", "tui.editor.jumpBackward", "tui.editor.jumpForward", "tui.editor.pageDown", "tui.editor.pageUp", "tui.editor.undo", "tui.editor.yank", "tui.editor.yankPop", "tui.input.copy", "tui.input.newLine", "tui.input.submit", "tui.input.tab", "tui.select.cancel", "tui.select.confirm", "tui.select.down", "tui.select.up", "tui.select.pageDown", "tui.select.pageUp"]
+sha256 = "8239556dd46af7024b5f247890dd309d368c83f03c9855ce73520ffafff2f7fe"
+keybindings = [
+  "matchesKey:\"shift+space\"",
+  "tui.editor.cursorDown",
+  "tui.editor.cursorLeft",
+  "tui.editor.cursorLineEnd",
+  "tui.editor.cursorLineStart",
+  "tui.editor.cursorRight",
+  "tui.editor.cursorUp",
+  "tui.editor.cursorWordLeft",
+  "tui.editor.cursorWordRight",
+  "tui.editor.deleteCharBackward",
+  "tui.editor.deleteCharForward",
+  "tui.editor.deleteToLineEnd",
+  "tui.editor.deleteToLineStart",
+  "tui.editor.deleteWordBackward",
+  "tui.editor.deleteWordForward",
+  "tui.editor.historyNext",
+  "tui.editor.historyPrevious",
+  "tui.editor.jumpBackward",
+  "tui.editor.jumpForward",
+  "tui.editor.pageDown",
+  "tui.editor.pageUp",
+  "tui.editor.undo",
+  "tui.editor.yank",
+  "tui.editor.yankPop",
+  "tui.input.copy",
+  "tui.input.newLine",
+  "tui.input.submit",
+  "tui.input.tab",
+  "tui.select.cancel",
+  "tui.select.confirm",
+  "tui.select.down",
+  "tui.select.pageDown",
+  "tui.select.pageUp",
+  "tui.select.up",
+]
 
 [[contract]]
 id = "coding-agent/themed-text/render"
@@ -4607,7 +4817,7 @@ evidence = [
 path = "packages/tui/src/terminal-image.ts"
 start = "function detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink: () => boolean): TerminalCapabilities {"
 end = "export function getCapabilities(): TerminalCapabilities {"
-sha256 = "c69d602675b1aaad9b9b7ff81624d64c35a218905f9601af99d8bd1f0c313537"
+sha256 = "5e331d99271dc16b05910b108ae3d1dce3934834a0eb9e9d1a6b79fee113d4c9"
 keybindings = []
 
 [[contract]]
@@ -6216,8 +6426,6 @@ start = "\t\t// Handle character jump mode (awaiting next character to jump to)"
 end = "\t\t// Handle bracketed paste mode"
 sha256 = "8305f4756fae254437f42d5345f8b73e809add56f1410eb81642df54da518d71"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6283,8 +6491,6 @@ start = "\t\t// Handle bracketed paste mode"
 end = "\t\t// Ctrl+C - let parent handle (exit/clear)"
 sha256 = "19cde976c267c1858dfb7dba4793e94468611dddcc4737cd8961ddb6f995ddac"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6349,8 +6555,6 @@ start = "\t\t// Ctrl+C - let parent handle (exit/clear)"
 end = "\t\t// Handle autocomplete mode"
 sha256 = "2ca3a53b71621343caabca09fe76346c00154b7a74c59bcce8139ab43e48772a"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6417,8 +6621,6 @@ start = "\t\t// Handle autocomplete mode"
 end = "\t\t// Tab - trigger completion"
 sha256 = "32e308fd5e900c4f81e6b0f9f40d5134a38d68fa52cbdda37646a75a5eeefe14"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6480,8 +6682,6 @@ start = "\t\t// Tab - trigger completion"
 end = "\t\t// Deletion actions"
 sha256 = "9048c04d30029814f6c489e6c34ef38659820638faf837bf2da671f3856ac553"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6549,10 +6749,8 @@ evidence = [
 path = "packages/tui/src/components/editor.ts"
 start = "\t\t// Deletion actions"
 end = "\t\t// Kill ring actions"
-sha256 = "2f246b1c31612e852fe84266a4f01055508f58c2cf935f92e84de5feeda243e4"
+sha256 = "bba198125a3f57dc48f06ae284fa1f779fadd30db42dd23a7caaa8e44c352d57"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6616,8 +6814,6 @@ start = "\t\t// Kill ring actions"
 end = "\t\t// Dedicated history actions always browse entries instead of moving the cursor."
 sha256 = "278be8ac1a321487c57b54a129c29b85c7e858dcfd0d5c5496461841b9aa4917"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6682,8 +6878,6 @@ start = "\t\t// Dedicated history actions always browse entries instead of movin
 end = "\t\t// Cursor movement actions"
 sha256 = "991096f468727dcd9c14df9b751d7fe75552c1196ca99818dc30cb14ccb6bcf1"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6748,8 +6942,6 @@ start = "\t\t// Cursor movement actions"
 end = "\t\t// New line"
 sha256 = "5d54b6355c629c2d1ee0257a2f72d648e205712d7ceb39a676ef3c2f7921dfe4"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6812,8 +7004,6 @@ start = "\t\t// New line"
 end = "\t\t// Submit (Enter)"
 sha256 = "4f78bb3133e1d6e0286cdf09aca7e32cf72d18e805cacca9eba7ffdb077d376d"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6876,8 +7066,6 @@ start = "\t\t// Submit (Enter)"
 end = "\t\t// Arrow key navigation (with history support)"
 sha256 = "68fd24bc4b5d478940697eafa1843d9e8b276d4996c4a6a1ef27e697a3c4e16f"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -6943,8 +7131,6 @@ start = "\t\t// Arrow key navigation (with history support)"
 end = "\t\t// Page up/down - scroll by page and move cursor"
 sha256 = "73b387b35dba35429a98be78f741b90e53d3931df29be4fb87be7826827aa396"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -7008,8 +7194,6 @@ start = "\t\t// Page up/down - scroll by page and move cursor"
 end = "\t\t// Shift+Space - insert regular space"
 sha256 = "e888b19e6cbd705a1573417a0b81bf66955ef4d5892feee263569ab1dd6817e1"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -7072,8 +7256,6 @@ start = "\t\t// Shift+Space - insert regular space"
 end = "\n\tprivate layoutText("
 sha256 = "2b8c70c2e75f42666da1f0c839ce666fb926ef3915f88ea36ea220a426dd1969"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -7133,10 +7315,8 @@ evidence = [
 path = "packages/tui/src/components/editor.ts"
 start = "\thandleInput(data: string): void {\n\t\tconst kb = getKeybindings();"
 end = "\n\tprivate layoutText("
-sha256 = "b99a0aa0c659764a266ee5f79dd23244ac663c772ecf7827fe8f807ba5592110"
+sha256 = "36eee10b6f3470bf18f85648da8d4a489ccb8a9194f524650dd2e934d9b02cbc"
 keybindings = [
-  "matchesKey:\"shift+backspace\"",
-  "matchesKey:\"shift+delete\"",
   "matchesKey:\"shift+space\"",
   "tui.editor.cursorDown",
   "tui.editor.cursorLeft",
@@ -7252,7 +7432,7 @@ evidence = [
 path = "packages/tui/src/terminal-image.ts"
 start = "function detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink: () => boolean): TerminalCapabilities {"
 end = "export function getCapabilities(): TerminalCapabilities {"
-sha256 = "c69d602675b1aaad9b9b7ff81624d64c35a218905f9601af99d8bd1f0c313537"
+sha256 = "5e331d99271dc16b05910b108ae3d1dce3934834a0eb9e9d1a6b79fee113d4c9"
 keybindings = [
 ]
 
@@ -7462,4 +7642,26 @@ path = "packages/tui/src/terminal.ts"
 start = "\tprivate writeLogPath = (() => {"
 end = "\n\tprivate clearProgressInterval(): boolean {"
 sha256 = "77585eb1bacc3fce65b70a6d58d12e15c15981c2b30930205c040c752900c8fc"
+keybindings = []
+
+[[contract]]
+id = "tui/render-child-lines"
+upstream_id = "render:packages/tui/src/tui.ts#<module>.renderChildLines"
+family = "tui-components"
+kind = "render-layout"
+claim = "renders each child at width and reuses the previous ChildLines snapshot when width, child list, and per-child lines are unchanged"
+status = "ported"
+pig_targets = [
+  "tui/tui.go#Container",
+]
+evidence = [
+  "tui/tui_test.go",
+  "test/parity/scenarios/tui-components/01-text-wrap-long-response.toml",
+]
+
+[contract.upstream]
+path = "packages/tui/src/tui.ts"
+start = "function renderChildLines("
+end = "\n/** Dispatch a mouse event"
+sha256 = "f8d111988db80859c7473929b68a56547fce9864a2f4ec2321beaf49679b305b"
 keybindings = []

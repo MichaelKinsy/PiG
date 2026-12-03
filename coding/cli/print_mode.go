@@ -467,10 +467,10 @@ func runPrintModeIn(ctx context.Context, rt *coding.Runtime, opts printModeOptio
 		if !reloading {
 			subscribe(session)
 		}
-		var emitEntryAppended func(RPCEntryAppendedEvent)
+		var emitEntryAppended func(any)
 		if opts.Mode == "json" {
 			// The entry_appended line is the writer's too (agent-session.ts appendEntry emits it to the Session's listeners): once the writer is detached, at the start of the final disposal, it has no listener (print-mode.ts disposeRuntime unsubscribes before runtimeHost.dispose).
-			emitEntryAppended = func(event RPCEntryAppendedEvent) {
+			emitEntryAppended = func(event any) {
 				convertMu.Lock()
 				defer convertMu.Unlock()
 				if !outputDetached {

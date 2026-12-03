@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
-/** Windows Subsystem for Linux, where Windows executables are reachable through interop. */
-export function isWSL(env = process.env) {
-    if (env.WSL_DISTRO_NAME || env.WSLENV) {
+/**
+ * Whether this process runs inside Windows Subsystem for Linux.
+ *
+ * The WSL variables are only set in shells started through `wsl.exe`. Processes started by a systemd service
+ * (for example a terminal running as a user service) lack them, so the kernel release is the fallback.
+ */
+export function isWSL(platform = process.platform, env = process.env) {
+    if (platform !== "linux") {
+        return false;
+    }
+    if (env.WSL_DISTRO_NAME || env.WSL_INTEROP || env.WSLENV) {
         return true;
     }
     try {
