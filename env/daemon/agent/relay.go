@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/textproto"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -910,9 +911,28 @@ func (h *relayHost) openWSForward(ctx context.Context, id string, req *RequestHe
 				}
 			}
 		}
-		d := websocket.Dialer{HandshakeTimeout: localDialTimeout, Subprotocols: subprotos}
-		localURL := fmt.Sprintf("ws://localhost:%d%s", target.Port, req.Path)
-		localConn, resp, err := d.DialContext(ctx, localURL, hdr)
+		// Pin the underlying TCP connection to loopback 127.0.0.1:<target.Port> and build the
+		// WebSocket URL via url.URL so request-derived path/query data cannot redirect the dial.
+		localAddr := net.JoinHostPort("127.0.0.1", strconv.FormatUint(uint64(target.Port), 10))
+		d := websocket.Dialer{
+			HandshakeTimeout: localDialTimeout,
+			Subprotocols:     subprotos,
+			NetDialContext: func(dialCtx context.Context, _, _ string) (net.Conn, error) {
+				var nd net.Dialer
+				return nd.DialContext(dialCtx, "tcp", localAddr)
+			},
+		}
+		rawPath, rawQuery, _ := strings.Cut(req.Path, "?")
+		if !strings.HasPrefix(rawPath, "/") {
+			rawPath = "/" + rawPath
+		}
+		localU := url.URL{
+			Scheme:   "ws",
+			Host:     net.JoinHostPort("localhost", strconv.FormatUint(uint64(target.Port), 10)),
+			Path:     rawPath,
+			RawQuery: rawQuery,
+		}
+		localConn, resp, err := d.DialContext(ctx, localU.String(), hdr)
 		if resp != nil && resp.Body != nil {
 			_ = resp.Body.Close()
 		}
