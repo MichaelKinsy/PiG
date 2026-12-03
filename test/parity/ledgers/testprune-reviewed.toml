@@ -1845,6 +1845,6 @@ reason = "Pi v1.7.0 Chord Protocol v2 updates contract normal form and fingerpri
 
 [[entry]]
 path = "coding/piglet/cli_test.go"
-commit = "ee30bca4c0cbca6d059e554235eec468f0fdacbd"
+commit = "1e8737623424c2f9c53659b178ff4122e97c1c0b"
 class = "NOBEHAVIOR"
 reason = "Additive D666 adds `pig piglet lock` subcommand and enables `--locked` on binary builds; updated help surface assertion accordingly (Pi has no Piglets)."
