@@ -219,7 +219,7 @@ func TestSessionSelectorRenderRenameModeUsesBareInputSurface(t *testing.T) {
 	if !strings.Contains(joined, "Rename Session") {
 		t.Fatalf("rename render missing title:\n%s", joined)
 	}
-	// Pi Input.setValue (#12677) puts the cursor after the prefilled text.
+	// Pi input.ts:70 Input.setValue (#12677) puts the cursor after the prefilled text.
 	if !strings.Contains(joined, "> alpha"+widthx.RenderFakeCursor(" ")) {
 		t.Fatalf("rename render missing bare input line:\n%s", joined)
 	}

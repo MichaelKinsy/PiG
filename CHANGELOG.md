@@ -10,24 +10,6 @@ All notable public changes to PiG will be recorded in this file.
 
 ## [0.9.5] - 2026-12-03
 
-### Added
-
-- Upstream Pi `v1.8.0` (`867444aa`) parity:
-  - Extensions can record out-of-band model usage (such as subagent runs) via `pi.appendUsage()` across the in-process API, subprocess host, and all five SDKs (Node, Go, Rust, Python, Common Lisp); session totals and the footer include it (`#12654`).
-  - Added OpenRouter chat-endpoint image generation (`openrouter-chat-images` / `GenerateChatImagesOpenRouter`) alongside the dedicated `/api/v1/images` endpoint, and updated the model catalogs for Pi `v1.8.0` (1,666 chat models, 75 image models, 104 classifier models) including OpenCode Zen/Go and Baseten decision models via `ModelsDevClassifiers` (`#12484`, `#12712`).
-  - Added `tui.DecodePrintableKey` for xterm `modifyOtherKeys` printable sequences in `Input` and `Editor`, and updated `Input.SetValue` to move the cursor to the end as one undo step.
-  - Added `mcp` stateless HTTP transport, HTTP header helpers, and MCP config schema validation, plus `env/daemon/agent` relay/OAuth/proxy/service installer and `pi-env` CLI subcommands (`agent`, `enroll`, `status`, `uninstall`, `install`).
-  - Ported `chord` ordered lists, cached tables, ticks, seekable cursor bounds, and `durable` `pi-images` pipeline (`durable/images/piimages`).
-
-### Fixed
-
-- Subprocess extensions registering an OAuth provider no longer panic when resolving credentials: `attachProviderOperations` wires the bridged `login`, `refreshToken`, and `getApiKey` callbacks onto `ProviderConfig.OAuth` (propagating `getApiKey` RPC errors), and `composeProvider` falls back to the stored access token when `GetAPIKey` is nil (#602). <!-- fix: c207661a93 --> <!-- cause: Subprocess-registered ProviderConfig left ProviderOAuth callbacks nil after JSON decode, and composeProvider dereferenced legacy.GetAPIKey without a nil guard. --> <!-- tests: TestModelRegistry_RegisterProvider_OAuthGetAPIKeyFallbackAndCallback, TestAttachProviderOperations_WiresOAuthCallbacks -->
-- `chord/sqlite` and `durable/storage/sqlite` use `sqlite.BoundLimit` (`LIMIT +?`) so bound-limit SQLite queries stay prepared (`ERNDL-1297`). <!-- fix: 00942432c9 --> <!-- cause: Unadorned SQLite `LIMIT ?` prevented prepared-statement reuse across limit values. --> <!-- tests: chord/next/store/sql_test.go -->
-- `chord/sync`: `PullSession` clears its `pulling` flag if applying a downloaded body fails (`ERNDL-1155`). <!-- fix: 15e57a6bce --> <!-- cause: An early error return while applying a pulled session body left the pulling guard set, blocking subsequent pulls. --> <!-- tests: chord/sync/sync_test.go -->
-- `chord/sync`: `FileSystemSyncRemote` serializes per-session writes, `FileSyncStateStore` flushes before atomic rename, and torn state files are treated as lost (`ERNDL-1155`). <!-- fix: 1c48826cb1 --> <!-- cause: Concurrent per-session filesystem writes and unflushed renames could leave torn sync state files. --> <!-- tests: TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename, TestFileSystemSyncRemoteSerializesConcurrentPutMeta -->
-- `ai` and `codemode`: propagate `sessionId` to classifier and image model calls and preserve `reasoning_details` signatures across indices (`Pi 0e2fa0b813`, `a9ee7a3580`). <!-- fix: 6da6d85ba9 --> <!-- cause: Codemode classifier/image bridges omitted sessionId and reasoning_details merging dropped signatures across non-zero indices. --> <!-- tests: ai/openai_reasoning_signature_only_test.go, coding/codemode_session_harness_test.go -->
-- `chord/surfaces`: follow watch-acquired active language values and deduplicate start-only active theme picks (`ERNDL-1291`). <!-- fix: d11602008b --> <!-- cause: Active language watcher dropped watch-acquired updates and active theme emitted duplicate initial picks. --> <!-- tests: chord/next/surfaces/surfaces_live_test.go -->
-
 ## [0.9.0] - 2026-11-29
 
 ### Upgrading

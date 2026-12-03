@@ -32,7 +32,7 @@ func TestCheckNameTakesRestrictedNamesOnly(t *testing.T) {
 		{"a-Z", `"a-Z"`},
 	} {
 		err := contracts.CheckName(c.name, "A document name")
-		want := "A document name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]"
+		want := "A document name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]" // definition.ts:1 (Pi ERNDL-1374)
 		if err == nil || err.Error() != want {
 			t.Errorf("CheckName(%q) = %v, want %q", c.name, err, want)
 		}
