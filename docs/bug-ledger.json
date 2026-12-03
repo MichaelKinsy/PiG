@@ -22151,6 +22151,25 @@
       ]
     },
     {
+      "id": "BF-5981d80",
+      "title": "chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5",
+      "symptom": "chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5",
+      "rootCause": "Fixes the 5 Bookkeeping findings on PR #614: - Restore // pig divergence (D122) call-site marker in ai/openai.go (divergence-consistency: 216/216 OK). - Regenerate coverage (make coverage RESULTS=, 15,713/15,915 interface IDs closed). - Regenerate docs/performance/scoreboard.md (make perf-scoreboard). - Update v0.9.0/0.9.0 install doc examples to v0.9.5/0.9.5 (README.md, quickstart.md, install-troubleshooting.md, internal/pigdocs/content/install.md \u0026 troubleshooting.md) and run make docs-bundle. - Regenerate docs/bug-ledger.json and docs/site/docs/bug-ledger.md (make bug-ledger: 2,586 entries, including the 9 re-signed fix commits).",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "5981d80242",
+          "date": "2026-12-03"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-598e27f",
       "title": "Escape over an open autocomplete list during compaction now closes the list and lets compaction continue, as…",
       "symptom": "Previously it aborted the compaction and left the list open.",

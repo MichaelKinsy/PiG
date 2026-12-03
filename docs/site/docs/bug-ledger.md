@@ -826,6 +826,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-59357f3](#bf-59357f3) | fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658) | PiG's own defect | All platforms | Unreleased |
 | [BF-59456ae](#bf-59456ae) | Pressing a key in a subprocess extension's overlay no longer freezes interactive mode when the key reaches… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-59693cd](#bf-59693cd) | Interactive mode: after choosing an entry in `/tree` the chat first redrew at the old position and, about a… | PiG's own defect | All platforms | 0.8.0 |
+| [BF-5981d80](#bf-5981d80) | chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5 | PiG's own defect | All platforms | Unreleased |
 | [BF-598e27f](#bf-598e27f) | Escape over an open autocomplete list during compaction now closes the list and lets compaction continue, as… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-59b5dae](#bf-59b5dae) | OpenCode and OpenCode Go requests go to the protocol-specific endpoints instead of the shared base… | PiG's own defect | All platforms | 0.7.0 |
 | [BF-59c1814](#bf-59c1814) | A Pi extension that starts the harness again (`process.execPath process.argv[1] ...`) and ends it with… | PiG's own defect | Windows | 0.8.0 |
@@ -13744,6 +13745,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `59693cd597` (2026-11-06)
 - **Tests:** `internal/codingagent/interactive_tree_frames_test.go::TestTreeNavigationPaintsAnExtensionDialog`, `internal/codingagent/interactive_tree_frames_test.go::TestTreeNavigationPaintsNoStaleFrameBeforeTheTranscriptSwap`, `internal/codingagent/interactive_tree_frames_test.go::TestTreeSummaryNavigationKeepsPaintingFrames`, `internal/codingagent/interactive_tree_frames_test.go::TestTreeSummaryPromptChoiceHoldsTheFramesOfItsClose`
 - **Release note:** Interactive mode: after choosing an entry in `/tree` the chat first redrew at the old position and, about a second later on a large session, snapped to the fork point. The frames of the choice that starts the navigation are held until the transcript is swapped, so the prompt stays up and the first frame after it is the fork point.
+
+### BF-5981d80
+
+**chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5**
+
+- **Source:** PiG's own defect
+- **Symptom:** chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5
+- **Root cause:** Fixes the 5 Bookkeeping findings on PR #614: - Restore // pig divergence (D122) call-site marker in ai/openai.go (divergence-consistency: 216/216 OK). - Regenerate coverage (make coverage RESULTS=, 15,713/15,915 interface IDs closed). - Regenerate docs/performance/scoreboard.md (make perf-scoreboard). - Update v0.9.0/0.9.0 install doc examples to v0.9.5/0.9.5 (README.md, quickstart.md, install-troubleshooting.md, internal/pigdocs/content/install.md & troubleshooting.md) and run make docs-bundle. - Regenerate docs/bug-ledger.json and docs/site/docs/bug-ledger.md (make bug-ledger: 2,586 entries, including the 9 re-signed fix commits).
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `5981d80242` (2026-12-03)
+- **Tests:** None recorded.
 
 ### BF-598e27f
 
