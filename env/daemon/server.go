@@ -981,3 +981,62 @@ func Serve(input io.Reader, output io.Writer, token string, options Options) err
 	writer.Wait()
 	return err
 }
+
+// ServeSession serves one pi-env frame session over input and output without writing the `PI-ENV <token>` sync line
+// or installing process-wide signal handlers (used by `pi-env agent` env channels, Pi 492bd42e57).
+func ServeSession(input io.Reader, output io.Writer, options Options) error {
+	if options.PingInterval == 0 {
+		options.PingInterval = pingInterval
+	}
+	if options.SilenceLimit == 0 {
+		options.SilenceLimit = silenceLimit
+	}
+	out := newOutput()
+	var writer sync.WaitGroup
+	writer.Go(func() { out.run(output) })
+	s := &server{
+		out:        out,
+		options:    options,
+		tmpdir:     tmpdir(),
+		files:      map[uint64]*fileHandle{},
+		dirs:       map[uint64]*dirHandle{},
+		nextHandle: 1,
+		controls:   map[uint32]*control{},
+		runs:       map[*node.NodeExecutionEnv]struct{}{},
+		terminals:  map[uint32]*terminal{},
+		processes:  map[uint32]*runningProcess{},
+	}
+	var lastSeen atomic.Int64
+	lastSeen.Store(time.Now().UnixMilli())
+	stop := make(chan struct{})
+	var pinger sync.WaitGroup
+	pinger.Go(func() {
+		ticker := time.NewTicker(options.PingInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+			}
+			out.sendControl(&Frame{Kind: FramePing, JSON: Object{}})
+			if time.Since(time.UnixMilli(lastSeen.Load())) > options.SilenceLimit {
+				s.killAll()
+				if options.OnSilence != nil {
+					options.OnSilence()
+				}
+				return
+			}
+		}
+	})
+	err := s.serveFrames(bufio.NewReaderSize(seen{reader: input, lastSeen: &lastSeen}, 1<<20))
+	close(stop)
+	pinger.Wait()
+	s.killAll()
+	s.cancelAll()
+	s.requests.Wait()
+	s.closeAll()
+	out.close()
+	writer.Wait()
+	return err
+}
