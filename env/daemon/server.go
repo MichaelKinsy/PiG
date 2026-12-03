@@ -17,6 +17,7 @@ import (
 
 	durableenv "github.com/MichaelKinsy/PiG/durable/env"
 	"github.com/MichaelKinsy/PiG/durable/env/node"
+	"github.com/MichaelKinsy/PiG/env/daemon/agent"
 )
 
 const (
@@ -35,6 +36,9 @@ const (
 type Options struct {
 	// Version is what `hello` reports as version: the release the daemon shipped with.
 	Version string
+	// Forwards enables the `forwards`, `forwardSet`, and `forwardRemove` operations and adds `"forwards"` to
+	// `hello.features` (pi-env agent sessions only, Pi 492bd42e57).
+	Forwards *agent.Forwards
 	// PingInterval and SilenceLimit default to the protocol's 5 s and 30 s.
 	PingInterval time.Duration
 	SilenceLimit time.Duration
@@ -380,6 +384,16 @@ func (s *server) dispatch(id uint32, request any, payload []byte, ctl *control) 
 			return nil, nil, failure
 		}
 		return plain(s.runProcess(id, request, ctl))
+	case "forwards", "forwardSet", "forwardRemove":
+		if s.options.Forwards != nil {
+			res, ferr := s.options.Forwards.Handle(op, object)
+			if ferr != nil {
+				failure := newFailure(ferr.Code, ferr.Message)
+				failure.Path = ferr.Path
+				return nil, nil, failure
+			}
+			return plain(res, nil)
+		}
 	}
 	return nil, nil, newFailure("EINVAL", fmt.Sprintf("unknown operation %s", op))
 }
@@ -398,8 +412,15 @@ func (s *server) hello() Object {
 		"cwd":       cwd,
 		"driveCwds": driveCwds(),
 		"pid":       os.Getpid(),
-		"features":  []any{"listFiles", "process", "fsyncdir"},
+		"features":  s.features(),
 	}
+}
+
+func (s *server) features() []any {
+	if s.options.Forwards != nil {
+		return []any{"listFiles", "process", "fsyncdir", "forwards"}
+	}
+	return []any{"listFiles", "process", "fsyncdir"}
 }
 
 // osName is Rust's std::env::consts::OS for this system.
