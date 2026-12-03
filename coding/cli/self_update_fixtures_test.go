@@ -13,11 +13,32 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/MichaelKinsy/PiG/internal/ownerfile"
 )
+
+// writeOwnerOnlyFile writes content to path with owner-only permissions —
+// mode 0600 on POSIX, a protected DACL on Windows (D68) — the way the
+// installer writes the transport-CA sidecar these tests read. Plain
+// os.WriteFile cannot be owner-only on Windows: mode bits do not exist
+// there, so the file would inherit the directory's DACL and
+// readUpdateTransportCA would refuse it.
+func writeOwnerOnlyFile(t *testing.T, path string, content []byte) {
+	t.Helper()
+	file, err := ownerfile.CreateNew(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := file.Write(content); err != nil {
+		_ = file.Close()
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func signedManifestServer(t *testing.T, handler http.Handler) *httptest.Server {
 	t.Helper()
@@ -82,18 +103,6 @@ func newerManifest(t *testing.T, payload []byte) (*httptest.Server, *httptest.Se
 	return manSrv, binSrv
 }
 
-// requireStandaloneSelfUpdateTier skips a test of the standalone tier on
-// Windows. There ResolveSelfUpdateTier selects the unsupported tier for a
-// standalone pig.exe and applyStandaloneUpdate refuses in-place replacement
-// (D39). TestSelfUpdateOnWindowsRefusesReceiptedStandalone covers the Windows
-// behavior.
-func requireStandaloneSelfUpdateTier(t *testing.T) {
-	t.Helper()
-	if runtime.GOOS == "windows" {
-		t.Skip("D39: a standalone Windows binary is not replaced in place")
-	}
-}
-
 func seedRunningStandaloneReceipt(t *testing.T, source string) {
 	t.Helper()
 	t.Setenv("PIG_HOME", t.TempDir())
@@ -111,4 +120,25 @@ func seedRunningStandaloneReceipt(t *testing.T, source string) {
 	if err := codingagent.WriteStandaloneReceipt(exe, PigVersion, source); err != nil {
 		t.Fatalf("write standalone receipt: %v", err)
 	}
+}
+
+// standaloneUpdateFixtureEnv makes a copy of this test binary the program a
+// Windows standalone-update test spawns: "update" runs `pig update` against
+// its own image as cmd/pig dispatches it, and "cleanup" runs the startup
+// cleanup that removes a previous update's renamed-aside image.
+const standaloneUpdateFixtureEnv = "PIG_TEST_STANDALONE_SELF_UPDATE"
+
+// runStandaloneUpdateFixture runs the mode the spawned fixture was named for.
+// It reports false for any other mode.
+func runStandaloneUpdateFixture(mode string) (int, bool) {
+	switch mode {
+	case "update":
+		// cmd/pig publishes the release identity before dispatch (main.go).
+		codingagent.InstalledPigVersion = PigVersion
+		return runSelfUpdate(false), true
+	case "cleanup":
+		codingagent.CleanupWindowsStandaloneUpdateBackups()
+		return 0, true
+	}
+	return 0, false
 }

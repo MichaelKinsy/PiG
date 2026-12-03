@@ -136,7 +136,6 @@ func TestAC5ContainerPathRefusesMutation(t *testing.T) {
 // downloads, verifies the SHA256, and atomically replaces a target; it uses a
 // temporary target rather than overwriting the test runner executable.
 func TestAC3StandaloneUpdateVerificationAndAtomicity(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	exe := filepath.Join(t.TempDir(), "pig")
 	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
@@ -157,7 +156,6 @@ func TestAC3StandaloneUpdateVerificationAndAtomicity(t *testing.T) {
 }
 
 func TestAC3PrivateCATransportUpdatesWithoutTLSOverride(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	home := t.TempDir()
 	t.Setenv("PIG_HOME", home)
 	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
@@ -186,9 +184,7 @@ func TestAC3PrivateCATransportUpdatesWithoutTLSOverride(t *testing.T) {
 	}))
 	defer srv.Close()
 	serverURL = srv.URL
-	if err := os.WriteFile(filepath.Join(home, "update-ca.pem"), pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, filepath.Join(home, "update-ca.pem"), pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}))
 
 	exe := filepath.Join(t.TempDir(), "pig")
 	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
@@ -210,7 +206,6 @@ func TestAC3PrivateCATransportUpdatesWithoutTLSOverride(t *testing.T) {
 }
 
 func TestAC3StandaloneReceiptFailureRestoresPreviousExecutable(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	exe := filepath.Join(t.TempDir(), "pig")
 	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
@@ -268,7 +263,6 @@ func TestAC11ExactReleasePlanUsesSignedReplacementPackage(t *testing.T) {
 }
 
 func TestAC11ForceReinstallsCurrentStandaloneRelease(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	exe := filepath.Join(t.TempDir(), "pig")
 	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
@@ -306,7 +300,6 @@ func TestAC11ForceReinstallsCurrentStandaloneRelease(t *testing.T) {
 // retry another mutating tier after standalone failure (and succeed) and this
 // test goes red.
 func TestAC7NoFallbackAfterStandaloneStarts(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	// A source is configured but unreachable: the standalone tier starts (it
 	// resolves a writable exe and a configured source) then fails on fetch.
 	seedRunningStandaloneReceipt(t, "http://127.0.0.1:1/no-such-server")
@@ -331,7 +324,6 @@ func TestAC7NoFallbackAfterStandaloneStarts(t *testing.T) {
 // one tier is selected and mutation is refused for non-mutable tiers.
 func TestAC71SelfUpdateSelectsOneProvenTier(t *testing.T) {
 	t.Run("standalone", func(t *testing.T) {
-		requireStandaloneSelfUpdateTier(t)
 		t.Setenv("PIG_INSTALL_TIER", "")
 		seedRunningStandaloneReceipt(t, "https://updates.example/manifest")
 		prov, err := codingagent.ResolveSelfUpdateTier()

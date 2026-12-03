@@ -40,9 +40,9 @@ const (
 	// authenticated pull/redeploy path is reported; pig does not rewrite a
 	// running image.
 	TierContainer SelfUpdateTier = "container"
-	// TierUnsupported covers read-only, Windows in-place-unsupported, and
-	// unknown-provenance installations. Pig refuses mutation and reports the
-	// executable path plus concrete remediation.
+	// TierUnsupported covers read-only and unknown-provenance installations,
+	// and a Windows executable with no install receipt. Pig refuses mutation
+	// and reports the executable path plus concrete remediation.
 	TierUnsupported SelfUpdateTier = "unsupported"
 )
 
@@ -192,8 +192,9 @@ func (e *configuredNpmProbeError) Unwrap() error { return e.cause }
 //
 // Resolution order follows the tier ladder: explicit product override
 // (Piglet Binary baked version, or PIG_INSTALL_TIER for deployments), then
-// package-manager ownership, then writable standalone, then read-only/Windows/
-// unknown remediation.
+// package-manager ownership, then writable standalone (on every platform,
+// including a receipted Windows pig.exe), then read-only/unknown
+// remediation.
 func ResolveSelfUpdateTier() (*SelfUpdateProvenance, error) {
 	exe, err := linkerexec.Executable()
 	if err != nil {
@@ -290,14 +291,6 @@ func resolveSelfUpdateTierOn(goos, exe string, runner cmdRunner, entrypoints ...
 			owned.Tier = tierUnsupported
 		}
 		return owned, nil
-	}
-
-	if goos == "windows" {
-		if npmProbeErr != nil {
-			return nil, npmProbeErr
-		}
-		// pig divergence (D39): a standalone pig.exe is not replaced in place.
-		return &SelfUpdateProvenance{Tier: tierUnsupported, ExePath: exe}, nil
 	}
 
 	// Writability is not ownership. A standalone installer receipt must bind the
@@ -604,7 +597,8 @@ func ContainerRemediation(exePath string) string {
 }
 
 // UnsupportedRemediation is the concrete reinstall/download instruction for a
-// read-only, Windows, or unknown-provenance installation. It never repeats the
+// read-only or unknown-provenance installation, and for a Windows executable
+// with no install receipt. It never repeats the
 // failed self-update command.
 func UnsupportedRemediation(exePath string) string {
 	return fmt.Sprintf(

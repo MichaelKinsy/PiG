@@ -20,7 +20,6 @@ import (
 
 // Android refuses hard links in Termux's prefix, so the rollback backup is a copy there; under Android's common umask 077 the restored pig must keep its 0755 mode.
 func TestSelfReplaceAtWithCommitRestoresPreviousExecutableWhereLinksAreRefused(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	if !testenv.RunWithHardLinksRefused(t) {
 		return
 	}

@@ -113,12 +113,6 @@ func TestPortWave10NativeSelfUpdate(t *testing.T) {
 			firstErr = <-first
 			return 0
 		})
-		if runtime.GOOS == "windows" {
-			// D39 refuses native in-place replacement on Windows before downloading.
-			assert.Error(t, firstErr)
-			assert.Zero(t, downloads.Load())
-			return
-		}
 		assert.Error(t, secondErr, "the second update must not acquire an active native installation")
 		assert.NoError(t, readErr)
 		assert.Equal(t, "old", string(retained))
@@ -169,11 +163,7 @@ func TestPortWave10NativeSelfUpdate(t *testing.T) {
 		seedRunningStandaloneReceipt(t, "https://updates.invalid/manifest")
 		provenance, err := codingagent.ResolveSelfUpdateTier()
 		require.NoError(t, err)
-		if runtime.GOOS == "windows" {
-			assert.Equal(t, codingagent.TierUnsupported, provenance.Tier)
-		} else {
-			assert.Equal(t, codingagent.TierStandalone, provenance.Tier)
-		}
+		assert.Equal(t, codingagent.TierStandalone, provenance.Tier)
 		assert.Empty(t, provenance.PackageOwner)
 	})
 

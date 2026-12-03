@@ -8,11 +8,12 @@ import (
 	"testing"
 )
 
-// TestResolveSelfUpdateTier_WindowsStandaloneIsUnsupported proves a writable,
-// receipted standalone pig.exe, which is the standalone tier elsewhere,
-// resolves to the unsupported tier on Windows: a standalone Windows binary is
-// not replaced in place (D39).
-func TestResolveSelfUpdateTier_WindowsStandaloneIsUnsupported(t *testing.T) {
+// TestResolveSelfUpdateTier_WindowsReceiptedStandaloneSelectsStandalone proves
+// a writable, receipted standalone pig.exe resolves to the standalone tier on
+// Windows: the running image is replaced by renaming it aside
+// (replaceRunningExecutable). A writable exe without a receipt stays
+// unsupported, as everywhere.
+func TestResolveSelfUpdateTier_WindowsReceiptedStandaloneSelectsStandalone(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "pig.exe")
 	if err := os.WriteFile(exe, []byte("fake"), 0o755); err != nil {
@@ -23,7 +24,18 @@ func TestResolveSelfUpdateTier_WindowsStandaloneIsUnsupported(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	if prov.Tier != tierStandalone {
+		t.Fatalf("tier = %s, want standalone for a receipted writable pig.exe", prov.Tier)
+	}
+
+	if err := os.Remove(standaloneReceiptPath()); err != nil {
+		t.Fatal(err)
+	}
+	prov, err = resolveSelfUpdateTierForExe(exe, fakeCmdRunner{outputs: map[string]string{}})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 	if prov.Tier != tierUnsupported {
-		t.Fatalf("tier = %s, want unsupported on Windows", prov.Tier)
+		t.Fatalf("tier = %s, want unsupported without a receipt", prov.Tier)
 	}
 }
