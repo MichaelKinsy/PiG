@@ -6,9 +6,10 @@ import . "github.com/MichaelKinsy/PiG/internal/modelgen" //nolint:staticcheck //
 
 func opencodeGo() ProviderDefinition {
 	return ProviderDefinition{
-		ID:     "opencode-go",
-		Models: opencodeModels,
-		Compat: ApiCompatDefaults{"openai-completions": FixedCompat(opencodeCompletionsCompat())},
+		ID:          "opencode-go",
+		Models:      opencodeModels,
+		Classifiers: opencodeClassifiers,
+		Compat:      ApiCompatDefaults{"openai-completions": FixedCompat(opencodeCompletionsCompat())},
 		Finalize: func(model ChatModel, _ *ProviderContext) {
 			finalizeOpencodeModel(model)
 		},

@@ -196,3 +196,64 @@ func firstNonZero(values ...float64) float64 {
 	}
 	return values[len(values)-1]
 }
+
+// ModelsDevClassifierOptions configures ModelsDevClassifiers (Pi f6b8d974f4).
+type ModelsDevClassifierOptions struct {
+	API string
+	// Protocol is the models.dev API protocol pi's API speaks (e.g. "systemone"). Its base URL is used.
+	Protocol string
+	Compat   *Obj
+}
+
+// ModelsDevClassifiers maps one models.dev provider's decision models served on options.Protocol onto pi classifier models.
+func ModelsDevClassifiers(ctx *ProviderContext, sourceProvider string, options ModelsDevClassifierOptions) []*Obj {
+	models := []*Obj{}
+	for _, source := range ModelsDevModelsOfType(ctx.Sources.ModelsDev, sourceProvider, "decision") {
+		var served *ModelsDevAPI
+		for i := range source.APIs {
+			if source.APIs[i].Protocol == options.Protocol {
+				served = &source.APIs[i]
+				break
+			}
+		}
+		// Classifiers only send input, so the input limit is what bounds a request.
+		var contextWindow float64
+		if source.Source != nil {
+			if limit := objectOf(source.Source.member("limit")); limit != nil {
+				if v, ok := limit.member("input").(float64); ok {
+					contextWindow = v
+				}
+			}
+		}
+		if contextWindow == 0 {
+			contextWindow = source.ContextWindow
+		}
+		if served == nil || contextWindow == 0 {
+			continue
+		}
+		name := source.Name
+		if name == "" {
+			name = source.ID
+		}
+		input := Strings("text")
+		if source.ImageInput {
+			input = Strings("text", "image")
+		}
+		model := O(
+			"type", "classifier",
+			"id", source.ID,
+			"name", name,
+			"api", options.API,
+			"provider", ctx.ProviderID,
+			"baseUrl", served.BaseURL,
+			"input", input,
+			"cost", ModelsDevToCost(source.Cost),
+			"contextWindow", contextWindow,
+		)
+		if options.Compat != nil {
+			model.Set("compat", options.Compat.Clone())
+		}
+		models = append(models, model)
+	}
+	return models
+}

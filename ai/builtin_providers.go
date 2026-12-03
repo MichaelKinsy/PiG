@@ -70,7 +70,7 @@ func GetAllBuiltinModels(provider string) []AnyModel {
 // builtinClassifiers are the classifier implementations of the providers that serve classifier models.
 func builtinClassifiers(provider string) ProviderClassifierMap {
 	switch provider {
-	case "typesafe", "opencode", "openrouter", "vercel-ai-gateway":
+	case "typesafe", "opencode", "opencode-go", "openrouter", "vercel-ai-gateway":
 		return ProviderClassifierMap{ClassifierAPITypesafeSystemOne: TypesafeSystemOneAPI()}
 	case "github-copilot": //portlint:allow providerliteral the built-in registry entry for providers/github-copilot.ts:70 `classifiers: { "openai-decisions": copilotV1(...), "typesafe-system-one": copilotV1(...) }`
 		return ProviderClassifierMap{
