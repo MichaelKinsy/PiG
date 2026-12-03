@@ -98,6 +98,7 @@ type Fake struct {
 	SendMessageCalls     []SendMessageCall
 	SendUserMessageCalls []SendUserMessageCall
 	AppendEntryCalls     []AppendEntryCall
+	AppendUsageCalls     []extension.UsageRecord
 
 	// ── Session metadata ──
 	SessionName         string
@@ -407,6 +408,9 @@ func (f *Fake) SendUserMessage(content any, options *extension.SendUserMessageOp
 }
 func (f *Fake) AppendEntry(customType string, data any) {
 	f.AppendEntryCalls = append(f.AppendEntryCalls, AppendEntryCall{CustomType: customType, Data: data})
+}
+func (f *Fake) AppendUsage(record extension.UsageRecord) {
+	f.AppendUsageCalls = append(f.AppendUsageCalls, record)
 }
 
 // ─── Session metadata ──────────────────────────────────────────────────

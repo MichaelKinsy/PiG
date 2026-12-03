@@ -287,6 +287,7 @@ func (m *InteractiveMode) wireInprocContextActions() {
 			},
 			// upstream: agent-session.ts:3416-3465 (_bindExtensionCore) binds these in every mode; the mode's bind replaces the Session's.
 			AppendEntry:      m.appendExtensionEntry,
+			AppendUsage:      m.appendExtensionUsage,
 			SetSessionName:   m.setExtensionSessionName,
 			GetSessionName:   m.extensionSessionName,
 			SetModel:         m.setExtensionModel,

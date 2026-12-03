@@ -21,6 +21,8 @@ type ExtensionActions struct {
 	SendUserMessage SendUserMessageHandler
 	// upstream: types.ts:2074: AppendEntryHandler
 	AppendEntry func(customType string, data any) error
+	// upstream: types.ts:2182: AppendUsageHandler (Pi 49e0b00656, #12654)
+	AppendUsage func(record UsageRecord) error
 	// upstream: types.ts:2076: SetSessionNameHandler
 	SetSessionName func(name string) error
 	// upstream: types.ts:2078: GetSessionNameHandler
@@ -99,4 +101,14 @@ func (a *ExtensionActions) ApplyLabel(entryID string, label *string, null bool) 
 		return a.SetLabelNull(entryID)
 	}
 	return a.SetLabel(entryID, label)
+}
+
+// UsageRecord is the payload for pi.appendUsage(): Kind names its source (e.g. "subagent"), Note qualifies it.
+// upstream: types.ts:2180: UsageRecord (Pi 49e0b00656, #12654)
+type UsageRecord struct {
+	Kind     string   `json:"kind"`
+	Provider string   `json:"provider"`
+	Model    string   `json:"model"`
+	Usage    ai.Usage `json:"usage"`
+	Note     string   `json:"note,omitempty"`
 }

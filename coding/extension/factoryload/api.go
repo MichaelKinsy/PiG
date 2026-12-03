@@ -347,6 +347,17 @@ func (a *api) AppendEntry(customType string, data any) {
 	}
 }
 
+func (a *api) AppendUsage(record extension.UsageRecord) {
+	a.assertActive()
+	appendUsage := a.runtime.AppendUsage
+	if appendUsage == nil {
+		panic(notInitialized())
+	}
+	if err := appendUsage(record); err != nil {
+		panic(err)
+	}
+}
+
 func (a *api) SetSessionName(name string) {
 	a.assertActive()
 	set := a.runtime.SetSessionName
