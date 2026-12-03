@@ -52,7 +52,7 @@ func run(args []string, stdin *os.File, stdout, stderr *os.File) int {
 	case "--version":
 		_, _ = fmt.Fprintf(stdout, "pi-env %s\n", pigversion.UpstreamPackageVersion)
 		return 0
-	case "agent", "enroll", "status", "uninstall":
+	case "agent", "install", "enroll", "status", "uninstall":
 		return runAgentCommand(args[0], args[1:], stdin, stdout, stderr)
 	}
 	_, _ = fmt.Fprintln(stderr, usage)
@@ -67,7 +67,12 @@ func runAgentCommand(cmd string, args []string, stdin io.Reader, stdout, stderr 
 	}
 	switch cmd {
 	case "status":
-		report := agent.StatusReport(opts.State, "unknown")
+		cfg, _ := opts.State.Agent()
+		var rec *agent.ServiceRecord
+		if cfg != nil {
+			rec = cfg.Service
+		}
+		report := agent.StatusReport(opts.State, agent.ServiceStatus(opts.State, rec))
 		line, err := agent.MarshalCompactJSON(report)
 		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "pi-env status: %v\n", err)
@@ -94,7 +99,15 @@ func runAgentCommand(cmd string, args []string, stdin io.Reader, stdout, stderr 
 		}
 		_, _ = fmt.Fprintln(stdout, line)
 		return 0
+	case "install":
+		return runInstallCommand(opts, stderr, stdout)
 	case "uninstall":
+		if cfg, _ := opts.State.Agent(); cfg != nil && cfg.Service != nil {
+			if err := agent.UninstallService(opts.State, *cfg.Service); err != nil {
+				_, _ = fmt.Fprintf(stderr, "pi-env uninstall: %v\n", err)
+				return 1
+			}
+		}
 		if !opts.KeepState {
 			if err := os.RemoveAll(opts.State.Dir); err != nil {
 				_, _ = fmt.Fprintf(stderr, "pi-env uninstall: %v\n", err)
@@ -160,5 +173,59 @@ func runRelayForeground(state agent.State, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "pi-env agent: %v\n", err)
 		return 1
 	}
+	return 0
+}
+
+func runInstallCommand(opts agent.CLIOptions, stderr, stdout io.Writer) int {
+	cfg, res, err := agent.Enroll(context.Background(), agent.EnrollOptions{
+		State:   opts.State,
+		Gateway: opts.Gateway,
+		Code:    opts.Code,
+		Name:    opts.Name,
+		Stderr:  stderr,
+	})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "pi-env install: %v\n", err)
+		return 1
+	}
+	if err := opts.State.CopySelfBinary(); err != nil {
+		_, _ = fmt.Fprintf(stderr, "pi-env install: %v\n", err)
+		return 1
+	}
+	var installed agent.InstalledService
+	if opts.NoService {
+		installed = agent.InstalledService{
+			Record: agent.ServiceRecord{Kind: agent.ServiceKindNone, Name: opts.ServiceName},
+			Notes:  agent.SkippedServiceNotes(opts.State),
+		}
+	} else {
+		installed, err = agent.InstallService(opts.State, opts.ServiceName)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "pi-env install: %v\n", err)
+			return 1
+		}
+	}
+	cfg.Service = &installed.Record
+	if err := opts.State.WriteAgent(cfg); err != nil {
+		_, _ = fmt.Fprintf(stderr, "pi-env install: %v\n", err)
+		return 1
+	}
+	for _, note := range installed.Notes {
+		_, _ = fmt.Fprintln(stderr, note)
+	}
+	summary := map[string]any{
+		"server_id":       res.ServerID,
+		"organization_id": res.OrganizationID,
+		"public_origin":   res.PublicOrigin,
+		"service":         installed.Record.Kind,
+		"notes":           installed.Notes,
+		"linger":          installed.Linger,
+	}
+	line, err := agent.MarshalCompactJSON(summary)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "pi-env install: %v\n", err)
+		return 1
+	}
+	_, _ = fmt.Fprintln(stdout, line)
 	return 0
 }
