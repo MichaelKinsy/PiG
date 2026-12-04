@@ -79,7 +79,7 @@ func TestSetModelKeepsTheObjectNode(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				session, err := coding.NewSession(services, coding.SessionOptions{NoSession: true, SkipBuiltinTools: true, Model: ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")})
+				session, err := coding.NewSession(services, coding.SessionOptions{NoSession: true, SkipBuiltinTools: true, Model: ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")})
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -194,7 +194,12 @@ func generateOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx I
 			return generateOpenRouterImages(ctx, model, imagesCtx, options, out, apiKey, true)
 		}
 		out.StopReason = ImagesStopReasonError
-		out.ErrorMessage = openAIHTTPError(resp.StatusCode, data).Error()
+		trimmedErr := strings.TrimSpace(string(data))
+		if trimmedErr == "" {
+			out.ErrorMessage = fmt.Sprintf("OpenRouter Images returned %d", resp.StatusCode)
+		} else {
+			out.ErrorMessage = fmt.Sprintf("%d: %s", resp.StatusCode, trimmedErr)
+		}
 		return out
 	}
 	if dedicated {

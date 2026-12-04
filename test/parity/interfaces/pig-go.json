@@ -40987,6 +40987,17 @@
       "shapeHash": "sha256:14e714b376bf12a52675987fd9813667ac9aa855a73d2688c2dd9e5d9fc48625"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/ai#decodeOpenRouterJSONValue",
+      "package": "github.com/MichaelKinsy/PiG/ai",
+      "name": "decodeOpenRouterJSONValue",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(raw []byte) (any, error)"
+      },
+      "shapeHash": "sha256:33022ec1726bfefdc8226d16e8fbefff14d405f1c476f33cab9cd86966b66701"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/ai#decodeRadiusGatewayClassifierModel",
       "package": "github.com/MichaelKinsy/PiG/ai",
       "name": "decodeRadiusGatewayClassifierModel",
@@ -48344,17 +48355,6 @@
         "type": "func(raw encoding/json.RawMessage) bool"
       },
       "shapeHash": "sha256:50a923943b8f95d804f71b1203b7d3a5aef488fb4f1918e2cc513faf3c6546da"
-    },
-    {
-      "id": "go:github.com/MichaelKinsy/PiG/ai#jsTypeError",
-      "package": "github.com/MichaelKinsy/PiG/ai",
-      "name": "jsTypeError",
-      "kind": "function",
-      "exported": false,
-      "shape": {
-        "type": "func(word string, property string) error"
-      },
-      "shapeHash": "sha256:99524fd305f351bccfa5d1c908f2d0717f543c32c80da009bc3cccc28757eb53"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/ai#jsValue",
@@ -257379,6 +257379,17 @@
       "shapeHash": "sha256:a8140eee5092d04db5071e81c5c858da9cb860a2155f473a9536405f78f7bb48"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine#isControlCodepoint",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine",
+      "name": "isControlCodepoint",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(codepoint int) bool"
+      },
+      "shapeHash": "sha256:44545b248cc29dc91f8f9db12319f4d7cbc4b468e89b6853bb55f86977392cba"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine#isHexDigit",
       "package": "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine",
       "name": "isHexDigit",
@@ -258677,6 +258688,17 @@
       "shapeHash": "sha256:5d024ee9326eb0bfd45184d6389992ba834488828408b0b758839a691eac1fce"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine#procVersionIsWSL",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine",
+      "name": "procVersionIsWSL",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func() bool"
+      },
+      "shapeHash": "sha256:f632619397f10a7f0e472ad47d2824ec7e080d15ac9eb0994e24800757b3fb96"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine#rawCtrlChar",
       "package": "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine",
       "name": "rawCtrlChar",
@@ -258873,6 +258895,17 @@
         "type": "vector3"
       },
       "shapeHash": "sha256:7bf91fc936b83f1bfc5c843ae3e04812afc36d2d9f8f2ee7fb02713b6ccd4248"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine#wslProcVersionRead",
+      "package": "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/engine",
+      "name": "wslProcVersionRead",
+      "kind": "variable",
+      "exported": false,
+      "shape": {
+        "type": "func(name string) ([]byte, error)"
+      },
+      "shapeHash": "sha256:d7de7db1d63712eb1ed7ec6bb5460df55a4d8f9ea291b20da87a38d300b55321"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/jsnumber#Round",

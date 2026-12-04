@@ -169,7 +169,7 @@ data: [DONE]
 			body: `data: {"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":250000,"candidatesTokenCount":1000,"thoughtsTokenCount":500,"cachedContentTokenCount":50000,"totalTokenCount":251500}}
 
 `,
-			want: `{"input":200000,"output":1500,"cacheRead":50000,"cacheWrite":0,"reasoning":500,"totalTokens":251500,"cost":{"input":0.5,"output":0.0225,"cacheRead":0.012499999999999999,"cacheWrite":0,"total":0.5349999999999999,"totalFromProvider":false}}`,
+			want: `{"input":200000,"output":1500,"cacheRead":50000,"cacheWrite":0,"reasoning":500,"totalTokens":251500,"cost":{"input":0.15,"output":0.005625,"cacheRead":0.00375,"cacheWrite":0,"total":0.159375,"totalFromProvider":false}}`,
 		},
 		{
 			name: "mistral conversations", kind: "mistral", spec: "mistral/mistral-large-2512",

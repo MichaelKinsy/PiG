@@ -18,7 +18,7 @@ import (
 // parseOpenRouterImagesBody is the SDK's response.json() followed by the reads of generateImages: an empty body is undefined, which fails at the first read.
 func parseOpenRouterImagesBody(data []byte) (any, error) {
 	if len(bytes.TrimSpace(data)) == 0 {
-		return nil, jsTypeError("undefined", "id")
+		return nil, errors.New("Unexpected end of JSON input")
 	}
 	if syntax := jsonparse.Validate(data); syntax != nil {
 		return nil, syntax
@@ -28,11 +28,6 @@ func parseOpenRouterImagesBody(data []byte) (any, error) {
 		return nil, err
 	}
 	return value, nil
-}
-
-// jsTypeError is the TypeError V8 throws for a property read on an undefined or null value.
-func jsTypeError(word, property string) error {
-	return fmt.Errorf("Cannot read properties of %s (reading '%s')", word, property)
 }
 
 // jsMember is `value[key]` for a parsed JSON value that is not undefined or null; a primitive has no such member.

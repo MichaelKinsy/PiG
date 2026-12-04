@@ -78,7 +78,6 @@ func TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord(t *testing.T) {
 	}
 }
 
-
 func TestConversationRowColumnsAreTheOwnerOfTheRecordOrZero(t *testing.T) {
 	cases := []struct {
 		name         string

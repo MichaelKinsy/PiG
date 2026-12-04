@@ -94,6 +94,7 @@ func overflowPatternSamples() []string {
 		"prompt is too long: 213462 tokens > 200000 maximum",
 		"Prompt exceeds max length",
 		`413 {"error":{"type":"request_too_large","message":"Request exceeds the maximum size"}}`,
+		"Upstream request failed: [invalid_request_error] decoded body exceeds 50331648 bytes",
 		"Input is too long for requested model",
 		"Your input exceeds the context window of this model",
 		"Requested token count exceeds the model's maximum context length of 131,072 tokens",

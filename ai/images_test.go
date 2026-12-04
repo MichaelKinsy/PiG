@@ -10,8 +10,8 @@ import (
 
 func TestImageModelRegistry_OpenRouterGeneratedModels(t *testing.T) {
 	providers := GetImageProviders()
-	if len(providers) != 1 || providers[0] != ProviderImagesOpenRouter {
-		t.Fatalf("GetImageProviders() = %v, want [openrouter]", providers)
+	if len(providers) != 2 || providers[0] != ProviderImagesOpenRouter || providers[1] != "radius" {
+		t.Fatalf("GetImageProviders() = %v, want [openrouter radius]", providers)
 	}
 	models := GetImageModels(ProviderImagesOpenRouter)
 	publishedOpenRouter := 0
@@ -23,7 +23,7 @@ func TestImageModelRegistry_OpenRouterGeneratedModels(t *testing.T) {
 	if len(models) != publishedOpenRouter || publishedOpenRouter == 0 {
 		t.Fatalf("GetImageModels(openrouter) length = %d, want the oracle Pi %s image-catalog count %d", len(models), UpstreamVersionString(), publishedOpenRouter)
 	}
-	for _, id := range []string{"google/gemini-3-pro-image", "google/gemini-3.1-flash-image", "microsoft/mai-image-2.5-pro", "openai/gpt-image-2", "krea/krea-2-large", "qwen/qwen-image-3", "qwen/qwen-image-3-pro"} {
+	for _, id := range []string{"google/gemini-3-pro-image", "google/gemini-3.1-flash-image", "black-forest-labs/flux-3-image"} {
 		if _, ok := GetImageModel(ProviderImagesOpenRouter, id); !ok {
 			t.Fatalf("expected %s", id)
 		}
@@ -32,7 +32,7 @@ func TestImageModelRegistry_OpenRouterGeneratedModels(t *testing.T) {
 	if !ok {
 		t.Fatal("expected google/gemini-2.5-flash-image")
 	}
-	if model.API != APIImagesOpenRouter || model.BaseURL != "https://openrouter.ai/api/v1" {
+	if model.API != APIImagesOpenRouterChat || model.BaseURL != "https://openrouter.ai/api/v1" {
 		t.Fatalf("model = %+v", model)
 	}
 	if !slicesContainsString(model.Output, "text") || !slicesContainsString(model.Output, "image") {

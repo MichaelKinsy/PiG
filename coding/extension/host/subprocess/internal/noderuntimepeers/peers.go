@@ -30,8 +30,9 @@ var hostPeers = map[string]map[string]string{
 		".": "shims/pi-dist/pi-codemode/index.js", "./declarations": "shims/pi-dist/pi-codemode/declarations.js", "./source": "shims/pi-dist/pi-codemode/source.js",
 		"./worker": "shims/pi-dist/pi-codemode/runtime/worker.js",
 	},
-	"@earendil-works/pi-mcp": {".": "shims/pi-dist/pi-mcp/index.js", "./oauth": "shims/pi-dist/pi-mcp/oauth/index.js"},
-	"typebox":                {".": "shims/typebox.mjs", "./compile": "shims/typebox-compile.mjs", "./value": "shims/typebox-value.mjs"},
+	"@earendil-works/pi-mcp":    {".": "shims/pi-dist/pi-mcp/index.js", "./oauth": "shims/pi-dist/pi-mcp/oauth/index.js"},
+	"@earendil-works/pi-schema": {".": "shims/pi-dist/pi-schema/index.js", "./formats": "shims/pi-dist/pi-schema/formats/index.js"},
+	"typebox":                   {".": "shims/typebox.mjs", "./compile": "shims/typebox-compile.mjs", "./value": "shims/typebox-value.mjs"},
 }
 
 // exportsDefault matches an ES module that has a default export: `export default ...`, or `x as default` in an export list (esbuild's bundles).

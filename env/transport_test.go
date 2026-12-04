@@ -90,9 +90,7 @@ func TestConnectionTransport492bd42e57(t *testing.T) {
 						}
 					}
 				}
-				go func() {
-					events.Data([]byte("banner noise\nPI-ENV " + token + "\n"))
-				}()
+				events.Data([]byte("banner noise\nPI-ENV " + token + "\n"))
 				return ft, nil
 			},
 		})

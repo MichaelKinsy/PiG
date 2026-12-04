@@ -42,7 +42,7 @@ func TestParseSSE_ReasoningDetailsSignatureBytes(t *testing.T) {
 				reasoningDetailsChunk(`{"type":"reasoning.summary","summary":"S","index":1}`),
 				reasoningDetailsChunk(`{"type":"reasoning.summary","summary":"um","format":"v2"}`),
 			),
-			want: `[{"type":"reasoning.text","text":"a <b> é & c\u2028!","index":0,"signature":"sig","id":"r1","format":"v1"},{"type":"reasoning.summary","summary":"Sum","index":1,"format":"v2"}]`,
+			want: `[{"type":"reasoning.text","text":"a <b> é & c\u2028","index":0,"signature":"sig","id":"r1","format":"v1"},{"type":"reasoning.text","text":"!","signature":"later","id":"r2","index":9},{"type":"reasoning.summary","summary":"Sum","index":1,"format":"v2"}]`,
 		},
 		{
 			name: "mixed",
