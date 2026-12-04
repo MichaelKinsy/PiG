@@ -173,5 +173,3 @@ func TestCellArraysSplitExactlyAtTheBound(t *testing.T) {
 		}
 	}
 }
-
-

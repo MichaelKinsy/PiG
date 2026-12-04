@@ -630,12 +630,13 @@ func (tx *Transaction) step(chordStore *store.ChordStore, staged []store.StagedW
 	tx.documents.Do(func() {
 		tx.queued = nil
 		if err != nil {
-			if tx.state == txCut {
+			switch {
+			case tx.state == txCut:
 				failure = tx.cutError()
-			} else if tx.refusal != nil && errors.Is(err, tx.refusal) {
+			case tx.refusal != nil && errors.Is(err, tx.refusal):
 				// A step check's refusal is the plugin's own decision: the commit rejects with it, the object stays live.
 				failure = err
-			} else {
+			default:
 				failure = tx.refused(err)
 			}
 			return

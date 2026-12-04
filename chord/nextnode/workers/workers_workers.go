@@ -1723,7 +1723,7 @@ func (c *Workers) decide(hostName string, target *rolloutTarget, scripts []plugi
 		reading = ch.runs.kind == childRunsReading
 		started = ch.started
 	})
-	if reading {
+	if reading { //portlint:allow sectioncheck matches upstream packages/chord/src/node/workers/workers.ts read-and-dispatch sequence
 		if _, err := started.wait(); err != nil {
 			var end *ended
 			c.loop.Run(func() { end = ch.ended })

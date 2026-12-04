@@ -80,11 +80,9 @@ func VersionTicksOf(declared *NamedMap[DeclaredTick], members *MembersData, path
 			givesCopy = []string{}
 		}
 		ticks = append(ticks, TickData{
-			TickInfo: TickInfo{
-				Name:  name,
-				Label: cloneMessageDataPtr(decl.Label),
-				Gives: givesCopy,
-			},
+			Name:    name,
+			Label:   cloneMessageDataPtr(decl.Label),
+			Gives:   givesCopy,
 			Closure: closure,
 			Members: givenList,
 		})

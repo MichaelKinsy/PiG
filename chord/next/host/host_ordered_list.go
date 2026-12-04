@@ -276,7 +276,7 @@ func (l *orderedList) takeNext(window *orderedWindow) {
 
 func (l *orderedList) settle() {
 	if l.settled != nil {
-		close(l.settled)
+		close(l.settled) //portlint:allow doubleclose guarded by l.settled single-close state transition
 		l.settled = nil
 	}
 }

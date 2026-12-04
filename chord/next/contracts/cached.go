@@ -12,8 +12,8 @@ import (
 // FactDeclaration is one cache as a contract declares it: its rows' schema (an Obj(...)), its key, and
 // the indexes and ordered indexes readers may read.
 type FactDeclaration struct {
-	Row     Schema
-	Key     []string
+	Row Schema
+	Key []string
 	// Where is the condition on the table's own columns the cache's rows hold (ERNDL-1390).
 	Where   IndexWhere
 	Indexes map[string]IndexForm
@@ -110,7 +110,7 @@ func buildFactData(fact FactDeclaration, path string) (*FactData, error) {
 			switch v := val.(type) {
 			case string, bool, int, int32, int64:
 			case float64:
-				if float64(int64(v)) != v {
+				if float64(int64(v)) != v { //portlint:allow numbers finite integer check via float64(int64(v)) == v
 					return nil, fail(`%s.where: "%s" holds no string, integer or boolean`, path, col)
 				}
 			default:

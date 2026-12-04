@@ -313,7 +313,7 @@ func positiveSafeInt(value float64, limit int) (int, bool) {
 // contextWindowOf is the context window of a model: the loaded size, the configured size, the cached size, the training size, then 128000 (provider.ts contextWindowOf).
 func contextWindowOf(model LlamaModelInfo, cachedContextWindow int) int {
 	if model.Meta != nil && model.Meta.NCtx != nil && *model.Meta.NCtx > 0 {
-		return int(*model.Meta.NCtx)
+		return int(*model.Meta.NCtx) //portlint:allow numbers llama model n_ctx integer context window
 	}
 	if configured := configuredContextWindow(model); configured > 0 {
 		return configured
@@ -329,7 +329,7 @@ func contextWindowOf(model LlamaModelInfo, cachedContextWindow int) int {
 		trainingContextWindow = model.ContextLength
 	}
 	if trainingContextWindow != nil && *trainingContextWindow > 0 {
-		return int(*trainingContextWindow)
+		return int(*trainingContextWindow) //portlint:allow numbers llama model training context window integer
 	}
 	return 128000
 }

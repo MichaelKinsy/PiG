@@ -104,7 +104,7 @@ func ParseRequestHead(raw any) (*RequestHead, bool) {
 
 // Valid reports whether the request head can be written verbatim on HTTP/1.1 without header/request-line injection.
 func (h *RequestHead) Valid() bool {
-	if len(h.Method) < 1 || len(h.Method) > 16 {
+	if len(h.Method) < 1 || len(h.Method) > 16 { //portlint:allow utf16units HTTP method is ASCII token
 		return false
 	}
 	for i := range len(h.Method) {
@@ -146,7 +146,7 @@ func (h *RequestHead) Framing() (BodyFraming, bool) {
 			if len(trimmed) == 0 || !isAllASCIIDigits(trimmed) {
 				return BodyFraming{}, false
 			}
-			v, err := strconv.ParseUint(trimmed, 10, 64)
+			v, err := strconv.ParseUint(trimmed, 10, 64) //portlint:allow numbers HTTP Content-Length decimal parsing
 			if err != nil {
 				return BodyFraming{}, false
 			}
@@ -235,7 +235,8 @@ func ResponseControl(id string, status int, headers []HeaderPair, target Target)
 		}
 		encodedHeaders[i] = [2]string{hdr.Name, val}
 	}
-	raw, err := json.Marshal(map[string]any{
+	//portlint:allow mapkeyorder relay/local JSON object key order is not observable
+	raw, err := json.Marshal(map[string]any{ //portlint:allow jsonescape relay proxy control payload
 		"version":       int(ProtocolVersion),
 		"type":          "response",
 		"connection_id": id,

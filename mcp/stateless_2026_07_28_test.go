@@ -223,8 +223,8 @@ func TestStatelessClientAutoFallbackHeadersMultiRoundTripAndExtensionHook(t *tes
 		t.Fatal(err)
 	}
 	client := NewClient(ClientOptions{
-		Implementation: Implementation{Name: "test", Version: "0.1"},
-		Roots:          []Root{{URI: "file:///workspace", Name: "workspace"}},
+		Name: "test", Version: "0.1",
+		Roots: []Root{{URI: "file:///workspace", Name: "workspace"}},
 	})
 	defer func() { _ = client.Close() }()
 

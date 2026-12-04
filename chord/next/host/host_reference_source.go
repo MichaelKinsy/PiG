@@ -183,7 +183,7 @@ func (s *referenceSource) availabilityChanged() {
 		_ = s.Batch().Within(func() error {
 			s.Invalidate()
 			return nil
-		}, context.Background())
+		}, context.Background()) //portlint:allow ctxbackground host-owned background read lifecycle
 	}
 }
 

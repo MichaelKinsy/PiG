@@ -163,7 +163,6 @@ func parseOps(text string) ([]durable.Op, error) {
 	return ops, nil
 }
 
-
 func cursorId(cursor durable.Cursor) (int64, bool, error) {
 	if cursor == nil {
 		return 0, false, nil

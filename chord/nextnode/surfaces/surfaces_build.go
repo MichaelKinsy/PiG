@@ -63,7 +63,7 @@ type surfaceBuild struct {
 
 func newSurfaceBuild(platform BasePlatform, prefix string, options surfaceBuildOptions, ctx context.Context) *surfaceBuild {
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context.Background() //portlint:allow ctxmapping nil-context fallback for standalone build helper
 	}
 	ownCtx, ownStop := context.WithCancelCause(ctx)
 	return &surfaceBuild{

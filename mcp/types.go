@@ -60,11 +60,11 @@ type ResourcesCapability struct {
 
 // ClientCapabilities are the capabilities the client declares in initialize.
 type ClientCapabilities struct {
-	Experimental map[string]any            `json:"experimental,omitempty"`
-	Extensions   map[string]map[string]any `json:"extensions,omitempty"`
+	Experimental map[string]any            `json:"experimental,omitempty"` //portlint:allow emptydrop MCP protocol optional capability field
+	Extensions   map[string]map[string]any `json:"extensions,omitempty"`   //portlint:allow emptydrop MCP protocol optional capability field
 	Roots        *ListChangedCapability    `json:"roots,omitempty"`
-	Sampling     map[string]any            `json:"sampling,omitempty"`
-	Elicitation  map[string]any            `json:"elicitation,omitempty"`
+	Sampling     map[string]any            `json:"sampling,omitempty"`    //portlint:allow emptydrop MCP protocol optional capability field
+	Elicitation  map[string]any            `json:"elicitation,omitempty"` //portlint:allow emptydrop MCP protocol optional capability field
 }
 
 // MarshalJSON emits a non-nil empty map as an empty object: `{sampling: {}}` declares the capability, and encoding/json's
@@ -95,13 +95,13 @@ func (c ClientCapabilities) MarshalJSON() ([]byte, error) {
 // ServerCapabilities are the capabilities a server declares. A non-nil field
 // means the server declared the capability, even as an empty object.
 type ServerCapabilities struct {
-	Experimental map[string]any            `json:"experimental,omitempty"`
-	Extensions   map[string]map[string]any `json:"extensions,omitempty"`
-	Logging      map[string]any            `json:"logging,omitempty"`
+	Experimental map[string]any            `json:"experimental,omitempty"` //portlint:allow emptydrop MCP protocol optional capability field
+	Extensions   map[string]map[string]any `json:"extensions,omitempty"`   //portlint:allow emptydrop MCP protocol optional capability field
+	Logging      map[string]any            `json:"logging,omitempty"`      //portlint:allow emptydrop MCP protocol optional capability field
 	Prompts      *ListChangedCapability    `json:"prompts,omitempty"`
 	Resources    *ResourcesCapability      `json:"resources,omitempty"`
 	Tools        *ListChangedCapability    `json:"tools,omitempty"`
-	Completions  map[string]any            `json:"completions,omitempty"`
+	Completions  map[string]any            `json:"completions,omitempty"` //portlint:allow emptydrop MCP protocol optional capability field
 }
 
 // InitializeParams are the params of the initialize request.
@@ -124,7 +124,7 @@ type DiscoverResult struct {
 	SupportedVersions []string           `json:"supportedVersions"`
 	Capabilities      ServerCapabilities `json:"capabilities"`
 	Instructions      *string            `json:"instructions,omitempty"`
-	Meta              map[string]any     `json:"_meta,omitempty"`
+	Meta              map[string]any     `json:"_meta,omitempty"` //portlint:allow emptydrop MCP protocol optional _meta field
 }
 
 // SubscriptionFilter selects notification types a `subscriptions/listen` stream delivers (MCP 2026-07-28).
@@ -132,7 +132,7 @@ type SubscriptionFilter struct {
 	ToolsListChanged      *bool    `json:"toolsListChanged,omitempty"`
 	PromptsListChanged    *bool    `json:"promptsListChanged,omitempty"`
 	ResourcesListChanged  *bool    `json:"resourcesListChanged,omitempty"`
-	ResourceSubscriptions []string `json:"resourceSubscriptions,omitempty"`
+	ResourceSubscriptions []string `json:"resourceSubscriptions,omitempty"` //portlint:allow emptydrop MCP protocol optional resourceSubscriptions field
 }
 
 // InputRequest is a request the server needs answered before it can complete a stateless request (MCP 2026-07-28).

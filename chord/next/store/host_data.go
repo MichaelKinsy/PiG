@@ -632,7 +632,7 @@ func importTable(step *Step, table *HostTable, source string, plan hostImportPla
 			return 0, invalidArgs("%s: a row with key %s exists (of another address)", what, text)
 		}
 		if changed != nil {
-			if keyJSON, err := json.Marshal(key); err == nil {
+			if keyJSON, err := json.Marshal(key); err == nil { //portlint:allow jsonescape internal host data key serialization
 				changed[string(keyJSON)] = slices.Clone(key)
 			}
 		}

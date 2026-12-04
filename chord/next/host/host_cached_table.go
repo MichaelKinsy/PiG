@@ -3,6 +3,7 @@ package host
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/next/store"
@@ -48,10 +49,8 @@ func (ac *attemptCaches) owns(value any) (*store.TableCache, bool) {
 	if !ok || cache == nil {
 		return nil, false
 	}
-	for _, existing := range ac.caches {
-		if existing == cache {
-			return cache, true
-		}
+	if slices.Contains(ac.caches, cache) {
+		return cache, true
 	}
 	return nil, false
 }

@@ -666,7 +666,7 @@ func (c *Connection) open(ctx context.Context) (*mcp.Client, error) {
 		delay := retries[attempt]
 		attempt++
 		select {
-		case <-time.After(delay):
+		case <-time.After(delay): //portlint:allow golifetime cold reconnect backoff loop exits on ctx.Done
 		case <-c.closedCh:
 		}
 		c.mu.Lock()
@@ -688,7 +688,7 @@ func pathToFileURLFor(path string, windows bool) string { return nodeurl.PathToF
 func (c *Connection) connectOnce(ctx context.Context, protocol mcp.McpProtocolMode, connectTimeoutMs int) (*mcp.Client, error) {
 	timeoutMs := int(c.Timeout().Milliseconds())
 	opts := mcp.ClientOptions{
-		Implementation:   mcp.Implementation{Name: c.clientName, Version: c.clientVersion},
+		Name: c.clientName, Version: c.clientVersion,
 		Protocol:         protocol,
 		RequestTimeoutMs: timeoutMs,
 		Roots:            []mcp.Root{{URI: pathToFileURL(c.cwd), Name: filepath.Base(c.cwd)}},

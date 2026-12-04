@@ -22,7 +22,7 @@
 // reference when it binds it (before `get` is answered) and names the type's event members in the order its messages index
 // them; the sources are registered under the handle in that order (`sinks`, events.mjs), and each event reaches its source
 // with the Go host's stamp. Nothing is emitted here: a plugin's listener gets the Go emit's value and `at`.
-import { defineFacet, defineState } from "@earendil-works/chord";
+import { defineFacet, defineDocument } from "@earendil-works/chord";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { contractOf } from "./contracts.mjs";
 import { decodeValue, encodeValue } from "./wire.mjs";
@@ -164,7 +164,7 @@ export function createProxies({ ask, tell, watches, mirrors, sinks, fatal }) {
 
 	/** What a factory of `data`'s type returns: its members, forwarded to the Go host's object for `params`. */
 	function implementation(facet, data, params, self, keyedDefinitions) {
-		const keyed = new Map(keyedDefinitions.map(([name, definition]) => [name, self.state(definition)]));
+		const keyed = new Map(keyedDefinitions.map(([name, definition]) => [name, self.document(definition)]));
 		// One source per event member, this object's own: the Go object's events are pushed to it.
 		const sources = new Map(
 			Object.entries(data.normal.members)
@@ -225,7 +225,7 @@ export function createProxies({ ask, tell, watches, mirrors, sinks, fatal }) {
 					.filter(([, node]) => Object.hasOwn(node, "keyed"))
 					.map(([name, node]) => [
 						name,
-						defineState(`@go/${data.name}/${name}`, { schema: node.keyed, version: 1, initial: () => valueOf(node.keyed), keyed: true }),
+						defineDocument(`@go/${data.name}/${name}`, { schema: node.keyed, version: 1, initial: () => valueOf(node.keyed), keyed: true }),
 					]);
 				host.serve(contract, (params, self) => implementation(spec.name, data, params, self, keyedDefinitions));
 			}

@@ -15,6 +15,7 @@ export async function probeFailedAPI(api, onLateEvent = () => {}, pigAdditive = 
     ["sendMessage", () => api.sendMessage({ customType: "late", content: "late", display: true })],
     ["sendUserMessage", () => api.sendUserMessage("late")],
     ["appendEntry", () => api.appendEntry("late")],
+    ["appendUsage", () => api.appendUsage({})],
     ["setSessionName", () => api.setSessionName("late")],
     ["getSessionName", () => api.getSessionName()],
     ["setLabel", () => api.setLabel("late", "late")],

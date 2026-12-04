@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
@@ -94,12 +95,7 @@ func checkOrdered(ordered *contracts.NamedMap[*contracts.OrderedData], own func(
 }
 
 func containsOrderedSource(sources []*OrderedSource, target *OrderedSource) bool {
-	for _, s := range sources {
-		if s == target {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(sources, target)
 }
 
 // checkQueries checks the `queries` members: each is what `self.queries` returned, with a builder for every query the

@@ -74,13 +74,16 @@ func (s State) Agent() (*AgentConfig, error) {
 	if err != nil || raw == nil {
 		return nil, err
 	}
-	var m map[string]any
+	var m map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", s.Path("agent.json"), err)
 	}
 	required := func(key string) (string, error) {
-		if v, ok := m[key].(string); ok {
-			return v, nil
+		if rawVal, ok := m[key]; ok && len(rawVal) > 0 && rawVal[0] == '"' {
+			var v string
+			if json.Unmarshal(rawVal, &v) == nil {
+				return v, nil
+			}
 		}
 		return "", fmt.Errorf("agent.json lacks %s", key)
 	}
@@ -106,17 +109,25 @@ func (s State) Agent() (*AgentConfig, error) {
 		OrganizationID: orgID,
 		PrincipalID:    principalID,
 	}
-	if v, ok := m["publicOrigin"].(string); ok {
-		cfg.PublicOrigin = &v
+	if rawVal, ok := m["publicOrigin"]; ok && len(rawVal) > 0 && rawVal[0] == '"' {
+		var v string
+		if json.Unmarshal(rawVal, &v) == nil {
+			cfg.PublicOrigin = &v
+		}
 	}
-	if v, ok := m["name"].(string); ok {
-		cfg.Name = &v
+	if rawVal, ok := m["name"]; ok && len(rawVal) > 0 && rawVal[0] == '"' {
+		var v string
+		if json.Unmarshal(rawVal, &v) == nil {
+			cfg.Name = &v
+		}
 	}
-	if svc, ok := m["service"].(map[string]any); ok {
-		kind, okK := svc["kind"].(string)
-		name, okN := svc["name"].(string)
-		if okK && okN {
-			cfg.Service = &ServiceRecord{Kind: kind, Name: name}
+	if rawVal, ok := m["service"]; ok && len(rawVal) > 0 && rawVal[0] == '{' {
+		var svc struct {
+			Kind *string `json:"kind"`
+			Name *string `json:"name"`
+		}
+		if json.Unmarshal(rawVal, &svc) == nil && svc.Kind != nil && svc.Name != nil {
+			cfg.Service = &ServiceRecord{Kind: *svc.Kind, Name: *svc.Name}
 		}
 	}
 	return cfg, nil
@@ -133,20 +144,21 @@ func (s State) Credentials() (*Credentials, error) {
 	if err != nil || raw == nil {
 		return nil, err
 	}
-	var m map[string]any
+	var m struct {
+		AccessToken  *string  `json:"access_token"`
+		RefreshToken *string  `json:"refresh_token"`
+		ExpiresAt    *float64 `json:"expires_at"`
+	}
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", s.Path("credentials.json"), err)
 	}
-	access, okA := m["access_token"].(string)
-	refresh, okR := m["refresh_token"].(string)
-	expiresF, okE := m["expires_at"].(float64)
-	if !okA || !okR || !okE || expiresF < 0 || float64(uint64(expiresF)) != expiresF {
+	if m.AccessToken == nil || m.RefreshToken == nil || m.ExpiresAt == nil || *m.ExpiresAt < 0 || float64(uint64(*m.ExpiresAt)) != *m.ExpiresAt { //portlint:allow numbers validated non-negative expires_at integer
 		return nil, errors.New("credentials.json is incomplete")
 	}
 	return &Credentials{
-		AccessToken:  access,
-		RefreshToken: refresh,
-		ExpiresAt:    uint64(expiresF),
+		AccessToken:  *m.AccessToken,
+		RefreshToken: *m.RefreshToken,
+		ExpiresAt:    uint64(*m.ExpiresAt), //portlint:allow numbers validated non-negative expires_at integer
 	}, nil
 }
 
@@ -161,9 +173,13 @@ func (s State) Status() map[string]any {
 	if err != nil || raw == nil {
 		return nil
 	}
-	var m map[string]any
-	if json.Unmarshal(raw, &m) != nil {
+	var rawMap map[string]json.RawMessage
+	if json.Unmarshal(raw, &rawMap) != nil {
 		return nil
+	}
+	m := make(map[string]any, len(rawMap))
+	for k, v := range rawMap {
+		m[k] = decodeStatusScalar(v)
 	}
 	return m
 }
@@ -188,7 +204,7 @@ func (s State) ReadJSON(name string) ([]byte, error) {
 
 // WriteJSON marshals value as indented JSON with a trailing newline and writes it atomically.
 func (s State) WriteJSON(name string, value any, private bool) error {
-	data, err := json.MarshalIndent(value, "", "  ")
+	data, err := json.MarshalIndent(value, "", "  ") //portlint:allow jsonescape local agent state JSON persistence
 	if err != nil {
 		return err
 	}
@@ -234,6 +250,50 @@ func WriteAtomic(path string, data []byte, private bool) error {
 	if err := os.Rename(tmp, path); err != nil {
 		_ = os.Remove(tmp)
 		return err
+	}
+	return nil
+}
+
+func decodeStatusScalar(raw json.RawMessage) any {
+	if len(raw) == 0 {
+		return nil
+	}
+	switch raw[0] {
+	case '"':
+		var s string
+		if json.Unmarshal(raw, &s) == nil {
+			return s
+		}
+	case 't', 'f':
+		var b bool
+		if json.Unmarshal(raw, &b) == nil {
+			return b
+		}
+	case 'n':
+		return nil
+	case '{':
+		var obj map[string]json.RawMessage
+		if json.Unmarshal(raw, &obj) == nil {
+			out := make(map[string]any, len(obj))
+			for k, v := range obj {
+				out[k] = decodeStatusScalar(v)
+			}
+			return out
+		}
+	case '[':
+		var arr []json.RawMessage
+		if json.Unmarshal(raw, &arr) == nil {
+			out := make([]any, len(arr))
+			for i, v := range arr {
+				out[i] = decodeStatusScalar(v)
+			}
+			return out
+		}
+	default:
+		var f float64
+		if json.Unmarshal(raw, &f) == nil {
+			return f
+		}
 	}
 	return nil
 }

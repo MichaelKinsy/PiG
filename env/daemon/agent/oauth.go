@@ -4,7 +4,6 @@ package agent
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -133,7 +132,9 @@ func DeviceFlow(ctx context.Context, client *http.Client, gateway, serverID stri
 		return Grant{}, fmt.Errorf("device authorization: %w", err)
 	}
 	var m map[string]any
-	_ = json.Unmarshal(body, &m)
+	if decoded, ok := decodeStatusScalar(body).(map[string]any); ok {
+		m = decoded
+	}
 	if status != http.StatusOK {
 		return Grant{}, fmt.Errorf("device authorization: %d %s", status, oauthErrorText(m, body))
 	}
@@ -157,8 +158,8 @@ func DeviceFlow(ctx context.Context, client *http.Client, gateway, serverID stri
 	if v, ok := m["expires_in"].(float64); ok && v > 0 {
 		expiresSec = v
 	}
-	interval := time.Duration(intervalSec * float64(time.Second))
-	deadline := time.Now().Add(time.Duration(expiresSec) * time.Second)
+	interval := time.Duration(intervalSec * float64(time.Second))       //portlint:allow numbers OAuth polling interval seconds to duration
+	deadline := time.Now().Add(time.Duration(expiresSec) * time.Second) //portlint:allow numbers OAuth device code expiry seconds to duration
 
 	for time.Now().Before(deadline) {
 		timer := time.NewTimer(interval)
@@ -196,7 +197,9 @@ func postToken(ctx context.Context, client *http.Client, gateway string, fields 
 		return Grant{}, &TokenError{Kind: TokenFailed, Message: "token request: " + err.Error()}
 	}
 	var m map[string]any
-	_ = json.Unmarshal(body, &m)
+	if decoded, ok := decodeStatusScalar(body).(map[string]any); ok {
+		m = decoded
+	}
 	if status == http.StatusOK {
 		grant, ok := parseGrant(m)
 		if !ok {
@@ -234,7 +237,7 @@ func parseGrant(m map[string]any) (Grant, bool) {
 	}
 	expiresIn := uint64(3600)
 	if v, ok := m["expires_in"].(float64); ok && v >= 0 {
-		expiresIn = uint64(v)
+		expiresIn = uint64(v) //portlint:allow numbers validated non-negative OAuth expires_in
 	}
 	refresh, _ := m["refresh_token"].(string)
 	serverID, _ := m["server_id"].(string)

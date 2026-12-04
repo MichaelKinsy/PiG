@@ -31,13 +31,13 @@ func TestTreeLabelInputContract(t *testing.T) {
 		bindings            map[string][]string
 	}{
 		{"unlabeled entry stays empty", "", "", nil, nil},
-		{"prefill retains Input start cursor", "checkpoint", "Xcheckpoint", []string{"X"}, nil},
-		{"cursor movement inserts in the middle", "AB", "AxB", []string{"\x1b[C", "x"}, nil},
-		{"bracketed paste spans chunks", "AB", "pastedAB", []string{"\x1b[200~pasted", "\x1b[201~"}, nil},
+		{"prefill puts cursor at end", "checkpoint", "checkpointX", []string{"X"}, nil},
+		{"cursor movement inserts in the middle", "AB", "AxB", []string{"\x1b[D", "x"}, nil},
+		{"bracketed paste spans chunks", "AB", "ABpasted", []string{"\x1b[200~pasted", "\x1b[201~"}, nil},
 		{"grapheme backspace", "😀X", "", []string{"\x05", "\x7f", "\x7f"}, nil},
 		{"configured deletion", "text", "tex", []string{"\x05", "\x07"}, map[string][]string{KBEditorDeleteCharBack: {"ctrl+g"}}},
 		{"JavaScript save trim", "\ufeff spaced \u00a0", "spaced", nil, nil},
-		{"replace historical ANSI label", "\x1b[31mold label\x1b[39m", "clean", []string{"\x0b", "clean"}, nil},
+		{"replace historical ANSI label", "\x1b[31mold label\x1b[39m", "clean", []string{"\x15", "clean"}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			treeHelpTestKeybindings(t, tc.bindings)

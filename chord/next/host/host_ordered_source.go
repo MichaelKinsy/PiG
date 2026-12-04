@@ -773,7 +773,7 @@ func asExactInt(v any) (int, bool) {
 		if math.IsNaN(n) || math.IsInf(n, 0) || math.Trunc(n) != n {
 			return 0, false
 		}
-		return int(n), true
+		return int(n), true //portlint:allow numbers validated non-negative integer page count
 	}
 	return 0, false
 }

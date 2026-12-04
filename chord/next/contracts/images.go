@@ -97,11 +97,9 @@ func cloneTickData(src []TickData) []TickData {
 	out := make([]TickData, len(src))
 	for i, t := range src {
 		out[i] = TickData{
-			TickInfo: TickInfo{
-				Name:  t.Name,
-				Label: cloneMessageDataPtr(t.Label),
-				Gives: slices.Clone(t.Gives),
-			},
+			Name:    t.Name,
+			Label:   cloneMessageDataPtr(t.Label),
+			Gives:   slices.Clone(t.Gives),
 			Closure: slices.Clone(t.Closure),
 			Members: slices.Clone(t.Members),
 		}

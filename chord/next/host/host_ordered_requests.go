@@ -72,7 +72,7 @@ func (r *orderedListRequests) failed(err error) {
 	r.waiting = nil
 	for _, w := range waiting {
 		w.err = err
-		close(w.done)
+		close(w.done) //portlint:allow doubleclose guarded by waiter settlement state machine
 	}
 }
 
@@ -98,7 +98,7 @@ func (r *orderedListRequests) serve(served int) {
 	for len(r.waiting) > 0 && r.firstWaiting <= r.served {
 		w := r.waiting[0]
 		r.waiting = r.waiting[1:]
-		close(w.done)
+		close(w.done) //portlint:allow doubleclose guarded by waiter settlement state machine
 		r.firstWaiting++
 	}
 }

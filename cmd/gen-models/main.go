@@ -920,7 +920,7 @@ func unsupportedFields(row modelRow) []string {
 	add(row.Reasoning, "reasoning")
 	// Radius catalog metadata (enabled, lab, providers) is carried on radius image/classifier rows in Pi v1.8.0
 	// (data/radius.json) and is not part of BaseModel/ImageModel/ClassifierModel; keep rejecting it on other providers.
-	if row.Provider != "radius" {
+	if row.Provider != "radius" { //portlint:allow providerliteral upstream packages/ai/src/providers/data/radius.json carries radius-only metadata on image/classifier rows
 		add(row.Enabled != nil, "enabled")
 		add(row.Lab != "", "lab")
 		add(len(row.Providers) > 0, "providers")

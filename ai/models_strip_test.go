@@ -16,7 +16,7 @@ var strippedAPICatalogCases = []struct {
 }{
 	{APIBedrockConverseStream, "amazon-bedrock", "amazon.nova-2-lite-v1:0"},
 	{APIMistralConversations, "mistral", "codestral-latest"},
-	{APIGoogleVertex, "google-vertex", "gemini-2.5-flash"},
+	{APIGoogleVertex, "google-vertex", "gemini-3-flash-preview"},
 }
 
 // A stripped API's models are not offered: the catalog listing and every Models collection read omit them, while an

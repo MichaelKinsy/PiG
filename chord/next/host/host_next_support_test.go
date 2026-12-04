@@ -1882,7 +1882,7 @@ func serveMatch(host FacetHost, probe *matchProbe) error {
 
 // following opens a watch on each named followed member of ref (stopping automatically on ref.Release/cleanup) so
 // tests reading a followed member's `.Value()` directly follow it first (mirrors Pi's test/support.ts `following`).
-func following(t *testing.T, ref *Reference, members ...string) *Reference {
+func following(t testing.TB, ref *Reference, members ...string) *Reference {
 	t.Helper()
 	for _, member := range members {
 		_, err := ref.Member(member).Watch(background)

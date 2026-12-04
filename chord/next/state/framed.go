@@ -159,7 +159,7 @@ func (f *FramedSource) queueCheck(demand *armedDemand) {
 		_ = f.batch.Within(func() error {
 			demand.reader.Pause()
 			return nil
-		}, context.Background())
+		}, context.Background()) //portlint:allow ctxbackground frame listener owns its own subscription context
 	})
 }
 

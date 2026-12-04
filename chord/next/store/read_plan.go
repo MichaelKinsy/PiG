@@ -456,14 +456,14 @@ func firstKept(w writtenBound) int {
 	if mask != 0 {
 		return bits.TrailingZeros32(mask)
 	}
-	if int64(w)/writtenWide > writtenMasked {
+	if int64(w)/writtenWide > writtenMasked { //portlint:allow numbers word-aligned bitset index arithmetic
 		return writtenMasked
 	}
 	return -1
 }
 
 func keptFrom(w writtenBound, from int) bool {
-	return int64(w)/writtenWide > writtenMasked || (int64(w)%writtenWide)>>from != 0
+	return int64(w)/writtenWide > writtenMasked || (int64(w)%writtenWide)>>from != 0 //portlint:allow numbers word-aligned bitset index arithmetic
 }
 
 // text is the text of one of its statements, rendered once per shape (how its bounds are written, its arms, which
@@ -592,7 +592,7 @@ func (plan *ReadPlan) armsText(after, through writtenBound, arms armsCode) strin
 
 // rowValue renders `(columns) op (?, …)` over the order columns at the positions w keeps from from on.
 func (plan *ReadPlan) rowValue(w writtenBound, op string, from int) string {
-	length := int(int64(w) / writtenWide)
+	length := int(int64(w) / writtenWide) //portlint:allow numbers word-aligned bitset length arithmetic
 	var columns []string
 	var marks []string
 	for at := from; at < length; at++ {

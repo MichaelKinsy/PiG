@@ -21,15 +21,18 @@ const (
 
 // ParseHeadToken parses `{"type":"pi-env","token":"<1 to 64 lowercase hex digits>"}` and returns the token.
 func ParseHeadToken(text string) (string, bool) {
-	var head map[string]any
+	var head struct {
+		Type  string `json:"type"`
+		Token string `json:"token"`
+	}
 	if err := json.Unmarshal([]byte(text), &head); err != nil {
 		return "", false
 	}
-	if typ, _ := head["type"].(string); typ != "pi-env" {
+	if head.Type != "pi-env" {
 		return "", false
 	}
-	token, _ := head["token"].(string)
-	if len(token) < 1 || len(token) > 64 {
+	token := head.Token
+	if len(token) < 1 || len(token) > 64 { //portlint:allow utf16units head token is ASCII base64url/hex
 		return "", false
 	}
 	for i := range len(token) {

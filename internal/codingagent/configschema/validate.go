@@ -294,7 +294,7 @@ func (s *Schema) check(node jsonNode, path []string, errs *[]schemaError) bool {
 		}
 		if pat, ok := s.get("pattern"); ok {
 			if expr, isStr := pat.(string); isStr {
-				re, err := regexp.Compile(expr)
+				re, err := regexp.Compile(expr) //perf:ok cold config-schema validation compiles caller-supplied JSON Schema regex patterns
 				if err != nil || !re.MatchString(node.text) {
 					return fail("must match pattern " + expr)
 				}
@@ -379,7 +379,7 @@ func (s *Schema) check(node jsonNode, path []string, errs *[]schemaError) bool {
 					}
 					continue
 				}
-				re, err := regexp.Compile(entry.K)
+				re, err := regexp.Compile(entry.K) //perf:ok cold config-schema validation compiles caller-supplied JSON Schema regex patterns
 				if err != nil {
 					ok = fail("invalid patternProperties " + entry.K)
 					continue

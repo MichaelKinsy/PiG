@@ -287,18 +287,18 @@ classification = "upstream"
 rationale = "Exact literal of the `version` reason in pinned packages/chord/src/data/errors.ts: the reason string a stale-version handle or run carries; Pi owns it."
 
 [[fields]]
-id = "chord/next/documents/definition.go#StateDefinition.Version:go:-"
+id = "chord/next/documents/definition.go#DocumentDefinition.Version:go:-"
 path = "chord/next/documents/definition.go"
-owner = "StateDefinition"
+owner = "DocumentDefinition"
 field = "Version"
 wire_name = "-"
 classification = "upstream"
 rationale = "pi-chord packages/chord/src/documents/definition.ts StateDefinition.version: the version the application declares or the stored record carries for its own data; Pi owns the meaning, the port carries the number unchanged and reads no format from it."
 
 [[fields]]
-id = "chord/next/documents/definition.go#StateOptions.Version:go:-"
+id = "chord/next/documents/definition.go#DocumentOptions.Version:go:-"
 path = "chord/next/documents/definition.go"
-owner = "StateOptions"
+owner = "DocumentOptions"
 field = "Version"
 wire_name = "-"
 classification = "upstream"
@@ -1484,6 +1484,15 @@ classification = "upstream"
 rationale = "The pi-env hello reply's version field (packages/env/docs/protocol.md): the npm package release the daemon shipped with. The client reports it and selects no reader by it; the wire protocol number is the separate protocol field."
 
 [[fields]]
+id = "env/daemon/agent/tokens.go#const.ProtocolVersion:go:-"
+path = "env/daemon/agent/tokens.go"
+owner = "<package>"
+field = "ProtocolVersion"
+wire_name = "-"
+classification = "upstream"
+rationale = "Upstream Pi env daemon relay wire protocol version; Pi owns it."
+
+[[fields]]
 id = "env/daemon/server.go#Options.Version:go:-"
 path = "env/daemon/server.go"
 owner = "Options"
@@ -1817,6 +1826,15 @@ classification = "external"
 rationale = "Model Context Protocol revision negotiated in initialize and sent as the MCP-Protocol-Version header; owned by the external MCP specification and mirrored from packages/mcp/src/protocol/types.ts (LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS), not a Pig-owned format."
 
 [[fields]]
+id = "mcp/stateless.go#StatelessRequestMeta.ProtocolVersion:go:-"
+path = "mcp/stateless.go"
+owner = "StatelessRequestMeta"
+field = "ProtocolVersion"
+wire_name = "-"
+classification = "external"
+rationale = "MCP JSON-RPC protocolVersion metadata field; external MCP specification owns it."
+
+[[fields]]
 id = "mcp/types.go#Implementation.Version:json:version"
 path = "mcp/types.go"
 owner = "Implementation"
@@ -1851,6 +1869,15 @@ field = "LatestProtocolVersion"
 wire_name = "-"
 classification = "external"
 rationale = "Model Context Protocol revision negotiated in initialize and sent as the MCP-Protocol-Version header; owned by the external MCP specification and mirrored from packages/mcp/src/protocol/types.ts (LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS), not a Pig-owned format."
+
+[[fields]]
+id = "mcp/types.go#const.StatelessProtocolVersion:go:-"
+path = "mcp/types.go"
+owner = "<package>"
+field = "StatelessProtocolVersion"
+wire_name = "-"
+classification = "external"
+rationale = "MCP protocol version constant; external MCP specification owns it."
 
 [[fields]]
 id = "piglets/pig-bolt/extensions/boltruntime/build.go#buildOptions.Version:go:-"

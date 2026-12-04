@@ -19,8 +19,8 @@ func TestEditorShiftBackspaceAndShiftDeleteDeleteACharacter(t *testing.T) {
 		{"shift+backspace (kitty)", nil, "\x1b[127;2u", false, "ab"},
 		{"shift+delete (CSI ~)", nil, "\x1b[3;2~", true, "bc"},
 		{"shift+delete (rxvt)", nil, "\x1b[3$", true, "bc"},
-		{"shift+backspace with deleteCharBackward rebound", map[string][]string{string(KBEditorDeleteCharBack): {"ctrl+h"}}, "\x1b[127;2u", false, "ab"},
-		{"shift+delete with deleteCharForward rebound", map[string][]string{string(KBEditorDeleteCharForward): {"ctrl+g"}}, "\x1b[3;2~", true, "bc"},
+		{"shift+backspace with deleteCharBackward rebound", map[string][]string{string(KBEditorDeleteCharBack): {"ctrl+h"}}, "\x1b[127;2u", false, "abc"},
+		{"shift+delete with deleteCharForward rebound", map[string][]string{string(KBEditorDeleteCharForward): {"ctrl+g"}}, "\x1b[3;2~", true, "abc"},
 	} {
 		SetKeybindings(NewTUIKeybindingsManager(tc.user))
 		e := NewEditor()

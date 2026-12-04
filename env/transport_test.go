@@ -162,7 +162,7 @@ func TestConnectionTransport492bd42e57(t *testing.T) {
 func TestRunDaemonWindowsValidation492bd42e57(t *testing.T) {
 	_, err := RunDaemon(
 		context.Background(),
-		SshConnectOptions{SshTarget: SshTarget{Host: "example"}},
+		SshConnectOptions{Host: "example"},
 		RemotePlatform{Platform: "windows", Shell: "cmd"},
 		`C:\pi-env.exe`,
 		[]string{"install", "bad arg with space"},

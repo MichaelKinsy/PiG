@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/http/httptrace"
@@ -216,7 +217,7 @@ func JSONRPCErrorIn(body string) *JSONRPCErrorObject {
 		return nil
 	}
 	var code float64
-	if err := json.Unmarshal(errFields["code"], &code); err != nil || code != float64(int(code)) {
+	if err := json.Unmarshal(errFields["code"], &code); err != nil || code != float64(int(code)) { //portlint:allow numbers JSON-RPC integer error code check
 		return nil
 	}
 	var message string
@@ -227,7 +228,7 @@ func JSONRPCErrorIn(body string) *JSONRPCErrorObject {
 		return nil
 	}
 	out := &JSONRPCErrorObject{
-		Code:    int(code),
+		Code:    int(code), //portlint:allow numbers JSON-RPC integer error code verified above
 		Message: message,
 	}
 	if data, hasData := errFields["data"]; hasData {
@@ -387,12 +388,8 @@ func (t *StreamableHTTPTransport) SendWithHeaders(ctx context.Context, message J
 		"content-type": "application/json",
 	}
 	if statelessRequest {
-		for k, v := range headers {
-			extra[k] = v
-		}
-		for k, v := range StandardRequestHeaders(message.Method, message.Params) {
-			extra[k] = v
-		}
+		maps.Copy(extra, headers)
+		maps.Copy(extra, StandardRequestHeaders(message.Method, message.Params))
 	}
 	var abortCtx context.Context
 	if statelessRequest && ctx != nil {

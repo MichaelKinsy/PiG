@@ -48,12 +48,8 @@ func (store *FileSyncStateStore) Get(ctx context.Context, sessionID string) (*Sy
 
 // syncStateOf parses a sync state file, returning nil for torn/malformed/invalid content (trust boundary, Pi 11296003c0).
 func syncStateOf(text string) *SyncState {
-	var raw any
-	if err := json.Unmarshal([]byte(text), &raw); err != nil {
-		return nil
-	}
-	obj, ok := raw.(map[string]any)
-	if !ok || obj == nil {
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(text), &obj); err != nil || obj == nil {
 		return nil
 	}
 	syncedHead, ok := seqOrAbsent(obj, "syncedHead")
@@ -66,22 +62,26 @@ func syncStateOf(text string) *SyncState {
 	}
 	var syncedHash string
 	if rawHash, exists := obj["syncedHash"]; exists {
-		h, ok := rawHash.(string)
-		if !ok {
+		if len(rawHash) == 0 || rawHash[0] != '"' {
 			return nil
 		}
-		syncedHash = h
+		if err := json.Unmarshal(rawHash, &syncedHash); err != nil {
+			return nil
+		}
 	}
 	return &SyncState{SyncedHead: syncedHead, SyncedHash: syncedHash, Pulling: pulling}
 }
 
-func seqOrAbsent(obj map[string]any, key string) (*Seq, bool) {
-	v, exists := obj[key]
+func seqOrAbsent(obj map[string]json.RawMessage, key string) (*Seq, bool) {
+	raw, exists := obj[key]
 	if !exists {
 		return nil, true
 	}
-	f, ok := v.(float64)
-	if !ok || f < 0 || math.Trunc(f) != f || f > (1<<53-1) {
+	if len(raw) == 0 || raw[0] == 'n' || raw[0] == '"' || raw[0] == '[' || raw[0] == '{' || raw[0] == 't' || raw[0] == 'f' {
+		return nil, false
+	}
+	var f float64
+	if err := json.Unmarshal(raw, &f); err != nil || f < 0 || math.Trunc(f) != f || f > (1<<53-1) {
 		return nil, false
 	}
 	seq := Seq(f) //portlint:allow numbers verified non-negative safe integer above

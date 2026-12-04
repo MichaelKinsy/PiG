@@ -89,8 +89,8 @@ func normalizeCacheScalar(v any) any {
 	case int32:
 		return int64(x)
 	case float64:
-		if float64(int64(x)) == x {
-			return int64(x)
+		if float64(int64(x)) == x { //portlint:allow numbers exact integer check before int64 conversion
+			return int64(x) //portlint:allow numbers exact integer verified on preceding line
 		}
 		return x
 	default:
@@ -457,7 +457,7 @@ func prefixRangeSQL(column, prefix string, params *[]sqlite.SqliteValue) string 
 func PrefixesOf(value string) []string {
 	var out []string
 	for offset := 0; ; {
-		at := strings.Index(value[offset:], prefixSeparator)
+		at := strings.Index(value[offset:], prefixSeparator) //portlint:allow utf16units prefixSeparator is ASCII 0x00 byte delimiter; byte offset matches UTF-16 boundary
 		if at < 0 {
 			break
 		}

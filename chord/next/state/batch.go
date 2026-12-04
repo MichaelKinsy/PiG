@@ -104,7 +104,7 @@ func (b *Batch) QueueMicrotask(job func()) {
 		b.microtasks(job)
 		return
 	}
-	go b.Section(job)
+	go b.Section(job) //portlint:allow golifetime batch section goroutine exits when section finishes
 }
 
 // UseSection gives the batch the host's way to run work as one of its sections: what ends a watch from a goroutine of its

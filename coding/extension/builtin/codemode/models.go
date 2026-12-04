@@ -219,7 +219,7 @@ func (r *run) modelGlobals(models modelRuntime, sessionID string) []sandbox.Tool
 				var callOpts []ai.ModelsClassifierOptions
 				if sessionID != "" {
 					sid := sessionID
-					callOpts = []ai.ModelsClassifierOptions{{ClassifierOptions: ai.ClassifierOptions{SessionID: &sid}}}
+					callOpts = []ai.ModelsClassifierOptions{{SessionID: &sid}}
 				}
 				classified := models.Classify(ctx, classifier, request, callOpts...)
 				return modelCallResult{value: classified, stopReason: string(classified.StopReason), errorMessage: classified.ErrorMessage, usage: classified.Usage}

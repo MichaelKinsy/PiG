@@ -53,7 +53,6 @@ type shellConfig struct {
 }
 
 // isLegacyWslBashPath is upstream's isLegacyWslBashPath, the one function shell.ts also uses.
-func isLegacyWslBashPath(path string) bool { return shellconfig.IsLegacyWSLBashPath(path) }
 
 // getBashShellConfig passes the command as an argument, except for legacy WSL
 // bash (stdin) and Windows bash builds (env via PI_BASH_COMMAND, Pi 4b9d057f0, #12369).

@@ -31,7 +31,7 @@ func TestOpenAICompletionsOmitsAnEmptyToolChoiceLikePi(t *testing.T) {
 
 // anthropic-messages.ts:1273-1278 `if (options?.toolChoice)`: a string choice becomes {type: choice}, an object is sent as given, and an empty string is falsy so no tool_choice is sent.
 func TestAnthropicToolChoiceMatchesPi(t *testing.T) {
-	model := upstreamCatalogModel(t, "anthropic", "claude-sonnet-4-5")
+	model := upstreamCatalogModel(t, "anthropic", "claude-sonnet-4-6")
 	tests := []struct {
 		name   string
 		choice any

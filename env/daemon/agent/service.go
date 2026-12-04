@@ -343,7 +343,7 @@ func runningAgentPID(s State) (int, bool) {
 	if !ok || pidF <= 0 {
 		return 0, false
 	}
-	pid := int(pidF)
+	pid := int(pidF) //portlint:allow numbers validated OS PID integer
 	if pid == os.Getpid() {
 		return 0, false
 	}

@@ -1,14 +1,14 @@
 // The tasks' worker facet, code [[.Code]].
-import { arr, defineFacet, defineJob, defineState, int, local, method, obj, str } from "@test/app/v1";
+import { arr, defineFacet, defineJob, defineDocument, int, local, method, obj, str } from "@test/app/v1";
 import { Tasks } from "./contract.ts";
 [[.Latch]]
-const Entries = defineState("reload.entries", { schema: obj({ list: arr(str()) }), version: 1, initial: () => ({ list: [] }), persist: true, checkpointWhen: () => false });
+const Entries = defineDocument("reload.entries", { schema: obj({ list: arr(str()) }), version: 1, initial: () => ({ list: [] }), persist: true, checkpointWhen: () => false });
 const Task = defineJob("reload.task", { version: 1, args: obj({ name: str() }), result: str() });
 const Runner = local("reload.runner", { version: 1, params: {}, members: { entries: arr(str()), running: int(), start: method(str(), str()) } });
 export default defineFacet((host) => {
 	host.serve(Runner, (_params, self) => {
 		[[if .Native]]self.open(async () => [[.CodeJSON]], () => {});[[end]]
-		const entries = self.state(Entries);
+		const entries = self.document(Entries);
 		const task = self.job(Task, {
 			run: async ({ name }, ctx) => {
 				const held = latch(name);

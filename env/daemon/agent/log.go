@@ -75,8 +75,8 @@ func (l *Logger) Line(text string) {
 	if l.size+int64(len(line)) > logLimit {
 		_ = l.file.Close()
 		backup := l.path + ".1"
-		if strings.HasSuffix(l.path, ".log") {
-			backup = strings.TrimSuffix(l.path, ".log") + ".log.1"
+		if before, ok := strings.CutSuffix(l.path, ".log"); ok {
+			backup = before + ".log.1"
 		}
 		_ = os.Rename(l.path, backup)
 		if f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); err == nil {
@@ -103,7 +103,7 @@ func NowMS() uint64 {
 
 // FormatTimestamp formats ms since the Unix epoch as RFC 3339 UTC with millisecond precision.
 func FormatTimestamp(ms uint64) string {
-	sec := int64(ms / 1000)
+	sec := int64(ms / 1000) //portlint:allow numbers Unix milliseconds to seconds integer division
 	nsec := int64(ms%1000) * int64(time.Millisecond)
 	t := time.Unix(sec, nsec).UTC()
 	return fmt.Sprintf("%04d-%02d-%02dT%02d:%02d:%02d.%03dZ",

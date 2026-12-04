@@ -55,7 +55,7 @@ func selectChangedKeys(step *Step, cache *TableCache, where WhereNode, kept []He
 		for i, col := range key {
 			vals[i] = row[col]
 		}
-		id, err := json.Marshal(vals)
+		id, err := json.Marshal(vals) //portlint:allow jsonescape internal cache key serialization
 		if err != nil {
 			return err
 		}

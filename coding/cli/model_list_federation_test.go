@@ -16,7 +16,7 @@ import (
 
 // providers/anthropic.ts:47-69 (0.99.2): `pi --list-models` with only the workload identity federation variables lists the
 // anthropic catalog. Probe: isolated HOME, ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID and
-// ANTHROPIC_IDENTITY_TOKEN_FILE only -> "anthropic claude-sonnet-4-5 ...".
+// ANTHROPIC_IDENTITY_TOKEN_FILE only -> "anthropic claude-sonnet-4-6 ...".
 func TestPrintModelList_AnthropicFederationEnv_ListsAnthropic(t *testing.T) {
 	filterAllProviderEnv(t)
 	t.Setenv("HOME", t.TempDir())
@@ -26,9 +26,9 @@ func TestPrintModelList_AnthropicFederationEnv_ListsAnthropic(t *testing.T) {
 	dir := t.TempDir()
 	reg := codingagent.NewModelRegistry(dir)
 
-	out := captureStdout(func() { printModelTable(reg, "claude-sonnet-4-5") })
+	out := captureStdout(func() { printModelTable(reg, "claude-sonnet-4-6") })
 
-	if strings.Contains(out, "No models available") || !strings.Contains(out, "anthropic") || !strings.Contains(out, "claude-sonnet-4-5") {
+	if strings.Contains(out, "No models available") || !strings.Contains(out, "anthropic") || !strings.Contains(out, "claude-sonnet-4-6") {
 		t.Fatalf("printModelTable with federation-only env:\n%s", out)
 	}
 }

@@ -290,7 +290,8 @@ func (f *Forwards) saveLocked(list []Forward) *ForwardError {
 	for i := range list {
 		entries[i] = storedForward(&list[i])
 	}
-	data, err := json.MarshalIndent(map[string]any{"forwards": entries}, "", "  ")
+	//portlint:allow mapkeyorder relay/local JSON object key order is not observable
+	data, err := json.MarshalIndent(map[string]any{"forwards": entries}, "", "  ") //portlint:allow jsonescape local forwards.json persistence
 	if err != nil {
 		return &ForwardError{Code: "EIO", Message: err.Error()}
 	}
@@ -346,37 +347,53 @@ func storedForward(fwd *Forward) map[string]any {
 }
 
 func parseForwards(data []byte) ([]Forward, error) {
-	var raw map[string]any
-	if err := json.Unmarshal(data, &raw); err != nil {
+	var doc struct {
+		Forwards []json.RawMessage `json:"forwards"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
 		return nil, err
 	}
-	entries, ok := raw["forwards"].([]any)
-	if !ok {
+	if doc.Forwards == nil {
 		return nil, errors.New("forwards.json lacks forwards")
 	}
-	list := make([]Forward, 0, len(entries))
-	for _, item := range entries {
-		m, ok := item.(map[string]any)
-		if !ok {
+	list := make([]Forward, 0, len(doc.Forwards))
+	for _, rawItem := range doc.Forwards {
+		var entry struct {
+			ID     *string         `json:"id"`
+			Port   json.RawMessage `json:"port"`
+			Name   *string         `json:"name"`
+			Public *bool           `json:"public"`
+			Tag    json.RawMessage `json:"tag"`
+		}
+		if err := json.Unmarshal(rawItem, &entry); err != nil {
 			return nil, errors.New("invalid forward entry")
 		}
-		id, ok := m["id"].(string)
-		if !ok || !validForwardID(id) {
+		if entry.ID == nil || !validForwardID(*entry.ID) {
 			return nil, errors.New("invalid forward id")
 		}
-		port, ok := parsePort(m["port"])
+		var portNum float64
+		if len(entry.Port) == 0 || json.Unmarshal(entry.Port, &portNum) != nil {
+			return nil, errors.New("invalid forward port")
+		}
+		port, ok := parsePort(portNum)
 		if !ok {
 			return nil, errors.New("invalid forward port")
 		}
-		fwd := Forward{ID: id, Port: port}
-		if name, ok := m["name"].(string); ok {
+		fwd := Forward{ID: *entry.ID, Port: port}
+		if entry.Name != nil {
+			name := *entry.Name
 			fwd.Name = &name
 		}
-		if pub, ok := m["public"].(bool); ok {
-			fwd.Public = pub
+		if entry.Public != nil {
+			fwd.Public = *entry.Public
 		}
-		if tag, exists := m["tag"]; exists && tag != nil {
-			fwd.Tag = tag
+		if len(entry.Tag) > 0 && string(entry.Tag) != "null" {
+			var s string
+			if entry.Tag[0] == '"' && json.Unmarshal(entry.Tag, &s) == nil {
+				fwd.Tag = s
+			} else {
+				fwd.Tag = entry.Tag
+			}
 		}
 		list = append(list, fwd)
 	}
@@ -386,8 +403,8 @@ func parseForwards(data []byte) ([]Forward, error) {
 func parsePort(v any) (uint16, bool) {
 	switch n := v.(type) {
 	case float64:
-		if n >= 1 && n <= 65535 && float64(uint16(n)) == n {
-			return uint16(n), true
+		if n >= 1 && n <= 65535 && float64(uint16(n)) == n { //portlint:allow numbers TCP port range 1..65535 integer check
+			return uint16(n), true //portlint:allow numbers TCP port range 1..65535 verified on preceding line
 		}
 	case int:
 		if n >= 1 && n <= 65535 {
@@ -427,7 +444,7 @@ func validateForwardName(v any) (*string, *ForwardError) {
 }
 
 func validForwardID(id string) bool {
-	if len(id) < 1 || len(id) > 24 {
+	if len(id) < 1 || len(id) > 24 { //portlint:allow utf16units forward id is validated ASCII [a-z0-9-]
 		return false
 	}
 	for i := range len(id) {

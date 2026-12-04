@@ -153,10 +153,7 @@ func (a *RelayAgent) waitRetry(ctx context.Context, msg string, retry time.Durat
 	a.logLine(fmt.Sprintf("relay: %s; retrying in %d s", msg, int(retry/time.Second)))
 	a.report(map[string]any{"relay": "retrying", "error": msg})
 	sleepContext(ctx, retry)
-	next := retry * 2
-	if next > retryMax {
-		next = retryMax
-	}
+	next := min(retry*2, retryMax)
 	return next
 }
 
@@ -258,15 +255,14 @@ func (a *RelayAgent) serveHost(ctx context.Context, conn *websocket.Conn) (int, 
 	})
 	defer stopCtx()
 
-	go h.heartbeat()
+	go h.heartbeat() //portlint:allow golifetime relay heartbeat exits when h.closed is set
 
 	closeCode := websocket.CloseAbnormalClosure
 	closeReason := ""
 	for {
 		msgType, payload, err := conn.ReadMessage()
 		if err != nil {
-			var ce *websocket.CloseError
-			if errors.As(err, &ce) {
+			if ce, ok := errors.AsType[*websocket.CloseError](err); ok {
 				closeCode = ce.Code
 				closeReason = ce.Text
 			} else {
@@ -277,12 +273,13 @@ func (a *RelayAgent) serveHost(ctx context.Context, conn *websocket.Conn) (int, 
 		h.lastReceived.Store(NowMS())
 		switch msgType {
 		case websocket.TextMessage:
-			var ctrl map[string]any
-			if err := json.Unmarshal(payload, &ctrl); err != nil {
+			var rawCtrl map[string]json.RawMessage
+			if err := json.Unmarshal(payload, &rawCtrl); err != nil {
 				closeReason = "invalid relay message"
 				_ = conn.Close()
 				goto done
 			}
+			ctrl, _ := decodeStatusScalar(payload).(map[string]any)
 			h.handleControl(ctx, ctrl)
 		case websocket.BinaryMessage:
 			h.handleData(payload)
@@ -346,7 +343,8 @@ func (h *relayHost) sendText(text string) {
 }
 
 func (h *relayHost) sendControl(ctrl map[string]any) {
-	b, err := json.Marshal(ctrl)
+	//portlint:allow mapkeyorder relay/local JSON object key order is not observable
+	b, err := json.Marshal(ctrl) //portlint:allow jsonescape relay websocket control message
 	if err != nil {
 		return
 	}

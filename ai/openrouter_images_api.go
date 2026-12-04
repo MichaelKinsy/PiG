@@ -58,8 +58,8 @@ func buildOpenRouterImagesAPIPayload(model ImageModel, imagesCtx ImagesContext, 
 
 // finishOpenRouterImagesAPIResponse implements packages/ai/src/api/openrouter-images.ts parseResponse (Pi c80b089fb2).
 func finishOpenRouterImagesAPIResponse(model ImageModel, options ProviderImagesOptions, resp *http.Response, data []byte, out AssistantImages) AssistantImages {
-	var body any
-	if err := json.Unmarshal(data, &body); err != nil {
+	body, err := decodeOpenRouterJSONValue(data)
+	if err != nil {
 		out.StopReason = ImagesStopReasonError
 		out.ErrorMessage = err.Error()
 		return out
@@ -131,4 +131,66 @@ func finishOpenRouterImagesAPIResponse(model ImageModel, options ProviderImagesO
 	}
 	out.Output = images
 	return out
+}
+
+func decodeOpenRouterJSONValue(raw []byte) (any, error) {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" {
+		var empty struct{}
+		return nil, json.Unmarshal(raw, &empty)
+	}
+	switch trimmed[0] {
+	case '{':
+		var obj map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &obj); err != nil {
+			return nil, err
+		}
+		out := make(map[string]any, len(obj))
+		for k, v := range obj {
+			val, err := decodeOpenRouterJSONValue(v)
+			if err != nil {
+				return nil, err
+			}
+			out[k] = val
+		}
+		return out, nil
+	case '[':
+		var arr []json.RawMessage
+		if err := json.Unmarshal(raw, &arr); err != nil {
+			return nil, err
+		}
+		out := make([]any, len(arr))
+		for i, v := range arr {
+			val, err := decodeOpenRouterJSONValue(v)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = val
+		}
+		return out, nil
+	case '"':
+		var s string
+		if err := json.Unmarshal(raw, &s); err != nil {
+			return nil, err
+		}
+		return s, nil
+	case 't', 'f':
+		var b bool
+		if err := json.Unmarshal(raw, &b); err != nil {
+			return nil, err
+		}
+		return b, nil
+	case 'n':
+		if trimmed != "null" {
+			var empty struct{}
+			return nil, json.Unmarshal(raw, &empty)
+		}
+		return nil, nil
+	default:
+		var f float64
+		if err := json.Unmarshal(raw, &f); err != nil {
+			return nil, err
+		}
+		return f, nil
+	}
 }

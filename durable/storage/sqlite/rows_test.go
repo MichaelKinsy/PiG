@@ -87,7 +87,6 @@ func TestAddressPartsAreTheAddressColumns(t *testing.T) {
 	}
 }
 
-
 func TestIsCurrentOnlyKeepsHistoryOfRewindableConversationDocumentsOnly(t *testing.T) {
 	cases := []struct {
 		name    string

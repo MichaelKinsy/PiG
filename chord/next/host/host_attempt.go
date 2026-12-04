@@ -2424,9 +2424,9 @@ func (a *attempt) followMembers(followed map[string]bool, followedReach map[any]
 
 func (a *attempt) wantedReaders() []*reader {
 	var wanted []*reader
-	for i := len(a.readers) - 1; i >= 0; i-- {
-		if a.readers[i].wanted(a.opening) {
-			wanted = append(wanted, a.readers[i])
+	for _, v := range slices.Backward(a.readers) {
+		if v.wanted(a.opening) {
+			wanted = append(wanted, v)
 		}
 	}
 	slices.Reverse(wanted)
@@ -2518,9 +2518,9 @@ func (a *attempt) awaitReaders(readers []*reader, followedMode bool, dl *deadlin
 			openReaders(a.object.host, readers, a.readerWake, long, label, a.opening, nil, settle)
 			return
 		}
-		for i := len(readers) - 1; i >= 0; i-- {
-			if readers[i].source().Followers() == 0 {
-				readers[i].Pause()
+		for _, reader := range slices.Backward(readers) {
+			if reader.source().Followers() == 0 {
+				reader.Pause()
 			}
 		}
 		var active []*reader

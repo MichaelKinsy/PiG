@@ -232,7 +232,7 @@ type storedContent struct {
 type storedResult struct {
 	Output      []storedContent          `json:"output"`
 	IsError     bool                     `json:"isError"`
-	Diagnostics []durable.ToolDiagnostic `json:"diagnostics,omitempty"`
+	Diagnostics []durable.ToolDiagnostic `json:"diagnostics,omitempty"` //portlint:allow emptydrop diagnostics field omitted when empty per durable tool contract
 	Details     json.RawMessage          `json:"details,omitempty"`
 }
 

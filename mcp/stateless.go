@@ -3,6 +3,7 @@ package mcp
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 )
 
 // Ports packages/mcp/src/protocol/stateless.ts.
@@ -28,14 +29,10 @@ type StatelessRequestMeta struct {
 // keeping any `_meta` keys already present in params.
 func WithStatelessMeta(params map[string]any, meta StatelessRequestMeta) map[string]any {
 	out := make(map[string]any, len(params)+1)
-	for k, v := range params {
-		out[k] = v
-	}
+	maps.Copy(out, params)
 	metaObj := make(map[string]any, 6)
 	if existing, ok := out["_meta"].(map[string]any); ok {
-		for k, v := range existing {
-			metaObj[k] = v
-		}
+		maps.Copy(metaObj, existing)
 	}
 	metaObj["io.modelcontextprotocol/protocolVersion"] = meta.ProtocolVersion
 	metaObj["io.modelcontextprotocol/clientInfo"] = meta.ClientInfo

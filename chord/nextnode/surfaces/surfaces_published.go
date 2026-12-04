@@ -180,7 +180,7 @@ func (p *PublishedScripts) makePublished(name, digest, source, css string, hasCS
 	if hasCSS {
 		sum := sha256.Sum256([]byte(css))
 		style = &publishedFile{
-			path: stem + "." + hex.EncodeToString(sum[:])[:16] + ".css",
+			path: stem + "." + hex.EncodeToString(sum[:])[:16] + ".css", //portlint:allow utf16units hex.EncodeToString output is pure ASCII
 			file: ServedFile{Mime: CSS, Bytes: []byte(css)},
 		}
 	}
@@ -210,7 +210,7 @@ func (p *PublishedScripts) combinedFile(names []string, scripts map[string]*publ
 	body := b.String()
 	sum := sha256.Sum256([]byte(body))
 	return publishedFile{
-		path: p.prefix + "plugins." + hex.EncodeToString(sum[:])[:16] + ".js",
+		path: p.prefix + "plugins." + hex.EncodeToString(sum[:])[:16] + ".js", //portlint:allow utf16units hex.EncodeToString output is pure ASCII
 		file: ServedFile{Mime: JavaScript, Bytes: []byte(body)},
 	}
 }

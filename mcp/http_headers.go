@@ -103,7 +103,9 @@ func StandardRequestHeaders(method string, params json.RawMessage) map[string]st
 func ToolHeaderBindings(inputSchema json.RawMessage) ToolHeaderBindingsResult {
 	var root any
 	if len(inputSchema) > 0 {
-		if err := json.Unmarshal(inputSchema, &root); err != nil {
+		var err error
+		root, err = decodeRawJSONValue(inputSchema)
+		if err != nil {
 			return ToolHeaderBindingsResult{Valid: true}
 		}
 	}
@@ -247,9 +249,11 @@ func ToolParamHeaders(bindings []ToolHeaderBinding, args any) map[string]string 
 		if err != nil {
 			return nil
 		}
-		if err := json.Unmarshal(raw, &root); err != nil {
+		val, err := decodeRawJSONValue(raw) //perf:ok cold MCP tool-call argument normalization for _meta header bindings
+		if err != nil {
 			return nil
 		}
+		root, _ = val.(map[string]any)
 	}
 	if root == nil {
 		return nil
@@ -297,5 +301,66 @@ func paramHeaderValue(value any) (string, bool) {
 		return "", false
 	default:
 		return "", false
+	}
+}
+
+func decodeRawJSONValue(raw json.RawMessage) (any, error) {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" {
+		return nil, nil
+	}
+	switch trimmed[0] {
+	case '{':
+		var obj map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &obj); err != nil {
+			return nil, err
+		}
+		out := make(map[string]any, len(obj))
+		for k, v := range obj {
+			val, err := decodeRawJSONValue(v)
+			if err != nil {
+				return nil, err
+			}
+			out[k] = val
+		}
+		return out, nil
+	case '[':
+		var arr []json.RawMessage
+		if err := json.Unmarshal(raw, &arr); err != nil {
+			return nil, err
+		}
+		out := make([]any, len(arr))
+		for i, v := range arr {
+			val, err := decodeRawJSONValue(v)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = val
+		}
+		return out, nil
+	case '"':
+		var s string
+		if err := json.Unmarshal(raw, &s); err != nil {
+			return nil, err
+		}
+		return s, nil
+	case 't', 'f':
+		var b bool
+		if err := json.Unmarshal(raw, &b); err != nil {
+			return nil, err
+		}
+		return b, nil
+	case 'n':
+		var n struct{}
+		if trimmed != "null" {
+			return nil, json.Unmarshal(raw, &n)
+		}
+		return nil, nil
+	default:
+		var f float64
+		if err := json.Unmarshal(raw, &f); err != nil {
+			return nil, err
+		}
+		return f, nil
 	}
 }

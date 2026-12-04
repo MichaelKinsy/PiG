@@ -69,7 +69,7 @@ func dispatchOpenRouterImages(ctx context.Context, model ImageModel, imagesCtx I
 		Model:      model.ID,
 		Output:     []ContentBlock{},
 		StopReason: ImagesStopReasonStop,
-		Timestamp:  time.Now().UnixMilli(),
+		Timestamp:  time.Now().UnixMilli(), //portlint:allow clock upstream Date.now() timestamp on AssistantImages
 	}
 
 	// Upstream openrouter.ts requires the apiKey via options only (no env

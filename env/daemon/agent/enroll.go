@@ -321,7 +321,7 @@ func ParseCLIOptions(command string, args []string, stdin io.Reader) (CLIOptions
 
 // MarshalCompactJSON encodes v as compact JSON (one line).
 func MarshalCompactJSON(v any) (string, error) {
-	b, err := json.Marshal(v)
+	b, err := json.Marshal(v) //portlint:allow jsonescape HTTP enrollment request body
 	if err != nil {
 		return "", err
 	}

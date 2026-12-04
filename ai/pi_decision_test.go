@@ -110,9 +110,9 @@ func TestClassifyPiDecisionAndOpenRouterClassifier(t *testing.T) {
 
 		model := ClassifierModel{ID: "m", API: ClassifierAPIPiDecision, Provider: "radius", BaseURL: srv.URL, Input: []string{"text"}}
 		req := ClassifierContext{State: JsonObject{"x": 1}, Questions: ClassifierQuestions{{ID: "safe", Question: ClassifierBoolQuestion{Instructions: "ok?", Criteria: ClassifierBoolCriteria{True: "y", False: "n"}}}}}
-		_ = ClassifyPiDecision(context.Background(), model, req, PiDecisionOptions{ClassifierOptions: ClassifierOptions{APIKey: "k", APIKeySet: true}})
+		_ = ClassifyPiDecision(context.Background(), model, req, PiDecisionOptions{APIKey: "k", APIKeySet: true})
 		empty := ""
-		_ = ClassifyPiDecision(context.Background(), model, req, PiDecisionOptions{ClassifierOptions: ClassifierOptions{APIKey: "k", APIKeySet: true, SessionID: &empty}})
+		_ = ClassifyPiDecision(context.Background(), model, req, PiDecisionOptions{APIKey: "k", APIKeySet: true, SessionID: &empty})
 		if _, hasOpts := bodies[0]["options"]; hasOpts {
 			t.Fatalf("nil SessionID should omit options, got %v", bodies[0]["options"])
 		}

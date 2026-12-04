@@ -518,8 +518,7 @@ func initializeRejection(err error) string {
 }
 
 func isConnectionLost(err error) bool {
-	var closedErr *McpConnectionClosedError
-	if errors.As(err, &closedErr) {
+	if _, ok := errors.AsType[*McpConnectionClosedError](err); ok {
 		return true
 	}
 	return errors.Is(err, syscall.EPIPE)
@@ -530,9 +529,8 @@ func (c *Client) initializeOrDiscover(ctx context.Context, transport Transport) 
 	if err == nil {
 		return result, nil
 	}
-	var statelessInitErr statelessInitializeError
 	rejection := ""
-	if errors.As(err, &statelessInitErr) {
+	if _, ok := errors.AsType[statelessInitializeError](err); ok {
 		rejection = "stateless"
 	} else {
 		rejection = initializeRejection(err)
@@ -977,7 +975,7 @@ func (c *Client) Listen(ctx context.Context, filter SubscriptionFilter) (*Subscr
 		return nil, errors.New("subscriptions/listen needs a server on the stateless revision")
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context.Background() //portlint:allow ctxmapping nil-context fallback when caller omits context
 	}
 	subCtx, cancel := context.WithCancel(ctx)
 	ackCh := make(chan SubscriptionFilter, 1)
@@ -1159,7 +1157,7 @@ func (c *Client) requestConnected(ctx context.Context, method string, params any
 
 func (c *Client) answerStatelessResult(ctx context.Context, method string, res StatelessResult, options RequestOptions) (map[string]any, error) {
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context.Background() //portlint:allow ctxmapping nil-context fallback when caller omits context
 	}
 	if res.Kind == StatelessResultExtension {
 		if options.OnExtensionResult == nil {
@@ -1214,7 +1212,7 @@ func (c *Client) answerInputRequests(ctx context.Context, requests map[string]In
 
 func (c *Client) requestInternalWithSend(ctx context.Context, method string, params any, options RequestOptions, allowConnecting bool, headers map[string]string, onID func(JSONRPCID)) (json.RawMessage, error) {
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context.Background() //portlint:allow ctxmapping nil-context fallback when caller omits context
 	}
 	c.mu.Lock()
 	transport, err := c.requireTransportLocked(allowConnecting)

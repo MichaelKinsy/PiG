@@ -87,7 +87,7 @@ var (
 
 	tlScreen = mustContract(contracts.Local("app.screen", contracts.LocalDeclaration{Version: 1, Params: contracts.Params{contracts.Prop("view", contracts.Str())},
 		Members: []contracts.LocalEntry{
-			contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(tlSession)), contracts.Prop("moreAfter", contracts.Bool()))),
+			contracts.Mem("list", contracts.ListOf(tlSession)),
 			contracts.Mem("more", contracts.NewMethod()),
 			contracts.Mem("show", contracts.NewMethod(contracts.Str())),
 		}}))
@@ -389,7 +389,7 @@ func tlHosted(t *testing.T, first, seed int) *tlWorld {
 	}
 	mustCall(t, w.sessions, "write", jsonObject("put", puts))
 	mustCall(t, w.club, "write", jsonObject("add", tlMembers("t", ids...)))
-	w.screen = mustGet(t, host, tlScreen, jsonObject("view", "v"))
+	w.screen = following(t, mustGet(t, host, tlScreen, jsonObject("view", "v")), "list")
 	// From here on: a commit takes what it wrote from `pending` when it is queued, and tells the probe once adopted.
 	w.install()
 	return w
@@ -744,7 +744,7 @@ func TestTilingARowAnotherOwnersCommitLetsInInTheGroupThatMergedItsPages(t *test
 		contracts.Mem("put", contracts.NewMethod(contracts.Arr(contracts.Int()))),
 	}}))
 	gatedContract := mustContract(contracts.Local("app.gated", contracts.LocalDeclaration{Version: 1, Params: contracts.Params{}, Members: []contracts.LocalEntry{
-		contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(item)), contracts.Prop("moreAfter", contracts.Bool()))),
+		contracts.Mem("list", contracts.ListOf(item)),
 		contracts.Mem("more", contracts.NewMethod()),
 	}}))
 	ints := func(args *delta.JsonObject, key string) []int64 {
@@ -822,7 +822,7 @@ func TestTilingARowAnotherOwnersCommitLetsInInTheGroupThatMergedItsPages(t *test
 		rows, gates := mustGet(t, w.host, rowsContract, jsonObject()), mustGet(t, w.host, gatesContract, jsonObject())
 		mustCall(t, rows, "write", jsonObject("put", ids(10, 20, 30, 35, 40, 50, 60)))
 		mustCall(t, gates, "put", ids(10, 20, 30, 40, 50, 60))
-		w.screen = mustGet(t, w.host, gatedContract, jsonObject())
+		w.screen = following(t, mustGet(t, w.host, gatedContract, jsonObject()), "list")
 		w.more()
 		listIDs := func() []int { shown, _ := w.value(); return rowIDs(shown) }
 		tlEqual(t, "ids", listIDs(), []int{10, 20, 30, 40})
@@ -874,7 +874,7 @@ func TestTilingAPublishersMigrationThatChangesTheOrder(t *testing.T) {
 		contracts.Mem("put", contracts.NewMethod(contracts.Int())),
 	}}))
 	listedContract := mustContract(contracts.Local("app.listed", contracts.LocalDeclaration{Version: 1, Params: contracts.Params{}, Members: []contracts.LocalEntry{
-		contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(item)), contracts.Prop("moreAfter", contracts.Bool()))),
+		contracts.Mem("list", contracts.ListOf(item)),
 		contracts.Mem("more", contracts.NewMethod()),
 	}}))
 	readers := HostFacet{Name: "@test/readers", Facet: DefineFacet(func(h FacetHost, _ FacetSelf) error {
@@ -936,7 +936,7 @@ func TestTilingAPublishersMigrationThatChangesTheOrder(t *testing.T) {
 			mustCall(t, rows, "put", float64(id))
 			mustCall(t, toucher, "put", float64(id))
 		}
-		screen := mustGet(t, host, listedContract, jsonObject())
+		screen := following(t, mustGet(t, host, listedContract, jsonObject()), "list")
 		mustCall(t, screen, "more", nil)
 		mustCall(t, screen, "more", nil)
 		shown, _ := mustListValue(t, screen)

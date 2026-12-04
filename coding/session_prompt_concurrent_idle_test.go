@@ -54,14 +54,12 @@ func TestPromptConcurrentOnIdleSessionQueuesSecond(t *testing.T) {
 		var wg sync.WaitGroup
 		errs := make([]error, 2)
 		for i, msg := range []string{"first", "second"} {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			wg.Go(func() {
 				errs[i] = h.session.Prompt(context.Background(), msg, &PromptOptions{
 					StreamingBehavior: extension.DeliverAsFollowUp,
 					PreflightResult:   record,
 				})
-			}()
+			})
 		}
 		<-bothHeld
 		close(releaseInput)
@@ -107,11 +105,9 @@ func TestPromptConcurrentOnIdleSessionQueuesSecond(t *testing.T) {
 		var wg sync.WaitGroup
 		errs := make([]error, 2)
 		for i, msg := range []string{"first", "second"} {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			wg.Go(func() {
 				errs[i] = h.session.Prompt(context.Background(), msg)
-			}()
+			})
 		}
 		<-bothHeld
 		close(releaseInput)
