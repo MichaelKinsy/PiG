@@ -1739,6 +1739,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-a4c21e4](#bf-a4c21e4) | An extension that calls `ctx.abort()` from an event handler in interactive mode no longer stops the session… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-a4e084f](#bf-a4e084f) | Fullscreen mode no longer leaves the `Model scope: …` startup notice in the shell after exit; it shows in… | A fix Pi shipped that PiG ported | All platforms | 0.7.0 |
 | [BF-a4e2637](#bf-a4e2637) | fix(durable/core): revert the settings notice (ABI 12); the core resolves the settings from the snapshot the… | PiG's own defect | All platforms | Unreleased |
+| [BF-a4e2af7](#bf-a4e2af7) | Fix in shipped code | PiG's own defect | All platforms | Unreleased |
 | [BF-a4f9a59](#bf-a4f9a59) | A reload that retries an object whose earlier restart is still parked behind a call running on its old… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-a53f72f](#bf-a53f72f) | A context an extension kept across a session replacement or reload now raises Pi's stale message from `cwd`… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-a5524c8](#bf-a5524c8) | In print and JSON mode, an extension whose `session_shutdown` handler throws after SIGTERM or SIGHUP now has… | PiG's own defect | All platforms | 0.5.0 |
@@ -26457,6 +26458,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fixed in:** Unreleased
 - **Fix commits:** `a4e263792c` (2026-10-28)
 - **Tests:** `durable/core/abi/spec/spec_test.go::TestTablesUnchanged`
+
+### BF-a4e2af7
+
+**Fix in shipped code**
+
+- **Source:** PiG's own defect
+- **Symptom:** Fix in shipped code
+- **Root cause:** Fixes all Group A/B/C/D failures from CI run 47212807733 on release/0.9.5: - Group A: update durable/contract/PIN to, rename chord/nextnode defineState->defineDocument & self.state->self.document, update runtime_node_child_session_test to claude-sonnet-4-6.
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `a4e2af7c62` (2026-12-03)
+- **Tests:** None recorded.
 
 ### BF-a4f9a59
 
