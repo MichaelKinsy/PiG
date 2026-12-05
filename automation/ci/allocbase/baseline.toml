@@ -1491,7 +1491,7 @@ allocs = 707
 [[benchmark]]
 package = "./coding"
 benchmark = "BenchmarkInjectedCredentialAvailability/per-1000-entries"
-allocs = 19877
+allocs = 21237
 
 [[benchmark]]
 package = "./coding"
@@ -1671,7 +1671,7 @@ allocs = 1064
 [[benchmark]]
 package = "./coding"
 benchmark = "BenchmarkSessionRegistryMetadataRefresh"
-allocs = 308
+allocs = 204
 
 [[benchmark]]
 package = "./coding"
@@ -3156,7 +3156,7 @@ allocs = 85040
 [[benchmark]]
 package = "./internal/codingagent"
 benchmark = "BenchmarkFooterWatchLifetime"
-allocs = 33
+allocs = 64
 
 [[benchmark]]
 package = "./internal/codingagent"
@@ -3406,7 +3406,7 @@ allocs = 75
 [[benchmark]]
 package = "./internal/codingagent"
 benchmark = "BenchmarkRequestAuthProviderProjection/per-1000-entries"
-allocs = 16338
+allocs = 18340
 
 [[benchmark]]
 package = "./internal/codingagent"

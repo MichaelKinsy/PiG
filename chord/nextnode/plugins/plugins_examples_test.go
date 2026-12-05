@@ -269,8 +269,14 @@ func exMarks(t *testing.T, plugins *Plugins, want PluginsState) {
 	if want.Dirty == nil {
 		want.Dirty = []string{}
 	}
+	if got.Base == nil {
+		got.Base = []string{}
+	}
 	if want.Install == nil {
 		want.Install = []string{}
+	}
+	if want.Base == nil {
+		want.Base = []string{}
 	}
 	if runtime.GOOS == "windows" {
 		got = withoutDirectoryStamps(t, got, want)

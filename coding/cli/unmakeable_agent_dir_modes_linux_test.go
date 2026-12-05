@@ -29,7 +29,7 @@ func TestInteractiveModeEndsWithNodesMkdirErrorWhereTheAgentDirectoryCannotBeMad
 		want  string
 	}{
 		"no session":              {[]string{"--no-session"}, "ENOTDIR: not a directory, mkdir '"},
-		"default session manager": {nil, "/sessions/--"},
+		"default session manager": {nil, "/file/agent'"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

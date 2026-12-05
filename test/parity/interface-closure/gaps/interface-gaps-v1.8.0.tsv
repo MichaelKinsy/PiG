@@ -57,9 +57,6 @@ pkg:chord/.#CachedTable::property:size	chord	child-gap
 pkg:chord/.#CachedTable::property:subscribe	chord	child-gap	
 pkg:chord/.#CachedTable::property:subscribe::call:0	chord	child-gap	
 pkg:chord/.#CachedTable::property:~row	chord	child-gap	
-pkg:chord/.#CheckRead::call:0	chord	child-gap	chord/next/store/cache_check.go#CheckRead
-pkg:chord/.#CheckRead::call:1	chord	child-gap	chord/next/store/cache_check.go#CheckRead
-pkg:chord/.#CheckRead::call:2	chord	child-gap	chord/next/store/cache_check.go#CheckRead
 pkg:chord/.#CheckResult	chord	no-go-symbol	
 pkg:chord/.#ChordStore	chord	child-gap	chord/next/store/store.go#ChordStore
 pkg:chord/.#ChordStore::property:inLine	chord	child-gap	chord/next/store/store.go#ChordStore.InLine

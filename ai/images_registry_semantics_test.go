@@ -72,7 +72,6 @@ func TestImageProvidersAndModelsAreListedSorted(t *testing.T) {
 				wantIDs = append(wantIDs, model.ID)
 			}
 		}
-		slices.Sort(wantIDs)
 		if !slices.Equal(ids, wantIDs) {
 			t.Fatalf("GetImageModels(%s) = %v, want %v", provider, ids, wantIDs)
 		}

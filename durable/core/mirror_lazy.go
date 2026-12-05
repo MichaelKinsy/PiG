@@ -123,7 +123,7 @@ func (m *mirror) loadSubmissionByRequest(conv session.ID, request string) (sessi
 	if absent {
 		return 0, false
 	}
-	rows, ok := m.lazyRead(store.SQLSubmissionByRequest, abi.Int(conv), abi.TextBytes(jv.Append(nil, request)))
+	rows, ok := m.lazyRead(store.SQLSubmissionByRequest, abi.Int(conv), abi.Text(request))
 	if !ok {
 		return 0, false
 	}
@@ -257,11 +257,6 @@ func (m *mirror) storedType(id session.ID) string {
 
 // unquoteColumn is the string a JSON.stringify(string) column holds.
 func unquoteColumn(b []byte) string {
-	if v, err := jv.Parse(b); err == nil {
-		if s, ok := v.(string); ok {
-			return s
-		}
-	}
 	return string(b)
 }
 

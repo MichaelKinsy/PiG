@@ -63319,6 +63319,25 @@
       ]
     },
     {
+      "id": "BF-e1ba5d1",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "Resolves all items #1-#8 from CI run 47266564951 on release/0.9.5: - Remove chord/nextnode/plugins/node/pi/go.mod so //go:embed all:node includes node/pi again (TestDataOnlyDirectoriesHoldNoGoFileAndNoEmbeddedFile PASS), and apply owner-approved automation/release/module-size-budget.txt bump 133000000 -\u003e 135000000 (134,308,008 B \u003c= 135,000,000 B, make module-size PASS). - Format durable/storage/store/tables_test.go (0 golangci-lint issues across edited packages). - Add @earendil-works/pi-schema (. and ./formats) to coding/extension/host/subprocess/internal/noderuntimepeers/peers.go and rebuild runtime-node.pack (TestHarnessProvidesEveryPeerPackagePiListsAsADependency \u0026 make…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e1ba5d1e11",
+          "date": "2026-12-04"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-e1fdbe4",
       "title": "fix(ai): classify finish_reason error in retry classifier, not provider messages",
       "symptom": "fix(ai): classify finish_reason error in retry classifier, not provider messages",

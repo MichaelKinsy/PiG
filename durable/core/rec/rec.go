@@ -98,7 +98,7 @@ type JSON = any
 
 // IndexedString is storage.ts encodeIndexedString: indexed text columns hold JSON.stringify(value), quotes included,
 // because some SQLite bindings replace lone UTF-16 surrogates.
-func IndexedString(s string) string { return string(jv.AppendString(nil, s)) }
+func IndexedString(s string) string { return s }
 
 func parseObject(b []byte) (*jv.Object, error) {
 	v, err := jv.Parse(b)

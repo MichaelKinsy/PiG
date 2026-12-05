@@ -152,7 +152,7 @@ func sessionManagerFixture(t *testing.T) (*AgentSessionServices, *ai.Model, stri
 		t.Fatal(err)
 	}
 	t.Cleanup(services.Close)
-	model, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+	model, err := BuildModel("anthropic/claude-sonnet-4-6", services)
 	if err != nil || model == nil {
 		t.Fatalf("model=%v err=%v", model, err)
 	}
@@ -2617,7 +2617,7 @@ func TestGetSessionStatsUpstream(t *testing.T) {
 		return agent.AgentMessage{User: &agent.UserMessage{Role: agent.RoleUser, Content: ai.UserContentBlocks{ai.TextContent{Text: text}}, Timestamp: timestamp}}
 	}
 	assistant := func(text string, tokens int, timestamp int64) agent.AgentMessage {
-		return agent.AgentMessage{Assistant: &agent.AssistantMessage{Role: agent.RoleAssistant, Content: []ai.AssistantContentBlock{ai.TextContent{Text: text}}, API: "anthropic-messages", Provider: "anthropic", ModelID: "claude-sonnet-4-5", Usage: usage(tokens), StopReason: ai.StopReasonStop, Timestamp: timestamp}}
+		return agent.AgentMessage{Assistant: &agent.AssistantMessage{Role: agent.RoleAssistant, Content: []ai.AssistantContentBlock{ai.TextContent{Text: text}}, API: "anthropic-messages", Provider: "anthropic", ModelID: "claude-sonnet-4-6", Usage: usage(tokens), StopReason: ai.StopReasonStop, Timestamp: timestamp}}
 	}
 	toolResult := func(usage *ai.Usage) agent.AgentMessage {
 		return agent.AgentMessage{ToolResult: &agent.ToolResultMessage{Role: agent.RoleToolResult, ToolCallID: "tool-call-1", ToolName: "test_tool", Content: []ai.ToolResultMessageContent{ai.TextContent{Text: "tool result"}}, Usage: usage, Timestamp: 1}}
@@ -2751,7 +2751,7 @@ func TestGetSessionStatsUpstream(t *testing.T) {
 		if _, err := session.inner.Load().BranchWithSummary(nil, "branch summary", nil, false, branchUsage); err != nil {
 			t.Fatal(err)
 		}
-		want := []icodingagent.SessionUsageBreakdown{{Key: "Tools/summaries", Cost: 6, Tokens: 300}, {Key: "anthropic/claude-sonnet-4-5", Cost: 0.5, Tokens: 100}}
+		want := []icodingagent.SessionUsageBreakdown{{Key: "Tools/summaries", Cost: 6, Tokens: 300}, {Key: "anthropic/claude-sonnet-4-6", Cost: 0.5, Tokens: 100}}
 		if got := session.inner.Load().Accounting().UsageBreakdown; !reflect.DeepEqual(got, want) {
 			t.Fatalf("breakdown = %+v, want %+v", got, want)
 		}

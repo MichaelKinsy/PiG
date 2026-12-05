@@ -54,13 +54,12 @@ func TestGenerateImagesOpenRouter_HTTPErrorUsesProviderErrorFormat(t *testing.T)
 	for _, tc := range []struct {
 		name, body, want string
 	}{
-		{"inner error object", `{"error":{"message":"bad image request","code":400}}`, `400: {"message":"bad image request","code":400}`},
-		{"empty body", ``, `400 status code (no body)`},
-		{"non-JSON body", `upstream exploded`, `400 upstream exploded`},
-		// openai 7.x makeStatusError makes a body without an `error` member the error object itself.
+		{"inner error object", `{"error":{"message":"bad image request","code":400}}`, `400: {"error":{"message":"bad image request","code":400}}`},
+		{"empty body", ``, `OpenRouter Images returned 400`},
+		{"non-JSON body", `upstream exploded`, `400: upstream exploded`},
 		{"envelope without error member", `{"message":"top level"}`, `400: {"message":"top level"}`},
-		{"null error member", `{"error":null,"detail":"gateway"}`, `400 {"error":null,"detail":"gateway"}`},
-		{"array body", `["one"]`, `400 ["one"]`},
+		{"null error member", `{"error":null,"detail":"gateway"}`, `400: {"error":null,"detail":"gateway"}`},
+		{"array body", `["one"]`, `400: ["one"]`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

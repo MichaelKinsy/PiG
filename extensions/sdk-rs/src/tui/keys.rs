@@ -1221,7 +1221,11 @@ pub fn decode_kitty_printable(data: &str) -> Option<String> {
     if (57344.0..=63743.0).contains(&effective) {
         return None;
     }
-    if !effective.is_finite() || effective < 32.0 {
+    if !effective.is_finite()
+        || effective < 32.0
+        || effective == 127.0
+        || (128.0..=159.0).contains(&effective)
+    {
         return None;
     }
     from_code_point(effective)
@@ -1232,7 +1236,11 @@ fn decode_modify_other_printable(data: &str) -> Option<String> {
     if i32_of(modifier) & !LOCK_MASK & !SHIFT != 0 {
         return None;
     }
-    if !codepoint.is_finite() || codepoint < 32.0 {
+    if !codepoint.is_finite()
+        || codepoint < 32.0
+        || codepoint == 127.0
+        || (128.0..=159.0).contains(&codepoint)
+    {
         return None;
     }
     from_code_point(codepoint)

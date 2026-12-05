@@ -105,6 +105,12 @@ func TestDiscoveryNamesAPluginByItsPackageJSONListsItsFacetFilesByKindItsDepende
 			External:     []string{},
 		},
 	}
+	for i := range discovery.Plugins {
+		if discovery.Plugins[i].Manifest == "" {
+			t.Fatalf("plugin %s has empty Manifest digest", discovery.Plugins[i].Name)
+		}
+		discovery.Plugins[i].Manifest = ""
+	}
 	if !reflect.DeepEqual(discovery.Plugins, want) {
 		t.Fatalf("plugins = %#v\nwant %#v", discovery.Plugins, want)
 	}

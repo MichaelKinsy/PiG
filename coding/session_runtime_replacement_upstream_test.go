@@ -200,6 +200,9 @@ func TestRuntimeOriginalImportCollision(t *testing.T) {
 	if err := os.MkdirAll(importDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	storedPath, importPath := filepath.Join(dir, "collision.jsonl"), filepath.Join(importDir, "collision.jsonl")
 	header := func(id string) []byte {
 		data, err := json.Marshal(icodingagent.SessionHeader{Type: "session", Version: 3, ID: id, Timestamp: icodingagent.RFC3339NowNano(), CWD: h.runtime.CWD()})

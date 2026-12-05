@@ -48,7 +48,7 @@
              (set-p (key) (plusp (length (env-get key)))))
         (cond
           ((or (set-p "TMUX") (starts "tmux" term)) (make-tui-capabilities nil (and true-color-hint t) (and (funcall tmux-forwards-hyperlink) t)))
-          ((starts "screen" term) (make-tui-capabilities nil (and true-color-hint t) nil))
+          ((starts "screen" term) (make-tui-capabilities nil (and (>= (length term) 7) (string= "-direct" term :start2 (- (length term) 7))) nil))
           ((or (set-p "KITTY_WINDOW_ID") (string= term-program "kitty")) (make-tui-capabilities "kitty" t t))
           ((or (string= term-program "ghostty") (search "ghostty" term) (set-p "GHOSTTY_RESOURCES_DIR")) (make-tui-capabilities "kitty" t t))
           ((or (set-p "WEZTERM_PANE") (string= term-program "wezterm")) (make-tui-capabilities "kitty" t t))

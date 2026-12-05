@@ -2297,6 +2297,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-e16cbba](#bf-e16cbba) | Tool search ranks a tool first when the query is its name, with `-` and other non-identifier characters read… | PiG's own defect | All platforms | 0.7.0 |
 | [BF-e1764c3](#bf-e1764c3) | A live `/skill:` message renders as the collapsed `[skill] name` block instead of the raw `<skill>` XML | PiG's own defect | All platforms | 0.5.0 |
 | [BF-e1ad272](#bf-e1ad272) | The xAI, Kimi Code, Meta, Radius, OpenAI Codex, Sign in with ChatGPT and GitHub Copilot OAuth requests send… | PiG's own defect | All platforms | 0.5.0 |
+| [BF-e1ba5d1](#bf-e1ba5d1) | Fix in shipped code | PiG's own defect | All platforms | Unreleased |
 | [BF-e1fdbe4](#bf-e1fdbe4) | fix(ai): classify finish_reason error in retry classifier, not provider messages | PiG's own defect | All platforms | Unreleased |
 | [BF-e231cc8](#bf-e231cc8) | A Node extension that fails to start or crashes no longer dies without saying why | PiG's own defect | All platforms | 0.7.0 |
 | [BF-e24487e](#bf-e24487e) | fix(cli): PIG_VERSION_FORMAT=pi prints the pinned Pi package version | PiG's own defect | All platforms | Unreleased |
@@ -34169,6 +34170,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `01b94a8249` (2026-10-09), `e1ad272ec4` (2026-10-09)
 - **Tests:** `ai/oauth_credential_members_test.go::TestOAuthBuildersWriteCredentialMembersInPiOrder`, `ai/oauth_form_order_openai_test.go::TestOpenAIAndCopilotOAuthFormBodiesKeepPiFieldOrderAndEncoding`, `ai/oauth_form_order_test.go::TestOAuthFormBodiesKeepPiFieldOrderAndEncoding`
 - **Release note:** The xAI, Kimi Code, Meta, Radius, OpenAI Codex, Sign in with ChatGPT and GitHub Copilot OAuth requests send their form fields in Pi's order and with Pi's encoding (`*` kept, `~` encoded as `%7E`) instead of in alphabetical order.
+
+### BF-e1ba5d1
+
+**Fix in shipped code**
+
+- **Source:** PiG's own defect
+- **Symptom:** Fix in shipped code
+- **Root cause:** Resolves all items #1-#8 from CI run 47266564951 on release/0.9.5: - Remove chord/nextnode/plugins/node/pi/go.mod so //go:embed all:node includes node/pi again (TestDataOnlyDirectoriesHoldNoGoFileAndNoEmbeddedFile PASS), and apply owner-approved automation/release/module-size-budget.txt bump 133000000 -> 135000000 (134,308,008 B <= 135,000,000 B, make module-size PASS). - Format durable/storage/store/tables_test.go (0 golangci-lint issues across edited packages). - Add @earendil-works/pi-schema (. and ./formats) to coding/extension/host/subprocess/internal/noderuntimepeers/peers.go and rebuild runtime-node.pack (TestHarnessProvidesEveryPeerPackagePiListsAsADependency & make…
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `e1ba5d1e11` (2026-12-04)
+- **Tests:** None recorded.
 
 ### BF-e1fdbe4
 

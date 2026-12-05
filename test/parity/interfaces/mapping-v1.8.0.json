@@ -18728,7 +18728,7 @@
         "shape": "complete"
       },
       "production": [
-        "call:ai/model_types.go#ImageModel.ProviderID"
+        "call:ai/images_registry.go#GetImageModels"
       ],
       "evidence": [
         "test:ai/builtin_catalog_upstream_test.go#TestBuiltinCatalogRecordsFollowTheBarrelProviderOrder",
@@ -66797,7 +66797,7 @@
         "shape": "complete"
       },
       "production": [
-        "call:ai/model_types.go#ImageModel.ProviderID"
+        "call:ai/images_registry.go#GetImageModels"
       ],
       "evidence": [
         "test:ai/builtin_catalog_upstream_test.go#TestBuiltinCatalogRecordsFollowTheBarrelProviderOrder",

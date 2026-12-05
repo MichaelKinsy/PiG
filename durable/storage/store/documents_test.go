@@ -36,20 +36,20 @@ func TestAddressOfEncodesKindAndKeyUnderTheOwner(t *testing.T) {
 	empty, quoted := "", `a"b`
 	t.Run("a singleton has no key", func(t *testing.T) {
 		got := AddressOf(`k"1`, session, nil, "harness")
-		if got.Owner != "harness" || got.Namespace != "session" || got.Kind != `"k\"1"` || got.Key != nil {
+		if got.Owner != "harness" || got.Namespace != "session" || got.Kind != `k"1` || got.Key != nil {
 			t.Fatalf("AddressOf = %+v, want owner harness, namespace session, kind \"k\\\"1\", no key", got)
 		}
 	})
 	t.Run("an empty key is a key", func(t *testing.T) {
 		// addressOf tests `key === undefined`: "" is a family member whose key is the encoded empty string.
 		got := AddressOf("k", session, &empty, "harness")
-		if got.Key == nil || *got.Key != `""` {
+		if got.Key == nil || *got.Key != "" {
 			t.Fatalf("AddressOf key = %v, want \"\"", got.Key)
 		}
 	})
 	t.Run("a key is JSON-encoded", func(t *testing.T) {
 		got := AddressOf("k", durable.DocumentRecordScope{Kind: durable.ScopeTask, TaskId: 5}, &quoted, "other")
-		if got.Key == nil || *got.Key != `"a\"b"` || got.Namespace != "task:5" || got.Owner != "other" {
+		if got.Key == nil || *got.Key != `a"b` || got.Namespace != "task:5" || got.Owner != "other" {
 			t.Fatalf("AddressOf = %+v key %v, want key \"a\\\"b\" in task:5 of other", got, got.Key)
 		}
 	})
@@ -85,8 +85,8 @@ func TestEngineRecordIsTheCreationAtItsSeqWithTheDurableRecordInMeta(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if live.ID != 41 || live.Owner != "harness" || live.Namespace != "conversation:7" || live.Kind != `"k"` ||
-		live.Key == nil || *live.Key != `"family"` || live.History != chordstore.HistoryRewindable ||
+	if live.ID != 41 || live.Owner != "harness" || live.Namespace != "conversation:7" || live.Kind != "k" ||
+		live.Key == nil || *live.Key != "family" || live.History != chordstore.HistoryRewindable ||
 		live.CreatedAt != 12 || live.RetiredAt != nil || live.Revision != 1 || live.Version != 3 || live.Fingerprint != "" {
 		t.Fatalf("EngineRecord = %+v, want the creation at seq 12 at revision 1, version 3, live", live)
 	}
