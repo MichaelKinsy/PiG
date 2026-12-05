@@ -107,13 +107,32 @@ const terminalLostExitTimeout = 5 * time.Second
 
 func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 	if !emergencyExiting.CompareAndSwap(false, true) {
+		// Wait briefly if the first caller is still checking for a concurrent SIGHUP,
+		// then return if a signal/quit shutdown is in progress (Pi #12701).
+		deadline := time.Now().Add(100 * time.Millisecond)
+		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		if m.signalShutdownDone.Load() || m.quitDisposing.Load() {
+			return
+		}
 		select {}
 	}
+	// When a controlling terminal hangs up, stdin EIO/EOF and stdout EIO can reach Go
+	// slightly before the signal goroutine sets signalShutdownDone for SIGHUP. Give a
+	// concurrent SIGHUP a brief window to claim shutdown so Pi v1.8.0 (#12701) SIGHUP
+	// shutdown completes with exit 0 instead of racing into terminal_lost (exit 129).
+	if m.signalShutdownWait == 0 && !m.signalShutdownDone.Load() && !m.quitDisposing.Load() {
+		deadline := time.Now().Add(100 * time.Millisecond)
+		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+	}
+	alreadyShuttingDown := m.signalShutdownDone.Load() || m.quitDisposing.Load()
 	// pig additive (D102): record the ending in exit.log too.
 	RecordEnding(m.opts.AgentDir, reason+" (exit 129)")
 	// If a SIGHUP/signal shutdown is already running, do not cut it short or record a terminal_lost entry;
 	// just bound the remaining shutdown with terminalLostExitTimeout (Pi 402b2134e4, #12701).
-	alreadyShuttingDown := m.signalShutdownDone.Load() || m.quitDisposing.Load()
 	if !alreadyShuttingDown {
 		msg := strings.TrimPrefix(reason, "terminal gone: ")
 		m.recordCrash("terminal_lost", errors.New(msg), "")
@@ -128,9 +147,21 @@ func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 		tui.RestoreTerminalOnExit()
 		os.Exit(129)
 	}
+	bound := terminalLostExitTimeout
+	if m.signalShutdownWait != 0 {
+		bound = m.signalShutdownWait
+	}
 	if alreadyShuttingDown {
-		time.AfterFunc(terminalLostExitTimeout, finish)
-		select {}
+		// Match Pi's handleTerminalLost (interactive-mode.ts:4652-4653, #12701): bound the
+		// in-progress SIGHUP shutdown with terminalLostExitTimeout. Wait for requestExit
+		// (set when shutdownFromSignal finishes dispose) so the input reader goroutine can
+		// return for stopInteractiveTui and Run() exits 0, while a blocked shutdown handler
+		// still hits the bound and exits 129.
+		time.AfterFunc(bound, finish)
+		for !m.requestExit.Load() {
+			time.Sleep(time.Millisecond)
+		}
+		return
 	}
 	tools.KillTrackedDetachedChildren()
 	// Run session_shutdown cleanup bounded by terminalLostExitTimeout (or test's signalShutdownWait).
@@ -140,10 +171,7 @@ func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 		m.closeViewEndpoint()
 		close(done)
 	}()
-	bound := terminalLostExitTimeout
-	if m.signalShutdownWait != 0 {
-		bound = m.signalShutdownWait
-	}
+
 	select {
 	case <-done:
 	case <-time.After(bound):

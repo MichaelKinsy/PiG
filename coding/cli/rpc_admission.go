@@ -513,7 +513,9 @@ func (a *rpcAdmission) promptInput(id rpcRequestID, cmd RPCPromptCommand) {
 			failPrepared(err)
 			return
 		}
-		a.turn.Microtask(func() { a.startPrompt(id, text, input, fail) })
+		// upstream: agent-session.ts prompt() awaits _preparePrompt and then awaits _validateModelAndAuth() before _startRun (#12186),
+		// so queued steer/follow_up replies in the same batch settle ahead of prompt's "started" response.
+		a.turn.Microtask(func() { a.turn.Microtask(func() { a.startPrompt(id, text, input, fail) }) })
 	})
 }
 

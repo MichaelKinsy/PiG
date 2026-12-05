@@ -35,6 +35,8 @@ func TestSwitchSessionCreatesTheDestinationDirectoryLikePi(t *testing.T) {
 }
 
 func TestRuntimeKeepsCustomSessionDirAcrossResumeNewAndFork(t *testing.T) {
+	recordRuntimeOriginal(t, 236)
+	recordRuntimeOriginal(t, 217)
 	cwd := t.TempDir()
 	customDir := filepath.Join(cwd, "custom-sessions")
 	h := newRuntimeTestHarness(t, runtimeTestOptions{cwd: cwd, sessionDir: customDir})

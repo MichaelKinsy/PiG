@@ -1,5 +1,6 @@
 // Identity helpers that type extension code (src/harness/define.ts, src/tasks.ts). Pure: they never touch the core.
 import type { HostExtension, HostSection, HostTask, HostTool, HostHook, HostWrap } from "../registry.ts"
+import { checkIdentity } from "./ids.ts"
 
 export function defineExtension<T extends HostExtension>(extension: T): T { return extension }
 export function defineTool<T extends HostTool>(tool: T): T { return tool }
@@ -9,7 +10,7 @@ export function section(key: string, render: HostSection["render"], options?: { 
 export function hook(task: { definition: { name: string } }, handlers: HostHook["handlers"]): HostHook { return { task: task.definition.name, handlers } }
 export function wrapTool<T extends HostTool>(tool: T, wrapper: (tool: T) => T): HostWrap { return { kind: "tool", tool: tool.name, wrap: wrapper } }
 export function wrapSection(key: string, wrapper: (section: HostSection) => HostSection): HostWrap { return { kind: "section", section: key, wrap: wrapper } }
-export function defineTask<T extends HostTask["definition"]>(definition: T): { definition: T } { return { definition } }
+export function defineTask<T extends HostTask["definition"]>(definition: T): { definition: T } { checkIdentity("Task kind", definition.name); return { definition } }
 
 /** A task a hook (`afterTools`, `onYield`, `afterRun`) asks for, its input typed by the task (define.ts hookTask). */
 export function hookTask(task: { definition: { name: string } }, input: unknown): { task: { definition: { name: string } }; input: unknown } { return { task, input } }

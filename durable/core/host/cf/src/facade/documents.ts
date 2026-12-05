@@ -1,6 +1,7 @@
 // Document tokens and addresses: the pure part of pi-durable's documents.ts (defineDoc, defineDocFamily, resolveAddress,
 // addressId), which a host needs to name a document in an `api` or `tx` request. Storage-side validation stays in the core.
 import type { JsonValue } from "@earendil-works/chord/json"
+import { checkIdentity } from "./ids.ts"
 
 export type DocAddressScope = { kind: "session" } | { kind: "conversation"; conversationId: number } | { kind: "task"; taskId: number }
 export type DocumentAddress = { kind: string; scope: DocAddressScope; key?: string }
@@ -19,6 +20,7 @@ export type AnyDocDefinition = {
 export type AnyDocToken = { readonly definition: AnyDocDefinition }
 
 function validate(definition: AnyDocDefinition): void {
+  checkIdentity("Document kind", definition.kind)
   if (!Number.isSafeInteger(definition.version) || definition.version < 1) {
     throw new TypeError(`Document ${definition.kind} version must be a positive integer`)
   }
@@ -52,7 +54,8 @@ export function resolveAddress(definition: AnyDocDefinition, args: readonly unkn
     case "conversation": scope = { kind: "conversation", conversationId: owner("conversation") }; break
     case "task": scope = { kind: "task", taskId: owner("task") }; break
   }
-  const key = definition.family === true ? (args[index++] as string) : undefined
+  const key = definition.family === true ? (args[index++] as string).toWellFormed() : undefined
+  if (key !== undefined) checkIdentity("Document key", key)
   const address: DocumentAddress = key === undefined ? { kind: definition.kind, scope } : { kind: definition.kind, scope, key }
   return { address, id: addressId(address), nextArgument: index }
 }

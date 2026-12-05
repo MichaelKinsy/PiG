@@ -1,3 +1,4 @@
+import { checkIdentity } from "./ids.ts"
 // The host side of `Tx` (pi-durable src/types.ts): every operation is one request on the extension transaction channel
 // (ABI section 8). Document drafts are Chord trackers over the value the core returns; their Op[] go back before `end`.
 // The core enforces ReadAfterWrite and every other §4 rule and answers each operation, so this proxy forwards and never
@@ -77,7 +78,7 @@ export class TxProxy {
   latestEntryId(conversationId: number) { return this.forward("latestEntryId", { conversationId }) }
   scanTasks(query: unknown, limit: number, cursor?: unknown) { return this.forward("scanTasks", { query, limit, cursor }) }
   submission(id: number) { return this.forward("submission", { id }) }
-  submissionByRequest(conversationId: number, requestId: string) { return this.forward("submissionByRequest", { conversationId, requestId }) }
+  submissionByRequest(conversationId: number, requestId: string) { return this.tableWrite(() => { checkIdentity("Request ID", requestId); return this.forward("submissionByRequest", { conversationId, requestId }) }) }
 
   // Table writes.
   createRootConversation() { return this.created(this.forward("createRootConversation")) }
@@ -116,7 +117,7 @@ export class TxProxy {
     const state = typeof task.definition.initial === "function" ? { state: task.definition.initial(copyJson(input as JsonValue)) } : {}
     return this.tableWrite(() => this.forward("createTask", { task: task.definition.name, version: task.definition.version ?? 1, ...state, input: tableJson(input), options }))
   }
-  createSubmission(create: unknown) { return this.tableWrite(() => this.forward("createSubmission", { create: tableJson(create) })) }
+  createSubmission(create: unknown) { return this.tableWrite(() => { const c = create as { requestId?: string } | undefined; if (c?.requestId !== undefined) checkIdentity("Request ID", c.requestId); return this.forward("createSubmission", { create: tableJson(create) }) }) }
   settleSubmission(id: number, settlement: unknown): void { void this.send("settleSubmission", { id, settlement }).catch(() => {}) }
   placeSubmission(id: number, entry: number): void { void this.send("placeSubmission", { id, entry }).catch(() => {}) }
   /**

@@ -27,14 +27,12 @@ try {
   }
 } finally { delete globalThis.__pigInputRenameTests; }
 for (const [name, initial, replacement, key, want] of [
-  ["fresh", "", "Old", "X", "XOld"],
-  ["retained", "a", "Old", "X", "OXld"],
-  ["clamped", "long", "a", "X", "aX"],
+  ["fresh", "", "Old", "X", "OldX"],
+  ["after typing", "a", "Old", "X", "OldX"],
+  ["shorter replacement", "long", "a", "X", "aX"],
   ["empty", "a", "", "X", "X"],
-  ["astral prefix", "😀", "abcd", "X", "abXcd"],
-  ["split pair", "a", "😀", "X", "\ud83dX\ude00"],
-  ["backspace half", "a", "😀", "\x7f", "\ude00"],
-  ["delete half", "a", "😀", "\x1b[3~", "\ud83d"],
+  ["astral replacement", "a", "😀", "X", "😀X"],
+  ["backspace astral", "a", "😀", "\x7f", ""],
 ]) {
   const input = new Input();
   input.handleInput(initial);

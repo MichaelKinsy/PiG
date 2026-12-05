@@ -22,7 +22,7 @@ export function injectInto(file, wheres) {
 			const o = JSON.parse(row.record); o.zz = { a: [1, 2], b: "x" }
 			db.prepare("UPDATE entries SET record = ? WHERE id = ?").run(JSON.stringify(o), row.id)
 		} else if (where === "usage" || where === "live") {
-			const kind = JSON.stringify(where === "usage" ? "pi.usage" : "pi.live")
+			const kind = where === "usage" ? "pi.usage" : "pi.live"
 			const d = db.prepare("SELECT id FROM documents WHERE kind = ?").get(kind)
 			const b = db.prepare("SELECT seq, content FROM document_revisions WHERE document_id = ? AND kind = 'base' ORDER BY seq DESC LIMIT 1").get(d.id)
 			const o = JSON.parse(b.content); o.zz = 1

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -862,7 +864,13 @@ func (c *Plugins) InstallDependencies(name string, ctx context.Context) error {
 	if err := InstallDependencies(plugin, ctx, c.options.Install); err != nil {
 		return err
 	}
-	c.section(func() { c.watcher.installed(name) })
+	var manifest string
+	if plugin.Layout == model.LayoutDirectory {
+		if raw, err := os.ReadFile(filepath.Join(plugin.Dir, "package.json")); err == nil {
+			manifest = model.ContentHash(raw)
+		}
+	}
+	c.section(func() { c.watcher.installed(name, manifest) })
 	return nil
 }
 

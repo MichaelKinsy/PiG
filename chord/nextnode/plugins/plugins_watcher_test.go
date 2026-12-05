@@ -303,7 +303,7 @@ func TestTheWatchersMarksDirtiesThePluginOfAFileNoFacetReadYetAsksForAnInstallFo
 	f.mark(filepath.Join(f.root, "b", "package.json"))
 	expectMarks(t, f.marks(), PluginsState{Dirty: list("@test/a"), Install: list("@test/b")})
 	// Installed: the mark clears, and the plugin is dirty (its packages changed).
-	f.run(func() { f.watcher.installed("@test/b") })
+	f.run(func() { f.watcher.installed("@test/b", "") })
 	expectMarks(t, f.marks(), PluginsState{Dirty: list("@test/a", "@test/b"), Install: list()})
 	f.close()
 }

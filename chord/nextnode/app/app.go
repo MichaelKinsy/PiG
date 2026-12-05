@@ -956,14 +956,19 @@ func (a *App) installPlugin(ctx context.Context, source plugins.PluginSource) ([
 // never by itself. Calls run one after another (a later one builds after the earlier one rolled out); one whose context aborts
 // while it waits stops waiting and builds nothing (Plugins.Apply).
 func (a *App) ApplyChanges(ctx context.Context) (AppliedChanges, error) {
-	// Wait for the start's base recording (bounded by caller ctx and app close) so RestartNeeded covers all base files (ERNDL-1294).
-	if a.baseWatched != nil {
+	// Wait for the start's base recording once the initial base builds are done so RestartNeeded covers all base files (ERNDL-1294)
+	// without blocking an apply that needs to reach (and potentially cancel at) the web step while bases are still building.
+	if a.baseWatched != nil && a.basesBuilt != nil {
 		select {
-		case <-a.baseWatched:
-		case <-ctx.Done():
-			return AppliedChanges{}, context.Cause(ctx)
-		case <-a.ownCtx.Done():
-			return AppliedChanges{}, context.Cause(a.ownCtx)
+		case <-a.basesBuilt:
+			select {
+			case <-a.baseWatched:
+			case <-ctx.Done():
+				return AppliedChanges{}, context.Cause(ctx)
+			case <-a.ownCtx.Done():
+				return AppliedChanges{}, context.Cause(a.ownCtx)
+			}
+		default:
 		}
 	}
 	server, err := a.Plugins.Component.Step("server", a.Node)

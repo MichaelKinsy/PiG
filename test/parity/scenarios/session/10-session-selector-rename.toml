@@ -28,5 +28,5 @@ timeout_seconds = 60
 [assert]
 exit_code = 0
 output_equal = true
-both_contain = ['SESSION_RENAME [79,"enters rename mode on Ctrl+R and submits with Enter"]', 'INPUT_UTF16 ["split pair",[55357,88,56832]]']
+both_contain = ['SESSION_RENAME [79,"enters rename mode on Ctrl+R and submits with Enter"]', 'INPUT_UTF16 ["astral replacement",[55357,56832,88]]']
 runs = 3

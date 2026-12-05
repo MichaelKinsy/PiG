@@ -158,7 +158,7 @@ func runtimeEventRecorder(events *[]any, cancelNew *string, cancelFork *bool) ex
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:218 (Pi #11060): "leaves no copy behind when an import fails on a missing
 // session cwd".
 func TestRuntimeOriginalImportMissingCwdLeavesNoCopy(t *testing.T) {
-	recordRuntimeOriginal(t, 218)
+	recordRuntimeOriginal(t, 254)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{})
 	dir := h.runtime.Session().inner.Load().GetSessionDir()
 	importDir := filepath.Join(t.TempDir(), "import")
@@ -193,7 +193,7 @@ func TestRuntimeOriginalImportMissingCwdLeavesNoCopy(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:242.
 func TestRuntimeOriginalImportCollision(t *testing.T) {
-	recordRuntimeOriginal(t, 242)
+	recordRuntimeOriginal(t, 278)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{})
 	dir := h.runtime.Session().inner.Load().GetSessionDir()
 	importDir := filepath.Join(t.TempDir(), "import")
@@ -236,7 +236,7 @@ func TestRuntimeOriginalImportCollision(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:275.
 func TestRuntimeOriginalNewResumeEvents(t *testing.T) {
-	recordRuntimeOriginal(t, 275)
+	recordRuntimeOriginal(t, 311)
 	var events []any
 	h := newRuntimeTestHarness(t, runtimeTestOptions{extension: func() extension.Extension { return runtimeEventRecorder(&events, nil, nil) }})
 	if !reflect.DeepEqual(events, []any{extension.SessionStartEvent{Type: "session_start", Reason: "startup"}}) {
@@ -277,7 +277,7 @@ func TestRuntimeOriginalNewResumeEvents(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:320.
 func TestRuntimeOriginalSwitchCancellation(t *testing.T) {
-	recordRuntimeOriginal(t, 320)
+	recordRuntimeOriginal(t, 356)
 	var events []any
 	var cancel string
 	h := newRuntimeTestHarness(t, runtimeTestOptions{extension: func() extension.Extension { return runtimeEventRecorder(&events, &cancel, nil) }})
@@ -305,7 +305,7 @@ func TestRuntimeOriginalSwitchCancellation(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:355.
 func TestRuntimeOriginalForkEventsAndCancellation(t *testing.T) {
-	recordRuntimeOriginal(t, 355)
+	recordRuntimeOriginal(t, 391)
 	var events []any
 	cancel := false
 	h := newRuntimeTestHarness(t, runtimeTestOptions{extension: func() extension.Extension { return runtimeEventRecorder(&events, nil, &cancel) }})
@@ -342,7 +342,7 @@ func TestRuntimeOriginalForkEventsAndCancellation(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:404.
 func TestRuntimeOriginalUnflushedForkDiagnostic(t *testing.T) {
-	recordRuntimeOriginal(t, 404)
+	recordRuntimeOriginal(t, 440)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{})
 	s := h.runtime.Session()
 	if s.Path() == "" || s.LeafID() == nil {
@@ -357,13 +357,13 @@ func TestRuntimeOriginalUnflushedForkDiagnostic(t *testing.T) {
 	}
 }
 
-// packages/coding-agent/test/suite/agent-session-runtime.test.ts:417,431.
+// packages/coding-agent/test/suite/agent-session-runtime.test.ts:453,431.
 func TestRuntimeOriginalDuplicateCurrentBranch(t *testing.T) {
 	for _, memory := range []bool{false, true} {
 		t.Run(map[bool]string{false: "disk", true: "memory"}[memory], func(t *testing.T) {
-			site := 417
+			site := 453
 			if memory {
-				site = 457
+				site = 493
 			}
 			recordRuntimeOriginal(t, site)
 			h := newRuntimeTestHarness(t, runtimeTestOptions{memory: memory})
@@ -397,7 +397,7 @@ func TestRuntimeOriginalDuplicateCurrentBranch(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:569.
 func TestRuntimeOriginalInvalidForkEntry(t *testing.T) {
-	recordRuntimeOriginal(t, 569)
+	recordRuntimeOriginal(t, 605)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{})
 	_, err := h.runtime.Fork(t.Context(), "missing-entry", nil)
 	if err == nil || err.Error() != "Invalid entry ID for forking" {
@@ -407,7 +407,7 @@ func TestRuntimeOriginalInvalidForkEntry(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:574.
 func TestRuntimeOriginalCrossCWD(t *testing.T) {
-	recordRuntimeOriginal(t, 574)
+	recordRuntimeOriginal(t, 610)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{})
 	other := newRuntimeTestHarness(t, runtimeTestOptions{agentDir: h.runtime.Services().AgentDir()})
 	runtimePrompt(t, other.runtime, "other")
@@ -421,7 +421,7 @@ func TestRuntimeOriginalCrossCWD(t *testing.T) {
 
 // packages/coding-agent/test/suite/agent-session-runtime.test.ts:646.
 func TestRuntimeOriginalRestoreModelAndThinking(t *testing.T) {
-	recordRuntimeOriginal(t, 646)
+	recordRuntimeOriginal(t, 682)
 	h := newRuntimeTestHarness(t, runtimeTestOptions{noBootstrapModel: true})
 	other := newRuntimeTestHarness(t, runtimeTestOptions{noBootstrapModel: true, agentDir: h.runtime.Services().AgentDir()})
 	if err := other.runtime.Session().SetModel(other.models[1]); err != nil {

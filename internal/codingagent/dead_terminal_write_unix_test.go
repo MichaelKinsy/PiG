@@ -142,7 +142,7 @@ func TestTerminalWriteErrorOutsideTheDeadTerminalCodesCrashesLikePi(t *testing.T
 		wantSurvive bool
 	}{
 		{"EINVAL", 1, 1, false},
-		{"EIO", 129, 0, false},
+		{"EIO", 129, 1, false}, // Pi v1.8.0 (#12701, interactive-mode.ts:4655): handleTerminalLost records terminal_lost
 	} {
 		t.Run(tc.errno, func(t *testing.T) {
 			agentDir := t.TempDir()

@@ -545,9 +545,18 @@ func (w *pluginWatcher) added() {
 	w.marksChanged()
 }
 
-// installed is plugin name's dependencies were installed: its install mark clears and it is dirty (its packages changed).
-func (w *pluginWatcher) installed(name string) {
+// installed is plugin name's dependencies were installed: its install mark clears, its recorded manifest hash advances
+// to the installed package.json so the next discovery does not re-mark it, and it is dirty (its packages changed).
+func (w *pluginWatcher) installed(name, manifest string) {
 	delete(w.install, name)
+	if manifest != "" {
+		for i := range w.discovery.Plugins {
+			if w.discovery.Plugins[i].Name == name {
+				w.discovery.Plugins[i].Manifest = manifest
+				break
+			}
+		}
+	}
 	w.dirty[name] = w.nextGeneration()
 	w.marksChanged()
 }

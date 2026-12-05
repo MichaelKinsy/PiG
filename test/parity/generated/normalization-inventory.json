@@ -102,7 +102,7 @@
     },
     {
       "source": "test/parity/testdata/session-wire.py",
-      "sha256": "8d63667437f9aa75bc3e6407438a6fb4eee5ccbc33c5c9c3e47f1c301da95961",
+      "sha256": "3254370949fabebd5fa4b7ebcf9592ef2681a3c17a1649806d6a54280728f0d6",
       "reason": "The Session query probe validates unique eight-hex generated IDs and exact millisecond ISO timestamps before injective substitution. Imported IDs/times remain unchanged; only reconstructed label identities are aliased after collision checks. Complete get_entries records are compared, not unrelated mutation events. Signal probes compare process wait status after real provider/command barriers, not terminal rendering. The session_shutdown signal cases replace the probe's temporary directory with <root> in stderr, because the extension path a handler's error names lives there; the rest of stderr, stdout, the session records and the request count are compared exactly."
     },
     {

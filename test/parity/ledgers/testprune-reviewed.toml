@@ -2101,3 +2101,10 @@ commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
 class = "CITE"
 cite = "packages/ai/catalog/providers/google.ts:1"
 reason = "Pi v1.8.0 updates google/gemini-2.5-pro catalog pricing to 0.75/3.75/0.075 per million tokens."
+
+[[entry]]
+path = "internal/crossspawn/windows_plan_test.go"
+commit = "62271a36adabeed25ffd07b2a8bf270f38ac35ec"
+class = "CITE"
+cite = "packages/coding-agent/src/utils/child-process.ts:1"
+reason = "Pi v1.8.0 updates cross-spawn to 7.1.2 (quotes command, replaces % with %%cd:~,%, rejects CR/LF, drops second escape pass on .cmd shims); internal/crossspawn/windows_plan.go and windows_plan_test.go mirror it."
