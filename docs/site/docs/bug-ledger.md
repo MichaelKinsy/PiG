@@ -2430,6 +2430,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-f06ab7e](#bf-f06ab7e) | A run that `sendMessage({ triggerTurn: true })` starts while idle emits `before_agent_start`, checks… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-f07d033](#bf-f07d033) | A response stream dropped mid-run now reports `terminated (cause: ...)` instead of a bare `terminated` (D144… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-f08ffe9](#bf-f08ffe9) | A cross-harness agent plugin skill whose `description` is long in bytes but at most 1024 characters (for… | PiG's own defect | All platforms | 0.7.0 |
+| [BF-f09ac7f](#bf-f09ac7f) | Fix in shipped code | PiG's own defect | All platforms | Unreleased |
 | [BF-f0a9d01](#bf-f0a9d01) | An interactive session ended by SIGINT now always exits 130 and leaves its `exit.log` line | PiG's own defect | All platforms | 0.7.0 |
 | [BF-f0c8b96](#bf-f0c8b96) | The find tool matched path patterns through folders above the search path: with the project in `~/src/app`… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-f0d4e43](#bf-f0d4e43) | Context-overflow detection now matches `request_too_large` only as a complete ASCII identifier so longer… | PiG's own defect | All platforms | 0.9.0 |
@@ -36002,6 +36003,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `f08ffe97f4` (2026-11-02)
 - **Tests:** `coding/packagecontent/packagecontent_test.go::TestAgentPluginsV1DescriptionLimitCountsUTF16Units`
 - **Release note:** A cross-harness agent plugin skill whose `description` is long in bytes but at most 1024 characters (for example 600 CJK characters) is no longer dropped from the package's skills. The limit counts UTF-16 units like Pi's skill validation, so 513 astral characters are over it.
+
+### BF-f09ac7f
+
+**Fix in shipped code**
+
+- **Source:** PiG's own defect
+- **Symptom:** Fix in shipped code
+- **Root cause:** Clears high-impact test failures from CI run 47466637604 on release/0.9.5: - AI & SDK retry patterns: align retryable pattern order across Go/Python/Rust/Lisp SDKs with ai/assistant_retry.go (stream was interrupted, http/?2 stream failed, upstream.?sse.?stream.?failed) and refresh sdk-bundles; update ai/registry_test.go (flux-3-image), ai/request_history_scale_test.go, and ai/request_validity_test.go (claude-sonnet-4-6). - Durable schema v3 tests: update durable/storage/sqlite/rows_test.go, durable/storage/sqlite/cloudflare/cloudflare_test.go, and durable/harness/surrogate_observable_test.go (all PASS). - Verified: golangci-lint (0 issues), make lint-rust, make interface-go-drift, make…
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `f09ac7fb0b` (2026-12-04)
+- **Tests:** None recorded.
 
 ### BF-f0a9d01
 
