@@ -28,7 +28,7 @@ func TestRuntimeStrippedProviderSavedDefaultFallsToTheFirstAvailableModelSilentl
 		}
 		return outcome{result.Model.ProviderMeta.ProviderID + "/" + result.Model.ID, result.ModelFallbackMessage, strings.Join(result.Warnings, "|"), strings.Join(result.ScopeWarnings, "|"), errs}
 	}
-	vertexDefault := codingagent.Settings{DefaultProvider: "google-vertex", DefaultModel: "gemini-2.5-flash"}
+	vertexDefault := codingagent.Settings{DefaultProvider: "google-vertex", DefaultModel: "gemini-3-flash-preview"}
 	if got := selected(vertexDefault); got.ref != vertexModelRef {
 		t.Fatalf("unstripped, the saved default selected %q, want %s", got.ref, vertexModelRef)
 	}

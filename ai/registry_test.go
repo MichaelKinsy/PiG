@@ -19,11 +19,11 @@ func TestImageCatalogPin(t *testing.T) {
 	if got, want := len(GeneratedImageModels), len(published["image"]); got != want {
 		t.Fatalf("image catalog size = %d, want the oracle Pi %s image-catalog count %d", got, UpstreamVersionString(), want)
 	}
-	model, ok := GetImageModel("openrouter", "microsoft/mai-image-2.5-pro")
+	model, ok := GetImageModel("openrouter", "black-forest-labs/flux-3-image")
 	if !ok {
-		t.Fatal("0.83.0 image model microsoft/mai-image-2.5-pro missing")
+		t.Fatal("0.83.0 image model black-forest-labs/flux-3-image missing")
 	}
-	if model.Name != "Microsoft AI: MAI-Image-2.5 Pro" || model.Cost.Input != 5 {
+	if model.Name != "Black Forest Labs: FLUX 3 Image" || model.API != APIImagesOpenRouter {
 		t.Fatalf("image model = %+v", model)
 	}
 	if _, ok := GetImageModel("openrouter", "meta/muse-image"); !ok {

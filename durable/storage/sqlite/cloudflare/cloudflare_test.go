@@ -179,7 +179,7 @@ func TestDurableObjectSqliteAdapter(t *testing.T) {
 			t.Fatalf("names %v, want durable_schema and no pi_ prefix", names)
 		}
 		// Pi e17e2e10 sqlite-cloudflare.test.ts:18: the schema is at version 2, which admits sleeping tasks.
-		if version := queryIds(t, storage, "SELECT version FROM durable_schema"); !slices.Equal(version, []int64{2}) {
+		if version := queryIds(t, storage, "SELECT version FROM durable_schema"); !slices.Equal(version, []int64{int64(durablesqlite.CurrentSqliteSchemaVersion)}) {
 			t.Fatalf("schema version %v, want 2", version)
 		}
 	})
@@ -192,7 +192,7 @@ func TestDurableObjectSqliteAdapter(t *testing.T) {
 		check(t, err)
 		tasks := schema.Tables.Tasks
 		insert := func(id int, status string) error {
-			return database.Run("INSERT INTO "+tasks+" (id, conversation_id, kind, status, abort_requested, background, record) VALUES (?, 1, 'test', ?, 0, 0, '{}')", int64(id), status)
+			return database.Run(`INSERT INTO `+tasks+` (id, conversation_id, kind, status, abort_requested, background, record) VALUES (?, 1, '"test"', ?, 0, 0, '{}')`, int64(id), status)
 		}
 		// A database written by a version that knew schema version 1 only.
 		check(t, durablesqlite.ApplySqliteMigrationsForSchema(database, schema, durablesqlite.CreateSqliteMigrations(schema)[:1]))
@@ -203,7 +203,7 @@ func TestDurableObjectSqliteAdapter(t *testing.T) {
 
 		_, err = cloudflare.OpenDurableObjectSqliteStorage(storage, durablesqlite.SqliteStorageOptions{Prefix: new("legacy_")})
 		check(t, err)
-		if version := queryIds(t, storage, "SELECT version FROM "+schema.Tables.DurableSchema); !slices.Equal(version, []int64{2}) {
+		if version := queryIds(t, storage, "SELECT version FROM "+schema.Tables.DurableSchema); !slices.Equal(version, []int64{int64(durablesqlite.CurrentSqliteSchemaVersion)}) {
 			t.Fatalf("schema version %v, want 2", version)
 		}
 		if ids := queryIds(t, storage, "SELECT id FROM "+tasks+" WHERE status = 'waiting'"); !slices.Equal(ids, []int64{5}) {

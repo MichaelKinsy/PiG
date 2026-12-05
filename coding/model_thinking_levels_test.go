@@ -13,7 +13,7 @@ import (
 // defaultThinkingLevel (CFG-08).
 func TestNewSessionUsesPerModelThinkingLevel(t *testing.T) {
 	agentDir := t.TempDir()
-	settings := `{"defaultThinkingLevel":"low","modelThinkingLevels":{"anthropic/claude-sonnet-4-5":"high"}}`
+	settings := `{"defaultThinkingLevel":"low","modelThinkingLevels":{"anthropic/claude-sonnet-4-6":"high"}}`
 	if err := os.WriteFile(filepath.Join(agentDir, "settings.json"), []byte(settings), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestNewSessionUsesPerModelThinkingLevel(t *testing.T) {
 		modelID string
 		want    ai.ModelThinkingLevel
 	}{
-		{"claude-sonnet-4-5", ai.ThinkingHigh},
+		{"claude-sonnet-4-6", ai.ThinkingHigh},
 		{"claude-opus-4-8", ai.ThinkingLow},
 	} {
 		model := svcs.ModelRuntime().GetModel("anthropic", tc.modelID)
@@ -54,7 +54,7 @@ func TestNewSessionUsesPerModelThinkingLevel(t *testing.T) {
 // current level.
 func TestSetModelAppliesPerModelThinkingLevel(t *testing.T) {
 	agentDir := t.TempDir()
-	settings := `{"modelThinkingLevels":{"anthropic/claude-sonnet-4-5":"high"}}`
+	settings := `{"modelThinkingLevels":{"anthropic/claude-sonnet-4-6":"high"}}`
 	if err := os.WriteFile(filepath.Join(agentDir, "settings.json"), []byte(settings), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestSetModelAppliesPerModelThinkingLevel(t *testing.T) {
 	defer func() { _ = rt.Close() }()
 	svcs.Registry().SetRuntimeAPIKey("anthropic", "test-key")
 	opus := svcs.ModelRuntime().GetModel("anthropic", "claude-opus-4-8")
-	sonnet := svcs.ModelRuntime().GetModel("anthropic", "claude-sonnet-4-5")
+	sonnet := svcs.ModelRuntime().GetModel("anthropic", "claude-sonnet-4-6")
 	sess, err := rt.New(SessionStartOptions{Model: opus, NoSession: true})
 	if err != nil {
 		t.Fatal(err)

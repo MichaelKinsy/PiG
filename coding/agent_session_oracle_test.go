@@ -70,7 +70,7 @@ type agentSessionScenario struct {
 func agentSessionScenarios() []agentSessionScenario {
 	rng := rand.New(rand.NewPCG(9, 31))
 	pick := func(items []string) string { return items[rng.IntN(len(items))] }
-	models := []string{"anthropic/claude-sonnet-4-5", "anthropic/claude-opus-4-8", "anthropic/claude-haiku-4-5", "anthropic/claude-opus-4-6", "openai/gpt-4o", "openai/gpt-5", "openai/gpt-4.1", "openai/o3"}
+	models := []string{"anthropic/claude-sonnet-4-6", "anthropic/claude-opus-4-8", "anthropic/claude-haiku-4-5", "anthropic/claude-opus-4-6", "openai/gpt-4o", "openai/gpt-5", "openai/gpt-4.1", "openai/o3"}
 	levels := []string{"off", "minimal", "low", "medium", "high", "xhigh"}
 	// Commands that write to both stdout and stderr are left out: the two pipes interleave by event-loop timing, which Pi does not fix either.
 	var scenarios []agentSessionScenario

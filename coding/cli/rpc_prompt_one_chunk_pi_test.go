@@ -105,8 +105,8 @@ func TestRPCPromptsWrittenInOneChunkDivergeFromPi(t *testing.T) {
 		{
 			name: "one chunk", message: "hi",
 			pi: side{
-				steps: append([]rpcOneChunkStep{{[]string{prompt("p", "hi"), prompt("p2", "hi2")}, "agent_settled"}}, settle...),
-				want:  []string{"p:started", "p2:started", "agent_start", "agent_settled", "agent_end", "agent_settled", "d:streaming=false"},
+				steps: append([]rpcOneChunkStep{{[]string{prompt("p", "hi"), prompt("p2", "hi2")}, "agent_start"}}, settle...),
+				want:  []string{rejected("p2"), "p:started", "agent_start", "agent_end", "agent_settled", "d:streaming=false"},
 			},
 			pig: side{
 				steps: append([]rpcOneChunkStep{{[]string{prompt("p", "hi"), prompt("p2", "hi2")}, "agent_start"}}, settle...),
@@ -117,12 +117,12 @@ func TestRPCPromptsWrittenInOneChunkDivergeFromPi(t *testing.T) {
 			name: "one chunk, then a state and a prompt while the first runs", message: long,
 			pi: side{
 				steps: append([]rpcOneChunkStep{
-					{[]string{prompt("p", long), prompt("p2", "hi2")}, "agent_settled"},
-					{state("h"), "h:streaming=false"},
-					{[]string{prompt("p3", "hi3")}, "agent_settled"},
-					{state("h2"), "h2:streaming=false"},
+					{[]string{prompt("p", long), prompt("p2", "hi2")}, "agent_start"},
+					{state("h"), "h:streaming=true"},
+					{[]string{prompt("p3", "hi3")}, rejected("p3")},
+					{state("h2"), "h2:streaming=true"},
 				}, settle...),
-				want: []string{"p:started", "p2:started", "agent_start", "agent_settled", "h:streaming=false", "p3:started", "agent_settled", "h2:streaming=false", "agent_end", "agent_settled", "d:streaming=false"},
+				want: []string{rejected("p2"), "p:started", "agent_start", "h:streaming=true", rejected("p3"), "h2:streaming=true", "agent_end", "agent_settled", "d:streaming=false"},
 			},
 			pig: side{
 				steps: append([]rpcOneChunkStep{

@@ -25,7 +25,7 @@ func TestDocumentRowCellsAreTheDocumentsColumnsInOrder(t *testing.T) {
 		{
 			"a live session singleton",
 			durable.DocumentRecord{Id: 11, Kind: "kind", CreatedAt: 5, Scope: durable.DocumentRecordScope{Kind: durable.ScopeSession}},
-			[]cell{int64(11), `"kind"`, int64(0), `""`, "session", int64(0), int64(5), nil,
+			[]cell{int64(11), "kind", int64(0), "", "session", int64(0), int64(5), nil,
 				`{"id":11,"kind":"kind","scope":{"kind":"session"},"createdAt":5}`},
 		},
 		{
@@ -35,13 +35,13 @@ func TestDocumentRowCellsAreTheDocumentsColumnsInOrder(t *testing.T) {
 				Scope:   durable.DocumentRecordScope{Kind: durable.ScopeConversation, ConversationId: 7},
 				History: durable.HistoryRewindable, Fork: durable.ForkAsOf,
 			},
-			[]cell{int64(11), `"kind"`, int64(1), `"k"`, "conversation", int64(7), int64(5), int64(8),
+			[]cell{int64(11), "kind", int64(1), "k", "conversation", int64(7), int64(5), int64(8),
 				`{"id":11,"kind":"kind","key":"k","scope":{"kind":"conversation","conversationId":7},"history":"rewindable","fork":"asOf","createdAt":5,"retiredAt":8}`},
 		},
 		{
 			"a live task document with an empty key is a family member",
 			durable.DocumentRecord{Id: 11, Kind: "a\"b", Key: &empty, CreatedAt: 5, Scope: durable.DocumentRecordScope{Kind: durable.ScopeTask, TaskId: 7}},
-			[]cell{int64(11), `"a\"b"`, int64(1), `""`, "task", int64(7), int64(5), nil,
+			[]cell{int64(11), `a"b`, int64(1), "", "task", int64(7), int64(5), nil,
 				`{"id":11,"kind":"a\"b","key":"","scope":{"kind":"task","taskId":7},"createdAt":5}`},
 		},
 	}

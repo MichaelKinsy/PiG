@@ -490,8 +490,7 @@ _RETRYABLE_PROVIDER_ERROR_PATTERN = _js_regexp("|".join([
     # Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057).
     "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])",
     "service.?(?:is.?)?(?:temporarily.?)?unavailable", "provider.?(?:is.?)?temporarily.?unavailable", "server.?error", "internal.?error", "provider.?returned.?(?:an.?)?error", r'"type"\s*:\s*"api_error"',
-    "exceeded request buffer limit while retrying upstream", "unable to forward upstream", "upstream.?request.?failed", "upstream_stream_read_error", "upstream.?sse.?stream.?failed", "stream was interrupted",
-    "http/?2 stream failed", "network.?error", "connection.?error", "connection.?refused", "connection.?lost",
+    "exceeded request buffer limit while retrying upstream", "unable to forward upstream", "upstream.?request.?failed", "upstream_stream_read_error", "stream was interrupted", "http/?2 stream failed", "upstream.?sse.?stream.?failed", "network.?error", "connection.?error", "connection.?refused", "connection.?lost",
     # Pi 9b88b94e2 (#12064): a gateway's mid-stream drop relayed as an Anthropic-style api_error event reading "Connection closed.".
     "connection.?closed",
     "other side closed", "fetch failed",

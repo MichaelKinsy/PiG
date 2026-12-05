@@ -224,7 +224,7 @@ func TestInstallChangeWarningRestartCommand(t *testing.T) {
 		removeInstall(t, path)
 		m.showError("failed")
 		id := m.currentSession().ID()
-		want := "Features that load code on demand can fail until restart. Restart with `pig --session-dir " + m.currentSession().sessionDir + " --session " + id + "` to continue this session."
+		want := "Features that load code on demand can fail until restart. Restart with `pig --session-dir " + quoteIfNeeded(m.currentSession().sessionDir) + " --session " + id + "` to continue this session."
 		if !strings.Contains(chatText(m), want) {
 			t.Fatalf("restart sentence missing %q:\n%s", want, chatText(m))
 		}
