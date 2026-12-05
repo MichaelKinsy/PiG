@@ -51,8 +51,9 @@ func TestWriteToAHungUpTerminalExits129(t *testing.T) {
 	if !strings.Contains(string(log), "terminal gone: write /dev/") || !strings.Contains(string(log), "input/output error (exit 129)") {
 		t.Fatalf("exit.log = %q, want the terminal-gone reason with exit 129", log)
 	}
-	if n := len(ReadCrashLog(CrashLogPath(agentDir))); n != 0 {
-		t.Errorf("crash records = %d, want 0", n)
+	// Pi v1.8.0 (#12701, interactive-mode.ts:4655): handleTerminalLost records a terminal_lost crash entry.
+	if n := len(ReadCrashLog(CrashLogPath(agentDir))); n != 1 {
+		t.Errorf("crash records = %d, want 1", n)
 	}
 }
 

@@ -16,7 +16,8 @@ func TestRPCPromptPreflightAdmitsQueueBatch(t *testing.T) {
 		`{"id":"steer","type":"steer","message":"What is 20+22?"}`,
 		`{"id":"follow","type":"follow_up","message":"Remember this exact code: letters A L P H A and digits 7 7 4 9"}`,
 	}, "\n"))
-	want := []string{"queue_update", "queue_update", "response:prompt", "response:steer", "response:follow", "agent_start", "turn_start"}
+	// Pi v1.8.0 (#12186, agent-session.ts:2236): prompt awaits _validateModelAndAuth before _startRun, so steer/follow_up settle ahead of prompt.
+	want := []string{"queue_update", "queue_update", "response:steer", "response:follow", "response:prompt", "agent_start", "turn_start"}
 	var got []string
 	p.await("initial turn", func(r rpcRecord) bool {
 		kind, _ := r["type"].(string)

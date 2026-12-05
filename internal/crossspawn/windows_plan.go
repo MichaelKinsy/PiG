@@ -26,8 +26,7 @@ var (
 	// metaChars are the characters cmd.exe interprets (cross-spawn lib/util/escape.js metaCharsRegExp).
 	metaChars = lazyregexp.New("([()\\][!^\"`<>&|;, *?])")
 	// The lazy lookahead in cross-spawn 7.0.6 captures at most one backslash, not the whole run. Preserve its command-line bytes at both parse depths.
-	trailingBackslashes = lazyregexp.New(`(\\?)$`)
-	shebangLine         = lazyregexp.New(`^#![^\r\n\x{2028}\x{2029}]*`)
+	shebangLine = lazyregexp.New(`^#![^\r\n\x{2028}\x{2029}]*`)
 )
 
 type windowsCommandPlan struct {

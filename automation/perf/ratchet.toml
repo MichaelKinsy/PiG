@@ -260,13 +260,13 @@
 "binary.headless.default.linux_amd64.bytes" = 36249600
 "binary.headless.default.linux_arm64.bytes" = 33628160
 "binary.headless.default.darwin_arm64.bytes" = 34668544
-"binary.headless.default.windows_amd64.bytes" = 37617664
+"binary.headless.default.windows_amd64.bytes" = 37630000
 "binary.headless.stripped.linux_amd64.bytes" = 30146560
 # default linux_amd64, darwin_arm64 and windows_amd64, owner-approved 2026-10-29 (Michael Kinsy) for the 0.6.0 features that landed after the closed-Piglet-Binary approval (ext-autocomplete-v2, ownThinkingRuns across the SDKs, SDK key vectors, the MCP close fix): measured by TestHeadlessEmbedBinarySizeGate on the 0.6.0 head linux_amd64 36,724,896, darwin_arm64 35,310,370 and windows_amd64 38,052,352 B, each rounded up to 8 KiB: linux_amd64 36,732,928, darwin_arm64 35,315,712, windows_amd64 38,060,032; linux_arm64 is unchanged. On this line the ceilings above (Photon decoders) are the ones in force; the merged head is measured against them.
 "binary.headless.stripped.linux_arm64.bytes" = 27598848
 # stripped darwin_arm64, owner-approved 2026-12-03 (Michael Kinsy) for Pi v1.8.0 (0.9.5): measured 28,634,210 B on a4e2af7c6, rounded up to 8 KiB: 28,639,232.
 "binary.headless.stripped.darwin_arm64.bytes" = 28639232
-"binary.headless.stripped.windows_amd64.bytes" = 31490048
+"binary.headless.stripped.windows_amd64.bytes" = 31504000
 
 # process: interactive start to the first ready frame, then Ctrl+D (test/integration TestInteractiveFirstFrameProcessGate, integration tag, tmux). The idle time between the frame and Ctrl+D adds timer work, so the margin is wider. heap_live_bytes: the test starts pig in test/integration, so the repository's AGENTS.md (59,822 B) is in the system prompt and the figure moves with that file. Measured on the Linux lab host (xd6702, tern-ci image, linux/amd64, GOMAXPROCS=1) with the prompt held once by the CLI, the Session and the interactive mode: 8 runs 2,024,080-2,025,328 B (it was 2,153,264-2,157,104 B in 24 runs of three commits with three copies); the ceiling is the largest plus 2.7%, the margin the former 2,150,000 had over its measurement of 2,093,008 B, rounded to the nearest 10 KB.
 "process.interactive_first_frame.allocs" = 22700

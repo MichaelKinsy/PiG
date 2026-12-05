@@ -92,7 +92,8 @@ func NewSessionManagerWithAgentDir(cwd, dir, agentDir string) *SessionManager {
 	custom := resolveCustomSessionDir(dir, defaultDir)
 	effectiveDir := defaultDir
 	if custom != "" {
-		effectiveDir = custom
+		// Preserve relative --session-dir spelling in GetSessionDir (Pi utils/paths.ts:normalizePath).
+		effectiveDir = dir
 	}
 	return &SessionManager{
 		cwd:              resolvedCWD,

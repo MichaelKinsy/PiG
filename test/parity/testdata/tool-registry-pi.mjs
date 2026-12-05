@@ -13,7 +13,7 @@ const {SettingsManager}=await load("core/settings-manager.js");
 const {SessionManager}=await load("core/session-manager.js");
 const {createBashTool}=await load("core/tools/bash.js");
 const {getModel}=await import(import.meta.resolve("@earendil-works/pi-ai/compat",pathToFileURL(join(root,"package.json")).href));
-const model=getModel("anthropic","claude-sonnet-4-5");
+const model=getModel("anthropic","claude-sonnet-4-6");
 const tool=(name,label,description,promptSnippet,promptGuidelines)=>({name,label,description,promptSnippet,promptGuidelines,parameters:{type:"object",properties:{}},execute:async()=>({content:[{type:"text",text:"ok"}],details:{}})});
 const dynamic=guidelines=>tool("dynamic_tool","Dynamic Tool","Tool registered from session_start","Run dynamic test behavior",guidelines);
 async function create(defaultTools,options={},factory){

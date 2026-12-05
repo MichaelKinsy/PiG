@@ -109,10 +109,17 @@ func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 	if !emergencyExiting.CompareAndSwap(false, true) {
 		// Wait briefly if the first caller is still checking for a concurrent SIGHUP,
 		// then return if a signal/quit shutdown is in progress (Pi #12701).
-		deadline := time.Now().Add(100 * time.Millisecond)
-		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() && time.Now().Before(deadline) {
-			time.Sleep(time.Millisecond)
+		timer := time.NewTimer(100 * time.Millisecond)
+		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() {
+			select {
+			case <-timer.C:
+				goto doneWaitSecond
+			default:
+				time.Sleep(time.Millisecond)
+			}
 		}
+		timer.Stop()
+	doneWaitSecond:
 		if m.signalShutdownDone.Load() || m.quitDisposing.Load() {
 			return
 		}
@@ -123,10 +130,17 @@ func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 	// concurrent SIGHUP a brief window to claim shutdown so Pi v1.8.0 (#12701) SIGHUP
 	// shutdown completes with exit 0 instead of racing into terminal_lost (exit 129).
 	if m.signalShutdownWait == 0 && !m.signalShutdownDone.Load() && !m.quitDisposing.Load() {
-		deadline := time.Now().Add(100 * time.Millisecond)
-		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() && time.Now().Before(deadline) {
-			time.Sleep(time.Millisecond)
+		timer := time.NewTimer(100 * time.Millisecond)
+		for !m.signalShutdownDone.Load() && !m.quitDisposing.Load() {
+			select {
+			case <-timer.C:
+				goto doneWaitFirst
+			default:
+				time.Sleep(time.Millisecond)
+			}
 		}
+		timer.Stop()
+	doneWaitFirst:
 	}
 	alreadyShuttingDown := m.signalShutdownDone.Load() || m.quitDisposing.Load()
 	// pig additive (D102): record the ending in exit.log too.

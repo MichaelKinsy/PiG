@@ -22,20 +22,11 @@ try {
   result[api] = { custom, fallback, rejected: output.errorMessage?.includes('Custom fetch is not supported') ? output.errorMessage : '' };
  }
 } finally { globalThis.fetch = original; }
-const require = createRequire(join(ai, 'api/openrouter-images.js'));
-const { default: OpenAI } = await import(pathToFileURL(require.resolve('openai').replace(/\.js$/, '.mjs')));
-const savedCreate = OpenAI.Chat.Completions.prototype.create;
 const controller = new AbortController(); controller.abort();
 let sameSignal = false;
-try {
- OpenAI.Chat.Completions.prototype.create = function (_params, options) {
-  sameSignal = options.signal === controller.signal;
-  return { withResponse: async () => { throw new Error('Request aborted'); } };
- };
- const { generateImages } = await mod('api/openrouter-images.js');
- const aborted = await generateImages({ id: 'black-forest-labs/flux.2-pro', name: 'FLUX.2 Pro', api: 'openrouter-images', provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', input: ['text', 'image'], output: ['image'], cost: { input: 0.015, output: 0.03, cacheRead: 0, cacheWrite: 0 } }, { input: [{ type: 'text', text: 'Generate a dog' }] }, { apiKey: 'test', signal: controller.signal });
- result['openrouter-images-aborted'] = { error: aborted.errorMessage, reason: aborted.stopReason, signal: sameSignal };
-} finally { OpenAI.Chat.Completions.prototype.create = savedCreate; }
+const { generateImages } = await mod('api/openrouter-images.js');
+const aborted = await generateImages({ id: 'black-forest-labs/flux.2-pro', name: 'FLUX.2 Pro', api: 'openrouter-images', provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', input: ['text', 'image'], output: ['image'], cost: { input: 0.015, output: 0.03, cacheRead: 0, cacheWrite: 0 } }, { input: [{ type: 'text', text: 'Generate a dog' }] }, { apiKey: 'test', signal: controller.signal, fetch: async (_url, init) => { sameSignal = init?.signal === controller.signal; throw new Error('Request aborted'); } });
+result['openrouter-images-aborted'] = { error: aborted.errorMessage, reason: aborted.stopReason, signal: sameSignal };
 let redirectCalls = 0;
 const { stream: streamCompletions } = await mod('api/openai-completions.js');
 const redirectResult = await streamCompletions({ id: 'test-model', name: 'Test Model', api: 'openai-completions', provider: 'openai', baseUrl: 'https://request.test/v1', reasoning: false, input: ['text'], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 10000, maxTokens: 1000 }, normalizeContext({ messages: [{ role: 'user', content: 'hello', timestamp: 1 }] }), { apiKey: 'test', maxRetries: 0, fetch: async () => { redirectCalls++; return new Response('manual redirect', { status: 302, headers: { location: 'https://redirect.test/landing' } }); } }).result();
