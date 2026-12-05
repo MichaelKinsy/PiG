@@ -84,4 +84,21 @@ func TestResumeAndContextUsageSkipOpaqueCustomBodies(t *testing.T) {
 	if entry, ok := projection.Entries[len(projection.Entries)-1].SourceEntry.(extension.CustomEntry); !ok || entry.Data != payload {
 		t.Fatal("explicit projection did not return the decoded custom entry")
 	}
+
+	faux.SetResponses([]ai.FauxResponseStep{ai.FauxStaticStep(ai.FauxResponse{
+		Content: []ai.FauxContentBlock{ai.FauxText("continued")},
+	})})
+	before = manager.EntryReads()
+	turn, err := resumed.Send(t.Context(), "follow-up")
+	if err != nil || len(turn) == 0 || faux.CallCount() != 1 {
+		t.Fatalf("could not continue the resumed session: calls=%d, %v", faux.CallCount(), err)
+	}
+	answer := turn[len(turn)-1].Assistant
+	if answer == nil || answer.StopReason != ai.StopReasonStop || len(answer.Content) != 1 ||
+		answer.Content[0] != (ai.TextContent{Text: "continued"}) {
+		t.Fatalf("unexpected continued assistant response: %v", answer)
+	}
+	if reads := manager.EntryReads() - before; reads != 0 {
+		t.Fatalf("continued turn read %d cold records", reads)
+	}
 }
