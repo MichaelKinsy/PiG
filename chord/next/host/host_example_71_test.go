@@ -56,7 +56,7 @@ var (
 
 	ex71Subagents = exLocal("example.subagents",
 		contracts.Params{contracts.Prop("session", contracts.Str()), contracts.Prop("view", contracts.Str())},
-		contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(ex71Child)), contracts.Prop("moreAfter", contracts.Bool()))),
+		contracts.Mem("list", contracts.ListOf(ex71Child)),
 		contracts.Mem("more", contracts.NewMethod()),
 	)
 )
@@ -139,7 +139,7 @@ func TestExample71Lists(t *testing.T) {
 	exCall(t, children, "spawn", jsonObject("session", "s1", "count", 10.0))
 
 	// 1. A screen holds its list: the first page, and whether rows may follow.
-	screen := exGet(t, host, ex71Subagents, jsonObject("session", "s1", "view", "tab-1"))
+	screen := following(t, exGet(t, host, ex71Subagents, jsonObject("session", "s1", "view", "tab-1")), "list")
 	text := func(value delta.JsonValue) string {
 		object := value.(*delta.JsonObject)
 		ids := []string{}

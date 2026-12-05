@@ -47,7 +47,8 @@ type awaitSite struct {
 
 var awaitSites = []awaitSite{
 	{"host_admission.go", "chordObject.rebuild", "awaitTask", 1, classOwnResult, "the failures of the old attempt's close"},
-	{"host_attempt.go", "attempt.activateSteps", "awaitTask", 1, classOwnResult, "the error of documents.Load"},
+	{"host_attempt.go", "attempt.activateSteps", "awaitTask", 2, classOwnResult, "the error of caches.load and documents.Load"},
+	{"host_attempt.go", "attempt.followedSteps", "awaitTask", 1, classOwnResult, "the error of LiveQuery.Load for a followed query"},
 	{"host_attempt.go", "attempt.drainedWithin", "awaitTask", 1, classOwnResult, "the verdict of the drain's race against its timer"},
 	{"host_attempt.go", "attempt.loadJobs", "awaitTask", 1, classOwnResult,
 		"the error of a job's load: its last act applies what it restored, and its verdict is the error of its loads"},

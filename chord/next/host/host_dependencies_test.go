@@ -390,7 +390,7 @@ func TestParkedLongNamesAReferenceWhosePinnedKeyStillLoadsTheEpisodesClockInclud
 		Version: 1, Params: contracts.Params{},
 		Members: []contracts.LocalEntry{contracts.Mem("notes", contracts.Keyed(kmSchema))},
 	}))
-	rows := kmDefine("rows", documents.StateOptions{
+	rows := kmDefine("rows", documents.DocumentOptions{
 		Keyed: true, Persist: true,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})
@@ -402,7 +402,7 @@ func TestParkedLongNamesAReferenceWhosePinnedKeyStillLoadsTheEpisodesClockInclud
 	var memos atomic.Pointer[documents.Keyed]
 	facet := func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(keys, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(rows).(*documents.Keyed)
+			notes := self.Document(rows).(*documents.Keyed)
 			memos.Store(notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{}); err != nil {

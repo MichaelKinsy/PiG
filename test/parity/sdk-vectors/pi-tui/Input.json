@@ -1,6 +1,6 @@
 {
- "pin": "1.7.0",
- "package": "pi-tui@1.7.0",
+ "pin": "1.8.0",
+ "package": "pi-tui@1.8.0",
  "module": "pi-tui",
  "export": "Input",
  "cases": [
@@ -570,7 +570,7 @@
       "width": 30,
       "states": [
        [
-        "$ \u001b_pi:c\u0007\u001b_pi:fc\u0007l\u001b_pi:/fc\u0007s -la                      "
+        "$ ls -la\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     "
        ]
       ],
       "events": [],
@@ -581,7 +581,7 @@
       "width": 72,
       "states": [
        [
-        "$ \u001b_pi:c\u0007\u001b_pi:fc\u0007l\u001b_pi:/fc\u0007s -la                                                                "
+        "$ ls -la\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                               "
        ]
       ],
       "events": [],
@@ -592,7 +592,7 @@
       "width": 120,
       "states": [
        [
-        "$ \u001b_pi:c\u0007\u001b_pi:fc\u0007l\u001b_pi:/fc\u0007s -la                                                                                                                "
+        "$ ls -la\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                               "
        ]
       ],
       "events": [],
@@ -689,7 +689,7 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                 "
+        "> hello world\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
        ]
       ],
       "events": [],
@@ -700,7 +700,7 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                           "
+        "> hello world\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                          "
        ]
       ],
       "events": [],
@@ -711,7 +711,7 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                           "
+        "> hello world\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                          "
        ]
       ],
       "events": [],
@@ -809,7 +809,7 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                 "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
        ]
       ],
       "events": [],
@@ -820,7 +820,7 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                          "
        ]
       ],
       "events": [],
@@ -831,7 +831,7 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                          "
        ]
       ],
       "events": [],
@@ -937,19 +937,19 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007漢\u001b_pi:/fc\u0007字 and 😀 text            "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007           "
        ],
        [
-        "> 漢\u001b_pi:c\u0007\u001b_pi:fc\u0007字\u001b_pi:/fc\u0007 and 😀 text            "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007           "
        ],
        [
-        "> 漢字\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007and 😀 text            "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007           "
        ]
       ],
       "events": [],
       "changes": [
-       "漢字 and 😀 text@1",
-       "漢字 and 😀 text@2"
+       "漢字 and 😀 text@14",
+       "漢字 and 😀 text@14"
       ],
       "results": []
      },
@@ -957,19 +957,19 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007漢\u001b_pi:/fc\u0007字 and 😀 text                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                     "
        ],
        [
-        "> 漢\u001b_pi:c\u0007\u001b_pi:fc\u0007字\u001b_pi:/fc\u0007 and 😀 text                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                     "
        ],
        [
-        "> 漢字\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007and 😀 text                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                     "
        ]
       ],
       "events": [],
       "changes": [
-       "漢字 and 😀 text@1",
-       "漢字 and 😀 text@2"
+       "漢字 and 😀 text@14",
+       "漢字 and 😀 text@14"
       ],
       "results": []
      },
@@ -977,19 +977,19 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007漢\u001b_pi:/fc\u0007字 and 😀 text                                                                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                     "
        ],
        [
-        "> 漢\u001b_pi:c\u0007\u001b_pi:fc\u0007字\u001b_pi:/fc\u0007 and 😀 text                                                                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                     "
        ],
        [
-        "> 漢字\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007and 😀 text                                                                                                      "
+        "> 漢字 and 😀 text\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                     "
        ]
       ],
       "events": [],
       "changes": [
-       "漢字 and 😀 text@1",
-       "漢字 and 😀 text@2"
+       "漢字 and 😀 text@14",
+       "漢字 and 😀 text@14"
       ],
       "results": []
      }
@@ -2777,17 +2777,17 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                      "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                      "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     "
        ]
       ],
       "events": [
        "submit:preset"
       ],
       "changes": [
-       "preset@0"
+       "preset@6"
       ],
       "results": []
      },
@@ -2795,17 +2795,17 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                                                                "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                               "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                                                                "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                               "
        ]
       ],
       "events": [
        "submit:preset"
       ],
       "changes": [
-       "preset@0"
+       "preset@6"
       ],
       "results": []
      },
@@ -2813,17 +2813,17 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                                                                                                                "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                               "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007p\u001b_pi:/fc\u0007reset                                                                                                                "
+        "> preset\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                               "
        ]
       ],
       "events": [
        "submit:preset"
       ],
       "changes": [
-       "preset@0"
+       "preset@6"
       ],
       "results": []
      }
@@ -2923,17 +2923,17 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                        "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                        "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       "
        ]
       ],
       "events": [
        "escape:keep"
       ],
       "changes": [
-       "keep@0"
+       "keep@4"
       ],
       "results": []
      },
@@ -2941,17 +2941,17 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                                                                  "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                 "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                                                                  "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                 "
        ]
       ],
       "events": [
        "escape:keep"
       ],
       "changes": [
-       "keep@0"
+       "keep@4"
       ],
       "results": []
      },
@@ -2959,17 +2959,17 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                                                                                                                  "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                                 "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007k\u001b_pi:/fc\u0007eep                                                                                                                  "
+        "> keep\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                                 "
        ]
       ],
       "events": [
        "escape:keep"
       ],
       "changes": [
-       "keep@0"
+       "keep@4"
       ],
       "results": []
      }
@@ -3077,7 +3077,7 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                 "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
        ],
        [
         "> hello\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007world                 "
@@ -3099,7 +3099,7 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                          "
        ],
        [
         "> hello\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007world                                                           "
@@ -3121,7 +3121,7 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                          "
        ],
        [
         "> hello\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007world                                                                                                           "
@@ -3243,19 +3243,19 @@
       "width": 30,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                 "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                 "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
        ],
        [
-        "> X\u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                "
+        "> hello worldX\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007               "
        ]
       ],
       "events": [],
       "changes": [
-       "hello world@0",
-       "Xhello world@1"
+       "hello world@11",
+       "hello worldX@12"
       ],
       "results": [
        "-"
@@ -3265,19 +3265,19 @@
       "width": 72,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                          "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                          "
        ],
        [
-        "> X\u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                          "
+        "> hello worldX\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                         "
        ]
       ],
       "events": [],
       "changes": [
-       "hello world@0",
-       "Xhello world@1"
+       "hello world@11",
+       "hello worldX@12"
       ],
       "results": [
        "-"
@@ -3287,19 +3287,19 @@
       "width": 120,
       "states": [
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                          "
        ],
        [
-        "> \u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                           "
+        "> hello world\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                          "
        ],
        [
-        "> X\u001b_pi:c\u0007\u001b_pi:fc\u0007h\u001b_pi:/fc\u0007ello world                                                                                                          "
+        "> hello worldX\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                                                                                         "
        ]
       ],
       "events": [],
       "changes": [
-       "hello world@0",
-       "Xhello world@1"
+       "hello world@11",
+       "hello worldX@12"
       ],
       "results": [
        "-"

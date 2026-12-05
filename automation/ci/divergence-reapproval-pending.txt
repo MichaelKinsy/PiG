@@ -6,5 +6,3 @@
 # approval line. A lane that changes the normative text of a record adds it here with a class and a reason and says so in
 # its pull request. Sorted by class: behaviour, scope, remove-when, owner-field, editorial, new. Within a class the
 # generator listed them in reading order: tokens-changed, large-insert, medium, owner-statement-after, small.
-D88 behaviour Pi 1.6.1 simplified first-time setup to omit the theme step (default system theme); PiG follows with two steps (sprite, then analytics)
-D26 editorial Pi 1.7.0 removed install_telemetry.go (packages/coding-agent/src/core/telemetry.ts)

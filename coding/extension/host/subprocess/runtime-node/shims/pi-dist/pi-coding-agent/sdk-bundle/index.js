@@ -7,7 +7,7 @@ import {
   openBrowser,
   questionTerminal,
   updateMcpServerConfig
-} from "./chunk-SJXPWYJY.js";
+} from "./chunk-4G2HFX3V.js";
 import {
   ArminComponent
 } from "./chunk-OCAAQZUH.js";
@@ -91,6 +91,7 @@ import {
   isReadToolResult,
   isSyntheticPath,
   isToolCallEventType,
+  isWSL,
   isWriteToolResult,
   loadProjectContextFiles,
   loadSkills,
@@ -110,6 +111,7 @@ import {
   resolveModelReference,
   resolveModelScopeFromModels,
   resolveModelScopeWithDiagnostics,
+  resolveTreeNavigationTarget,
   restoreStdout,
   serializeConversation,
   serializeSessionBranch,
@@ -123,13 +125,13 @@ import {
   wrapRegisteredTools,
   writeBugReportArchive,
   writeRawStdout
-} from "./chunk-EMNAEWL7.js";
+} from "./chunk-WIU7ZYPL.js";
 import {
   CredentialSynchronizationError,
   InMemoryCodingAgentModelsStore,
   ModelRuntime,
   VIRTUAL_MODEL_STATE_ENTRY
-} from "./chunk-M34VOFVE.js";
+} from "./chunk-VOBPK4TQ.js";
 import {
   convertToPng,
   createBashToolDefinition,
@@ -162,7 +164,7 @@ import {
   resolveReadPath,
   withFileMutationQueue,
   writeRenderers
-} from "./chunk-LH6CBJ2H.js";
+} from "./chunk-U6GYREBA.js";
 import {
   fetchWithRetry,
   getPiUserAgent
@@ -172,7 +174,7 @@ import {
   TOOL_SEARCH_TOOL_NAME,
   createCodemodeToolDefinition,
   createToolSearchToolDefinition
-} from "./chunk-DJ4OUPC4.js";
+} from "./chunk-333RJBIL.js";
 import {
   SETTINGS_DEFAULTS,
   addUsageToTotals,
@@ -188,7 +190,7 @@ import {
   stripAnsi,
   truncateToVisualLines,
   writeOutputFile
-} from "./chunk-6GEUDJQJ.js";
+} from "./chunk-EXJOO6OE.js";
 import {
   SYSTEM_THEME_NAME,
   THEME_TOKENS,
@@ -232,10 +234,11 @@ import {
   getMcpToolExposure,
   raceWithAbortSignal,
   readStoredCredential
-} from "./chunk-QO6LW4HU.js";
+} from "./chunk-N5JUSVRL.js";
 import {
   DEFAULT_MAX_BYTES,
   DEFAULT_MAX_LINES,
+  SHELL_COMMAND_ENV_VAR,
   formatSize,
   getPowerShellConfig,
   getShellConfig,
@@ -244,7 +247,7 @@ import {
   truncateHead,
   truncateLine,
   truncateTail
-} from "./chunk-NEKNGRMG.js";
+} from "./chunk-6NT6WWY6.js";
 import {
   APP_NAME,
   APP_TITLE,
@@ -706,7 +709,7 @@ function createMcpResourceToolDefinitions(options) {
 __name(createMcpResourceToolDefinitions, "createMcpResourceToolDefinitions");
 
 // pi-dist/pi-coding-agent/extensions/mcp/runtime.lazy.js
-var loadMcpRuntime = /* @__PURE__ */ __name(() => import("./chunk-4AHFGLA3.js"), "loadMcpRuntime");
+var loadMcpRuntime = /* @__PURE__ */ __name(() => import("./chunk-UDO64WS3.js"), "loadMcpRuntime");
 
 // pi-dist/pi-coding-agent/extensions/mcp/ui.js
 import { Container as Container3, Input, SelectList, Spacer as Spacer2, Text as Text3, truncateToWidth, visibleWidth } from "../../../pi-tui.mjs";
@@ -768,21 +771,6 @@ function runClipboardCommand(command, args, options) {
   });
 }
 __name(runClipboardCommand, "runClipboardCommand");
-
-// pi-dist/pi-coding-agent/utils/wsl.js
-import { readFileSync } from "node:fs";
-function isWSL(env = process.env) {
-  if (env.WSL_DISTRO_NAME || env.WSLENV) {
-    return true;
-  }
-  try {
-    const release = readFileSync("/proc/version", "utf-8");
-    return /microsoft|wsl/i.test(release);
-  } catch {
-    return false;
-  }
-}
-__name(isWSL, "isWSL");
 
 // pi-dist/pi-coding-agent/utils/clipboard.js
 var MAX_OSC52_ENCODED_LENGTH = 1e5;
@@ -886,7 +874,7 @@ async function copyToClipboard(text) {
     }
   }
   let osc52Emitted = false;
-  if (!copied && p === "linux" && isWSL(env)) {
+  if (!copied && isWSL(p, env)) {
     if (env.WT_SESSION)
       osc52Emitted = emitOsc52(text);
     copied = osc52Emitted || await copyViaWindowsClipboard(text);
@@ -2775,7 +2763,7 @@ async function resolveCredentialForPrint(args, modelRuntime, kind, minExpiryMs, 
   } else {
     const models = modelRuntime.getModels();
     for (const provider of modelRuntime.getProviders()) {
-      if (!credentialTypes.has(provider.id))
+      if (!credentialTypes.has(provider.id) && !modelRuntime.hasConfiguredAuth(provider.id))
         continue;
       const resolved = resolveModelReference({ text: cliModel, provider: provider.id, thinkingSuffix: "strict", fuzzy: true }, models, () => true);
       if (resolved.status === "resolved")
@@ -2994,7 +2982,7 @@ __name(areExperimentalFeaturesEnabled, "areExperimentalFeaturesEnabled");
 
 // pi-dist/pi-coding-agent/core/keybindings.js
 import { TUI_KEYBINDINGS, KeybindingsManager as TuiKeybindingsManager } from "../../../pi-tui.mjs";
-import { existsSync, readFileSync as readFileSync2 } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join as join3 } from "path";
 import { Compile } from "../../../typebox-compile.mjs";
 
@@ -3016,7 +3004,7 @@ var KeybindingValueSchema = keybindingValueSchema();
 
 // pi-dist/pi-coding-agent/core/keybindings.js
 function useWindowsKeybindings(platform2 = process.platform, env = process.env) {
-  return platform2 === "win32" || platform2 === "linux" && Boolean(env.WSL_DISTRO_NAME || env.WSL_INTEROP);
+  return platform2 === "win32" || isWSL(platform2, env);
 }
 __name(useWindowsKeybindings, "useWindowsKeybindings");
 var windowsKeybindings = useWindowsKeybindings();
@@ -3299,7 +3287,7 @@ function loadRawConfig(path6) {
   if (!existsSync(path6))
     return void 0;
   try {
-    const parsed = JSON.parse(stripBom(readFileSync2(path6, "utf-8")));
+    const parsed = JSON.parse(stripBom(readFileSync(path6, "utf-8")));
     if (typeof parsed !== "object" || parsed === null)
       return void 0;
     return parsed;
@@ -5803,11 +5791,11 @@ function modelIsSelectable(model, routerAutoload) {
     return true;
   if (model.status.value === "sleeping")
     return true;
-  return routerAutoload && model.status.value === "unloaded" && !model.status.failed && model.source === "preset";
+  return routerAutoload && model.status.value === "unloaded" && !model.status.failed;
 }
 __name(modelIsSelectable, "modelIsSelectable");
 async function routerAutoloadEnabled(client, catalog, signal) {
-  if (!catalog.some((model) => model.status.value === "unloaded" && model.source === "preset"))
+  if (!catalog.some((model) => model.status.value === "unloaded"))
     return false;
   try {
     return (await client.props({ signal })).models_autoload === true;
@@ -5838,7 +5826,7 @@ function contextWindowOf(model, cachedContextWindow) {
     return configuredContext;
   if (cachedContextWindow && cachedContextWindow > 0)
     return cachedContextWindow;
-  const trainingContextWindow = model.meta?.n_ctx_train;
+  const trainingContextWindow = model.meta?.n_ctx_train ?? model.context_length;
   return trainingContextWindow && trainingContextWindow > 0 ? trainingContextWindow : 128e3;
 }
 __name(contextWindowOf, "contextWindowOf");
@@ -6686,11 +6674,11 @@ var builtInExtensions = [
 ];
 
 // pi-dist/pi-coding-agent/extensions/mcp/cli.lazy.js
-var loadMcpCommand = /* @__PURE__ */ __name(() => import("./chunk-ENGJWF3F.js"), "loadMcpCommand");
+var loadMcpCommand = /* @__PURE__ */ __name(() => import("./chunk-FN6SQDFO.js"), "loadMcpCommand");
 
 // pi-dist/pi-coding-agent/migrations.js
 import chalk3 from "../../../chalk/source/index.js";
-import { existsSync as existsSync4, mkdirSync, readdirSync, readFileSync as readFileSync3, renameSync, rmSync, writeFileSync as writeFileSync2 } from "fs";
+import { existsSync as existsSync4, mkdirSync, readdirSync, readFileSync as readFileSync2, renameSync, rmSync, writeFileSync as writeFileSync2 } from "fs";
 import { dirname, join as join5 } from "path";
 var MIGRATION_GUIDE_URL = "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md#extensions-migration";
 var EXTENSIONS_DOC_URL = "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md";
@@ -6705,7 +6693,7 @@ function migrateAuthToAuthJson() {
   const providers = [];
   if (existsSync4(oauthPath)) {
     try {
-      const oauth = JSON.parse(stripBom(readFileSync3(oauthPath, "utf-8")));
+      const oauth = JSON.parse(stripBom(readFileSync2(oauthPath, "utf-8")));
       for (const [provider, cred] of Object.entries(oauth)) {
         migrated[provider] = { type: "oauth", ...cred };
         providers.push(provider);
@@ -6716,7 +6704,7 @@ function migrateAuthToAuthJson() {
   }
   if (existsSync4(settingsPath)) {
     try {
-      const content = readFileSync3(settingsPath, "utf-8");
+      const content = readFileSync2(settingsPath, "utf-8");
       const settings = JSON.parse(stripBom(content));
       if (settings.apiKeys && typeof settings.apiKeys === "object") {
         for (const [provider, key] of Object.entries(settings.apiKeys)) {
@@ -6750,7 +6738,7 @@ function migrateSessionsFromAgentRoot() {
     return;
   for (const file of files) {
     try {
-      const content = readFileSync3(file, "utf8");
+      const content = readFileSync2(file, "utf8");
       const firstLine3 = content.split("\n")[0];
       if (!firstLine3?.trim())
         continue;
@@ -6793,7 +6781,7 @@ function migrateKeybindingsConfigFile() {
   if (!existsSync4(configPath))
     return;
   try {
-    const parsed = JSON.parse(stripBom(readFileSync3(configPath, "utf-8")));
+    const parsed = JSON.parse(stripBom(readFileSync2(configPath, "utf-8")));
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
       return;
     }
@@ -7014,7 +7002,7 @@ function detectCacheMiss(entries, message, models) {
 __name(detectCacheMiss, "detectCacheMiss");
 
 // pi-dist/pi-coding-agent/core/crash-log.js
-import { mkdirSync as mkdirSync2, readFileSync as readFileSync4, rmSync as rmSync2, writeFileSync as writeFileSync3 } from "node:fs";
+import { mkdirSync as mkdirSync2, readFileSync as readFileSync3, rmSync as rmSync2, writeFileSync as writeFileSync3 } from "node:fs";
 import { dirname as dirname2, join as join6 } from "node:path";
 var MAX_CRASH_RECORDS = 5;
 var MAX_AGE = 7 * 24 * 60 * 60 * 1e3;
@@ -7024,7 +7012,7 @@ function crashLogPath(agentDir = getAgentDir()) {
 __name(crashLogPath, "crashLogPath");
 function readCrashLog(path6 = crashLogPath()) {
   try {
-    const records = JSON.parse(readFileSync4(path6, "utf8"));
+    const records = JSON.parse(readFileSync3(path6, "utf8"));
     return Array.isArray(records) ? records.filter((record) => typeof record === "object" && record !== null && typeof record.timestamp === "string" && typeof record.message === "string") : [];
   } catch {
     return [];
@@ -7207,7 +7195,7 @@ __name(withBuiltInRenderers, "withBuiltInRenderers");
 
 // pi-dist/pi-coding-agent/utils/changelog.js
 import path2 from "node:path";
-import { existsSync as existsSync5, readFileSync as readFileSync5 } from "fs";
+import { existsSync as existsSync5, readFileSync as readFileSync4 } from "fs";
 var GITHUB_REPO = "earendil-works/pi";
 var CHANGELOG_LINK_BASE_PATH = "packages/coding-agent";
 var LEGACY_REPO_RE = /^https:\/\/github\.com\/(?:badlogic|earendil-works)\/pi-mono(?=\/|$)/;
@@ -7296,7 +7284,7 @@ function parseChangelog(changelogPath) {
     return [];
   }
   try {
-    const content = readFileSync5(changelogPath, "utf-8");
+    const content = readFileSync4(changelogPath, "utf-8");
     const lines = content.split("\n");
     const entries = [];
     let currentLines = [];
@@ -7362,7 +7350,7 @@ __name(getNewEntries, "getNewEntries");
 // pi-dist/pi-coding-agent/utils/clipboard-image.js
 import { getNativeClipboard as getNativeClipboard2 } from "../../../pi-tui.mjs";
 import { randomUUID as randomUUID2 } from "crypto";
-import { readFileSync as readFileSync6, unlinkSync as unlinkSync2 } from "fs";
+import { readFileSync as readFileSync5, unlinkSync as unlinkSync2 } from "fs";
 import { tmpdir as tmpdir2 } from "os";
 import { join as join7 } from "path";
 var SUPPORTED_IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -7473,7 +7461,7 @@ async function readClipboardImageViaPowerShell() {
     if (output !== "ok") {
       return null;
     }
-    const bytes = readFileSync6(tmpFile);
+    const bytes = readFileSync5(tmpFile);
     if (bytes.length === 0) {
       return null;
     }
@@ -7523,7 +7511,7 @@ async function readClipboardImage(options) {
   }
   let image;
   if (platform2 === "linux") {
-    const wsl = isWSL(env);
+    const wsl = isWSL(platform2, env);
     if (isWaylandSession(env) || wsl) {
       image = await readClipboardImageViaWlPaste();
     }
@@ -7771,7 +7759,7 @@ import { Container as Container10, Editor, getKeybindings as getKeybindings5, Sp
 
 // pi-dist/pi-coding-agent/modes/interactive/external-editor.js
 import { spawn as spawn2 } from "node:child_process";
-import { mkdtempSync, readFileSync as readFileSync7, rmSync as rmSync3, writeFileSync as writeFileSync4 } from "node:fs";
+import { mkdtempSync, readFileSync as readFileSync6, rmSync as rmSync3, writeFileSync as writeFileSync4 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join8 } from "node:path";
 async function editInExternalEditor(options) {
@@ -7801,7 +7789,7 @@ Pi will resume when the editor exits.
         message: `External editor exited with ${typeof exit === "number" ? `code ${exit}` : exit}; prompt unchanged`
       };
     }
-    return { status: "complete", content: stripBom(readFileSync7(filePath, "utf-8")).replace(/\n$/, "") };
+    return { status: "complete", content: stripBom(readFileSync6(filePath, "utf-8")).replace(/\n$/, "") };
   } catch (error) {
     return {
       status: "failed",
@@ -12121,7 +12109,7 @@ ${output}`;
 };
 
 // pi-dist/pi-coding-agent/modes/interactive/components/tree-selector.js
-import { Container as Container27, CURSOR_MARKER, getKeybindings as getKeybindings12, Input as Input11, Spacer as Spacer25, sliceByColumn, Text as Text28, truncateToWidth as truncateToWidth6, visibleWidth as visibleWidth6, wrapTextWithAnsi } from "../../../pi-tui.mjs";
+import { Container as Container27, CURSOR_MARKER, decodePrintableKey, getKeybindings as getKeybindings12, Input as Input11, Spacer as Spacer25, sliceByColumn, Text as Text28, truncateToWidth as truncateToWidth6, visibleWidth as visibleWidth6, wrapTextWithAnsi } from "../../../pi-tui.mjs";
 var TREE_GUTTER_WIDTH = 2;
 var MIN_VISIBLE_ANCHOR_CONTENT_WIDTH = 4;
 var MAX_VISIBLE_ANCHOR_CONTENT_WIDTH = 20;
@@ -12916,6 +12904,13 @@ var TreeList = class {
     } else if (kb.matches(keyData, "app.tree.toggleLabelTimestamp")) {
       this.showLabelTimestamps = !this.showLabelTimestamps;
     } else {
+      const printable = decodePrintableKey(keyData);
+      if (printable !== void 0) {
+        this.searchQuery += printable;
+        this.foldedNodes.clear();
+        this.applyFilter();
+        return;
+      }
       const hasControlChars = [...keyData].some((ch) => {
         const code = ch.charCodeAt(0);
         return code < 32 || code === 127 || code >= 128 && code <= 159;
@@ -13625,6 +13620,7 @@ function isDeadTerminalError(error) {
   return code !== void 0 && DEAD_TERMINAL_ERROR_CODES.has(code);
 }
 __name(isDeadTerminalError, "isDeadTerminalError");
+var TERMINAL_LOST_EXIT_TIMEOUT_MS = 5e3;
 function formatCrashExtensionHint(extensionMatches) {
   const matches = Array.isArray(extensionMatches) ? extensionMatches.filter((match) => typeof match === "string" && match.length > 0) : [];
   if (matches.length === 0)
@@ -13662,10 +13658,12 @@ function getResumeArgs(sessionManager) {
   if (!usesDefaultAgentDir()) {
     args.push("--agent-dir", resolvePath(getAgentDir()));
   }
-  if (!sessionManager.usesDefaultSessionDir()) {
-    args.push("--session-dir", sessionManager.getSessionDir());
+  const customSessionDir = sessionManager.getCustomSessionDir();
+  if (customSessionDir) {
+    args.push("--session-dir", customSessionDir);
   }
-  args.push("--session", sessionManager.getSessionId());
+  const inSessionDir = pathsEqual(path5.dirname(sessionFile), sessionManager.getSessionDir());
+  args.push("--session", inSessionDir ? sessionManager.getSessionId() : sessionFile);
   return args;
 }
 __name(getResumeArgs, "getResumeArgs");
@@ -13689,8 +13687,12 @@ function hasDefaultModelProvider(providerId) {
   return providerId in defaultModelPerProvider;
 }
 __name(hasDefaultModelProvider, "hasDefaultModelProvider");
-function llamaCppPostLoginGuidance(actionLabel, loadedModelCount) {
-  return loadedModelCount === 0 ? `${actionLabel}. No llama.cpp models are loaded. Use /llama to load a model, then /model to select it.` : `${actionLabel}. Use /model to select a loaded llama.cpp model, or /llama to manage models.`;
+function llamaCppPostLoginGuidance(actionLabel, availableModelCount) {
+  return availableModelCount === 0 ? {
+    error: `${actionLabel}. No llama.cpp models are available. Use /llama to download or load a model, then /model to select it.`
+  } : {
+    status: `${actionLabel}. Use /model to select a llama.cpp model.`
+  };
 }
 __name(llamaCppPostLoginGuidance, "llamaCppPostLoginGuidance");
 var RADIUS_LOGIN_INTRO = "Radius is a service crafted for Pi by the builders of Pi, Earendil Works";
@@ -14390,7 +14392,7 @@ ${onboarding()}`, this.getStartupExpansionState(), 1, 0);
     const crash = takeUnnotifiedCrash();
     if (crash) {
       const when = new Date(crash.timestamp).toLocaleString();
-      this.showWarning(`${APP_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`);
+      this.showWarning(crash.kind === "terminal_lost" ? `${APP_NAME} exited on ${when} because its terminal went away (${crash.message}). Use /resume to continue that session.` : `${APP_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`);
     }
     void this.maybeWarnAboutAnthropicSubscriptionAuth();
     if (initialMessage) {
@@ -15164,7 +15166,7 @@ ${warningLines()}`, 0, 0));
       return void 0;
     }
   }
-  /** Persist a crash so the next start can point the user at `/bug`. Returns false when nothing was written. */
+  /** Persist a crash (or lost terminal) so the next start can tell the user. Returns false when nothing was written. */
   recordCrash(kind, error) {
     try {
       return recordCrash({
@@ -16232,8 +16234,9 @@ ${message}`, ["Yes", "No"], {
         if (event.entry.type === "custom") {
           this.addCustomEntryToChat(event.entry);
           this.ui.requestRender();
-        } else if (event.entry.type === "usage" && event.entry.kind === "cache_warm") {
-          this.addCacheWarmingUsage(event.entry);
+        } else if (event.entry.type === "usage") {
+          if (event.entry.kind === "cache_warm")
+            this.addCacheWarmingUsage(event.entry);
           this.ui.requestRender();
         } else if (event.entry.type === "custom_message" && event.entry.display) {
           this.addMessageToChat(createCustomMessage(event.entry.customType, event.entry.content, event.entry.display, event.entry.details, event.entry.timestamp));
@@ -16888,6 +16891,7 @@ ${message}`, ["Yes", "No"], {
    * repaint the final frame while the process is exiting.
    */
   isShuttingDown = false;
+  terminalLost = false;
   async shutdown(options) {
     if (this.isShuttingDown)
       return;
@@ -16916,11 +16920,33 @@ ${resumeCommand}
     killTrackedDetachedChildren();
     process.exit(0);
   }
-  emergencyTerminalExit() {
+  /**
+   * Shut down after the terminal went away (see DEAD_TERMINAL_ERROR_CODES). No output can be shown
+   * and no input can arrive anymore, so running on would leave a headless process nobody can reach.
+   * Unix usually sends SIGHUP as well, which starts the signal shutdown; Windows sends no signal when
+   * the console host exits, so this is its only shutdown path (#12317).
+   *
+   * Like the signal shutdown, it settles the session and emits session_shutdown so the aborted turn is
+   * saved and extensions can stop their work, but it writes nothing to the terminal. The error is
+   * recorded instead, so the next start can say why pi disappeared; stderr is the same dead terminal.
+   * A shutdown that is already running (SIGHUP) finishes on its own and records nothing. Either way
+   * the process exits with 129 (128 + SIGHUP) after at most TERMINAL_LOST_EXIT_TIMEOUT_MS.
+   */
+  handleTerminalLost(error) {
+    if (this.terminalLost)
+      return;
+    this.terminalLost = true;
+    const exit = /* @__PURE__ */ __name(() => {
+      killTrackedDetachedChildren();
+      process.exit(129);
+    }, "exit");
+    setTimeout(exit, TERMINAL_LOST_EXIT_TIMEOUT_MS);
+    if (this.isShuttingDown)
+      return;
     this.isShuttingDown = true;
-    this.unregisterSignalHandlers();
+    this.recordCrash("terminal_lost", error);
     killTrackedDetachedChildren();
-    process.exit(129);
+    void this.runtimeHost.dispose().finally(exit);
   }
   /**
    * Last-resort handler for uncaught exceptions. The TUI puts stdin into raw
@@ -16929,14 +16955,16 @@ ${resumeCommand}
    * tears down the process while leaving the terminal in raw mode with no
    * cursor, requiring `stty sane && reset` to recover.
    *
-   * Unlike emergencyTerminalExit, the terminal is still alive here, so we
+   * Unlike handleTerminalLost, the terminal is still alive here, so we
    * call ui.stop() to restore cooked mode, the cursor, and disable bracketed
    * paste / Kitty / modifyOtherKeys sequences.
+   *
+   * Terminal errors never get here: they are emitted on the std streams,
+   * whose error handler takes them. An uncaught EPIPE or EIO comes from
+   * something else, such as a write to the stdin of an exited child process,
+   * and is a real crash (#12317).
    */
   uncaughtCrash(error) {
-    if (isDeadTerminalError(error)) {
-      this.emergencyTerminalExit();
-    }
     if (this.isShuttingDown) {
       process.exit(1);
     }
@@ -16987,10 +17015,9 @@ ${this.crashReportInstructions()}`);
       this.signalCleanupHandlers.push(() => process.off(signal, handler));
     }
     const terminalErrorHandler = /* @__PURE__ */ __name((error) => {
-      if (isDeadTerminalError(error)) {
-        this.emergencyTerminalExit();
-      }
-      throw error;
+      if (!isDeadTerminalError(error))
+        throw error;
+      this.handleTerminalLost(error);
     }, "terminalErrorHandler");
     for (const stream2 of [process.stdin, process.stdout, process.stderr]) {
       stream2.on("error", terminalErrorHandler);
@@ -17966,7 +17993,8 @@ ${packageLines}`, 1, 0));
     }
     this.showSelector((done) => {
       const selector = new TreeSelectorComponent(tree, realLeafId, this.ui.terminal.rows, async (entryId) => {
-        if (entryId === this.sessionManager.getLeafId()) {
+        const entry = this.sessionManager.getEntry(entryId);
+        if (entryId === this.sessionManager.getLeafId() && entry && resolveTreeNavigationTarget(entry).newLeafId === entryId) {
           done();
           this.showStatus("Already at this point");
           return;
@@ -18067,7 +18095,7 @@ ${packageLines}`, 1, 0));
   }
   showSessionSelector() {
     this.showSelector((done) => {
-      const selector = new SessionSelectorComponent((onProgress, signal) => SessionManager.list(this.sessionManager.getCwd(), this.sessionManager.getSessionDir(), onProgress, signal), (onProgress, signal) => this.sessionManager.usesDefaultSessionDir() ? SessionManager.listAll(onProgress, signal) : SessionManager.listAll(this.sessionManager.getSessionDir(), onProgress, signal), async (sessionPath) => {
+      const selector = new SessionSelectorComponent((onProgress, signal) => SessionManager.list(this.sessionManager.getCwd(), this.sessionManager.getCustomSessionDir(), onProgress, signal), (onProgress, signal) => SessionManager.listAll(this.sessionManager.getCustomSessionDir(), onProgress, signal), async (sessionPath) => {
         done();
         await this.handleResumeSession(sessionPath);
       }, () => {
@@ -18126,7 +18154,7 @@ ${packageLines}`, 1, 0));
   }
   /** Fork a session whose stored cwd is gone into `cwd` and switch to the fork, like `--session <id>` from another project (#11060). */
   async switchToForkedSession(sourcePath, cwd, options) {
-    const fork = SessionManager.forkFrom(sourcePath, cwd, this.sessionManager.getSessionDir());
+    const fork = SessionManager.forkFrom(sourcePath, cwd, this.sessionManager.getCustomSessionDir());
     const forkPath = fork.getSessionFile();
     const result = await this.runtimeHost.switchSession(forkPath, {
       withSession: options?.withSession,
@@ -18340,15 +18368,19 @@ ${packageLines}`, 1, 0));
   async completeProviderAuthentication(providerId, providerName, authType, previousModel) {
     const actionLabel = authType === "oauth" ? `Logged in to ${providerName}` : `Saved API key for ${providerName}`;
     const session = this.session;
-    const deferSelection = isUnknownModel(previousModel) && hasDefaultModelProvider(providerId) && !session.modelRuntime.getAvailableSnapshot().some((model) => model.provider === providerId && model.id === defaultModelPerProvider[providerId]);
+    const isLlamaCpp = providerId === "llama.cpp";
+    const deferSelection = isUnknownModel(previousModel) && (isLlamaCpp || hasDefaultModelProvider(providerId) && !session.modelRuntime.getAvailableSnapshot().some((model) => model.provider === providerId && model.id === defaultModelPerProvider[providerId]));
     const finishAuthentication = /* @__PURE__ */ __name(async () => {
       let selectedModel;
+      let selectionStatus;
       let selectionError;
       if (isUnknownModel(previousModel)) {
         const availableModels = this.session.modelRuntime.getAvailableSnapshot();
         const providerModels = availableModels.filter((model) => model.provider === providerId);
-        if (providerId === "llama.cpp") {
-          selectionError = llamaCppPostLoginGuidance(actionLabel, providerModels.length);
+        if (isLlamaCpp) {
+          const guidance = llamaCppPostLoginGuidance(actionLabel, providerModels.length);
+          selectionStatus = guidance.status;
+          selectionError = guidance.error;
         } else if (!hasDefaultModelProvider(providerId)) {
           selectionError = `${actionLabel}, but no default model is configured for provider "${providerId}". Use /model to select a model.`;
         } else if (providerModels.length === 0) {
@@ -18375,6 +18407,9 @@ ${packageLines}`, 1, 0));
       if (selectedModel) {
         this.showStatus(`${actionLabel}. Selected ${selectedModel.id}. Credentials saved to ${getAuthPath()}`);
         void this.maybeWarnAboutAnthropicSubscriptionAuth(selectedModel);
+      } else if (selectionStatus) {
+        this.showStatus(`${selectionStatus} Credentials saved to ${getAuthPath()}`);
+        void this.maybeWarnAboutAnthropicSubscriptionAuth();
       } else {
         this.showStatus(`${actionLabel}. Credentials saved to ${getAuthPath()}`);
         if (selectionError) {
@@ -20577,7 +20612,7 @@ ${otherErrors.join("\n")}`;
 __name(validateThemeJson, "validateThemeJson");
 
 // pi-dist/pi-coding-agent/package-manager-cli.js
-import { existsSync as existsSync8, mkdirSync as mkdirSync5, mkdtempSync as mkdtempSync3, readdirSync as readdirSync2, readFileSync as readFileSync11, renameSync as renameSync3, rmSync as rmSync7, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync8, mkdirSync as mkdirSync5, mkdtempSync as mkdtempSync3, readdirSync as readdirSync2, readFileSync as readFileSync10, renameSync as renameSync3, rmSync as rmSync7, writeFileSync as writeFileSync6 } from "node:fs";
 import { delimiter, dirname as dirname6, join as join14, resolve as resolve7 } from "node:path";
 import { ModelsError } from "../../pi-ai/sdk-bundle/index.js";
 import { Markdown as Markdown8 } from "../../../pi-tui.mjs";
@@ -21419,7 +21454,7 @@ function getActiveManagedInstallRoot() {
   const markerPath = join14(managedRoot, MANAGED_INSTALL_MARKER);
   let marker;
   try {
-    marker = JSON.parse(stripBom(readFileSync11(markerPath, "utf8")));
+    marker = JSON.parse(stripBom(readFileSync10(markerPath, "utf8")));
     if (marker.kind !== "pi-managed-install" || marker.schemaVersion !== 1 || marker.layout !== "releases-v1") {
       throw new Error();
     }
@@ -23335,6 +23370,7 @@ export {
   OAuthSelectorComponent,
   ProjectTrustStore,
   RpcClient,
+  SHELL_COMMAND_ENV_VAR,
   SessionManager,
   SessionSelectorComponent,
   SettingsManager,

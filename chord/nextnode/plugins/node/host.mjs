@@ -191,12 +191,12 @@ async function load(request, context) {
 	const wireFailures = (failures) => failures.map(({ plugin, error }) => ({ plugin, error: wireError(error) }));
 	try {
 		const report = await runtime.load(host, { kind: request.kind, core, scripts: request.scripts, modules }, traced);
-		return { failed: wireFailures(report.failed) };
+		return { failed: wireFailures(report.failed), runs: Object.fromEntries(runtime.runs(host)) };
 	} catch (error) {
 		// A required root's plugins failed once the host's load settled (runtime.ts's PluginError): the host stays
 		// loaded, and the Go side raises the error with these (`required` is never empty then).
 		if (!(error instanceof PluginError)) throw error;
-		return { failed: wireFailures(error.failed), required: wireFailures(error.required) };
+		return { failed: wireFailures(error.failed), required: wireFailures(error.required), runs: Object.fromEntries(runtime.runs(host)) };
 	}
 }
 
@@ -223,7 +223,13 @@ async function reload(request, context) {
 		plugins: report.plugins,
 		failed: report.failed.map(({ plugin, error }) => ({ plugin, error: wireError(error) })),
 		objects: report.objects.map(wireObject),
+		runs: Object.fromEntries(hosted.runtime.runs(hosted.host)),
 	};
+}
+
+function runs() {
+	if (hosted === undefined) throw new Error("runs: no host is loaded");
+	return { runs: Object.fromEntries(hosted.runtime.runs(hosted.host)) };
 }
 
 /**
@@ -276,7 +282,7 @@ const hostDataOperations = {
 const { createBridge, GO_PACKAGE } = await import("./bridge.mjs");
 const bridge = createBridge({ port, wireError, host: () => hosted?.host });
 const { testOperations } = await import("./testing.mjs");
-const operations = { load, reload, revoke, ...hostDataOperations, ...bridge.operations, ...testOperations({ hosted: () => hosted, chord: chordNext }) };
+const operations = { load, reload, runs, revoke, ...hostDataOperations, ...bridge.operations, ...testOperations({ hosted: () => hosted, chord: chordNext }) };
 
 port.on("message", (message) => {
 	if (message instanceof Uint8Array) return;
@@ -310,7 +316,7 @@ port.on("message", (message) => {
 	const answer = operation === undefined ? Promise.reject(new Error(`unknown control request ${message.op}`)) : operation(message, context);
 	answer.then(
 		(result) => ({ id: message.id, ok: true, result }),
-		(error) => ({ id: message.id, ok: false, error: wireError(error) }),
+		(error) => ({ id: message.id, ok: false, error: wireError(error), ...(message.op === "reload" && hosted !== undefined ? { runs: Object.fromEntries(hosted.runtime.runs(hosted.host)) } : {}) }),
 	).then((reply) => {
 		running.delete(message.id);
 		port.control(reply);

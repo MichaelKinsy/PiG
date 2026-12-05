@@ -13,12 +13,15 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 	"weak"
 
+	"github.com/MichaelKinsy/PiG/ai"
 	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/MichaelKinsy/PiG/durable/storage"
 )
 
 type observersProgressState struct {
@@ -667,5 +670,243 @@ func TestTaskDocuments(t *testing.T) {
 			t.Fatal("the changes keep the Harness alive")
 		}
 		runtime.KeepAlive(changes)
+	})
+}
+
+type scanHookStorage struct {
+	*controlledStorage
+	onScan func()
+}
+
+func (s *scanHookStorage) ScanEntries(ctx context.Context, query durable.EntryQuery, limit int, cursor durable.Cursor) (durable.Page[durable.EntryRecord, durable.Cursor], error) {
+	if s.onScan != nil {
+		s.onScan()
+	}
+	return s.controlledStorage.ScanEntries(ctx, query, limit, cursor)
+}
+
+// Ports packages/durable/test/harness-observers.test.ts (ERNDL-1289):
+// - observers keep no first revision or attach context once a later revision replaces it
+// - absent conversation rejects before window scan across memory, sqlite, and store storages
+// - a mount whose last observer leaves while a new reader scans its window is hydrated afresh rather than put back stale
+func TestObserveFirstValuesAndMountAttachmentERNDL1289(t *testing.T) {
+	t.Run("keep no observer first value or attach context once a later revision replaced it", func(t *testing.T) {
+		type notesState struct {
+			Text string `json:"text"`
+		}
+		notesDoc := durable.DefineDoc(durable.DocDefinition[notesState]{
+			Kind:           "test.observers.first-values",
+			Version:        1,
+			Scope:          durable.ScopeSession,
+			Initial:        func() notesState { return notesState{Text: ""} },
+			CheckpointWhen: func(notesState, []durable.Op, durable.CheckpointInfo) bool { return true },
+		})
+		missingTask := tkOneStep("test.observers.first-values.missing", func(ctx context.Context, _ stepRecord, rt stepRuntime) error {
+			return tkComplete(ctx, rt)
+		})
+		opened := tkOpenRoot(t, nil, tkOptions{storage: storage.NewMemoryStorage()})
+		harness, root := opened.harness, opened.root
+		if _, err := harness.Commit(testContext, func(tx durable.Tx) (any, error) {
+			doc, err := durable.TxDoc[notesState](tx, notesDoc)
+			if err != nil {
+				return nil, err
+			}
+			return nil, doc.Set("text", "first")
+		}); err != nil {
+			t.Fatal(err)
+		}
+
+		type ctxMarker struct{ id int }
+		type ctxKey struct{}
+		attach := func() ([]func(), []weak.Pointer[ctxMarker]) {
+			markers := []*ctxMarker{{id: 0}, {id: 1}, {id: 2}}
+			ctxs := []context.Context{
+				context.WithValue(testContext, ctxKey{}, markers[0]),
+				context.WithValue(testContext, ctxKey{}, markers[1]),
+				context.WithValue(testContext, ctxKey{}, markers[2]),
+			}
+			viewObs := must(harness.ObserveConversation(ctxs[0], root.Id(), observerFuncs[ConversationView]{
+				advance: func(context.Context, chord.WatchCall[ConversationView]) {},
+				end:     func(durable.WatchEnd) {},
+			}, nil))
+			graphObs := must(harness.ObserveTaskGraph(ctxs[1], observerFuncs[TaskGraph]{
+				advance: func(context.Context, chord.WatchCall[TaskGraph]) {},
+				end:     func(durable.WatchEnd) {},
+			}))
+			docObs, err := durable.ObserveDoc(ctxs[2], harness, notesDoc, observerFuncs[notesState]{
+				advance: func(context.Context, chord.WatchCall[notesState]) {},
+				end:     func(durable.WatchEnd) {},
+			})
+			if err != nil || docObs == nil {
+				t.Fatalf("ObserveDoc err=%v obs=%v", err, docObs)
+			}
+			// Keep only detach closures (as Chord self.follow does) and weak pointers to attach contexts.
+			detaches := []func(){viewObs.Detach, graphObs.Detach, docObs.Detach}
+			markerRefs := []weak.Pointer[ctxMarker]{weak.Make(markers[0]), weak.Make(markers[1]), weak.Make(markers[2])}
+			return detaches, markerRefs
+		}
+
+		detaches, markerRefs := attach()
+		rootId := root.Id()
+		if _, err := harness.Commit(testContext, func(tx durable.Tx) (any, error) {
+			doc, err := durable.TxDoc[notesState](tx, notesDoc)
+			if err != nil {
+				return nil, err
+			}
+			if err := doc.Set("text", "second"); err != nil {
+				return nil, err
+			}
+			if _, err := tx.AppendEntry(rootId, durable.EntryDraft{Kind: "note"}); err != nil {
+				return nil, err
+			}
+			_, err = durable.CreateTask(tx, missingTask, nil, durable.TaskOptions{
+				Ownership:      durable.TaskOwnership{Kind: durable.TaskOwnedByConversation},
+				ConversationId: &rootId,
+			})
+			return nil, err
+		}); err != nil {
+			t.Fatal(err)
+		}
+
+		deadline := time.Now().Add(3 * time.Second)
+		for time.Now().Before(deadline) {
+			collectGarbage()
+			if markerRefs[0].Value() == nil && markerRefs[1].Value() == nil && markerRefs[2].Value() == nil {
+				break
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		for i, ref := range markerRefs {
+			if ref.Value() != nil {
+				t.Fatalf("attach context %d stayed reachable through observer release closure", i)
+			}
+		}
+		for _, release := range detaches {
+			release()
+		}
+		runtime.KeepAlive(detaches)
+		mustClose(t, harness)
+	})
+
+	t.Run("absent conversation rejects before window read and leaves Session usable", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			open func(t *testing.T) durable.Storage
+		}{
+			{name: "memory", open: func(*testing.T) durable.Storage { return storage.NewMemoryStorage() }},
+			{name: "sqlite", open: func(t *testing.T) durable.Storage { return openNodeSqliteStorage(t, ":memory:") }},
+			{name: "store", open: func(t *testing.T) durable.Storage { return openStoreStorage(t, ":memory:") }},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				opened := tkOpenRoot(t, nil, tkOptions{storage: tc.open(t)})
+				harness := opened.harness
+				_, err := harness.ObserveConversation(testContext, durable.ConversationId(12345), observerFuncs[ConversationView]{
+					advance: func(context.Context, chord.WatchCall[ConversationView]) {},
+					end:     func(durable.WatchEnd) {},
+				}, nil)
+				if err == nil || err.Error() != "Conversation 12345 does not exist" {
+					t.Fatalf("err = %v, want Conversation 12345 does not exist", err)
+				}
+				// The Session stays usable.
+				if _, err := harness.Root(testContext, nil); err != nil {
+					t.Fatalf("Root after absent ObserveConversation: %v", err)
+				}
+				mustClose(t, harness)
+			})
+		}
+	})
+
+	t.Run("mount is hydrated again when its last observer leaves while a new one reads its window", func(t *testing.T) {
+		base := newControlledStorage()
+		scanning := deferred()
+		scanned := deferred()
+		var hookOnce sync.Once
+		var hookActive atomic.Bool
+		store := &scanHookStorage{
+			controlledStorage: base,
+			onScan: func() {
+				if !hookActive.Load() {
+					return
+				}
+				hookOnce.Do(func() {
+					scanning.resolve()
+					_ = scanned.wait(testContext)
+				})
+			},
+		}
+		opened := tkOpenRoot(t, nil, tkOptions{storage: store})
+		harness, root := opened.harness, opened.root
+		if err := root.Configure(testContext, AgentChange{ThinkingLevel: SetTo(ai.ModelThinkingLevel(ai.ThinkingLow))}); err != nil {
+			t.Fatal(err)
+		}
+		oldObs := must(harness.ObserveConversation(testContext, root.Id(), observerFuncs[ConversationView]{
+			advance: func(context.Context, chord.WatchCall[ConversationView]) {},
+			end:     func(durable.WatchEnd) {},
+		}, nil))
+
+		// Hold commits so Configure("high") is admitted and blocked before writing.
+		write := base.holdCommits()
+		commitDone := make(chan error, 1)
+		go func() {
+			commitDone <- root.Configure(testContext, AgentChange{ThinkingLevel: SetTo(ai.ModelThinkingLevel(ai.ThinkingHigh))})
+		}()
+		if err := write.entered.wait(testContext); err != nil {
+			t.Fatal(err)
+		}
+
+		hookActive.Store(true)
+		var latestMu sync.Mutex
+		var latest ConversationView
+		type readRes struct {
+			obs durable.Observation[ConversationView]
+			err error
+		}
+		reading := make(chan readRes, 1)
+		go func() {
+			obs, err := harness.ObserveConversation(testContext, root.Id(), observerFuncs[ConversationView]{
+				advance: func(_ context.Context, call chord.WatchCall[ConversationView]) {
+					if call.Kind == chord.WatchCallValue {
+						latestMu.Lock()
+						latest = call.Value
+						latestMu.Unlock()
+					}
+				},
+				end: func(durable.WatchEnd) {},
+			}, nil)
+			reading <- readRes{obs: obs, err: err}
+		}()
+
+		if err := scanning.wait(testContext); err != nil {
+			t.Fatal(err)
+		}
+		// The last observer leaves, then the commit publishes: no mount takes it.
+		oldObs.Detach()
+		write.release()
+		if err := <-commitDone; err != nil {
+			t.Fatal(err)
+		}
+		scanned.resolve()
+		res := <-reading
+		if res.err != nil {
+			t.Fatal(res.err)
+		}
+		appendPlainNote(t, root)
+
+		readLevel := func(v ConversationView) any {
+			agentDoc, ok := v.Docs.Get("pi.agent")
+			if !ok || agentDoc == nil {
+				return nil
+			}
+			lvl, _ := agentDoc.Get("thinkingLevel")
+			return lvl
+		}
+		latestMu.Lock()
+		gotLatest := latest
+		latestMu.Unlock()
+		if got0, got1 := readLevel(res.obs.Value()), readLevel(gotLatest); got0 != "high" || got1 != "high" {
+			t.Fatalf("thinkingLevel got [%v, %v], want [high, high]", got0, got1)
+		}
+		res.obs.Detach()
+		mustClose(t, harness)
 	})
 }

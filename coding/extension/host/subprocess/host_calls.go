@@ -61,7 +61,7 @@ func holdsForLoopTurn(method string) bool {
 	switch method {
 	case "ui.notify", "ui.setStatus", "ui.setWorkingMessage", "ui.setWorkingIndicator", "ui.setWorkingVisible", "ui.setHiddenThinkingLabel", CallOwnThinkingRuns,
 		"ui.setWidget", "ui.setFooter", "ui.setHeader", "ui.setTitle", "ui.pasteToEditor", "ui.setEditorText", "ui.setToolsExpanded",
-		"appendEntry", "sendMessage", "sendUserMessage", "setThinkingLevel", "setActiveTools", "abort":
+		"appendEntry", "appendUsage", "sendMessage", "sendUserMessage", "setThinkingLevel", "setActiveTools", "abort":
 		return true
 	default:
 		return false
@@ -344,6 +344,7 @@ var postAckOrderedCalls = map[string]bool{
 	"ui.setEditorText": true,
 	"ui.pasteToEditor": true,
 	"appendEntry":      true,
+	"appendUsage":      true,
 }
 
 // awaitBackgroundGate holds a call that no request started while the embedder's gate is closed. The Node runtime sends such a call from a timer or I/O callback, which on Pi's one event loop cannot run in the middle of a chain of awaited handlers, only after the chain ends. The wait ends when the gate opens or the call's context ends.
@@ -648,7 +649,7 @@ func settlesCaller(method string) bool {
 // focus exposes its state the same way. The Go SDK's statePublishingCalls lists the Session writes (extensions/sdk/context.go).
 func publishesStateBeforeResult(method string) bool {
 	switch method {
-	case CallSetModel, "appendEntry", "setLabel", "setSessionName", "sendMessage", "registerProvider", "unregisterProvider", CallRegisterVirtualModel, CallUnregisterVirtualModel, "refreshModelRegistry":
+	case CallSetModel, "appendEntry", "appendUsage", "setLabel", "setSessionName", "sendMessage", "registerProvider", "unregisterProvider", CallRegisterVirtualModel, CallUnregisterVirtualModel, "refreshModelRegistry":
 		return true
 	}
 	return takesInteractiveFocus(method)

@@ -42,7 +42,7 @@ import (
 // pi: packages/chord/src/jobs/run-states.ts
 // pi: packages/chord/src/jobs/stored.ts
 
-var jobImportProgress = mustDefineState(documents.DefineState("import.progress", documents.StateOptions{
+var jobImportProgress = mustDefineState(documents.DefineDocument("import.progress", documents.DocumentOptions{
 	Schema:  contracts.Obj(contracts.Prop("done", contracts.Int())),
 	Version: 1,
 	Initial: func() *delta.JsonObject { return jsonObject("done", float64(0)) },
@@ -565,7 +565,7 @@ func TestPersistedVersionsWithIncompatibleStateARunOfAnotherVersionIsBlockedBefo
 	run := jobStart(t, jobs.Imports, pathArgs("a"), background)
 	waitRecord(t, jobs.Store, run.ID(), map[string]any{"phase": "running"})
 	jobs.Crash()
-	changed := mustDefineState(documents.DefineState("import.progress", documents.StateOptions{
+	changed := mustDefineState(documents.DefineDocument("import.progress", documents.DocumentOptions{
 		Schema:         contracts.Obj(contracts.Prop("done", contracts.Str())),
 		Version:        2,
 		Initial:        func() *delta.JsonObject { return jsonObject("done", "new") },
@@ -1021,7 +1021,7 @@ func TestPersistedLoadingAStateDocumentThatFailsToLoadFailsTheActivationTheRetry
 	jobs.Crash()
 	var mu sync.Mutex
 	failing := true
-	progressV2 := mustDefineState(documents.DefineState("import.progress", documents.StateOptions{
+	progressV2 := mustDefineState(documents.DefineDocument("import.progress", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("done", contracts.Int())),
 		Version: 2,
 		Migrate: func(old *delta.JsonObject, _ int) (*delta.JsonObject, error) {
@@ -1349,7 +1349,7 @@ func TestPersistedDeferredStateAnOverflowOfHeldOpsStoresTheNextChangeAsABase(t *
 	for i := range items {
 		items[i] = float64(0)
 	}
-	itemsState := mustDefineState(documents.DefineState("import.progress", documents.StateOptions{
+	itemsState := mustDefineState(documents.DefineDocument("import.progress", documents.DocumentOptions{
 		Schema:         contracts.Obj(contracts.Prop("done", contracts.Int()), contracts.Prop("items", contracts.Arr(contracts.Int()))),
 		Version:        1,
 		Initial:        func() *delta.JsonObject { return jsonObject("done", float64(0), "items", append([]any(nil), items...)) },

@@ -17,6 +17,7 @@ import (
 
 	durableenv "github.com/MichaelKinsy/PiG/durable/env"
 	"github.com/MichaelKinsy/PiG/durable/env/node"
+	"github.com/MichaelKinsy/PiG/env/daemon/agent"
 )
 
 const (
@@ -35,6 +36,9 @@ const (
 type Options struct {
 	// Version is what `hello` reports as version: the release the daemon shipped with.
 	Version string
+	// Forwards enables the `forwards`, `forwardSet`, and `forwardRemove` operations and adds `"forwards"` to
+	// `hello.features` (pi-env agent sessions only, Pi 492bd42e57).
+	Forwards *agent.Forwards
 	// PingInterval and SilenceLimit default to the protocol's 5 s and 30 s.
 	PingInterval time.Duration
 	SilenceLimit time.Duration
@@ -289,6 +293,12 @@ func (s *server) dispatch(id uint32, request any, payload []byte, ctl *control) 
 			return nil, nil, failure
 		}
 		return plain(fsync(p))
+	case "fsyncdir":
+		p, failure := path()
+		if failure != nil {
+			return nil, nil, failure
+		}
+		return plain(fsyncDir(p))
 	case "rename":
 		from, failure := path()
 		if failure != nil {
@@ -374,6 +384,16 @@ func (s *server) dispatch(id uint32, request any, payload []byte, ctl *control) 
 			return nil, nil, failure
 		}
 		return plain(s.runProcess(id, request, ctl))
+	case "forwards", "forwardSet", "forwardRemove":
+		if s.options.Forwards != nil {
+			res, ferr := s.options.Forwards.Handle(op, object)
+			if ferr != nil {
+				failure := newFailure(ferr.Code, ferr.Message)
+				failure.Path = ferr.Path
+				return nil, nil, failure
+			}
+			return plain(res, nil)
+		}
 	}
 	return nil, nil, newFailure("EINVAL", fmt.Sprintf("unknown operation %s", op))
 }
@@ -392,8 +412,15 @@ func (s *server) hello() Object {
 		"cwd":       cwd,
 		"driveCwds": driveCwds(),
 		"pid":       os.Getpid(),
-		"features":  []any{"listFiles", "process"},
+		"features":  s.features(),
 	}
+}
+
+func (s *server) features() []any {
+	if s.options.Forwards != nil {
+		return []any{"listFiles", "process", "fsyncdir", "forwards"}
+	}
+	return []any{"listFiles", "process", "fsyncdir"}
 }
 
 // osName is Rust's std::env::consts::OS for this system.
@@ -948,6 +975,65 @@ func Serve(input io.Reader, output io.Writer, token string, options Options) err
 	pings.Wait()
 	s.cancelAll()
 	s.killAll()
+	s.requests.Wait()
+	s.closeAll()
+	out.close()
+	writer.Wait()
+	return err
+}
+
+// ServeSession serves one pi-env frame session over input and output without writing the `PI-ENV <token>` sync line
+// or installing process-wide signal handlers (used by `pi-env agent` env channels, Pi 492bd42e57).
+func ServeSession(input io.Reader, output io.Writer, options Options) error {
+	if options.PingInterval == 0 {
+		options.PingInterval = pingInterval
+	}
+	if options.SilenceLimit == 0 {
+		options.SilenceLimit = silenceLimit
+	}
+	out := newOutput()
+	var writer sync.WaitGroup
+	writer.Go(func() { out.run(output) })
+	s := &server{
+		out:        out,
+		options:    options,
+		tmpdir:     tmpdir(),
+		files:      map[uint64]*fileHandle{},
+		dirs:       map[uint64]*dirHandle{},
+		nextHandle: 1,
+		controls:   map[uint32]*control{},
+		runs:       map[*node.NodeExecutionEnv]struct{}{},
+		terminals:  map[uint32]*terminal{},
+		processes:  map[uint32]*runningProcess{},
+	}
+	var lastSeen atomic.Int64
+	lastSeen.Store(time.Now().UnixMilli())
+	stop := make(chan struct{})
+	var pinger sync.WaitGroup
+	pinger.Go(func() {
+		ticker := time.NewTicker(options.PingInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+			}
+			out.sendControl(&Frame{Kind: FramePing, JSON: Object{}})
+			if time.Since(time.UnixMilli(lastSeen.Load())) > options.SilenceLimit {
+				s.killAll()
+				if options.OnSilence != nil {
+					options.OnSilence()
+				}
+				return
+			}
+		}
+	})
+	err := s.serveFrames(bufio.NewReaderSize(seen{reader: input, lastSeen: &lastSeen}, 1<<20))
+	close(stop)
+	pinger.Wait()
+	s.killAll()
+	s.cancelAll()
 	s.requests.Wait()
 	s.closeAll()
 	out.close()

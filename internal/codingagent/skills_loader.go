@@ -112,7 +112,8 @@ func loadValidatedSkillFile(path, source string) LoadSkillsResult {
 	if name == "" {
 		name = filepath.Base(filepath.Dir(path))
 	}
-	skill := &SkillDef{Name: name, Description: description, FilePath: path, BaseDir: filepath.Dir(path), Body: doc.Body, DisableModelInvocation: doc.Frontmatter["disable-model-invocation"] == true}
+	// Clone parsed frontmatter strings so Name and Description do not retain the whole SKILL.md backing buffer (Pi #12781).
+	skill := &SkillDef{Name: strings.Clone(name), Description: strings.Clone(description), FilePath: path, BaseDir: filepath.Dir(path), Body: doc.Body, DisableModelInvocation: doc.Frontmatter["disable-model-invocation"] == true}
 	// Description diagnostics precede name diagnostics in Pi's loader.
 	diagnostics := SkillDiagnostics(skill)
 	for _, diagnostic := range diagnostics {

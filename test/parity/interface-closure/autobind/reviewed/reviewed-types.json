@@ -439,10 +439,6 @@
     "go": "chord/next/host/host_attempt.go#Self.Registry",
     "reason": "Pi `registry<R>(registry: R): RegistryValue<R>` returns the typed value of a registry; Go's Self.Registry(registry registries.Registry[any, any]) returns *registries.RegistryValueSource, the struct that carries the registry's value and its watch (every member of Pi's RegistryValue); the value's type is its dynamic type, as Go generics cannot compute RegistryValue<R> from the registry. Exercised by TestTheDependencyCheckOfRegistryValues (chord/next/host/host_dependencies_test.go)."
   },
-  "pkg:chord/.#Self::property:state::call:0": {
-    "go": "chord/next/host/host_attempt.go#Self.State",
-    "reason": "Pi `state<D>(definition: D): HandleOf<D>` is a conditional type returning the handle of the declared document kind (SingletonHandle or KeyedHandle); Go cannot compute the return from the definition's type, so Self.State(definition documents.AnyDefinition) any returns the *documents.SingletonHandle or *documents.KeyedHandle of the definition, which the caller asserts. Exercised by TestExample03Derives (chord/next/host/host_example_03_test.go) and TestKeyedWatchableAtIsInitialWhileAbsentAStateMemberDeriveAndOnSourceRetirementArrivesWithTheFlag (chord/next/host/host_keyed_watchable_test.go)."
-  },
   "pkg:chord/.#SingletonHandle::property:change::call:0": {
     "go": "chord/next/documents/handles.go#SingletonHandle.Change",
     "reason": "Pi `change(fn: (draft: Draft<T>) => void)` hands the callback a `Draft<T>` (a readonly-stripping mapped type, designed out as type level: pkg:chord/.#Draft); Go's Change takes a func(draft *delta.Object) whose *delta.Object is the transaction-scoped mutable view over the document (Get/Set), the same draft handle Draft returns. Exercised by TestTransactionsGiveTheSameDraftForTheSameDocument (chord/next/documents/transaction_test.go)."
@@ -490,10 +486,6 @@
   "pkg:chord/.#StoreSelf::property:registry::call:0": {
     "go": "chord/next/host/host_attempt.go#Self.Registry",
     "reason": "Pi `registry<R>(registry: R): RegistryValue<R>` returns the typed value of a registry; Go's Self.Registry(registry registries.Registry[any, any]) returns *registries.RegistryValueSource, the struct that carries the registry's value and its watch (every member of Pi's RegistryValue); the value's type is its dynamic type, as Go generics cannot compute RegistryValue<R> from the registry. Exercised by TestTheDependencyCheckOfRegistryValues (chord/next/host/host_dependencies_test.go)."
-  },
-  "pkg:chord/.#StoreSelf::property:state::call:0": {
-    "go": "chord/next/host/host_attempt.go#Self.State",
-    "reason": "Pi `state<D>(definition: D): HandleOf<D>` is a conditional type returning the handle of the declared document kind (SingletonHandle or KeyedHandle); Go cannot compute the return from the definition's type, so Self.State(definition documents.AnyDefinition) any returns the *documents.SingletonHandle or *documents.KeyedHandle of the definition, which the caller asserts. Exercised by TestExample03Derives (chord/next/host/host_example_03_test.go) and TestKeyedWatchableAtIsInitialWhileAbsentAStateMemberDeriveAndOnSourceRetirementArrivesWithTheFlag (chord/next/host/host_keyed_watchable_test.go)."
   },
   "pkg:chord/.#Table::property:get::call:0": {
     "go": "chord/next/store/table_handle.go#Table.Get",

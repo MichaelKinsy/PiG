@@ -189,7 +189,7 @@ func (k *referenceKeys) entry(member, key string) *keyEntry {
 	}
 	entry, found := byKey.get(key)
 	if !found {
-		source := newReferenceSource(k.holder.keysBatch(), k.holder.keysScheduler(), k.holder)
+		source := newReferenceSource(k.holder.keysBatch(), k.holder.keysScheduler(), k.holder, nil)
 		entry = &keyEntry{member: member, key: key, source: source}
 		byKey.set(key, entry)
 	}

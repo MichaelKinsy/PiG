@@ -133,7 +133,7 @@ func stagePlugin(plugin HostFacet, host *chordHost) (*stagedPlugin, error) {
 		if !plugin.Facet.hasSetup() {
 			return nil, errors.New("the facet has no setup")
 		}
-		set, err := setUp(name, plugin.Facet, host.References)
+		set, err := setUp(name, plugin.Facet, host.References, host.principalKeyOf)
 		if err != nil {
 			return nil, err
 		}
@@ -260,7 +260,7 @@ func servedAdmissionOf(contract *contracts.Contract, declared *contracts.Admissi
 	if err != nil {
 		return nil, err
 	}
-	takes := declared != nil || len(cur.Grants) > 0
+	takes := declared != nil || len(cur.Ticks) > 0
 	if !takes && admit == nil {
 		return nil, nil
 	}
@@ -268,20 +268,16 @@ func servedAdmissionOf(contract *contracts.Contract, declared *contracts.Admissi
 		return nil, fmt.Errorf("%s: only a remote type takes an admission (admit)", contract.Name)
 	}
 	if !takes {
-		return nil, fmt.Errorf("%s: admit needs an admission, grantable members or flags in the contract", contract.Name)
+		return nil, fmt.Errorf("%s: admit needs an admission or ticks in the contract", contract.Name)
 	}
 	if admit == nil {
-		return nil, fmt.Errorf("%s: its contract takes an admission (its admission, grantable members or flags): serve it with admit", contract.Name)
+		return nil, fmt.Errorf("%s: its contract takes an admission (its admission or ticks): serve it with admit", contract.Name)
 	}
 	var admFp delta.JsonValue
 	if declared != nil {
 		admFp = declared.Fingerprint
 	}
-	grantsArr := make([]delta.JsonValue, len(cur.Grants))
-	for i, g := range cur.Grants {
-		grantsArr[i] = g
-	}
-	fp, err := contracts.FingerprintOf(delta.JsonObjectOf("admission", admFp, "grants", grantsArr))
+	fp, err := contracts.FingerprintOf(delta.JsonObjectOf("admission", admFp, "ticks", contracts.TicksNormal(cur.Ticks)))
 	if err != nil {
 		return nil, err
 	}
@@ -330,11 +326,25 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 	_, err := tryPlugin(func() (any, error) {
 		defer func() { recording.declaring = false }()
 		if entry.kind == servedLocal {
-			return entry.local(object.params, recording)
+			impl, err := entry.local(object.params, recording)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkReturned(implementationOf(impl)); err != nil {
+				return nil, err
+			}
+			return impl, nil
 		}
 		// A remote object's identity has its principal.
 		if entry.admission == nil {
-			return entry.remote(object.params, object.principal, recording)
+			impl, err := entry.remote(object.params, object.principal, recording)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkReturned(implementationOf(impl)); err != nil {
+				return nil, err
+			}
+			return impl, nil
 		}
 		// An admitted type (slice 14 §2.5): its new `admit` runs first, against what an admission declares with; its new factory
 		// is rehearsed with the object's admitted value only when it was decided under an admission schema of the new one's
@@ -348,7 +358,11 @@ func recordFactory(object *chordObject, entry *served, ctx context.Context) (Rec
 			if err != nil {
 				return nil, err
 			}
-			if _, err := grantedImplementation(entry.contract, implementationOf(impl), admitted.granted); err != nil {
+			grantedImpl, err := grantedImplementation(entry.contract, implementationOf(impl), admitted.granted)
+			if err != nil {
+				return nil, err
+			}
+			if err := recording.checkReturned(grantedImpl); err != nil {
 				return nil, err
 			}
 			return impl, nil
@@ -391,6 +405,66 @@ type recordingSelf struct {
 	// inert are the documents of the handles State returns and token their seal token; made by the first.
 	inert *documents.Documents
 	token *documents.SealToken
+	// graph records derive/reader/list/followed-reference nodes for checkListRule during staging.
+	graph map[any]*readNode
+	// ownOrdered is what this recording's self.Ordered returned (one per recording; D232 6a/6c).
+	ownOrdered *OrderedSource
+	// caches holds caches declared during staging so specs and cached members are validated without loading (ERNDL-1354).
+	caches *attemptCaches
+}
+
+func (r *recordingSelf) recordedHandle(node *readNode) chord.Watchable[delta.JsonValue] {
+	h := state.ConstantOf[delta.JsonValue](nil)
+	if r.graph == nil {
+		r.graph = map[any]*readNode{}
+	}
+	r.graph[h] = node
+	return h
+}
+
+func (r *recordingSelf) checkReturned(impl implementation) error {
+	if impl == nil {
+		return nil
+	}
+	cur, err := contracts.CurrentVersion(r.served.contract)
+	if err != nil {
+		return err
+	}
+	stateEntries := make([]memberEntry, 0, cur.Members.State.Len())
+	for _, member := range cur.Members.State.Keys() {
+		stateEntries = append(stateEntries, memberEntry{name: member, source: impl.own(member)})
+	}
+	if err := checkListRule(stateEntries, cur.Followed, func(node any) *readNode {
+		if r.graph != nil {
+			if found, ok := r.graph[node]; ok {
+				return found
+			}
+		}
+		if rs, ok := unwrapMember(node).(*referenceSource); ok {
+			if fm := rs.followedMember(); fm != nil {
+				return followedMemberReadNode(fm.member, fm.reference.label())
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	for member := range cur.Members.Ordered.All() {
+		value := impl.own(member)
+		if _, isRef := value.(*ReferenceOrdered); isRef {
+			return reexposedOrdered(member)
+		}
+		src, ok := value.(*OrderedSource)
+		if r.ownOrdered == nil || !ok || src != r.ownOrdered {
+			return notOwnOrdered(member)
+		}
+	}
+	if cur.Members.Cached != nil && cur.Members.Cached.Len() > 0 {
+		if _, err := checkCached(cur.Members.Cached, impl.own, r.caches); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 var _ StoreSelf = (*recordingSelf)(nil)
@@ -417,9 +491,9 @@ func (r *recordingSelf) recorded() Recorded {
 }
 
 // State implements Self.
-func (r *recordingSelf) State(definition documents.AnyDefinition) any {
-	r.assertDeclaring("state")
-	what := `state "` + definition.Name + `"`
+func (r *recordingSelf) Document(definition documents.AnyDefinition) any {
+	r.assertDeclaring("document")
+	what := `document "` + definition.Name + `"`
 	if r.documents.has(definition.Name) {
 		panic(declarationError("%s: %s is declared twice", r.object.text, what))
 	}
@@ -455,7 +529,7 @@ func (r *recordingSelf) inertDocuments() *documents.Documents {
 // At implements documents.KeyDeclarer: `state(D).at(key)` of a recorded factory is a source of the recording's own
 // documents (Pi's INERT), pinned for no one.
 func (r *recordingSelf) At(slot *documents.KeyedSlot, key string) (*documents.KeySource, error) {
-	r.assertDeclaring("state(...).at")
+	r.assertDeclaring("document(...).at")
 	if _, err := slot.Pin(key, r.ctx); err != nil {
 		return nil, err
 	}
@@ -530,6 +604,35 @@ func (inertNamed) Page(delta.JsonValue, int64, context.Context, contracts.QueryP
 
 // Queries implements StoreSelf: the checks an attempt makes on its declarations (`read-declarations.ts`), then inert named
 // queries. Staging has no effects: nothing is compiled, read or bound.
+// Cache implements StoreSelf during staging (ERNDL-1354): checks the cache spec against the declared table without loading.
+func (r *recordingSelf) Cache(given store.Table, spec store.CacheSpec) *store.TableCache {
+	r.assertDeclaring("cache")
+	label := r.object.text
+	handle, ok := given.(*store.TableHandle)
+	if !ok || handle == nil {
+		panic(undeclaredTable(label, "cache"))
+	}
+	definition, ok := r.tables.get(handle.Definition.Name)
+	if !ok || definition != handle.Definition {
+		panic(undeclaredTable(label, "cache"))
+	}
+	chordStore := r.assertPersistable(`cache of "` + definition.Name + `"`)
+	if r.caches == nil {
+		r.caches = newAttemptCaches(chordStore, store.NewCommitFeed())
+	}
+	sqlName := store.TableSqlName(r.served.contract.Name, definition.Name)
+	cache, err := r.caches.declare(definition, sqlName, spec, label)
+	if err != nil {
+		panic(err)
+	}
+	return cache
+}
+
+// SubscribeCommit implements StoreSelf during staging (ERNDL-1389): inert.
+func (r *recordingSelf) SubscribeCommit(_ store.CommitListener) {
+	r.assertDeclaring("subscribeCommit")
+}
+
 func (r *recordingSelf) Queries(given store.Table, _ QueriesOptions, builders map[string]QueryBuilder) map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue] {
 	r.assertDeclaring("queries")
 	label := r.object.text
@@ -553,28 +656,29 @@ func (r *recordingSelf) Queries(given store.Table, _ QueriesOptions, builders ma
 }
 
 // LiveQuery implements Self: the checks an attempt makes on its declaration (the page size, the query given), no read.
-func (r *recordingSelf) LiveQuery(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], _ any, first int64) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) LiveQuery(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], args any, first int64) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("liveQuery")
 	if err := firstOf(r.object.text, "liveQuery", first); err != nil {
 		panic(err)
 	}
 	r.checkNamed(query, "liveQuery")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: []any{args}})
 }
 
 // Count implements Self.
-func (r *recordingSelf) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], _ any) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonValue], args any) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("count")
 	r.checkNamed(query, "count")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: []any{args}})
 }
 
 // List implements Self: the checks an attempt makes on its declaration (the page size, the one source, the name, the query
 // given), no read, no bookmark touched.
-func (r *recordingSelf) List(name string, sources []ListSource, options ListOptions) *ListHandle {
+func (r *recordingSelf) List(name string, sources []ListSource, options ...ListOptions) *ListHandle {
 	r.assertDeclaring("list")
 	label := r.object.text
-	if err := firstOf(label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(label, options)
+	if err != nil {
 		panic(err)
 	}
 	source, err := oneSource(label, sources)
@@ -588,7 +692,63 @@ func (r *recordingSelf) List(name string, sources []ListSource, options ListOpti
 		panic(err)
 	}
 	r.checkNamed(source.Query, `list "`+name+`"`)
-	return &ListHandle{value: state.ConstantOf[delta.JsonValue](nil), more: func(context.Context) error { return errInert }}
+	val := r.recordedHandle(listReadNode(name, nil))
+	h := &ListHandle{value: val}
+	if !pages.Whole {
+		h.more = func(context.Context) error { return errInert }
+	}
+	return h
+}
+
+// ListOrdered implements Self (ERNDL-1317).
+func (r *recordingSelf) ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle {
+	r.assertDeclaring("list")
+	label := r.object.text
+	pages, err := pagesOf(label, options)
+	if err != nil {
+		panic(err)
+	}
+	if r.ownOrdered != nil {
+		if src, ok := rows.(*OrderedSource); ok && src == r.ownOrdered {
+			panic(ownOrderedRefused(label))
+		}
+	}
+	if _, isRef := rows.(*ReferenceOrdered); !isRef {
+		panic(declarationError("%s: self.list: a reference's ordered member, or one source, [[namedQuery, args]]", label))
+	}
+	if r.listed == nil {
+		r.listed = map[string]struct{}{}
+	}
+	if err := listName(label, name, r.listed); err != nil {
+		panic(err)
+	}
+	val := r.recordedHandle(listReadNode(name, nil))
+	h := &ListHandle{value: val}
+	if !pages.Whole {
+		h.more = func(context.Context) error { return errInert }
+	}
+	return h
+}
+
+// Ordered implements Self (ERNDL-1317).
+func (r *recordingSelf) Ordered(_ FollowAttach[[]delta.JsonValue], _ ...OrderedSourceOptions) *OrderedSource {
+	r.assertDeclaring("ordered")
+	if r.ownOrdered == nil {
+		r.ownOrdered = &OrderedSource{}
+	}
+	return r.ownOrdered
+}
+
+// OrderedOver implements Self during staging (ERNDL-1399).
+func (r *recordingSelf) OrderedOver(over any, _ OrderedOverAttach, _ ...OrderedSourceOptions) *OrderedSource {
+	r.assertDeclaring("ordered")
+	if _, ok := over.(inertWritable); !ok {
+		panic(notWritableOrdered(r.object.text))
+	}
+	if r.ownOrdered == nil {
+		r.ownOrdered = &OrderedSource{}
+	}
+	return r.ownOrdered
 }
 
 // checkNamed refuses what a reader was given when it cannot be a named query: a table, or no handle of this recording (a
@@ -602,9 +762,9 @@ func (r *recordingSelf) checkNamed(query contracts.NamedQuery[delta.JsonValue, d
 }
 
 // Derive implements Self.
-func (r *recordingSelf) Derive([]any, func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue] {
+func (r *recordingSelf) Derive(sources []any, _ func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue] {
 	r.assertDeclaring("derive")
-	return state.ConstantOf[delta.JsonValue](nil)
+	return r.recordedHandle(&readNode{kind: readNodeReads, sources: sources})
 }
 
 // Get implements Self.

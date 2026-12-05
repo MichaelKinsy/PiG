@@ -13,15 +13,15 @@ import (
 //
 // Pi's `restartable(objects, factory)` host is the harness's object + attempt; `fail()` is attempt.Fail().
 
-func handlesDefinitions(t *testing.T) (body, notes *StateDefinition) {
+func handlesDefinitions(t *testing.T) (body, notes *DocumentDefinition) {
 	t.Helper()
 	textSchema := contracts.Obj(contracts.Prop("text", contracts.Str()))
 	initial := func() *JsonObject { return obj("text", "") }
-	body, err := DefineState("body", StateOptions{Schema: textSchema, Version: 1, Initial: initial})
+	body, err := DefineDocument("body", DocumentOptions{Schema: textSchema, Version: 1, Initial: initial})
 	if err != nil {
 		t.Fatal(err)
 	}
-	notes, err = DefineState("notes", StateOptions{Schema: textSchema, Version: 1, Initial: initial, Keyed: true})
+	notes, err = DefineDocument("notes", DocumentOptions{Schema: textSchema, Version: 1, Initial: initial, Keyed: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,9 +104,9 @@ func handlesSessionAddress(session *contracts.HostKind, id string) contracts.Add
 	return session.Address(obj("id", id))
 }
 
-func handlesMeta(t *testing.T, session *contracts.HostKind) *StateDefinition {
+func handlesMeta(t *testing.T, session *contracts.HostKind) *DocumentDefinition {
 	t.Helper()
-	return mustDefine(t, "meta", StateOptions{
+	return mustDefine(t, "meta", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("text", contracts.Str())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("text", "") },

@@ -2,6 +2,7 @@ package coding
 
 import (
 	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/MichaelKinsy/PiG/coding/extension"
 	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
 	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
 )
@@ -31,4 +32,20 @@ func (s *Session) AppendExtensionEntry(customType string, data any, direct *subp
 		}
 	}
 	return appended.ID, nil
+}
+
+// AppendUsage records model usage that the session's own messages do not carry (such as a subagent's run) and emits
+// `entry_appended`, so session totals and the footer count it without sending it to the LLM (Pi 49e0b00656, #12654).
+//
+// upstream: agent-session.ts appendUsage
+func (s *Session) AppendUsage(record extension.UsageRecord) (icodingagent.UsageEntry, error) {
+	in := s.inner.Load()
+	entry, err := in.AppendUsage(record.Kind, record.Provider, record.Model, record.Usage, record.Note)
+	if err != nil {
+		return icodingagent.UsageEntry{}, err
+	}
+	if stored, ok := in.GetEntry(entry.ID); ok {
+		s.emitEvent(agent.EntryAppendedEvent{Entry: stored.Raw()})
+	}
+	return entry, nil
 }

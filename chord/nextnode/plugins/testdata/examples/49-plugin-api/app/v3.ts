@@ -8,7 +8,7 @@ export {
 	constant,
 	defineFacet,
 	defineRegistry,
-	defineState,
+	defineDocument,
 	int,
 	local,
 	method,

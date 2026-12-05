@@ -192,8 +192,21 @@ func (guard *guardedStorage) Task(ctx context.Context, id durable.TaskId) (*dura
 	})
 }
 
+func checkReadIdentity(what durable.Identity, value *string) error {
+	if value == nil {
+		return nil
+	}
+	if problem := durable.IdentityProblem(what, *value); problem != "" {
+		return durable.NewStorageRequestError(problem)
+	}
+	return nil
+}
+
 func (guard *guardedStorage) ScanTasks(ctx context.Context, query durable.TaskQuery, limit int, cursor durable.Cursor) (durable.Page[durable.TaskRecord[durable.JsonValue, durable.JsonValue, durable.JsonValue], durable.Cursor], error) {
 	return guardedCall(guard, ctx, func() (durable.Page[durable.TaskRecord[durable.JsonValue, durable.JsonValue, durable.JsonValue], durable.Cursor], error) {
+		if err := checkReadIdentity(durable.IdentityTaskKind, query.Kind); err != nil {
+			return durable.Page[durable.TaskRecord[durable.JsonValue, durable.JsonValue, durable.JsonValue], durable.Cursor]{}, err
+		}
 		return guard.storage.ScanTasks(ctx, query, limit, cursor)
 	})
 }
@@ -210,12 +223,30 @@ func (guard *guardedStorage) ScanSubmissions(ctx context.Context, query durable.
 
 func (guard *guardedStorage) SubmissionByRequest(ctx context.Context, conversationId durable.ConversationId, requestId string) (*durable.SubmissionRecord, error) {
 	return guardedCall(guard, ctx, func() (*durable.SubmissionRecord, error) {
+		if err := checkReadIdentity(durable.IdentityRequestID, &requestId); err != nil {
+			return nil, err
+		}
 		return guard.storage.SubmissionByRequest(ctx, conversationId, requestId)
 	})
 }
 
 func (guard *guardedStorage) FindDocument(ctx context.Context, address durable.DocumentAddress, at durable.DocumentPoint) (*durable.DocumentRecord, error) {
-	return guardedCall(guard, ctx, func() (*durable.DocumentRecord, error) { return guard.storage.FindDocument(ctx, address, at) })
+	return guardedCall(guard, ctx, func() (*durable.DocumentRecord, error) {
+		if err := checkReadIdentity(durable.IdentityDocumentKind, &address.Kind); err != nil {
+			return nil, err
+		}
+		if address.Key == nil {
+			return guard.storage.FindDocument(ctx, address, at)
+		}
+		key := durable.ToWellFormedString(*address.Key)
+		if err := checkReadIdentity(durable.IdentityDocumentKey, &key); err != nil {
+			return nil, err
+		}
+		if key != *address.Key {
+			address.Key = &key
+		}
+		return guard.storage.FindDocument(ctx, address, at)
+	})
 }
 
 func (guard *guardedStorage) Document(ctx context.Context, id durable.DocumentId, at durable.DocumentPoint) (*durable.StoredDocument, error) {
@@ -224,6 +255,9 @@ func (guard *guardedStorage) Document(ctx context.Context, id durable.DocumentId
 
 func (guard *guardedStorage) ScanDocuments(ctx context.Context, query durable.DocumentQuery, limit int, cursor durable.Cursor) (durable.Page[durable.DocumentRecord, durable.Cursor], error) {
 	return guardedCall(guard, ctx, func() (durable.Page[durable.DocumentRecord, durable.Cursor], error) {
+		if err := checkReadIdentity(durable.IdentityDocumentKind, query.Kind); err != nil {
+			return durable.Page[durable.DocumentRecord, durable.Cursor]{}, err
+		}
 		return guard.storage.ScanDocuments(ctx, query, limit, cursor)
 	})
 }

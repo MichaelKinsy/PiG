@@ -66,7 +66,7 @@ func DefineColumns(name string, options ColumnSetOptions) (*ColumnSet, error) {
 	}
 	indexes := make(IndexRecords, 0, len(options.Indexes))
 	for _, index := range options.Indexes {
-		checked, err := OrderColumns(byName, index.Columns, fmt.Sprintf("%s: index %s", name, quote(index.Name)))
+		checked, err := IndexColumns(byName, index.Columns, fmt.Sprintf("%s: index %s", name, quote(index.Name)))
 		if err != nil {
 			return nil, err
 		}

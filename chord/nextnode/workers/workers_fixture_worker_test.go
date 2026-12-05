@@ -21,6 +21,7 @@ import (
 	"github.com/MichaelKinsy/PiG/chord/next/documents"
 	"github.com/MichaelKinsy/PiG/chord/next/host"
 	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports packages/chord/test/node/fixtures/workers/{control,worker}.ts: the fixture contracts (the session kind the
@@ -121,8 +122,8 @@ var (
 		Members: []contracts.LocalEntry{contracts.Mem("echo", contracts.NewMethod(contracts.Int(), contracts.Int()))},
 	}))
 
-	fixtureCounts = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("counts", documents.StateOptions{
+	fixtureCounts = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("counts", documents.DocumentOptions{
 			Schema: contracts.Map(contracts.Int()), Version: 1,
 			Initial: func() *delta.JsonObject { return delta.JsonObjectOf("tasks", 0.0) },
 		})
@@ -335,7 +336,7 @@ const fixtureGoCoreName = "@test/core-go"
 func fixtureGoCore() host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		if err := h.Serve(fixtureBusy, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			doc := self.State(fixtureCounts).(*documents.Singleton)
+			doc := self.Document(fixtureCounts).(*documents.Singleton)
 			setTasks := func(n float64, ctx context.Context) error {
 				_, err := doc.Change(ctx, func(draft *delta.Object) (any, error) { return nil, draft.Set("tasks", n) })
 				return err
@@ -605,7 +606,7 @@ func runWorkerFixture() {
 		Reload: func(scripts []plugins.PluginScript, _ context.Context) (host.ReloadReport, error) {
 			keys := make([]string, len(scripts))
 			for index, script := range scripts {
-				keys[index] = scriptKey(script)
+				keys[index] = fixtureScriptKey(script)
 			}
 			if log := goReloadLog.Load(); log != nil && *log != "" {
 				appendLog(*log, "reload "+strings.Join(keys, ",")+"\n")
@@ -650,4 +651,12 @@ func sleep(ctx context.Context, d time.Duration) error {
 	case <-ctx.Done():
 		return context.Cause(ctx)
 	}
+}
+
+func fixtureScriptKey(script plugins.PluginScript) string {
+	digest := "failed"
+	if script.Built.Kind == model.BuiltFacetScript {
+		digest = script.Built.Digest
+	}
+	return script.Plugin.Name + "@" + digest
 }

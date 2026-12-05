@@ -190,6 +190,18 @@ func fsync(path string) (Object, *Failure) {
 	return Object{}, nil
 }
 
+func fsyncDir(path string) (Object, *Failure) {
+	directory, err := openDirectoryForFlush(path)
+	if err != nil {
+		return nil, ioFailure(err, "open", path)
+	}
+	defer func() { _ = directory.Close() }()
+	if err := directory.Sync(); err != nil {
+		return nil, ioFailure(err, "fsync", path)
+	}
+	return Object{}, nil
+}
+
 func rename(from, to string) (Object, *Failure) {
 	if err := nodeerrno.Rename(from, to); err != nil {
 		return nil, ioFailureBetween(err, "rename", from, to)

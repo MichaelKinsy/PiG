@@ -726,6 +726,24 @@ func (c Context) AppendEntry(customType string, data any) error {
 	return callResultError(result, nil)
 }
 
+// UsageRecord is the payload for Context.AppendUsage (upstream pi.appendUsage, Pi #12654).
+type UsageRecord struct {
+	Kind     string         `json:"kind"`
+	Provider string         `json:"provider"`
+	Model    string         `json:"model"`
+	Usage    map[string]any `json:"usage"`
+	Note     string         `json:"note,omitempty"`
+}
+
+// AppendUsage records model usage that the session's own messages do not carry (upstream pi.appendUsage, Pi #12654).
+func (c Context) AppendUsage(record UsageRecord) error {
+	result, err := c.callHost("appendUsage", record)
+	if err != nil {
+		return err
+	}
+	return callResultError(result, nil)
+}
+
 // ── Editor Access ────────────────────────────────────────────────────────────
 
 // GetEditorText returns the current text in the input editor. A host or transport failure is returned rather than replaced by empty text.

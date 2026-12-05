@@ -130,8 +130,8 @@ func TestTheRolloutStepListsAFailedWorkerWhoseStartWasAlreadyRunningWhenItRetrie
 	f.untilDirty()
 	built := f.build(f.dirty())
 	held.Store(true)
-	retry := f.workers.route.Retry
-	f.workers.route.Retry = func(address contracts.Address) bool {
+	retry := f.workers.route.Recover
+	f.workers.route.Recover = func(address contracts.Address) bool {
 		if address.Key != session("S3").Key {
 			return retry(address)
 		}
@@ -294,9 +294,9 @@ func TestARolloutCallsTheRouteOutsideTheComponentLoopSoAServerSectionClosingAWor
 	f.untilDirty()
 	built := f.build(f.dirty())
 	f.workers.loop.Run(func() { closeLink = f.workers.addresses[session("S1").Key].child.process.Link.Close })
-	retry := f.workers.route.Retry
+	retry := f.workers.route.Recover
 	var once sync.Once
-	f.workers.route.Retry = func(address contracts.Address) bool {
+	f.workers.route.Recover = func(address contracts.Address) bool {
 		once.Do(func() { close(retrying) })
 		return retry(address)
 	}

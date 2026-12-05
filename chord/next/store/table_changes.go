@@ -115,8 +115,12 @@ func (changes *TableChanges) UpdateWhere(where, set any) error {
 	}
 	versions := JsonVersions(definition, compiled)
 	statement := sql.UpdateWhere(condition, compiled, versions)
-	*changes.staged = append(*changes.staged, StageUpdateWhere(statement, sql.Table, condition, compiled, RecordedVersions(compiled, versions), nil))
-	changes.bulks = append(changes.bulks, compiled.Columns())
+	assigned := compiled.Columns()
+	*changes.staged = append(*changes.staged,
+		StageChangedKeys(sql.Table, definition.Key, condition, assigned),
+		StageUpdateWhere(statement, sql.Table, condition, compiled, RecordedVersions(compiled, versions), nil),
+	)
+	changes.bulks = append(changes.bulks, assigned)
 	changes.bulk = true
 	return nil
 }
@@ -128,7 +132,10 @@ func (changes *TableChanges) DeleteWhere(where any) error {
 	if err != nil {
 		return err
 	}
-	*changes.staged = append(*changes.staged, StageDeleteWhere(sql.DeleteWhere(condition), sql.Table, condition))
+	*changes.staged = append(*changes.staged,
+		StageChangedKeys(sql.Table, definition.Key, condition, nil),
+		StageDeleteWhere(sql.DeleteWhere(condition), sql.Table, condition),
+	)
 	changes.bulks = append(changes.bulks, nil)
 	changes.bulk = true
 	return nil
@@ -241,4 +248,25 @@ func evaluatedOf(definition *TableDefinition, stored StoredRow) EvaluatedRow {
 		row[name] = value
 	}
 	return row
+}
+
+// AddChangedKeys adds keys whose single-key writes can affect cache to keys (ERNDL-1354).
+func (changes *TableChanges) AddChangedKeys(cache *TableCache, keys map[string][]sqlite.SqliteValue) {
+	for _, id := range changes.order {
+		if _, exists := keys[id]; exists {
+			continue
+		}
+		writes := changes.byKey[id]
+		allUncachedUpdates := true
+		for _, w := range writes {
+			if w.kind != keyUpdate || cache.Caches(w.set.Columns()) {
+				allUncachedUpdates = false
+				break
+			}
+		}
+		if allUncachedUpdates {
+			continue
+		}
+		keys[id] = slices.Clone(changes.keys[id])
+	}
 }

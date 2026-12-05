@@ -39,13 +39,13 @@ func TestPluginsWatchBaseSetsBaseWhileARecordedFileDiffersFromItsBytes(t *testin
 	file := filepath.Join(elsewhere, "entry.ts")
 	write(t, file, "export const a = 1;\n")
 	<-c.WatchBaseCompared(model.BaseInputs{file: hashOf("export const a = 1;\n")})
-	if c.Marks().Base {
+	if len(c.Marks().Base) > 0 {
 		t.Fatal("base set by a record whose file has the recorded bytes")
 	}
 	c.WatchBase(model.BaseInputs{file: hashOf("export const a = 2;\n")})
 	// WatchBase compares once now: its comparison of the other record settles before this one is read.
 	<-c.WatchBaseCompared(model.BaseInputs{filepath.Join(elsewhere, "gone.ts"): hashOf("")})
-	if !c.Marks().Base {
+	if len(c.Marks().Base) == 0 {
 		t.Fatal("base not set while a recorded file differs from its bytes or is gone")
 	}
 }

@@ -42,7 +42,7 @@ func resultToOld(current delta.JsonValue) (delta.JsonValue, error) {
 }
 
 func attachFunc(calls *int) contracts.CallFunc {
-	return func(delta.JsonValue, context.Context) (delta.JsonValue, error) {
+	return func(delta.JsonValue, context.Context, contracts.ReplacementMembers) (delta.JsonValue, error) {
 		*calls++
 		return "attached", nil
 	}
@@ -93,9 +93,12 @@ func newArgsFixture(t *testing.T) *argsFixture {
 		HostAddress: contractstest.ServerAddress,
 		State:       []contracts.RemoteStateEntry{contracts.StateEntry("notes", contracts.Arr(note))},
 		Methods: []contracts.RemoteMethodEntry{
-			contracts.Meth("add", contracts.NewGrantable(contracts.NewMethod(note, contracts.Str()))),
-			contracts.Meth("clear", contracts.NewGrantable(contracts.NewMethod())),
-			contracts.Meth("attach", contracts.NewGrantable(contracts.NewMethod(contracts.Obj(contracts.Prop("data", contracts.Bytes(contracts.Max(4))))))),
+			contracts.Meth("add", contracts.NewMethod(note, contracts.Str())),
+			contracts.Meth("clear", contracts.NewMethod()),
+			contracts.Meth("attach", contracts.NewMethod(contracts.Obj(contracts.Prop("data", contracts.Bytes(contracts.Max(4)))))),
+		},
+		Ticks: []contracts.TickEntry{
+			contracts.Tick("write", contracts.TickDeclaration{Gives: []string{"add", "clear", "attach"}}),
 		},
 	})
 	notesV2 := evolveRemote(t, notesV1, func(e *contracts.RemoteEditor) *contracts.RemoteEditor {
@@ -260,13 +263,13 @@ func TestCheckArgs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if checked.Kind != data.CheckedCall || checked.Args != any(raw) || checked.Call == nil || checked.Result != nil {
+		if !provider.Replaces || checked.Kind != data.CheckedCall || checked.Args != any(raw) || checked.Call == nil || checked.Result != nil {
 			t.Fatalf("checked = %+v", checked)
 		}
 		if *fixture.attachCalls != 0 {
 			t.Fatal("the call replacement was invoked")
 		}
-		if result, callErr := checked.Call(nil, chordctx.Background()); callErr != nil || result != "attached" {
+		if result, callErr := checked.Call(nil, chordctx.Background(), contracts.ReplacementMembers{}); callErr != nil || result != "attached" {
 			t.Fatalf("Call = %v, %v", result, callErr)
 		}
 	})

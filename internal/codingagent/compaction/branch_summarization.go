@@ -157,15 +157,15 @@ Keep each section concise. Preserve exact file paths, function names, and error 
 // ─── Entry Collection ─────────────────────────────────────────────────────────
 
 // CollectEntriesForBranchSummary finds the entries that should be summarized
-// when navigating from oldLeafID to a different position in the tree.
+// when navigating from oldLeafID to newLeafID ("" for the root).
 //
-// It walks from oldLeafID back to the deepest common ancestor with targetID
+// It walks from oldLeafID back to the deepest common ancestor with newLeafID
 // and returns the collected entries in chronological order.
 //
 // If oldLeafID is empty, returns an empty result (nothing to summarize).
 //
 // Mirrors upstream collectEntriesForBranchSummary (branch-summarization.ts:104).
-func CollectEntriesForBranchSummary(session ReadonlySession, oldLeafID, targetID string) CollectEntriesResult {
+func CollectEntriesForBranchSummary(session ReadonlySession, oldLeafID, newLeafID string) CollectEntriesResult {
 	if oldLeafID == "" {
 		return CollectEntriesResult{}
 	}
@@ -177,10 +177,14 @@ func CollectEntriesForBranchSummary(session ReadonlySession, oldLeafID, targetID
 		oldPathIDs[e.Base().ID] = struct{}{}
 	}
 
-	// Find deepest common ancestor: iterate targetPath root→leaf in reverse.
-	targetPath := session.GetBranch(targetID)
+	// Find deepest common ancestor: iterate newLeafPath root→leaf in reverse.
+	// Empty newLeafID represents the root (null in upstream), which has an empty path.
+	var newLeafPath []codingagent.SessionEntry
+	if newLeafID != "" {
+		newLeafPath = session.GetBranch(newLeafID)
+	}
 	var commonAncestorID string
-	for _, t := range slices.Backward(targetPath) {
+	for _, t := range slices.Backward(newLeafPath) {
 		if _, ok := oldPathIDs[t.Base().ID]; ok {
 			commonAncestorID = t.Base().ID
 			break

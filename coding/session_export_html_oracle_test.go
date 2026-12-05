@@ -49,11 +49,11 @@ func exportHTMLSessionFile(rng *rand.Rand, dir string) string {
 			if rng.IntN(2) == 0 {
 				call = fmt.Sprintf(`,{"type":"toolCall","id":"call-%d","name":"%s","arguments":{"path":"a.txt","command":"echo hi"}}`, rng.IntN(5), pick([]string{"read", "bash", "edit", "custom_tool"}))
 			}
-			add("message", fmt.Sprintf(`"message":{"role":"assistant","content":[{"type":"thinking","thinking":"%s"},{"type":"text","text":"%s"}%s],"api":"anthropic-messages","provider":"anthropic","model":"claude-sonnet-4-5","usage":{"input":10,"output":5,"cacheRead":0,"cacheWrite":0,"totalTokens":15,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"%s","timestamp":1735787046000}`, pick(texts), pick(texts), call, pick([]string{"stop", "toolUse", "error"})))
+			add("message", fmt.Sprintf(`"message":{"role":"assistant","content":[{"type":"thinking","thinking":"%s"},{"type":"text","text":"%s"}%s],"api":"anthropic-messages","provider":"anthropic","model":"claude-sonnet-4-6","usage":{"input":10,"output":5,"cacheRead":0,"cacheWrite":0,"totalTokens":15,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"%s","timestamp":1735787046000}`, pick(texts), pick(texts), call, pick([]string{"stop", "toolUse", "error"})))
 		case 6:
 			add("message", fmt.Sprintf(`"message":{"role":"toolResult","toolCallId":"call-%d","toolName":"%s","content":[{"type":"text","text":"%s"}],"isError":%v,"timestamp":1735787047000}`, rng.IntN(5), pick([]string{"read", "bash", "custom_tool"}), pick(texts), rng.IntN(2) == 0))
 		case 7:
-			add("model_change", `"provider":"anthropic","modelId":"claude-sonnet-4-5"`)
+			add("model_change", `"provider":"anthropic","modelId":"claude-sonnet-4-6"`)
 		case 8:
 			add("thinking_level_change", fmt.Sprintf(`"thinkingLevel":"%s"`, pick([]string{"off", "low", "high"})))
 		case 9:
@@ -126,7 +126,7 @@ func TestSessionExportToHTMLMatchesPi(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		model, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+		model, err := BuildModel("anthropic/claude-opus-5-5", services)
 		if err != nil {
 			t.Fatal(err)
 		}

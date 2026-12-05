@@ -152,7 +152,7 @@ func TestUpstreamGitBashDiscoveryThroughGitOnPath(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := Config{Path: gitBash, Args: []string{"-c"}}
+		want := ForBashOn(gitBash, "windows")
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %+v, want %+v", got, want)
 		}
@@ -167,7 +167,7 @@ func TestUpstreamGitBashDiscoveryThroughGitOnPath(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := Config{Path: programFilesBash, Args: []string{"-c"}}
+		want := ForBashOn(programFilesBash, "windows")
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %+v, want %+v", got, want)
 		}
@@ -195,5 +195,30 @@ func TestUpstreamGitBashDiscoveryThroughGitOnPath(t *testing.T) {
 				t.Fatalf("got %+v, want %+v", got, want)
 			}
 		})
+	}
+}
+
+// Ports packages/coding-agent/test/windows-shell-config.test.ts "Windows bash command transport" (Pi 4b9d057f0, #12369).
+func TestUpstreamWindowsBashCommandTransport(t *testing.T) {
+	for _, tc := range []struct {
+		shell     string
+		transport string
+	}{
+		{`C:\Program Files\Git\bin\bash.exe`, "env"},
+		{`C:\msys64\usr\bin\bash`, "env"},
+		{`C:\Users\me\AppData\Local\Microsoft\WindowsApps\bash.exe`, ""},
+		{`C:\Users\me\AppData\Local\Microsoft\WindowsApps\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\bash.exe`, ""},
+		{`C:\Program Files\Git\usr\bin\dash.exe`, ""},
+		{`C:\Program Files\PowerShell\7\pwsh.exe`, ""},
+	} {
+		t.Run(tc.shell, func(t *testing.T) {
+			got := ForBashOn(tc.shell, "windows")
+			if got.CommandTransport != tc.transport {
+				t.Fatalf("ForBashOn(%q, windows).CommandTransport = %q, want %q", tc.shell, got.CommandTransport, tc.transport)
+			}
+		})
+	}
+	if got := ForBashOn("/usr/bin/bash", "linux"); got.CommandTransport != "" || len(got.Args) != 1 || got.Args[0] != "-c" {
+		t.Fatalf("ForBashOn(/usr/bin/bash, linux) = %+v, want argv -c", got)
 	}
 }

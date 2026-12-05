@@ -28,7 +28,6 @@ func TestCreateStorageConformanceCasesMatchUpstream(t *testing.T) {
 		"indexes logical addresses and exact-scope scans independently",
 		"indexes request IDs per conversation and replaces complete submission records",
 		"keeps document lifecycle failures atomic and gives create-plus-retire an empty lifetime",
-		"keeps indexed string identities lossless",
 		"keeps one global record ID namespace and rejects exhausted ID minting",
 		"paginates conversations by opaque cursor in ascending ID order",
 		"receives a durable commit once before resolving, and never a refused one",

@@ -2,7 +2,6 @@ package coding
 
 import (
 	"context"
-	"strings"
 
 	"github.com/MichaelKinsy/PiG/ai"
 	"github.com/MichaelKinsy/PiG/coding/extension"
@@ -11,54 +10,17 @@ import (
 	"github.com/MichaelKinsy/PiG/internal/sessionentry"
 )
 
-// treeNavigationTarget returns the leaf navigateTree moves to and the text it
-// hands back to the editor. A user message or custom message target moves the
-// leaf to its parent (nil for a root entry) and returns its text; any other
-// entry becomes the leaf itself (agent-session.ts navigateTree).
-func treeNavigationTarget(entry icodingagent.SessionEntry) (newLeafID *string, editorText string) {
-	if message, ok := icodingagent.AsMessage(entry); ok && message.Message.User != nil {
-		var text strings.Builder
-		for _, block := range message.Message.ContentBlocks() {
-			if textBlock, ok := block.(ai.TextContent); ok {
-				text.WriteString(textBlock.Text)
-			}
-		}
-		return entry.Base().ParentID, text.String()
-	}
-	if entry.Base().Type == "custom_message" {
-		return entry.Base().ParentID, customMessageEditorText(entry.Raw())
-	}
-	id := entry.Base().ID
-	return &id, ""
+// TreeNavigationTarget describes where the leaf moves when navigating the tree to an entry.
+type TreeNavigationTarget = icodingagent.TreeNavigationTarget
+
+// ResolveTreeNavigationTarget resolves where the leaf moves when navigating the tree to entry.
+func ResolveTreeNavigationTarget(entry icodingagent.SessionEntry) TreeNavigationTarget {
+	return icodingagent.ResolveTreeNavigationTarget(entry)
 }
 
-// customMessageEditorText mirrors contentText(entry.content, ""): a string
-// content is returned as is, and block content joins its text blocks.
-func customMessageEditorText(raw json.RawMessage) string {
-	var wire struct {
-		Content json.RawMessage `json:"content"`
-	}
-	if json.Unmarshal(raw, &wire) != nil {
-		return ""
-	}
-	var text string
-	if json.Unmarshal(wire.Content, &text) == nil {
-		return text
-	}
-	var blocks []struct {
-		Type string `json:"type"`
-		Text string `json:"text"`
-	}
-	if json.Unmarshal(wire.Content, &blocks) != nil {
-		return ""
-	}
-	var joined strings.Builder
-	for _, block := range blocks {
-		if block.Type == "text" {
-			joined.WriteString(block.Text)
-		}
-	}
-	return joined.String()
+func treeNavigationTarget(entry icodingagent.SessionEntry) (newLeafID *string, editorText string) {
+	target := icodingagent.ResolveTreeNavigationTarget(entry)
+	return target.NewLeafID, target.EditorText
 }
 
 // treeBranchSummary is the summary navigateTree attaches at the new leaf.

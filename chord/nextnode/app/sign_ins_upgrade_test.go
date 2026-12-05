@@ -47,7 +47,7 @@ var upgradeOldSessions = mustLocal("chord.app.sessions", contracts.LocalDeclarat
 })
 
 // upgradeOldDocument is the stored document before the rename, declared as sessions.go declared it.
-var upgradeOldDocument = mustState("chord.app.sessions", documents.StateOptions{
+var upgradeOldDocument = mustState("chord.app.sessions", documents.DocumentOptions{
 	Schema: contracts.Obj(contracts.Prop("sessions", contracts.Map(contracts.Obj(
 		contracts.Prop("hash", contracts.Str()),
 		contracts.Prop("label", contracts.Str()),
@@ -77,7 +77,7 @@ func upgradeOldHost(t *testing.T, dir string) *upgradeOldKit {
 	}
 	facet := host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(upgradeOldSessions, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(upgradeOldDocument).(*documents.Singleton)
+			document := self.Document(upgradeOldDocument).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				Methods: map[string]contracts.MethodFunction{
 					"put": func(args delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {

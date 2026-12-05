@@ -182,6 +182,7 @@ func TestNothingThatReadsABodyKeepsAChunkPastTheNextNext(t *testing.T) {
 	})
 	t.Run("the file system remote, of the body it writes", func(t *testing.T) {
 		remote := newRemote(t)
+		noError(t, remote.PutMeta(background, session, deltaObject("title", "chunks")))
 		body := spoil(EncodeBatch(SliceCommits(commits)))
 		noError(t, remote.PutSnapshot(background, session, 1, body))
 		stored, err := remote.GetSnapshot(background, session, 1)

@@ -119,7 +119,7 @@ func NewTableDefinition(name string, options TableOptions, evolution *Evolution)
 				return nil, fmt.Errorf("%s: index %s declared twice", name, quote(index.Name))
 			}
 		}
-		checked, err := OrderColumns(byName, index.Columns, fmt.Sprintf("%s: index %s", name, quote(index.Name)))
+		checked, err := IndexColumns(byName, index.Columns, fmt.Sprintf("%s: index %s", name, quote(index.Name)))
 		if err != nil {
 			return nil, err
 		}
@@ -211,9 +211,19 @@ func (definition *TableDefinition) Index(name string) ([]string, bool) {
 	return definition.Indexes.Get(name)
 }
 
-// OrderColumns checks names as key, index or order columns of a table whose columns are byName: existing, non-`opt`
-// `str` or `int`, no column twice (declaration policy: JavaScript callers reach it); what names the use in errors.
+// OrderColumns checks names as key or order columns of a table whose columns are byName: existing, non-`opt` `str` or
+// `int`, no column twice (declaration policy: JavaScript callers reach it); what names the use in errors.
 func OrderColumns(byName map[string]Column, names []string, what string) ([]string, error) {
+	return checkedColumns(byName, names, what, false, "a non-opt str() or int() column")
+}
+
+// IndexColumns checks names as the columns of an index (ERNDL-1317): as OrderColumns, and non-`opt` `bool` columns too
+// (stored as 0 and 1: an equality on one is as selective as the rows it splits).
+func IndexColumns(byName map[string]Column, names []string, what string) ([]string, error) {
+	return checkedColumns(byName, names, what, true, "a non-opt str(), int() or bool() column")
+}
+
+func checkedColumns(byName map[string]Column, names []string, what string, allowBool bool, allowed string) ([]string, error) {
 	seen := make(map[string]bool, len(names))
 	for _, name := range names {
 		if seen[name] {
@@ -226,8 +236,9 @@ func OrderColumns(byName map[string]Column, names []string, what string) ([]stri
 		if !found {
 			return nil, fmt.Errorf("%s: no column %s", what, quote(name))
 		}
-		if column.Optional || (column.Type != ColStr && column.Type != ColInt) {
-			return nil, fmt.Errorf("%s: column %s is not a non-opt str() or int() column", what, quote(name))
+		ok := !column.Optional && (column.Type == ColStr || column.Type == ColInt || (allowBool && column.Type == ColBool))
+		if !ok {
+			return nil, fmt.Errorf("%s: column %s is not %s", what, quote(name), allowed)
 		}
 	}
 	return append([]string{}, names...), nil

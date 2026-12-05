@@ -89,7 +89,7 @@ func detectFromEnvironment(env func(string) string, goos string, tmuxForwardsHyp
 	case env("TMUX") != "" || strings.HasPrefix(term, "tmux"):
 		return TerminalCapabilities{TrueColor: hasTrueColorHint, Hyperlinks: tmuxForwardsHyperlink()}
 	case strings.HasPrefix(term, "screen"):
-		return TerminalCapabilities{TrueColor: hasTrueColorHint}
+		return TerminalCapabilities{TrueColor: strings.HasSuffix(term, "-direct")}
 	case env("KITTY_WINDOW_ID") != "" || termProgram == "kitty",
 		termProgram == "ghostty" || strings.Contains(term, "ghostty") || env("GHOSTTY_RESOURCES_DIR") != "",
 		env("WEZTERM_PANE") != "" || termProgram == "wezterm",

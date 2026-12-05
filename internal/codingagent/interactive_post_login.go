@@ -62,9 +62,10 @@ func (m *InteractiveMode) completeProviderAuthentication(providerID, providerNam
 		m.opts.DefaultModelPerProvider = DefaultModelPerProvider()
 	}
 	defaultID, hasDefault := m.opts.DefaultModelPerProvider[providerID]
-	deferSelection := isUnknownModel(previousModel) && hasDefault && !slices.ContainsFunc(m.availableModelItems(), func(model tui.ModelSelectorItem) bool {
+	isLlamaCpp := providerID == "llama.cpp"
+	deferSelection := isUnknownModel(previousModel) && (isLlamaCpp || (hasDefault && !slices.ContainsFunc(m.availableModelItems(), func(model tui.ModelSelectorItem) bool {
 		return model.Provider == providerID && model.ID == defaultID
-	})
+	})))
 	session, handle := m.currentSession(), m.opts.SessionHandle
 	registry := m.opts.ModelRegistry
 	refresh := func() {
@@ -110,34 +111,35 @@ func (m *InteractiveMode) completeProviderAuthentication(providerID, providerNam
 }
 
 // postLoginModel selects only within the authenticated provider, preserving catalog order for Radius accounts without balanced.
-func postLoginModel(providerID, actionLabel, defaultID string, models []tui.ModelSelectorItem) (string, string) {
+func postLoginModel(providerID, actionLabel, defaultID string, models []tui.ModelSelectorItem) (modelID, selectionStatus, selectionError string) {
 	providerModels := slices.DeleteFunc(slices.Clone(models), func(model tui.ModelSelectorItem) bool { return model.Provider != providerID })
 	hasDefault := defaultID != ""
 	switch {
 	case providerID == "llama.cpp":
-		return "", llamaCppPostLoginGuidance(actionLabel, len(providerModels))
+		status, errMsg := llamaCppPostLoginGuidance(actionLabel, len(providerModels))
+		return "", status, errMsg
 	case !hasDefault:
-		return "", fmt.Sprintf(`%s, but no default model is configured for provider "%s". Use /model to select a model.`, actionLabel, providerID)
+		return "", "", fmt.Sprintf(`%s, but no default model is configured for provider "%s". Use /model to select a model.`, actionLabel, providerID)
 	case len(providerModels) == 0:
-		return "", actionLabel + ", but no models are available for that provider. Use /model to select a model."
+		return "", "", actionLabel + ", but no models are available for that provider. Use /model to select a model."
 	}
 	for _, model := range providerModels {
 		if model.ID == defaultID {
-			return model.ID, ""
+			return model.ID, "", ""
 		}
 	}
 	if providerID == "radius" {
-		return providerModels[0].ID, ""
+		return providerModels[0].ID, "", ""
 	}
-	return "", fmt.Sprintf(`%s, but its default model "%s" is not available. Use /model to select a model.`, actionLabel, defaultID)
+	return "", "", fmt.Sprintf(`%s, but its default model "%s" is not available. Use /model to select a model.`, actionLabel, defaultID)
 }
 
 var errPostLoginSelectionSuperseded = errors.New("post-login model selection superseded")
 
 func (m *InteractiveMode) finishProviderAuthentication(providerID, actionLabel string, previousModel *ai.Model, authPath string, redact func(string) string, after func()) {
-	var modelID, selectionError string
+	var modelID, selectionStatus, selectionError string
 	if isUnknownModel(previousModel) {
-		modelID, selectionError = postLoginModel(providerID, actionLabel, m.opts.DefaultModelPerProvider[providerID], m.availableModelItems())
+		modelID, selectionStatus, selectionError = postLoginModel(providerID, actionLabel, m.opts.DefaultModelPerProvider[providerID], m.availableModelItems())
 	}
 	finish := func(selected *ai.Model, err error) {
 		if err != nil {
@@ -145,15 +147,20 @@ func (m *InteractiveMode) finishProviderAuthentication(providerID, actionLabel s
 			selected = nil
 		}
 		m.updateProviderInfo()
-		status := actionLabel + "."
-		if selected != nil {
-			status += " Selected " + selected.ID + "."
-		}
-		m.showStatus(redact(status + " Credentials saved to " + authPath))
-		if selectionError != "" {
-			m.showError(redact(selectionError))
-		} else {
+		switch {
+		case selected != nil:
+			m.showStatus(redact(fmt.Sprintf("%s. Selected %s. Credentials saved to %s", actionLabel, selected.ID, authPath)))
 			m.maybeWarnAboutAnthropicSubscriptionAuthAsync()
+		case selectionStatus != "":
+			m.showStatus(redact(selectionStatus + " Credentials saved to " + authPath))
+			m.maybeWarnAboutAnthropicSubscriptionAuthAsync()
+		default:
+			m.showStatus(redact(actionLabel + ". Credentials saved to " + authPath))
+			if selectionError != "" {
+				m.showError(redact(selectionError))
+			} else {
+				m.maybeWarnAboutAnthropicSubscriptionAuthAsync()
+			}
 		}
 		if after != nil {
 			after()
@@ -259,9 +266,9 @@ func (m *InteractiveMode) finishProviderAuthentication(providerID, actionLabel s
 }
 
 // llamaCppPostLoginGuidance mirrors interactive-mode.ts llamaCppPostLoginGuidance.
-func llamaCppPostLoginGuidance(actionLabel string, loadedModelCount int) string {
-	if loadedModelCount == 0 {
-		return actionLabel + ". No llama.cpp models are loaded. Use /llama to load a model, then /model to select it."
+func llamaCppPostLoginGuidance(actionLabel string, availableModelCount int) (status, errMsg string) {
+	if availableModelCount == 0 {
+		return "", actionLabel + ". No llama.cpp models are available. Use /llama to download or load a model, then /model to select it."
 	}
-	return actionLabel + ". Use /model to select a loaded llama.cpp model, or /llama to manage models."
+	return actionLabel + ". Use /model to select a llama.cpp model.", ""
 }

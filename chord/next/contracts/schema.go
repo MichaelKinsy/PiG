@@ -387,42 +387,34 @@ func NewMethod(sides ...Schema) *Method {
 
 // LocalMember is a local contract's member: a state schema (Schema), a *Method, a *KeyedMember, a *QueriesMember or an *EventDeclaration.
 
-// Grantable marks a member of a remote contract as grantable (slice 15 §1): a state or event schema, or a method,
-// that a caller has only if its admission granted it (`allow({ granted })`).
-type Grantable struct {
-	Member any
-}
-
-func (*Grantable) remoteStateMember()  {}
-func (*Grantable) remoteMethodMember() {}
-func (*Grantable) remoteEventMember()  {}
-
-// RemoteStateMember is a remote contract's state member: a Schema or *Grantable wrapping a Schema.
+// RemoteStateMember is a remote contract's state member: a Schema or *Followed (ListOf/WhileFollowed).
 type RemoteStateMember interface {
 	remoteStateMember()
 }
 
-// RemoteMethodMember is a remote contract's method member: a *Method or *Grantable wrapping a *Method.
-type RemoteMethodMember interface {
-	remoteMethodMember()
+func (Schema) remoteStateMember() {}
+
+// Followed is a followed state member's declaration (ERNDL-1242; decisions 138, 141): a state schema whose member has a
+// value, and runs the reads behind it, only while some holder follows it (a watch, self.on, a hold that follows it, a
+// derive someone follows). Made by ListOf(Row) and WhileFollowed(schema); only a state member takes it.
+type Followed struct {
+	Schema Schema
 }
 
-// RemoteEventMember is a remote contract's event member: a Schema or *Grantable wrapping a Schema.
-type RemoteEventMember interface {
-	remoteEventMember()
+func (*Followed) localMember()       {}
+func (*Followed) remoteStateMember() {}
+
+// WhileFollowed marks a state member followed (decision 141): its value exists on a holder only while something follows
+// it there, and the reads its implementation declares run only then; for members costly to keep live. ListOf(Row) implies it.
+func WhileFollowed(schema Schema) *Followed {
+	refuseOptional("WhileFollowed", schema)
+	return &Followed{Schema: schema}
 }
 
-func (Schema) remoteStateMember()   {}
-func (Schema) remoteEventMember()   {}
-func (*Method) remoteMethodMember() {}
-
-// NewGrantable marks a member of a remote contract as grantable: NewGrantable(schema) in State and Events,
-// NewGrantable(NewMethod(...)) in Methods.
-func NewGrantable(member any) *Grantable {
-	if s, ok := member.(Schema); ok {
-		refuseOptional("NewGrantable", s)
-	}
-	return &Grantable{Member: member}
+// ListOf declares a list member (decision 138): its value is `{ rows, moreAfter }` of row, and it is followed
+// (WhileFollowed). A self.list value may back only a followed member.
+func ListOf(row Schema) *Followed {
+	return WhileFollowed(Obj(Prop("rows", Arr(row)), Prop("moreAfter", Bool())))
 }
 
 type LocalMember interface {

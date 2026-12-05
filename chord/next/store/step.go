@@ -24,6 +24,7 @@ type WriteOrder string
 
 // The write orders.
 const (
+	OrderCheck  WriteOrder = "check"
 	OrderRetire WriteOrder = "retire"
 	OrderCreate WriteOrder = "create"
 	OrderWrite  WriteOrder = "write"
@@ -56,11 +57,58 @@ type Step struct {
 	Statements int
 	// Rows are the table rows its writes changed: a `put` one, the others the count their statement returned.
 	Rows int
+
+	caches       *Caches
+	changed      map[*TableCache]map[string][]sqlite.SqliteValue
+	changedOrder []*TableCache
+}
+
+type stepChangedEntry struct {
+	cache *TableCache
+	keys  map[string][]sqlite.SqliteValue
 }
 
 // NewStep is a step over executor at seq; catalog is the store's catalog as the step starts (read only here).
-func NewStep(executor sqlite.SqliteExecutor, seq int64, ids *IdAllocator, catalog map[string]*TableRecord) *Step {
-	return &Step{Executor: executor, Seq: seq, IDs: ids, Tables: map[string]*TableRecord{}, catalog: catalog}
+func NewStep(executor sqlite.SqliteExecutor, seq int64, ids *IdAllocator, catalog map[string]*TableRecord, caches ...*Caches) *Step {
+	var c *Caches
+	if len(caches) > 0 {
+		c = caches[0]
+	}
+	return &Step{Executor: executor, Seq: seq, IDs: ids, Tables: map[string]*TableRecord{}, catalog: catalog, caches: c}
+}
+
+// Cached returns the active cache for SQL table name, or nil.
+func (step *Step) Cached(table string) *TableCache {
+	if step.caches == nil {
+		return nil
+	}
+	return step.caches.Get(table)
+}
+
+// ChangedKeys returns the mutable changed-keys map for cache on this step.
+func (step *Step) ChangedKeys(cache *TableCache) map[string][]sqlite.SqliteValue {
+	if step.changed == nil {
+		step.changed = map[*TableCache]map[string][]sqlite.SqliteValue{}
+	}
+	keys := step.changed[cache]
+	if keys == nil {
+		keys = map[string][]sqlite.SqliteValue{}
+		step.changed[cache] = keys
+		step.changedOrder = append(step.changedOrder, cache)
+	}
+	return keys
+}
+
+// Changed returns every cache with changed keys on this step in deterministic order.
+func (step *Step) Changed() []stepChangedEntry {
+	if len(step.changedOrder) == 0 {
+		return nil
+	}
+	out := make([]stepChangedEntry, len(step.changedOrder))
+	for i, c := range step.changedOrder {
+		out[i] = stepChangedEntry{cache: c, keys: step.changed[c]}
+	}
+	return out
 }
 
 // Records is every recorded table as this step leaves it so far, in the order of Pi's catalog Map: the tables as the store

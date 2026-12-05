@@ -114,23 +114,36 @@ func TestTheServersCloseDuringPushLeavesTheBuildStanding(t *testing.T) {
 	}
 }
 
-// As Pi's `#close`, closing a surface does not wait for its build in flight; wait (Go's ownership of the goroutine, no Pi
-// counterpart) returns once the build ended.
+// ERNDL-1294: closing a surface cancels its own context without waiting; if esbuild already entered the pipe read,
+// releasing the pipe finishes the goroutine and wait joins it, and in either case the outcome is failed (closed).
 func TestClosingASurfaceDoesNotWaitForItsBuildInFlightWaitJoinsIt(t *testing.T) {
 	entry, pipe := heldEntry(t)
 	f := newBuildFixture(t, entry)
 	f.building.start()
 	f.building.close()
-	if f.building.built() != nil {
-		t.Fatal("the build ended while its pipe was held")
-	}
-	// The build's esbuild run reads the pipe: it ends only when the pipe is written.
-	release(t, pipe)
+	// If esbuild already opened the pipe before ownCtx cancelled, release it; if ownCtx cancelled before BuildBase ran,
+	// done closes on its own without reading the pipe.
+	go func() {
+		deadline := time.Now().Add(30 * time.Second)
+		for time.Now().Before(deadline) {
+			select {
+			case <-f.building.done:
+				return
+			default:
+			}
+			if file, err := os.OpenFile(pipe, os.O_WRONLY|syscall.O_NONBLOCK, 0); err == nil {
+				_, _ = file.WriteString("export {};")
+				_ = file.Close()
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
 	if err := f.building.wait(context.Background()); err != nil {
 		t.Fatalf("wait = %v, want nil once the build ended", err)
 	}
-	if f.building.built() == nil {
-		t.Fatal("wait returned before the build ended")
+	if got := f.building.built(); got == nil || got.Kind != SurfaceBuiltKindFailed {
+		t.Fatalf("built after close = %+v, want failed", got)
 	}
 }
 

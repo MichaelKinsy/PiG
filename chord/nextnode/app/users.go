@@ -41,7 +41,7 @@ func DefineUsers(profile contracts.Schema) (users *contracts.Contract, facet hos
 	if err != nil {
 		return nil, host.Facet{}, err
 	}
-	accounts, err := documents.DefineState("chord.app.users", documents.StateOptions{
+	accounts, err := documents.DefineDocument("chord.app.users", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("users", contracts.Map(profile))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return delta.JsonObjectOf("users", delta.NewJsonObject(0)) },
@@ -55,7 +55,7 @@ func DefineUsers(profile contracts.Schema) (users *contracts.Contract, facet hos
 	}
 	facet = host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(users, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(accounts).(*documents.Singleton)
+			document := self.Document(accounts).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"list": self.Derive([]any{document}, func(values []any) (delta.JsonValue, error) {

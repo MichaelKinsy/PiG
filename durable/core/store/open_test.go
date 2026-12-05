@@ -48,7 +48,7 @@ func TestOpenRefusesNewerSchema(t *testing.T) {
 	if !errors.As(err, &newer) || newer.Version != store.SupportedSchemaVersion+1 {
 		t.Fatalf("err = %v", err)
 	}
-	if want := "SQLite schema version 3 is newer than supported version 2"; err.Error() != want {
+	if want := "SQLite schema version 4 is newer than supported version 3"; err.Error() != want {
 		t.Fatalf("message %q, want %q", err.Error(), want)
 	}
 }

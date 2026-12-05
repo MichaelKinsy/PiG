@@ -145,13 +145,12 @@ var (
 		contracts.Mem("archive", contracts.NewMethod(contracts.Obj(contracts.Prop("id", contracts.Str()), contracts.Prop("at", contracts.Int())))),
 	)
 
-	b14Listed = contracts.Obj(contracts.Prop("rows", contracts.Arr(b14Item)), contracts.Prop("moreAfter", contracts.Bool()))
 	// One open read of a person: `kind` names the screen's read, `arg` its team or session.
 	b14Screen = exLocal("bench.screen", contracts.Params{
 		contracts.Prop("kind", contracts.Str()), contracts.Prop("person", contracts.Str()), contracts.Prop("app", contracts.Str()),
 		contracts.Prop("teams", contracts.Str()), contracts.Prop("arg", contracts.Str()),
 	},
-		contracts.Mem("list", b14Listed),
+		contracts.Mem("list", contracts.ListOf(b14Item)),
 		contracts.Mem("one", contracts.Obj(contracts.Prop("rows", contracts.Arr(b14Item)), contracts.Prop("more", contracts.Bool()))),
 		contracts.Mem("count", contracts.Int()),
 		contracts.Mem("more", contracts.NewMethod()),
@@ -520,16 +519,17 @@ func b14Screens(p b14Person, workers []string) []*delta.JsonObject {
 
 // b14Mix is Pi's `mixed(scale)` result (:430): a host over a seeded store with the mix `scale` times open, and its counters.
 type b14Mix struct {
-	tb      testing.TB
-	host    Host
-	app     *Reference
-	ctx     context.Context
-	meter   *nexttest.Meter
-	errs    *hostErrors
-	reads   int
-	held    []*Reference
-	closed  bool
-	queries struct{ sessions, teams, shares map[string]*ReferenceQuery }
+	tb          testing.TB
+	host        Host
+	app         *Reference
+	ctx         context.Context
+	meter       *nexttest.Meter
+	errs        *hostErrors
+	reads       int
+	held        []*Reference
+	watchCancel context.CancelFunc
+	closed      bool
+	queries     struct{ sessions, teams, shares map[string]*ReferenceQuery }
 }
 
 func (m *b14Mix) call(method string, args *delta.JsonObject) {
@@ -549,6 +549,9 @@ func (m *b14Mix) close() {
 		return
 	}
 	m.closed = true
+	if m.watchCancel != nil {
+		m.watchCancel()
+	}
 	for _, each := range m.held {
 		each.Release()
 	}
@@ -569,7 +572,8 @@ func b14Mixed(tb testing.TB, scale int) *b14Mix {
 	}
 	app, err := host.Get(meter.Context, b14Store, jsonObject(), GetOptions{})
 	must(tb, err)
-	mix := &b14Mix{tb: tb, host: host, app: app, ctx: meter.Context, meter: meter, errs: errs}
+	watchCtx, watchCancel := context.WithCancel(meter.Context)
+	mix := &b14Mix{tb: tb, host: host, app: app, ctx: meter.Context, meter: meter, errs: errs, watchCancel: watchCancel}
 	sessions, teams, shares := b14Data()
 	for from := 0; from < len(sessions); from += 1_000 {
 		chunk := jsonObject("sessions", sessions[from:min(from+1_000, len(sessions))], "teams", []any{}, "shares", []any{})
@@ -598,6 +602,8 @@ func b14Mixed(tb testing.TB, scale int) *b14Mix {
 		}
 		for _, params := range b14Screens(person, own) {
 			held, err := host.Get(meter.Context, b14Screen, params, GetOptions{})
+			must(tb, err)
+			_, err = held.Member("list").Watch(watchCtx)
 			must(tb, err)
 			mix.held = append(mix.held, held)
 		}
@@ -761,12 +767,14 @@ func BenchmarkSlice14TenTimesMix(b *testing.B) {
 
 // b14Subagents is Pi's fourth block's setup (:610-682): a session's 5,000 subagents, a list by last touch.
 type b14Subagents struct {
-	tb       testing.TB
-	host     Host
-	meter    *nexttest.Meter
-	store    *store.ChordStore
-	children *Reference
-	errs     *hostErrors
+	tb          testing.TB
+	host        Host
+	meter       *nexttest.Meter
+	store       *store.ChordStore
+	children    *Reference
+	errs        *hostErrors
+	watchCtx    context.Context
+	watchCancel context.CancelFunc
 }
 
 var (
@@ -786,7 +794,7 @@ var (
 	)
 	// One list object per screen: it activates when the screen holds it.
 	b14Subs = exLocal("bench.subagents", contracts.Params{contracts.Prop("view", contracts.Str())},
-		contracts.Mem("list", contracts.Obj(contracts.Prop("rows", contracts.Arr(b14Child)), contracts.Prop("moreAfter", contracts.Bool()))),
+		contracts.Mem("list", contracts.ListOf(b14Child)),
 		contracts.Mem("more", contracts.NewMethod()),
 	)
 )
@@ -859,12 +867,15 @@ func b14OpenSubagents(tb testing.TB) *b14Subagents {
 	if _, err := children.Call("spawn", 5_000.0, meter.Context); err != nil {
 		tb.Fatal(err)
 	}
-	return &b14Subagents{tb: tb, host: host, meter: meter, store: chordStore, children: children, errs: errs}
+	watchCtx, watchCancel := context.WithCancel(meter.Context)
+	return &b14Subagents{tb: tb, host: host, meter: meter, store: chordStore, children: children, errs: errs, watchCtx: watchCtx, watchCancel: watchCancel}
 }
 
 func (s *b14Subagents) screen(view string) *Reference {
 	s.tb.Helper()
 	screen, err := s.host.Get(s.meter.Context, b14Subs, jsonObject("view", view), GetOptions{})
+	must(s.tb, err)
+	_, err = screen.Member("list").Watch(s.watchCtx)
 	must(s.tb, err)
 	return screen
 }
@@ -893,6 +904,9 @@ func (s *b14Subagents) message(id, at int) {
 }
 
 func (s *b14Subagents) close(screens ...*Reference) {
+	if s.watchCancel != nil {
+		s.watchCancel()
+	}
 	for _, screen := range screens {
 		screen.Release()
 	}

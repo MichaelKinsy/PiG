@@ -389,24 +389,26 @@ func TestDeadTerminalExitLeavesALineWithTheReason(t *testing.T) {
 	if !extensionsTerminated(agentDir) {
 		t.Fatal("the emergency exit left the extension processes running")
 	}
+	crashes := ReadCrashLog(CrashLogPath(agentDir))
+	if len(crashes) != 1 || crashes[0].Kind != "terminal_lost" || !strings.Contains(crashes[0].Message, "input/output error") {
+		t.Fatalf("crashes = %+v, want 1 terminal_lost record", crashes)
+	}
 }
 
-// A dead-terminal error raised in a background goroutine is not a crash: it takes the emergency exit, which still kills
-// the extension processes (Pi's emergencyTerminalExit calls killTrackedDetachedChildren).
+// Pi 402b2134e4 (#12317, #12701): an uncaught EIO/EPIPE from outside the terminal streams is reported as a
+// regular crash (exit 1 + uncaught_exception crash record) rather than exiting silently with 129.
 func TestDeadTerminalPanicOffTheOwnerLoopKillsTheExtensionProcesses(t *testing.T) {
 	agentDir := t.TempDir()
 	output, code := runExitRecordChild(t, "dead-terminal-off-loop", agentDir)
-	if code != 129 {
-		t.Fatalf("exit code = %d, want 129\n%s", code, output)
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1\n%s", code, output)
 	}
 	if !extensionsTerminated(agentDir) {
-		t.Fatal("the extension processes outlived the emergency exit")
+		t.Fatal("the extension processes outlived the crash exit")
 	}
-	if text := exitLogText(agentDir); !strings.Contains(text, "terminal gone: write /dev/tty: input/output error (exit 129)") {
-		t.Fatalf("exit.log = %q", text)
-	}
-	if got := len(ReadCrashLog(CrashLogPath(agentDir))); got != 0 {
-		t.Fatalf("a dead terminal is not a crash record: %d", got)
+	crashes := ReadCrashLog(CrashLogPath(agentDir))
+	if len(crashes) != 1 || crashes[0].Kind != "uncaught_exception" {
+		t.Fatalf("crashes = %+v, want 1 uncaught_exception record", crashes)
 	}
 }
 

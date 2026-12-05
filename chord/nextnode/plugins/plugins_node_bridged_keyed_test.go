@@ -19,8 +19,8 @@ import (
 // `undefined`; `at(key)` is `initial()` while the key is absent, a root replacement when it is created, and follows each change), and
 // app.test.ts "round-trips a worker's documents, tables and files" (a plugin writes through the kit's `Files` and reads it back).
 
-var kcDocs = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("docs", documents.StateOptions{
+var kcDocs = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("docs", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("text", contracts.Str())), Version: 1, Keyed: true,
 		Initial: func() *delta.JsonObject { return delta.JsonObjectOf("text", "") },
 	})
@@ -30,8 +30,8 @@ var kcDocs = func() *documents.StateDefinition {
 	return definition
 }()
 
-var kcDocs2 = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("docs2", documents.StateOptions{
+var kcDocs2 = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("docs2", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("text", contracts.Str())), Version: 1, Keyed: true,
 		Initial: func() *delta.JsonObject { return delta.JsonObjectOf("text", "") },
 	})
@@ -65,10 +65,10 @@ func kcFacet() host.Facet { return kcFacetOf(kcDocs) }
 
 // kcFacetOf is the Go core facet keeping the keyed member's documents in definition: a reload with another definition ends the slot of the
 // first (no attempt declares it) and serves a new one.
-func kcFacetOf(definition *documents.StateDefinition) host.Facet {
+func kcFacetOf(definition *documents.DocumentDefinition) host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(kcCore, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			docs := self.State(definition).(*documents.Keyed)
+			docs := self.Document(definition).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"docs": host.ExposeKeyed(docs)},
 				Methods: map[string]contracts.MethodFunction{
@@ -293,7 +293,7 @@ func TestBridgedAKeyedMemberIsReadAgainWhenTheNextSlotEndsAfterTheResync(t *test
 		t.Fatal(err)
 	}
 	t.Cleanup(goRef.Release)
-	reload := func(definition *documents.StateDefinition) {
+	reload := func(definition *documents.DocumentDefinition) {
 		t.Helper()
 		if _, err := goHost.Reload([]host.HostFacet{{Name: "@app/keyedcore", Facet: kcFacetOf(definition)}}, background, host.ReloadOptions{}); err != nil {
 			t.Fatal(err)

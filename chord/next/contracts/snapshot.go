@@ -149,6 +149,9 @@ func walk(source any, path string, objects objectsPolicy, ancestors map[uintptr]
 	if flag, ok := source.(bool); ok {
 		return copied{schema: flag, normal: flag}, nil
 	}
+	if _, ok := source.(*Followed); ok {
+		return copied{}, fail("%s: listOf and whileFollowed mark a state member, not a schema elsewhere", path)
+	}
 	entries, identity, ok := schemaObject(source)
 	if !ok {
 		return copied{}, fail("%s: expected a schema", path)

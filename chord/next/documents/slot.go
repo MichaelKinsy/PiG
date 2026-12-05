@@ -22,7 +22,7 @@ import (
 // method is a section (inside Do) and does not block.
 
 // AnyDefinition is a document definition, whatever its keyedness.
-type AnyDefinition = *StateDefinition
+type AnyDefinition = *DocumentDefinition
 
 // DocumentSlot is what a transaction drafts and adopts: documents of one object by key (a singleton ignores the key).
 // The slots of `self.state`, and Chord's own (a job's run state documents).

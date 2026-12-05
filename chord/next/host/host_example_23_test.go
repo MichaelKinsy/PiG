@@ -15,7 +15,7 @@ import (
 // --- 23-keyed-watches.ts -------------------------------------------------------------------------------------------
 
 func TestExample23KeyedWatches(t *testing.T) {
-	notesDef := exDefineState("notes", documents.StateOptions{
+	notesDef := exDefineState("notes", documents.DocumentOptions{
 		Schema:  exObj(exProp("body", exStr())),
 		Initial: func() *delta.JsonObject { return jsonObject("body", "") },
 		Keyed:   true,
@@ -29,7 +29,7 @@ func TestExample23KeyedWatches(t *testing.T) {
 	var notes *documents.Keyed
 	host, _ := exOpenHost(t, loadedOptions{}, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(notebook, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			handle := self.State(notesDef).(*documents.Keyed)
+			handle := self.Document(notesDef).(*documents.Keyed)
 			notes = handle
 			pinned, err := handle.At("pinned")
 			if err != nil {

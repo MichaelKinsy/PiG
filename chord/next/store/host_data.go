@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
@@ -600,6 +602,11 @@ func importTable(step *Step, table *HostTable, source string, plan hostImportPla
 		conditions.WriteString(Quote(name) + " = ?")
 	}
 	exists := `SELECT 1 AS found FROM ` + Quote(write.Table) + ` WHERE ` + conditions.String()
+	cache := step.Cached(write.Table)
+	var changed map[string][]sqlite.SqliteValue
+	if cache != nil {
+		changed = step.ChangedKeys(cache)
+	}
 	for _, put := range placed {
 		if !hostCellIs(put.Row, column, plan.Target) {
 			return 0, invalidArgs("%s: a row that does not belong to %s", what, plan.Target)
@@ -623,6 +630,11 @@ func importTable(step *Step, table *HostTable, source string, plan hostImportPla
 				return 0, err
 			}
 			return 0, invalidArgs("%s: a row with key %s exists (of another address)", what, text)
+		}
+		if changed != nil {
+			if keyJSON, err := json.Marshal(key); err == nil { //portlint:allow jsonescape internal host data key serialization
+				changed[string(keyJSON)] = slices.Clone(key)
+			}
 		}
 		if err := applyWrite(step, put, what); err != nil {
 			return 0, err
@@ -662,6 +674,9 @@ func removeHostData(step *Step, key string, writes *[]StoreWrite, owners map[str
 			if _, owned := owners[OwnerOfTable(hosted.table)]; !owned {
 				continue
 			}
+		}
+		if err := ChangedKeysOf(step, hosted.table, step.Table(hosted.table).Key, hosted.column, key); err != nil {
+			return HostDataCounts{}, err
 		}
 		count, err := step.RunCounted(`DELETE FROM `+Quote(hosted.table)+` WHERE `+Quote(hosted.column)+` = ?`, key)
 		if err != nil {

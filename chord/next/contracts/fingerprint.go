@@ -13,66 +13,95 @@ import (
 // 64-bit hash; not a security boundary).
 
 // NormalFormVersion is the version of the normal form; changing the normal form changes it and is a link-protocol
-// change. It stays 2 although a remote contract's node changed in slice 15 (members, grantable ones and flags instead
-// of variants): documents' stored fingerprints carry it, and a remote node of another shape changes the remote
+// change. It stays 2 although a remote contract's node changed in slice 15 (grantable members and flags) and with
+// D149 (ticks): documents' stored fingerprints carry it, and a remote node of another shape changes the remote
 // fingerprints by itself.
 const NormalFormVersion = 2
 
 // Materialize materializes a version with its fingerprint: Hash64 of `JSON.stringify({ normalFormVersion, value })`
-// over the normal form `{ kind: "local", params, members }` or `{ kind: "remote", params, members, grantable, flags }`
-// (the grantable members and the flag names sorted; a flag's label is not in it).
-func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, grantable map[string]bool, flags []string, changes []Change) (VersionData, error) {
-	grantableNames := make([]string, 0, len(grantable))
-	for name, ok := range grantable {
-		if ok {
-			grantableNames = append(grantableNames, name)
-		}
-	}
-	slices.SortFunc(grantableNames, compare16)
-	flagNames := slices.Clone(flags)
-	slices.SortFunc(flagNames, compare16)
-
-	fingerprint, err := FingerprintOf(NormalForm(kind, params, members, grantableNames, flagNames))
+// over the normal form `{ kind: "local", params, members }` or `{ kind: "remote", params, members, ticks }`, `ticks`
+// sorted by name, each `{ name, gives }` with `gives` sorted (a tick's label is not in it; a followed state member's
+// node says so).
+func Materialize(kind Kind, params *ParamsData, version int, members *MembersData, followed map[string]bool, vt VersionTicks, changes []Change) (VersionData, error) {
+	fingerprint, err := FingerprintOf(NormalFormWithFollowed(kind, params, members, vt.Ticks, followed))
 	if err != nil {
 		return VersionData{}, err
 	}
-	grants := make([]string, 0, len(grantableNames)+len(flagNames))
-	grants = append(grants, grantableNames...)
-	grants = append(grants, flagNames...)
+	tickNames := make([]string, len(vt.Ticks))
+	for i, t := range vt.Ticks {
+		tickNames[i] = t.Name
+	}
+	grants := make([]string, 0, len(tickNames)+len(vt.Grantable))
+	grants = append(grants, tickNames...)
+	for member, ok := range vt.Grantable {
+		if ok {
+			grants = append(grants, member)
+		}
+	}
 	slices.SortFunc(grants, compare16)
 
 	grantableCopy := map[string]bool{}
-	if len(grantable) > 0 {
-		grantableCopy = maps.Clone(grantable)
+	if len(vt.Grantable) > 0 {
+		grantableCopy = maps.Clone(vt.Grantable)
+	}
+	followedCopy := map[string]bool{}
+	if len(followed) > 0 {
+		followedCopy = maps.Clone(followed)
 	}
 	return VersionData{
 		Version:     version,
 		Fingerprint: fingerprint,
 		Members:     members,
+		Ticks:       cloneTickData(vt.Ticks),
+		TickNames:   tickNames,
 		Grantable:   grantableCopy,
+		Followed:    followedCopy,
 		Grants:      grants,
 		Changes:     slices.Clone(changes),
+		TickStep:    cloneTickImages(vt.Step),
 		cache:       &versionCache{grantedCache: map[string]*MembersData{}},
 	}, nil
 }
 
-// NormalForm is the normal form a version's fingerprint hashes: `{ kind: "local", params, members }` or
-// `{ kind: "remote", params, members, grantable, flags }`.
-func NormalForm(kind Kind, params *ParamsData, members *MembersData, grantableNames, flagNames []string) *delta.JsonObject {
-	normal := delta.JsonObjectOf("kind", string(kind), "params", params.Normal, "members", membersNormal(members))
+// TicksNormal formats ticks (sorted by name, their gives sorted) as the normal form has them: names and what they
+// give, no labels.
+func TicksNormal(ticks []TickData) []any {
+	out := make([]any, len(ticks))
+	for i, t := range ticks {
+		gives := make([]any, len(t.Gives))
+		for j, g := range t.Gives {
+			gives[j] = g
+		}
+		out[i] = delta.JsonObjectOf("name", t.Name, "gives", gives)
+	}
+	return out
+}
+
+// NormalForm is the normal form a version's fingerprint hashes without followed state members.
+func NormalForm(kind Kind, params *ParamsData, members *MembersData, ticks []TickData) *delta.JsonObject {
+	return NormalFormWithFollowed(kind, params, members, ticks, nil)
+}
+
+// NormalFormWithFollowed is the normal form a version's fingerprint hashes: `{ kind: "local", params, members }` or
+// `{ kind: "remote", params, members, ticks }`, marking followed state members with `followed: true`.
+func NormalFormWithFollowed(kind Kind, params *ParamsData, members *MembersData, ticks []TickData, followed map[string]bool) *delta.JsonObject {
+	normal := delta.JsonObjectOf("kind", string(kind), "params", params.Normal, "members", membersNormal(members, followed))
 	if kind == KindRemote {
-		g := make([]any, len(grantableNames))
-		for i, name := range grantableNames {
-			g[i] = name
-		}
-		f := make([]any, len(flagNames))
-		for i, name := range flagNames {
-			f[i] = name
-		}
-		normal.Set("grantable", g)
-		normal.Set("flags", f)
+		normal.Set("ticks", TicksNormal(ticks))
 	}
 	return normal
+}
+
+// SchemaFingerprint is the fingerprint of schema's normal form (annotations left out, keys sorted), a document's: what
+// an app keeps with a stored shape of its own to tell, at its next declaration, the same shape built anew (the same
+// fingerprint) from a changed one at the same version. Returns an error naming name for a schema outside Chord's
+// vocabulary.
+func SchemaFingerprint(schema Schema, name string) (string, error) {
+	snapshot, err := SnapshotSchema(schema, name)
+	if err != nil {
+		return "", err
+	}
+	return FingerprintOf(snapshot.Normal)
 }
 
 // FingerprintOf is Hash64 of `JSON.stringify({ normalFormVersion, value: normal })`: the fingerprint of a normal form.
@@ -89,8 +118,8 @@ type normalEntry struct {
 	value any
 }
 
-func membersNormal(members *MembersData) delta.JsonValue {
-	entries := make([]normalEntry, 0, members.Queries.Len()+members.State.Len()+members.Events.Len()+members.Keyed.Len()+members.Methods.Len())
+func membersNormal(members *MembersData, followed map[string]bool) delta.JsonValue {
+	entries := make([]normalEntry, 0, members.Queries.Len()+members.Ordered.Len()+members.State.Len()+members.Events.Len()+members.Keyed.Len()+members.Methods.Len())
 	for member, queries := range members.Queries.All() {
 		named := make([]normalEntry, 0, queries.Args.Len())
 		for query, schema := range queries.Args.All() {
@@ -98,8 +127,34 @@ func membersNormal(members *MembersData) delta.JsonValue {
 		}
 		entries = append(entries, normalEntry{member, delta.JsonObjectOf("queries", queries.Item.Normal, "args", sortedDict(named))})
 	}
+	for member, ord := range members.Ordered.All() {
+		keyVals := make([]any, len(ord.Key))
+		for i, k := range ord.Key {
+			keyVals[i] = k
+		}
+		orderVals := make([]any, len(ord.Order))
+		for i, o := range ord.Order {
+			orderVals[i] = o
+		}
+		node := delta.JsonObjectOf("ordered", delta.JsonObjectOf("item", ord.Item.Normal, "key", keyVals, "order", orderVals, "direction", ord.Direction))
+		entries = append(entries, normalEntry{member, node})
+	}
+	for member, cd := range members.Cached.All() {
+		if cd == nil || cd.Facts == nil {
+			continue
+		}
+		factEntries := make([]normalEntry, 0, cd.Facts.Len())
+		for name, fact := range cd.Facts.All() {
+			factEntries = append(factEntries, normalEntry{name: name, value: fact.Normal})
+		}
+		entries = append(entries, normalEntry{member, delta.JsonObjectOf("cached", sortedDict(factEntries))})
+	}
 	for member, schema := range members.State.All() {
-		entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal)})
+		if followed[member] {
+			entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal, "followed", true)})
+		} else {
+			entries = append(entries, normalEntry{member, delta.JsonObjectOf("state", schema.Normal)})
+		}
 	}
 	for member, schema := range members.Events.All() {
 		entries = append(entries, normalEntry{member, delta.JsonObjectOf("event", schema.Normal)})

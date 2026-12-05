@@ -182,6 +182,28 @@
       ]
     },
     {
+      "id": "BF-0094243",
+      "title": "`chord/sqlite` and `durable/storage/sqlite` use `sqlite.BoundLimit` (`LIMIT +?`) so bound-limit SQLite…",
+      "symptom": "`chord/sqlite` and `durable/storage/sqlite` use `sqlite.BoundLimit` (`LIMIT +?`) so bound-limit SQLite queries stay prepared (`ERNDL-1297`).",
+      "rootCause": "Unadorned SQLite `LIMIT ?` prevented prepared-statement reuse across limit values.",
+      "rootCauseSource": "release note",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "`chord/sqlite` and `durable/storage/sqlite` use `sqlite.BoundLimit` (`LIMIT +?`) so bound-limit SQLite queries stay prepared (`ERNDL-1297`).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "00942432c9",
+          "date": "2026-11-29"
+        }
+      ],
+      "tests": [
+        "chord/next/store/sql_test.go"
+      ]
+    },
+    {
       "id": "BF-00d9a1f",
       "title": "fix(tools): the streamed read pools its chunk buffer; guards for grep allocations and the read fuzz; an…",
       "symptom": "fix(tools): the streamed read pools its chunk buffer; guards for grep allocations and the read fuzz; an extension provider's setup failure under an aborted signal is aborted",
@@ -1563,6 +1585,28 @@
       ]
     },
     {
+      "id": "BF-07cc27e",
+      "title": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi…",
+      "symptom": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi, ERNDL-1406)",
+      "rootCause": "Port upstream Pi ERNDL-1406 (..): - Normalize lone surrogates in inArray lists and cursor bounds to U+FFFD via ListValue/ListJson/boundText so json_each and arms match stored text. - Add ConditionSql.List, ListTerm, ListValues, and InlineList to chord/next/store/sql.go. - Elide fixed equality columns from cursor row values (\u003c 30 order columns), place bounds before the condition in WHERE, and render listed-lead continuations as UNION ALL arms over MATERIALIZED list CTEs in chord/next/store/read_plan.go. - Add TestListTextERNDL1406 and TestReadPlanSeekBoundsERNDL1406.",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong display",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "07cc27e0ff",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/read_plan_seek_test.go::TestListTextERNDL1406",
+        "chord/next/store/read_plan_seek_test.go::TestReadPlanSeekBoundsERNDL1406"
+      ]
+    },
+    {
       "id": "BF-07d55d4",
       "title": "Print, JSON and RPC modes: a stdout write that fails with ENOBUFS, EAGAIN or EWOULDBLOCK (a slow or…",
       "symptom": "Print, JSON and RPC modes: a stdout write that fails with ENOBUFS, EAGAIN or EWOULDBLOCK (a slow or non-blocking pipe) is now retried every 10 ms without losing or repeating bytes, as Pi does; any other write error still ends the process with exit code 1.",
@@ -2272,6 +2316,31 @@
       ],
       "tests": [
         "coding/cli/print_signal_exit_test.go::TestPrintModeSignalDisposalRunsLikePisEventLoop"
+      ]
+    },
+    {
+      "id": "BF-0a4c24b",
+      "title": "fix(ai,coding): update opencode default model and catalog model tests (Pi)",
+      "symptom": "fix(ai,coding): update opencode default model and catalog model tests (Pi)",
+      "rootCause": "- internal/codingagent/default_models.go: update opencode default from kimi-k2.7-code to kimi-k3.1-pro. - coding/cli/model_resolver_defaults_upstream_test.go: update expected opencode default to kimi-k3.1-pro. - ai/port_wave_12_zai_coding_plan_models_test.go: switch China Coding Plan catalog assertions from glm-4.6v / glm-5.3-highspeed to glm-5.3-flash / glm-5.4. - ai/port_wave_13_anthropic_thinking_disable_test.go, ai/anthropic_thinking_disable_live_test.go, ai/supports_xhigh_upstream_test.go: switch budget-based Claude reasoning model assertions from claude-sonnet-4-5 to claude-haiku-4-5.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "0a4c24b1b5",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "ai/anthropic_thinking_disable_live_test.go::TestPortWave13AnthropicThinkingDisableE2E",
+        "ai/port_wave_12_zai_coding_plan_models_test.go::TestPortWave12ZAICodingPlanModels",
+        "ai/port_wave_13_anthropic_thinking_disable_test.go::TestPortWave13AnthropicThinkingDisablePayload",
+        "ai/supports_xhigh_upstream_test.go::TestSupportsXHighUpstream",
+        "coding/cli/model_resolver_defaults_upstream_test.go::TestModelResolverDefaultsUpstream"
       ]
     },
     {
@@ -4698,6 +4767,28 @@
       ]
     },
     {
+      "id": "BF-15e57a6",
+      "title": "`chord/sync`: `PullSession` clears its `pulling` flag if applying a downloaded body fails (`ERNDL-1155`)",
+      "symptom": "`chord/sync`: `PullSession` clears its `pulling` flag if applying a downloaded body fails (`ERNDL-1155`).",
+      "rootCause": "An early error return while applying a pulled session body left the pulling guard set, blocking subsequent pulls.",
+      "rootCauseSource": "release note",
+      "userImpact": "An operation failed or was rejected",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "`chord/sync`: `PullSession` clears its `pulling` flag if applying a downloaded body fails (`ERNDL-1155`).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "15e57a6bce",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go"
+      ]
+    },
+    {
       "id": "BF-160d95a",
       "title": "In RPC mode, a run that an extension command starts with `sendMessage` or `sendUserMessage` now emits…",
       "symptom": "In RPC mode, a run that an extension command starts with `sendMessage` or `sendUserMessage` now emits `agent_start` after the command's response, as in Pi, when the command is written with the Go, Python or Rust SDK, not only on Node.",
@@ -5402,6 +5493,34 @@
       ]
     },
     {
+      "id": "BF-1738532",
+      "title": "fix(coding): record custom session directory explicitly instead of guessing from paths and create session…",
+      "symptom": "fix(coding): record custom session directory explicitly instead of guessing from paths and create session dirs lazily on write (Pi, #12702)",
+      "rootCause": "- internal/codingagent: track customSessionDir explicitly on Session \u0026 SessionManager; add Session.GetCustomSessionDir() and SessionManager.CustomSessionDir(); UsesDefaultSessionDir() now reports customSessionDir == \"\". - internal/codingagent/session_file.go \u0026 session_manager.go \u0026 session.go: Open() without a custom dir uses the default dir of the opened session's effective cwd (not the file's parent); defer MkdirSessionDir until the first session file write in writeSessionRecords() instead of eagerly in Create/Open/Clone/startup. - internal/codingagent/interactive.go \u0026 install_change.go \u0026 interactive_commands.go: getResumeArgs emits --session-dir only for customSessionDir and resumes files…",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong output or ordering",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "1738532aa7",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "coding/cli/startup_session_dir_upstream_test.go::TestStartupSessionOpenCreatesTheSessionDirectoryLikePi",
+        "coding/runtime_switch_session_dir_upstream_test.go::TestRuntimeClonesContinuedSessionInOverrideCWD",
+        "coding/runtime_switch_session_dir_upstream_test.go::TestRuntimeKeepsCustomSessionDirAcrossResumeNewAndFork",
+        "coding/runtime_switch_session_dir_upstream_test.go::TestSwitchSessionCreatesTheDestinationDirectoryLikePi",
+        "internal/codingagent/port_wave_09_format_resume_command_test.go::TestPortWave09FormatResumeCommand",
+        "internal/codingagent/resume_hint_test.go::TestResumeCommand",
+        "internal/codingagent/session_manager_lookup_test.go::TestSessionManagerCustomSessionDirAndLazyDirCreation",
+        "internal/codingagent/session_manager_lookup_test.go::TestUsesDefaultSessionDir"
+      ]
+    },
+    {
       "id": "BF-176542a",
       "title": "fix: the chord boundary allows internal/sortx, a stdlib-only helper that jsstring and ecmaregex link…",
       "symptom": "fix: the chord boundary allows internal/sortx, a stdlib-only helper that jsstring and ecmaregex link; chord/delta keeps it",
@@ -5833,6 +5952,28 @@
       ]
     },
     {
+      "id": "BF-199eda1",
+      "title": "fix(tui): preserve blockquote style after list bullets and for quoted HTML/LaTeX blocks (Pi, #12697)",
+      "symptom": "fix(tui): preserve blockquote style after list bullets and for quoted HTML/LaTeX blocks (Pi, #12697)",
+      "rootCause": "- tui/markdown.go: add applyBlockTextStyle(s, ctx) using enclosing inlineStyleContext when present, else applyDefaultStyle. - tui/markdown_blocks.go: use applyBlockTextStyle for latexBlock and html tokens; append ctx.stylePrefix after theme.ListBullet(marker) in renderList so list item first-line text inside blockquotes keeps the quote color after the bullet reset. - tui/markdown_blockquote_style_test.go: add TestMarkdownBlockquoteListReopensQuoteColorAfterBullet and TestMarkdownBlockquoteHTMLAndLatexDoNotUseDefaultColor.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "199eda1cd0",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "tui/markdown_blockquote_style_test.go::TestMarkdownBlockquoteHTMLAndLatexDoNotUseDefaultColor",
+        "tui/markdown_blockquote_style_test.go::TestMarkdownBlockquoteListReopensQuoteColorAfterBullet"
+      ]
+    },
+    {
       "id": "BF-19a07f0",
       "title": "fix(sdk-rs): give the request-start wire test's RequestMsg the batch, child_session, tool_call_index and…",
       "symptom": "fix(sdk-rs): give the request-start wire test's RequestMsg the batch, child_session, tool_call_index and args_raw fields",
@@ -6240,6 +6381,29 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-1c48826",
+      "title": "`chord/sync`: `FileSystemSyncRemote` serializes per-session writes, `FileSyncStateStore` flushes before…",
+      "symptom": "`chord/sync`: `FileSystemSyncRemote` serializes per-session writes, `FileSyncStateStore` flushes before atomic rename, and torn state files are treated as lost (`ERNDL-1155`).",
+      "rootCause": "Concurrent per-session filesystem writes and unflushed renames could leave torn sync state files.",
+      "rootCauseSource": "release note",
+      "userImpact": "Lost or altered data",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "`chord/sync`: `FileSystemSyncRemote` serializes per-session writes, `FileSyncStateStore` flushes before atomic rename, and torn state files are treated as lost (`ERNDL-1155`).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "1c48826cb1",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "chord/sync/state_error_test.go::TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename",
+        "chord/sync/state_error_test.go::TestFileSystemSyncRemoteSerializesConcurrentPutMeta"
+      ]
     },
     {
       "id": "BF-1c6b864",
@@ -8122,6 +8286,27 @@
       ],
       "tests": [
         "chord/nextnode/workers/workers_process_test.go::TestAChannelRefusesARecordOverTheLimitAndStaysUsable"
+      ]
+    },
+    {
+      "id": "BF-242c4f7",
+      "title": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "symptom": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "rootCause": "- coding/cli/credential_print.go: accept providers with runtime.HasConfiguredAuth(provider.ID) in printableProviders when --model is given without --provider. - coding/cli/credential_print_test.go: add TestResolveCredentialForPrintModelWithEnvKey12783.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "242c4f7e19",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "coding/cli/credential_print_test.go::TestResolveCredentialForPrintModelWithEnvKey12783"
       ]
     },
     {
@@ -10638,7 +10823,6 @@
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetAndAssets",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAStylesheetChangeAloneKeepsTheScriptsDigestAndChangesItsName",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsFilesNameEachScriptStylesheetAndAssetByContentAndCombineWithoutSourceMaps",
-        "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsStartPublishesTheKindsFirstSet",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheFilesOfTheLastFourSetsStayServed",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheRolloutStepReportsAddedChangedAndRemovedInPisOrderAndPublishesTheSet",
         "chord/nextnode/tui/tui_terminal_pty_linux_test.go::TestTheProcessTerminalCallsTheResizeHandlerOnEachSIGWINCHUntilItIsRemoved",
@@ -10679,7 +10863,6 @@
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetAndAssets",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAStylesheetChangeAloneKeepsTheScriptsDigestAndChangesItsName",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsFilesNameEachScriptStylesheetAndAssetByContentAndCombineWithoutSourceMaps",
-        "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsStartPublishesTheKindsFirstSet",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheFilesOfTheLastFourSetsStayServed",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheRolloutStepReportsAddedChangedAndRemovedInPisOrderAndPublishesTheSet",
         "chord/nextnode/tui/tui_terminal_pty_linux_test.go::TestTheProcessTerminalCallsTheResizeHandlerOnEachSIGWINCHUntilItIsRemoved",
@@ -10720,7 +10903,6 @@
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetAndAssets",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsAStylesheetChangeAloneKeepsTheScriptsDigestAndChangesItsName",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsFilesNameEachScriptStylesheetAndAssetByContentAndCombineWithoutSourceMaps",
-        "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsStartPublishesTheKindsFirstSet",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheFilesOfTheLastFourSetsStayServed",
         "chord/nextnode/surfaces/surfaces_published_test.go::TestPublishedScriptsTheRolloutStepReportsAddedChangedAndRemovedInPisOrderAndPublishesTheSet",
         "chord/nextnode/tui/tui_terminal_pty_linux_test.go::TestTheProcessTerminalCallsTheResizeHandlerOnEachSIGWINCHUntilItIsRemoved",
@@ -11817,7 +11999,6 @@
         "ai/overflow_test.go::TestIsContextOverflowUpstreamCases",
         "ai/overflow_upstream_test.go::TestOverflowRequestSizeUpstream",
         "ai/overflow_upstream_test.go::TestOverflowUpstream",
-        "coding/copilot_request_size_overflow_upstream_test.go::TestCopilotRequestSizeOverflowRecoveryUpstream",
         "durable/core/turn/classify_test.go::TestHTTP413IsContextOverflowForEveryProvider",
         "internal/codingagent/classifier_parity_test.go::TestClassifiersMatchPiAI"
       ]
@@ -12900,6 +13081,31 @@
       ],
       "tests": [
         "coding/build_model_catalog_scope_test.go::TestBuildModelIgnoresOtherProvidersCatalog"
+      ]
+    },
+    {
+      "id": "BF-3673fe9",
+      "title": "fix(shell,durable): pass Windows bash commands via PI_BASH_COMMAND env transport (Pi, #12369)",
+      "symptom": "fix(shell,durable): pass Windows bash commands via PI_BASH_COMMAND env transport (Pi, #12369)",
+      "rootCause": "- internal/shellconfig: add CommandEnvVar (PI_BASH_COMMAND), IsWindowsBashPath, and ForBashOn(shell, goos); Windows bash builds outside WindowsApps use CommandTransport=\"env\" with eval runner that unsets PI_BASH_COMMAND on line 1 and fails if omitted. - internal/codingagent/tools: export ShellCommandEnvVar; LocalShellOperations passes command in PI_BASH_COMMAND without appending to args when CommandTransport == \"env\". - internal/configvalue: runConfiguredShell supports \"env\" command transport for !command resolution. - durable/env/node: getBashShellConfig and NodeExecutionEnv.spawnSpec/start pass command via PI_BASH_COMMAND when transport is \"env\" (including with InheritEnv=false). - Tests…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "Windows",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "3673fe966e",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "durable/env/node/shell_env_transport_test.go::TestNodeExecutionEnvWindowsBashEnvTransport",
+        "internal/codingagent/tools/bash_env_transport_test.go::TestBashEnvCommandTransportExecution",
+        "internal/configvalue/configured_shell_dispatch_unix_test.go::TestConfiguredShellEnvTransport",
+        "internal/shellconfig/shellconfig_test.go::TestUpstreamGitBashDiscoveryThroughGitOnPath",
+        "internal/shellconfig/shellconfig_test.go::TestUpstreamWindowsBashCommandTransport"
       ]
     },
     {
@@ -14484,6 +14690,27 @@
       ]
     },
     {
+      "id": "BF-3eb467f",
+      "title": "fix(coding): queue a concurrent idle prompt into the run another prompt started meanwhile (Pi, #12708)",
+      "symptom": "fix(coding): queue a concurrent idle prompt into the run another prompt started meanwhile (Pi, #12708)",
+      "rootCause": "- coding/session_prompt.go: extract queuePrompt helper in preparePromptInvocation; when prepareContentRun/BeginRunStart returns errAgentAlreadyProcessing because a concurrent prompt started a run during input hooks or auth validation, queue via options.StreamingBehavior (or reject with errAgentAlreadyProcessing if omitted). - coding/session_prompt_concurrent_idle_test.go: add TestPromptConcurrentOnIdleSessionQueuesSecond mirroring upstream agent-session-prompt.test.ts (#12186, #12708).",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "3eb467ff38",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "coding/session_prompt_concurrent_idle_test.go::TestPromptConcurrentOnIdleSessionQueuesSecond"
+      ]
+    },
+    {
       "id": "BF-3ebb315",
       "title": "Node extension runtime: a `message_update` or `tool_execution_update` handler failed with `Maximum call stack…",
       "symptom": "Node extension runtime: a `message_update` or `tool_execution_update` handler failed with `Maximum call stack size exceeded` from about 2500 levels of nested arrays (about 4960 levels of nested objects), because the runtime copied each event payload recursively for its handler; Pi's handler gets the object.",
@@ -14866,7 +15093,6 @@
         "tui/editor_bindings_oracle_test.go::TestEditorRebindingsMatchPi",
         "tui/extension_dialog_bindings_test.go::TestExtensionDialogsMatchPiBindingsAndPalette",
         "tui/input_oracle_test.go::TestInputHandleInputMatchesPi",
-        "tui/key_csiu_text_test.go::TestTextInputIgnoresModifyOtherKeysText",
         "tui/model_selector_oracle_test.go::TestModelSelectorInputMatchesPi",
         "tui/scoped_models_list_test.go::TestScopedModels_SearchAcceptsKittyAndPasteInput",
         "tui/select_list_oracle_test.go::TestSelectListInputMatchesPi",
@@ -15456,6 +15682,25 @@
         "durable/harness/harness_compaction_test.go::TestOverflowCompaction",
         "durable/harness/harness_context_test.go::TestConversationContext"
       ]
+    },
+    {
+      "id": "BF-42167c1",
+      "title": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "symptom": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "rootCause": "- internal/modelgen/providers/groq.go: set supportsStrictMode to false for openai-completions because Groq does not constrain tool-call arguments to strict schemas.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "42167c1d44",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
     },
     {
       "id": "BF-4218936",
@@ -21046,7 +21291,6 @@
         "internal/codingagent/tree_selector_oracle_test.go::TestTreeSelectorInputMatchesPi",
         "tui/editor_bindings_oracle_test.go::TestEditorRebindingsMatchPi",
         "tui/input_oracle_test.go::TestInputHandleInputMatchesPi",
-        "tui/key_csiu_text_test.go::TestTextInputIgnoresModifyOtherKeysText",
         "tui/scoped_models_list_test.go::TestScopedModels_SearchAcceptsKittyAndPasteInput",
         "tui/select_list_oracle_test.go::TestSelectListInputMatchesPi"
       ]
@@ -21093,6 +21337,30 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-56b5136",
+      "title": "fix(durable,env,chord): add FileSystem.FlushDir, daemon fsyncdir, JSONL directory flushes, WriteSecret…",
+      "symptom": "fix(durable,env,chord): add FileSystem.FlushDir, daemon fsyncdir, JSONL directory flushes, WriteSecret directory flush, and re-vendor chord node/client to Pi (#12683, #12685)",
+      "rootCause": "- durable/env \u0026 durable/env/node: add required FileSystem.FlushDir(ctx, path) flushing a directory's names via O_DIRECTORY on POSIX and read-write verified handle on Windows. - durable/storage/jsonl \u0026 node: add FlushDir and Exists to jsonl.FileSystem / NodeFileSystem; flush parent directories of newly created storage dirs, create main.jsonl and flush storage dir on writable fsync open, track durableSidecars so new or reclaimed sidecars trigger FlushDir before appending main.jsonl markers. - env \u0026 env/daemon: announce 'fsyncdir' in daemon hello features, handle 'fsyncdir' requests, and implement RemoteExecutionEnv.FlushDir (returning FileErrorNotSupported for older daemons). -…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "56b5136d4b",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "durable/env/node/flush_dir_test.go::TestNodeExecutionEnvFlushDir",
+        "durable/storage/jsonl/flush_dir_test.go::TestJsonlStorageFlushDirOrderAndPoisoning",
+        "durable/storage/jsonl/jsonl_storage_test.go::TestPicoJsonlStoragePublicationAndRecovery",
+        "env/remote_flush_dir_test.go::TestRemoteExecutionEnvFlushDir"
+      ]
     },
     {
       "id": "BF-56e30a4",
@@ -21617,6 +21885,31 @@
       ]
     },
     {
+      "id": "BF-57dfb5f",
+      "title": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi…",
+      "symptom": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi, #12682)",
+      "rootCause": "- durable/ids.go: add Identity, IsWellFormedString, ToWellFormedString, IdentityProblem, CheckIdentity, and TypeError. - durable/{tasks,documents}.go, durable/session/{guard,transaction}.go: enforce identity validation on DefineTask, DefineDoc/Family, ResolveAddress (with ToWellFormedString on document keys), GuardedStorage direct reads (StorageRequestError), and CreateSubmission. - durable/storage/sqlite/{migrations,commit,storage}.go: remove encodeIndexedString, store/query indexed strings as plain text, and add SQLite schema migration v3 with lone-surrogate/NUL refusal guard. - durable/storage/store/{tables,documents,migrations,storage}.go: evolve Tasks and Submissions to v2 plain text…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "57dfb5f667",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "durable/ids_pi_test.go::TestIdentityValidationPlainText12682",
+        "durable/storage/sqlite/rows_storage_test.go::TestSqliteStorageStoresEachDocumentsAddressScopeAndLifetimeInItsColumns",
+        "durable/storage/sqlite/rows_test.go::TestAddressPartsAreTheAddressColumns",
+        "durable/storage/store/tables_test.go::TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord",
+        "durable/storage/store/tables_test.go::TestTaskRowColumnsAreTheIndexedFieldsOfTheRecord"
+      ]
+    },
+    {
       "id": "BF-57ee33b",
       "title": "A model an extension registers with `registerProvider` reaches `ctx.modelRegistry`, `ctx.model` and RPC as…",
       "symptom": "A model an extension registers with `registerProvider` reaches `ctx.modelRegistry`, `ctx.model` and RPC as Pi's object: the definition's members in the order the extension wrote them, then `api`, `provider` and `baseUrl`, and its `input` as written.",
@@ -21786,6 +22079,25 @@
       ]
     },
     {
+      "id": "BF-59357f3",
+      "title": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "symptom": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "rootCause": "- internal/modelgen/providers/deepseek.go: merge supportsMidConvoSystemMessages=true on deepseek-flash (in-history) rather than deepseek-v4-pro (leading-only).",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong output or ordering",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "59357f35a2",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-59456ae",
       "title": "Pressing a key in a subprocess extension's overlay no longer freezes interactive mode when the key reaches…",
       "symptom": "Pressing a key in a subprocess extension's overlay no longer freezes interactive mode when the key reaches the overlay on the main loop (public PR #197).",
@@ -21837,6 +22149,25 @@
         "internal/codingagent/interactive_tree_frames_test.go::TestTreeSummaryNavigationKeepsPaintingFrames",
         "internal/codingagent/interactive_tree_frames_test.go::TestTreeSummaryPromptChoiceHoldsTheFramesOfItsClose"
       ]
+    },
+    {
+      "id": "BF-5981d80",
+      "title": "chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5",
+      "symptom": "chore(release): fix all 5 Bookkeeping checks for PiG 0.9.5",
+      "rootCause": "Fixes the 5 Bookkeeping findings on PR #614: - Restore // pig divergence (D122) call-site marker in ai/openai.go (divergence-consistency: 216/216 OK). - Regenerate coverage (make coverage RESULTS=, 15,713/15,915 interface IDs closed). - Regenerate docs/performance/scoreboard.md (make perf-scoreboard). - Update v0.9.0/0.9.0 install doc examples to v0.9.5/0.9.5 (README.md, quickstart.md, install-troubleshooting.md, internal/pigdocs/content/install.md \u0026 troubleshooting.md) and run make docs-bundle. - Regenerate docs/bug-ledger.json and docs/site/docs/bug-ledger.md (make bug-ledger: 2,586 entries, including the 9 re-signed fix commits).",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "5981d80242",
+          "date": "2026-12-03"
+        }
+      ],
+      "tests": []
     },
     {
       "id": "BF-598e27f",
@@ -22058,6 +22389,31 @@
       ]
     },
     {
+      "id": "BF-5a41168",
+      "title": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete…",
+      "symptom": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models \u0026 context_length)",
+      "rootCause": "- tui/keys_decode.go: reject DEL (0x7f) and C1 (0x80-0x9f) in printableCodepoint (#12728). - tui/text_input.go, tui/tree_select.go: decode Kitty CSI-u and modifyOtherKeys via DecodePrintableKey (#12728). - tui/keybindings.go, tui/editor.go: add shift+backspace and shift+delete to tui.editor.deleteCharBackward/Forward defaults and drop hardcoded Editor checks (#12740). - tui/file_autocomplete.go: pass \"--\" before fd pattern query and strip fd's leading \"./\" prefix on leading-hyphen paths (#12720). - internal/codingagent/llama/{client,provider}.go: expose all unloaded non-failed models when router autoload is enabled (#12730), and fall back to top-level context_length for unloaded models…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "5a41168353",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "internal/codingagent/interactive_post_login_discovery_test.go::TestPostLoginModelSelectionRules",
+        "internal/codingagent/interactive_post_login_integration_test.go::TestPostLoginModelBranches",
+        "internal/codingagent/llama/provider_test.go::TestContextWindowUsesTopLevelContextLengthForUnloadedModels",
+        "internal/codingagent/llama/provider_test.go::TestRefreshModelsExposesUnloadedPresetsOnlyWhenRouterAutoloadIsEnabled",
+        "tui/key_csiu_text_test.go::TestTextInputDecodesModifyOtherKeysAndShiftBackspace"
+      ]
+    },
+    {
       "id": "BF-5a88cb4",
       "title": "A Go, Python or Lisp extension with a tool that has a `prepareLoadout` hook no longer hangs PiG when a tool…",
       "symptom": "A Go, Python or Lisp extension with a tool that has a `prepareLoadout` hook no longer hangs PiG when a tool of the same extension is registered after loading (`registerTool` in a `session_start` handler or a tool call, `setToolRenderers`, `toolPromptSnippet`).",
@@ -22177,7 +22533,6 @@
         "internal/codingagent/scoped_models_oracle_test.go::TestScopedModelsSelectorMatchesPi",
         "tui/editor_bindings_oracle_test.go::TestEditorRebindingsMatchPi",
         "tui/input_oracle_test.go::TestInputHandleInputMatchesPi",
-        "tui/key_csiu_text_test.go::TestTextInputIgnoresModifyOtherKeysText",
         "tui/scoped_models_list_test.go::TestScopedModels_SearchAcceptsKittyAndPasteInput",
         "tui/select_list_oracle_test.go::TestSelectListInputMatchesPi"
       ]
@@ -22819,6 +23174,31 @@
         "internal/codingagent/session_messagefor_cache_test.go::TestMessageForReportsAnUnparseableEntryWithoutParsingItAgain",
         "test/longsession/session_oracle_test.go::TestSessionManagerMatchesPi",
         "test/parity/scenarios/rpc/58-rpc-session-wrong-typed-members.toml"
+      ]
+    },
+    {
+      "id": "BF-5da8d73",
+      "title": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete…",
+      "symptom": "fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models \u0026 context_length)",
+      "rootCause": "- tui/keys_decode.go: reject DEL (0x7f) and C1 (0x80-0x9f) in printableCodepoint (#12728). - tui/text_input.go, tui/tree_select.go: decode Kitty CSI-u and modifyOtherKeys via DecodePrintableKey (#12728). - tui/keybindings.go, tui/editor.go: add shift+backspace and shift+delete to tui.editor.deleteCharBackward/Forward defaults and drop hardcoded Editor checks (#12740). - tui/file_autocomplete.go: pass \"--\" before fd pattern query and strip fd's leading \"./\" prefix on leading-hyphen paths (#12720). - internal/codingagent/llama/{client,provider}.go: expose all unloaded non-failed models when router autoload is enabled (#12730), and fall back to top-level context_length for unloaded models…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "5da8d73aa7",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "internal/codingagent/interactive_post_login_discovery_test.go::TestPostLoginModelSelectionRules",
+        "internal/codingagent/interactive_post_login_integration_test.go::TestPostLoginModelBranches",
+        "internal/codingagent/llama/provider_test.go::TestContextWindowUsesTopLevelContextLengthForUnloadedModels",
+        "internal/codingagent/llama/provider_test.go::TestRefreshModelsExposesUnloadedPresetsOnlyWhenRouterAutoloadIsEnabled",
+        "tui/key_csiu_text_test.go::TestTextInputDecodesModifyOtherKeysAndShiftBackspace"
       ]
     },
     {
@@ -29325,6 +29705,27 @@
       ]
     },
     {
+      "id": "BF-6aeabd9",
+      "title": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "symptom": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "rootCause": "- chord/sync/client.go: add firstPage = 10 initial outbox page limit before commit sizes are known; keep encoded lines in outboxRange across multi-page batches and remove redundant outboxLines second pass. - chord/sync/sync_test.go: update TestUploadCostSmallBatchReusesFirstPageERNDL1155 to expect single-read lines kept across multi-page batches.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "6aeabd9bb3",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go::TestUploadCostSmallBatchReusesFirstPageERNDL1155"
+      ]
+    },
+    {
       "id": "BF-6b584ff",
       "title": "The `--help` text and the `/resume` and `/import` descriptions now say which working directory a resumed…",
       "symptom": "The `--help` text and the `/resume` and `/import` descriptions now say which working directory a resumed session runs in (`--continue` the current directory, `--resume` and `--session` the session's own, `--fork` the current directory), and `/import` says it preserves the session ID and working directory.",
@@ -29926,6 +30327,29 @@
         "coding/extension/exec_oracle_test.go::TestExecCommandMatchesPi",
         "coding/extension/exec_socket_linux_test.go::TestExecCommandCutOffWriterMeetsSIGPIPEWherePisMeetsAReset",
         "coding/extension/exec_socket_linux_test.go::TestExecCommandReopensItsOutputWherePiCannot"
+      ]
+    },
+    {
+      "id": "BF-6da6d85",
+      "title": "`ai` and `codemode`: propagate `sessionId` to classifier and image model calls and preserve…",
+      "symptom": "`ai` and `codemode`: propagate `sessionId` to classifier and image model calls and preserve `reasoning_details` signatures across indices (`Pi 0e2fa0b813`, `a9ee7a3580`).",
+      "rootCause": "Codemode classifier/image bridges omitted sessionId and reasoning_details merging dropped signatures across non-zero indices.",
+      "rootCauseSource": "release note",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "`ai` and `codemode`: propagate `sessionId` to classifier and image model calls and preserve `reasoning_details` signatures across indices (`Pi 0e2fa0b813`, `a9ee7a3580`).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "6da6d85ba9",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "ai/openai_reasoning_signature_only_test.go",
+        "coding/codemode_session_harness_test.go"
       ]
     },
     {
@@ -32609,6 +33033,25 @@
       ]
     },
     {
+      "id": "BF-7899f6c",
+      "title": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "symptom": "fix(modelgen): set supportsStrictMode=false for Groq catalog provider (Pi, #12782)",
+      "rootCause": "- internal/modelgen/providers/groq.go: set supportsStrictMode to false for openai-completions because Groq does not constrain tool-call arguments to strict schemas.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "7899f6cd9e",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-78c4c6c",
       "title": "`pig piglet add` now names the offending bundled path and where it came from (for example `Package herdr…",
       "symptom": "`pig piglet add` now names the offending bundled path and where it came from (for example `Package herdr origin \"local:../../components/herdr\"`) and says it leaves the added subdirectory, instead of a bare \"must be a portable relative path\" error.",
@@ -33213,6 +33656,27 @@
       "tests": [
         "coding/extension/host/subprocess/node_loader_test.go::TestNodeRuntimeVirtualModulesMatchPiNamespaces",
         "coding/extension/host/subprocess/upstream_tool_schema_test.go::TestTypeBoxDefaultImportsLoadInANodeExtension"
+      ]
+    },
+    {
+      "id": "BF-7cf6f69",
+      "title": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "symptom": "fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi, ERNDL-1156)",
+      "rootCause": "- chord/sync/client.go: add firstPage = 10 initial outbox page limit before commit sizes are known; keep encoded lines in outboxRange across multi-page batches and remove redundant outboxLines second pass. - chord/sync/sync_test.go: update TestUploadCostSmallBatchReusesFirstPageERNDL1155 to expect single-read lines kept across multi-page batches.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "7cf6f698f9",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go::TestUploadCostSmallBatchReusesFirstPageERNDL1155"
       ]
     },
     {
@@ -36923,7 +37387,6 @@
         "tui/editor_bindings_oracle_test.go::TestEditorRebindingsMatchPi",
         "tui/extension_dialog_bindings_test.go::TestExtensionDialogsMatchPiBindingsAndPalette",
         "tui/input_oracle_test.go::TestInputHandleInputMatchesPi",
-        "tui/key_csiu_text_test.go::TestTextInputIgnoresModifyOtherKeysText",
         "tui/login_dialog_oracle_test.go::TestLoginDialogInputMatchesPi",
         "tui/model_selector_oracle_test.go::TestModelSelectorInputMatchesPi",
         "tui/oauth_selector_input_test.go::TestOAuthSelectorInputMatchesPi",
@@ -38046,6 +38509,25 @@
       ]
     },
     {
+      "id": "BF-8f139a8",
+      "title": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "symptom": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "rootCause": "- internal/codingagent/skills_loader.go: strings.Clone name and description in loadValidatedSkillFile so short skill metadata strings do not pin the full SKILL.md backing buffer.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "8f139a898f",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-8f241ca",
       "title": "A response stream dropped mid-run reports `terminated: other side closed (UND_ERR_SOCKET)` on…",
       "symptom": "A response stream dropped mid-run reports `terminated: other side closed (UND_ERR_SOCKET)` on `openai-completions`, `openai-responses`, `google` and `anthropic-messages`, as Pi does, instead of `terminated (cause: ...)`.",
@@ -38746,6 +39228,29 @@
         "schema/pi_main_follow_upstream_test.go::TestPiMainRelativeRootIDAppliedOnce",
         "schema/pi_main_follow_upstream_test.go::TestPiMainRelativeRootIDWithUnevaluatedKeywords",
         "schema/pi_main_follow_upstream_test.go::TestPiMainValidateChecksWithoutCoercing"
+      ]
+    },
+    {
+      "id": "BF-91bd6c8",
+      "title": "fix(chord/sync): never create FileSystemSyncRemote root or session directory on missing mount (Pi, ERNDL-1155)",
+      "symptom": "fix(chord/sync): never create FileSystemSyncRemote root or session directory on missing mount (Pi, ERNDL-1155)",
+      "rootCause": "- chord/sync/filesystem.go: check ListDir(root) in makeDirectories and ListDir(sessionDir) in PutSnapshot so a write into a missing root or session fails not_found instead of recreating a mount directory on the wrong disk. - chord/sync/sync_test.go: add upstream test verifying PutBatch, PutMeta, and PutSnapshot fail not_found when the root is removed and leave the root absent. - chord/sync/chunks_test.go, files_contract_test.go, state_error_test.go: ensure root/session directories exist before writes matching the contract.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "91bd6c8525",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "chord/sync/chunks_test.go::TestNothingThatReadsABodyKeepsAChunkPastTheNextNext",
+        "chord/sync/state_error_test.go::TestFileSystemSyncRemoteSerializesConcurrentPutMeta",
+        "chord/sync/sync_test.go::TestTheDirectoryRemote"
       ]
     },
     {
@@ -41628,6 +42133,29 @@
       ],
       "commitsFrom": "release note",
       "tests": []
+    },
+    {
+      "id": "BF-97a6c14",
+      "title": "fix(tui): TextInput.SetValue moves cursor to end, records undo step, and ends current edit (Pi,, #12677)",
+      "symptom": "fix(tui): TextInput.SetValue moves cursor to end, records undo step, and ends current edit (Pi,, #12677)",
+      "rootCause": "- tui/text_input.go: SetValue now clears lastAction, pushes an undo snapshot when the canonical value changes, sets cursor to UTF-16 end (jsstring.Length(t.value)), and SetText delegates directly to SetValue. - tui/input_semantics_regression_test.go \u0026 tui/model_select_test.go: add upstream regression coverage for continuing prefilled values, shorter replacement, undo step boundary, kill-ring break, yank-pop break, and /model initial search continuation. - Update fake_cursor_test.go, input_render_upstream_test.go, extension_input_test.go, text_input_rename_utf16_test.go, and internal/codingagent session selector rename tests to reflect cursor-at-end after SetValue.",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong display",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "97a6c14c9b",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "tui/input_semantics_regression_test.go::TestInputSetValueMovesCursorToEndAndResetsEditState",
+        "tui/model_select_test.go::TestModelSelector_ContinuesInitialSearchWhenTyping",
+        "tui/text_input_rename_utf16_test.go::TestInputSetTextMovesCursorToUTF16End"
+      ]
     },
     {
       "id": "BF-97cd675",
@@ -45391,6 +45919,30 @@
       ]
     },
     {
+      "id": "BF-a184fda",
+      "title": "fix(chord/plugins): harden discovery overlap checks, watcher build tracking, and superseded apply filtering…",
+      "symptom": "fix(chord/plugins): harden discovery overlap checks, watcher build tracking, and superseded apply filtering (Pi ERNDL-1292/1305)",
+      "rootCause": "Ports upstream Pi ERNDL-1292 + ERNDL-1305 net plugin hardening (.., D122): - chord/nextnode/plugins/model/model_discover.go: add pathOwners overlap rejection across roots, FacetKey, and FacetKeys. - chord/nextnode/plugins/plugins_watcher.go: track in-flight build starts and pending file/beneath changes (building/built), keep last successful usedBy on failed builds while setting a retry mark, add markReaders(before, now), retry(), markBeneath() for removed/replaced directories, and per-facet retirement in know(). - chord/nextnode/plugins/plugins_plugins.go: track latest build sequence per facet, markReaders on rediscovery and mid-build discovery changes, retire caches per facet in…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a184fda09d",
+          "date": "2026-11-29"
+        }
+      ],
+      "tests": [
+        "chord/nextnode/plugins/model/model_discover_erndl1305_test.go::TestDiscoverPluginsRejectsOverlappingRootsERNDL1305",
+        "chord/nextnode/plugins/plugins_erndl1305_test.go::TestPluginsApplySkipsSupersededFacetERNDL1305",
+        "chord/nextnode/plugins/plugins_erndl1305_test.go::TestWatcherBuildTrackingAndMarkReadersERNDL1305",
+        "chord/nextnode/plugins/plugins_examples_test.go::TestExample51SingleFilePlugin"
+      ]
+    },
+    {
       "id": "BF-a18da32",
       "title": "fix(schema): resolve relative references against file and custom-scheme bases as a URL parser does",
       "symptom": "fix(schema): resolve relative references against file and custom-scheme bases as a URL parser does",
@@ -45650,6 +46202,28 @@
       "tests": []
     },
     {
+      "id": "BF-a234831",
+      "title": "fix(chord): refuse links for suspended/closing routes, add RouteHandle.Recover, and coordinate worker…",
+      "symptom": "fix(chord): refuse links for suspended/closing routes, add RouteHandle.Recover, and coordinate worker stop-during-start (Pi ERNDL-1293)",
+      "rootCause": "Ports upstream Pi ERNDL-1293 (..): - chord/next/telemetry: add refused outcome and error attribute to chord.resolve schema and SpanMessage helper. - chord/next/host: add ResolvedLink.Refused, RouteHandle.Recover, and bool return on RouteHandle.Suspend; track stoppedDuring, settle before reporting, guard forgetting with forgetIfUnused, and refuse links/rejections under suspension or host close (D120, D131). - chord/nextnode/workers: track starting {started, stopAsked, refused, child}, wire Refused and stopMarked so stops asked during a start cleanly stop refused links and drop marks when lifted, evaluate child.stopping at grace expiry, and call route.Recover during Rollout. - Update…",
+      "rootCauseSource": "commit",
+      "userImpact": "An operation failed or was rejected",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a234831a15",
+          "date": "2026-11-29"
+        }
+      ],
+      "tests": [
+        "chord/next/host/host_route_erndl1293_test.go::TestRouteRefusalAndRecoverERNDL1293",
+        "chord/nextnode/workers/workers_rollout_retried_test.go::TestRolloutDoesNotReloadARetriedWorkerThatForkedBeforeTheReloadLoop"
+      ]
+    },
+    {
       "id": "BF-a238095",
       "title": "coding: fix session executor queue-prefix race and durable execMu waits",
       "symptom": "coding: fix session executor queue-prefix race and durable execMu waits",
@@ -45690,6 +46264,28 @@
         "chord/next/surfaces/surfaces_client_test.go::TestAppliesTheSetTheServerShowsWhenItStartsFollowingThoughNoFrameBroughtIt",
         "chord/next/surfaces/surfaces_client_test.go::TestEndsTheWaitForStylesheetsAtTheClientsStopTheUpdateStopsThere",
         "chord/next/surfaces/surfaces_client_test.go::TestStartClientReportsAnInitialScriptThatFailsAndStartsWithTheOthers"
+      ]
+    },
+    {
+      "id": "BF-a280e22",
+      "title": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi…",
+      "symptom": "fix(chord/next/store): seekable cursor bounds, list-lead CTE arms, and list lone-surrogate normalization (Pi, ERNDL-1406)",
+      "rootCause": "Port upstream Pi ERNDL-1406 (..): - Normalize lone surrogates in inArray lists and cursor bounds to U+FFFD via ListValue/ListJson/boundText so json_each and arms match stored text. - Add ConditionSql.List, ListTerm, ListValues, and InlineList to chord/next/store/sql.go. - Elide fixed equality columns from cursor row values (\u003c 30 order columns), place bounds before the condition in WHERE, and render listed-lead continuations as UNION ALL arms over MATERIALIZED list CTEs in chord/next/store/read_plan.go. - Add TestListTextERNDL1406 and TestReadPlanSeekBoundsERNDL1406.",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong display",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a280e22354",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/read_plan_seek_test.go::TestListTextERNDL1406",
+        "chord/next/store/read_plan_seek_test.go::TestReadPlanSeekBoundsERNDL1406"
       ]
     },
     {
@@ -46292,6 +46888,25 @@
       ]
     },
     {
+      "id": "BF-a4e2af7",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "Fixes all Group A/B/C/D failures from CI run 47212807733 on release/0.9.5: - Group A: update durable/contract/PIN to, rename chord/nextnode defineState-\u003edefineDocument \u0026 self.state-\u003eself.document, update runtime_node_child_session_test to claude-sonnet-4-6.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a4e2af7c62",
+          "date": "2026-12-03"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-a4f9a59",
       "title": "A reload that retries an object whose earlier restart is still parked behind a call running on its old…",
       "symptom": "A reload that retries an object whose earlier restart is still parked behind a call running on its old attempt, in the same reload that adds the plugin serving the type the object waited for, reported the object as `parked` with the stale cause `waiting for \u003ctype\u003e`; it reports it as `retried`, as Pi does.",
@@ -46502,6 +47117,27 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-a719838",
+      "title": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "symptom": "fix(cli): resolve auth print --model for env and models.json keys (Pi, #12783)",
+      "rootCause": "- coding/cli/credential_print.go: accept providers with runtime.HasConfiguredAuth(provider.ID) in printableProviders when --model is given without --provider. - coding/cli/credential_print_test.go: add TestResolveCredentialForPrintModelWithEnvKey12783.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "a71983890e",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "coding/cli/credential_print_test.go::TestResolveCredentialForPrintModelWithEnvKey12783"
+      ]
     },
     {
       "id": "BF-a739b6d",
@@ -48826,6 +49462,27 @@
       ]
     },
     {
+      "id": "BF-b1469a5",
+      "title": "fix(chord/sync): keep FlushScheduler backoff floor across incoming commits and re-vendor chord node/client to…",
+      "symptom": "fix(chord/sync): keep FlushScheduler backoff floor across incoming commits and re-vendor chord node/client to Pi (Pi ERNDL-1155)",
+      "rootCause": "- chord/sync/scheduler.go: record notBefore after a failed flush and clamp arm(wanted) to max(wanted, notBefore) so urgent commits arriving during backoff do not replace the retry timer before it fires. - chord/sync/sync_test.go: add TestFlushSchedulerBackoffUnderContinuousCommitsERNDL1155 verifying 0.2s, 1.2s, 3.2s, 7.2s, 15.2s, 31.2s attempts under continuous 100ms urgent commits and normal 200ms recovery. - Re-vendor chord/nextnode/{plugins/node,surfaces/client} manifests to Pi.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b1469a5580",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go::TestFlushSchedulerBackoffUnderContinuousCommitsERNDL1155"
+      ]
+    },
+    {
       "id": "BF-b1642ac",
       "title": "fix(ai,chord): AppendText is a function over a draft; the streaming JSON parser reads deep nesting in linear…",
       "symptom": "fix(ai,chord): AppendText is a function over a draft; the streaming JSON parser reads deep nesting in linear time",
@@ -49147,6 +49804,31 @@
       "tests": []
     },
     {
+      "id": "BF-b2e6a7e",
+      "title": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi…",
+      "symptom": "fix(durable): store indexed strings as plain text with identity validation and SQLite/Store migrations (Pi, #12682)",
+      "rootCause": "- durable/ids.go: add Identity, IsWellFormedString, ToWellFormedString, IdentityProblem, CheckIdentity, and TypeError. - durable/{tasks,documents}.go, durable/session/{guard,transaction}.go: enforce identity validation on DefineTask, DefineDoc/Family, ResolveAddress (with ToWellFormedString on document keys), GuardedStorage direct reads (StorageRequestError), and CreateSubmission. - durable/storage/sqlite/{migrations,commit,storage}.go: remove encodeIndexedString, store/query indexed strings as plain text, and add SQLite schema migration v3 with lone-surrogate/NUL refusal guard. - durable/storage/store/{tables,documents,migrations,storage}.go: evolve Tasks and Submissions to v2 plain text…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b2e6a7e0e6",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "durable/ids_pi_test.go::TestIdentityValidationPlainText12682",
+        "durable/storage/sqlite/rows_storage_test.go::TestSqliteStorageStoresEachDocumentsAddressScopeAndLifetimeInItsColumns",
+        "durable/storage/sqlite/rows_test.go::TestAddressPartsAreTheAddressColumns",
+        "durable/storage/store/tables_test.go::TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord",
+        "durable/storage/store/tables_test.go::TestTaskRowColumnsAreTheIndexedFieldsOfTheRecord"
+      ]
+    },
+    {
       "id": "BF-b30b8aa",
       "title": "After a failed `/reload` in the interactive mode, the API that the old extensions captured is stale, as in…",
       "symptom": "After a failed `/reload` in the interactive mode, the API that the old extensions captured is stale, as in Pi: in v0.7.0 a compiled-in extension kept using it and its event-bus subscriptions stayed.",
@@ -49317,6 +49999,29 @@
       ]
     },
     {
+      "id": "BF-b425eae",
+      "title": "fix(chord/sync): validate pull body slot end, detect rollback past bookmark via SyncedHash, and re-vendor…",
+      "symptom": "fix(chord/sync): validate pull body slot end, detect rollback past bookmark via SyncedHash, and re-vendor chord node/client to Pi (Pi ERNDL-1155)",
+      "rootCause": "- chord/sync/client.go: refuse batch commits past slot end, batches stopping before slot end, and store archives not ending at slot end with LogFormatError (Pi). - chord/sync/{client,state}.go: add SyncState.SyncedHash (SHA-256 hex digest of the encoded commit at SyncedHead), compare when the outbox holds synced again to return Behind after a rollback + new commits past the bookmark, and treat non-string syncedHash in FileSyncStateStore as torn (Pi). - chord/sync/sync_test.go: update state bookmark expectations and add TestSyncPullEndAndUploadBehindHashERNDL1155. - Re-vendor chord/nextnode/{plugins/node,surfaces/client} manifests to Pi.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b425eae232",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "chord/sync/sync_test.go::TestHostPieces",
+        "chord/sync/sync_test.go::TestSyncPullEndAndUploadBehindHashERNDL1155",
+        "chord/sync/sync_test.go::TestSyncingASessionBetweenDevices"
+      ]
+    },
+    {
       "id": "BF-b430c7a",
       "title": "Extension widgets now appear in the order they were set when Node or other extension-process widgets and Go…",
       "symptom": "Extension widgets now appear in the order they were set when Node or other extension-process widgets and Go in-process widgets share a side of the editor, as in Pi.",
@@ -49337,6 +50042,28 @@
       "commitsFrom": "release note",
       "tests": [
         "internal/codingagent/widget_layout_test.go::TestWidgetsFollowTheOrderTheyWereSetAcrossExtensionHosts"
+      ]
+    },
+    {
+      "id": "BF-b44c678",
+      "title": "fix(ai,sdk): detect OpenCode Go HTTP 400 body-size limit as context overflow and sync SDK overflow/retry…",
+      "symptom": "fix(ai,sdk): detect OpenCode Go HTTP 400 body-size limit as context overflow and sync SDK overflow/retry pattern tables (Pi, #12700)",
+      "rootCause": "- ai/overflow.go: add 'decoded body exceeds \\d+ bytes' to overflowPatterns so OpenCode Go's 48 MiB HTTP 400 cap compacts and retries instead of resending as a transient 'Upstream request failed' error. - ai/overflow_upstream_test.go \u0026 coding/copilot_request_size_overflow_upstream_test.go: add OpenCode Go HTTP 400 overflow classification test and parameterize request-size overflow recovery over both Copilot 413 and OpenCode Go 400. - extensions/sdk, sdk-py, sdk-rs, sdk-lisp: sync overflow pattern ('decoded body exceeds \\d+ bytes') and recent retryable patterns ('upstream.?sse.?stream.?failed', 'provider stopped with: malformed_response') so TestSDKRetryAndOverflowPatternsMatchAI passes…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b44c678a90",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "ai/overflow_upstream_test.go::TestOverflowUpstream",
+        "coding/copilot_request_size_overflow_upstream_test.go::TestRequestSizeOverflowRecoveryUpstream"
       ]
     },
     {
@@ -49746,6 +50473,29 @@
         "internal/yaml12/parse_mutation_test.go::TestParseMatchesTheLibraryOnMutatedCorpus",
         "internal/yaml12/parse_mutation_test.go::TestParseMatchesTheLibraryOnUTF16Offsets",
         "internal/yaml12/parse_test.go::TestParseMatchesTheLibrary"
+      ]
+    },
+    {
+      "id": "BF-b5ea193",
+      "title": "fix(chord,durable): drop first-revision retention and stale mount reuse on observers (Pi ERNDL-1289)",
+      "symptom": "fix(chord,durable): drop first-revision retention and stale mount reuse on observers (Pi ERNDL-1289)",
+      "rootCause": "- durable/harness/view.go: validate conversation existence before loadWindow, re-lookup views.mounts[id] after loadWindow so a mount dropped by its last observer mid-scan is hydrated afresh instead of put back stale, and build detach via views.release so it does not retain Attach's scope. - durable/harness/task_graph.go: build detach via view.release so it does not retain attach's scope. - Add GC, absent-conversation (memory/sqlite/store), and mid-scan mount-drop regression tests.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "b5ea193ca5",
+          "date": "2026-11-29"
+        }
+      ],
+      "tests": [
+        "chord/next/host/host_follow_test.go::TestHostFollowGCALiveSourceKeepsNoFirstValueOnceACallReplacedIt",
+        "chord/next/host/host_follow_test.go::TestHostFollowOverGCKeepsNoFirstValueOnceReplaced",
+        "durable/harness/harness_observers_test.go::TestObserveFirstValuesAndMountAttachmentERNDL1289"
       ]
     },
     {
@@ -51538,6 +52288,29 @@
       ]
     },
     {
+      "id": "BF-bec6dbf",
+      "title": "fix(codemode,ai,sdk): allow local tools/console declarations in codemode and retry Bedrock Throttling error…",
+      "symptom": "fix(codemode,ai,sdk): allow local tools/console declarations in codemode and retry Bedrock Throttling error prefix (Pi,, #11878, #12574)",
+      "rootCause": "- codemode/assets/prelude.js \u0026 codemode/vmdriver.go: stop passing hidden (tools, console) function parameters since both exist as globals, allowing scripts to declare local const/let tools or console without SyntaxError; update prelude hash and add TestAllowsLocalToolsAndConsoleDeclarations across worker, inline, and remote backends. - ai/assistant_retry.go \u0026 extensions/sdk{,-py,-rs,-lisp}: add '^throttling error:' to retryable provider error patterns so Bedrock 'Throttling error: Too many tokens' retries while mid-message mentions do not; add TestIsRetryableAssistantErrorBedrockThrottling.",
+      "rootCauseSource": "commit",
+      "userImpact": "An operation failed or was rejected",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "bec6dbf6a4",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "ai/assistant_retry_test.go::TestIsRetryableAssistantErrorBedrockThrottling",
+        "codemode/sandbox_test.go::TestAllowsLocalToolsAndConsoleDeclarations",
+        "codemode/sandbox_test.go::TestEmbeddedSourcesMatchTheirRecordedHashes"
+      ]
+    },
+    {
       "id": "BF-bedd7ec",
       "title": "chord: a server that is still loading its plugins refuses requests and links with 503, as Pi's does, instead…",
       "symptom": "chord: a server that is still loading its plugins refuses requests and links with 503, as Pi's does, instead of answering them.",
@@ -52134,6 +52907,25 @@
         "ai/providers/bedrock/bedrock_models_upstream_stripped_test.go::TestBedrockUpstreamModelCatalog",
         "ai/strip_built_test.go::TestBuiltStrippedProvidersMatchTheStripState"
       ]
+    },
+    {
+      "id": "BF-c12c99f",
+      "title": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "symptom": "fix(codingagent): clone skill name and description so SKILL.md buffer is not retained (Pi, #12781)",
+      "rootCause": "- internal/codingagent/skills_loader.go: strings.Clone name and description in loadValidatedSkillFile so short skill metadata strings do not pin the full SKILL.md backing buffer.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "c12c99f90b",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": []
     },
     {
       "id": "BF-c13e751",
@@ -53675,6 +54467,31 @@
       "tests": []
     },
     {
+      "id": "BF-c75c23f",
+      "title": "fix(coding): summarize selected user/custom prompt on tree navigation and allow navigating user-message leaf…",
+      "symptom": "fix(coding): summarize selected user/custom prompt on tree navigation and allow navigating user-message leaf (Pi, #12577)",
+      "rootCause": "- internal/codingagent/tree_navigation_target.go \u0026 coding/session_tree.go: add and re-export TreeNavigationTarget / ResolveTreeNavigationTarget so user and custom message targets resolve to their parent (nil for root) and return their text for the editor. - internal/codingagent/compaction/branch_summarization.go: CollectEntriesForBranchSummary treats empty newLeafID (root) as an empty path instead of calling GetBranch(\"\"). - coding/session.go: resolve newLeafID before the current-leaf no-op check (only no-op when targetID == oldLeafID and newLeafID == targetID) and collect branch summary entries up to the common ancestor with newLeafID so the selected user/custom message leaving context is…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "c75c23fbe4",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "coding/session_tree_test.go::TestNavigateTreeIssue12576SummarizesSelectedPrompt",
+        "coding/session_tree_test.go::TestNavigateTreeToCurrentLeafIsNoOp",
+        "internal/codingagent/session_selectors_test.go::TestSlashHandlerTreeLeafIsNoOp",
+        "internal/codingagent/session_selectors_test.go::TestSlashHandlerTreePrefersFlashOverAppend",
+        "internal/codingagent/session_selectors_test.go::TestSlashHandlerTreeUserLeafNavigatesToParent"
+      ]
+    },
+    {
       "id": "BF-c7b91e7",
       "title": "Terminal input bytes decode as Node's StringDecoder does, as Pi's `stdin.setEncoding(\"utf8\")` reads them: a…",
       "symptom": "Terminal input bytes decode as Node's StringDecoder does, as Pi's `stdin.setEncoding(\"utf8\")` reads them: a trailing C0, C1, F5-F7, or an E0, ED, F0 or F4 lead followed by an out-of-range byte is held until the next read instead of becoming U+FFFD at once, so a mouse report ending in such a byte is no longer taken as a wheel scroll.",
@@ -53933,7 +54750,6 @@
         "test/parity/scenarios/settings/08-settings-search-editing.toml",
         "tui/editor_bindings_oracle_test.go::TestEditorRebindingsMatchPi",
         "tui/input_oracle_test.go::TestInputHandleInputMatchesPi",
-        "tui/key_csiu_text_test.go::TestTextInputIgnoresModifyOtherKeysText",
         "tui/scoped_models_list_test.go::TestScopedModels_SearchAcceptsKittyAndPasteInput",
         "tui/select_list_oracle_test.go::TestSelectListInputMatchesPi",
         "tui/settings_list_input_test.go::TestSettingsListADelegatedKeyThatLeavesTheQueryUnchangedKeepsTheSelection",
@@ -55476,6 +56292,28 @@
       ]
     },
     {
+      "id": "BF-cf1194e",
+      "title": "fix(ai): retry native Google MALFORMED_RESPONSE stops and narrow OpenRouter empty-stop retries to…",
+      "symptom": "fix(ai): retry native Google MALFORMED_RESPONSE stops and narrow OpenRouter empty-stop retries to MALFORMED_RESPONSE (Pi,)",
+      "rootCause": "- ai/assistant_retry.go \u0026 assistant_retry_patterns_upstream_test.go: add 'provider stopped with: malformed_response' to retryable patterns while keeping MALFORMED_FUNCTION_CALL and SAFETY non-retryable (#12622, Pi). - ai/openrouter_finish_reason.go \u0026 openrouter_finish_reason_test.go: remove openRouterCleanStopNativeReasons allowlist and narrow flagOpenRouterEmptyStop to case-insensitive native_finish_reason == malformed_response (#12407, Pi).",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "cf1194e1f9",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "ai/assistant_retry_patterns_upstream_test.go::TestIsRetryableAssistantErrorMoreTemporaryProviderFailures",
+        "ai/openrouter_finish_reason_test.go::TestOpenRouterNativeFinishReason"
+      ]
+    },
+    {
       "id": "BF-cf4fff8",
       "title": "A project whose only configuration is a project `mcp.json` (`.pig/mcp.json`, or `.pi/mcp.json` with…",
       "symptom": "A project whose only configuration is a project `mcp.json` (`.pig/mcp.json`, or `.pi/mcp.json` with `PIG_USE_PI_DIRS=1`, D2) now requires project trust, as Pi's `TRUST_REQUIRING_PROJECT_CONFIG_RESOURCES` does.",
@@ -55957,6 +56795,28 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-d116020",
+      "title": "`chord/surfaces`: follow watch-acquired active language values and deduplicate start-only active theme picks…",
+      "symptom": "`chord/surfaces`: follow watch-acquired active language values and deduplicate start-only active theme picks (`ERNDL-1291`).",
+      "rootCause": "Active language watcher dropped watch-acquired updates and active theme emitted duplicate initial picks.",
+      "rootCauseSource": "release note",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "`chord/surfaces`: follow watch-acquired active language values and deduplicate start-only active theme picks (`ERNDL-1291`).",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "d11602008b",
+          "date": "2026-11-28"
+        }
+      ],
+      "tests": [
+        "chord/next/surfaces/surfaces_live_test.go"
+      ]
     },
     {
       "id": "BF-d11ca55",
@@ -56840,6 +57700,28 @@
         "coding/extension/host/runtimecell/go_sdk_override_test.go::TestRustSDKPathOverrideIgnoresRetiredStagedSDK",
         "coding/extension/host/subprocess/builder_test.go::TestGoNeedsStagedSDK",
         "coding/extension/host/subprocess/builder_test.go::TestRustNeedsStagedSDK"
+      ]
+    },
+    {
+      "id": "BF-d3467f2",
+      "title": "fix(chord/store,ai): guard stale outbox trim, check ctx at SetOutbox turn, retry upstream SSE stream failed…",
+      "symptom": "fix(chord/store,ai): guard stale outbox trim, check ctx at SetOutbox turn, retry upstream SSE stream failed, and re-vendor chord node/client to Pi (Pi ERNDL-1155, #12688)",
+      "rootCause": "- chord/next/store/{outbox,store}.go: update store.outbox inside switchOutbox's DB transaction and guard Outbox.trim against stale outbox instances switched off since handed out (Pi). - chord/next/store/store.go: make SetOutbox check ctx.Err() at its turn in the commit queue and wait for its turn outcome instead of switching after abort (Pi). - chord/next/store/outbox_test.go: add TestOutboxSwitchedOffTrimAndAbortedSetOutboxERNDL1155. - ai/assistant_retry.go \u0026 ai/assistant_retry_test.go: add upstream.?sse.?stream.?failed retryable pattern for gateway SSE failures (Pi, #12688). - Re-vendor chord/nextnode/{plugins/node,surfaces/client} to Pi.",
+      "rootCauseSource": "commit",
+      "userImpact": "An operation failed or was rejected",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "d3467f28b7",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "ai/assistant_retry_test.go::TestIsRetryableAssistantErrorClassification",
+        "chord/next/store/outbox_test.go::TestOutboxSwitchedOffTrimAndAbortedSetOutboxERNDL1155"
       ]
     },
     {
@@ -58225,6 +59107,30 @@
       ]
     },
     {
+      "id": "BF-d8b24c5",
+      "title": "fix(coding): record terminal_lost, run bounded session cleanup on dead terminal, and treat uncaught EPIPE/EIO…",
+      "symptom": "fix(coding): record terminal_lost, run bounded session cleanup on dead terminal, and treat uncaught EPIPE/EIO as crashes (Pi, #12701)",
+      "rootCause": "- internal/codingagent/crash_log.go: support Kind \"terminal_lost\" and render '\u003cAppName\u003e exited on \u003cwhen\u003e because its terminal went away (\u003cmsg\u003e). Use /resume to continue that session.' without /bug instructions. - internal/codingagent/interactive_input.go: emergencyTerminalExit now records a terminal_lost crash entry when not already shutting down, runs session cleanup bounded by terminalLostExitTimeout (5s), and bounds rather than cuts short an already-running SIGHUP shutdown. - internal/codingagent/interactive_crash.go: remove isDeadTerminalError short-circuit from uncaughtCrash and uncaughtOffLoop so uncaught EPIPE/EIO outside terminal streams report as regular crashes. - Tests: add…",
+      "rootCauseSource": "commit",
+      "userImpact": "Crash, hang or runaway process",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "d8b24c583e",
+          "date": "2026-11-30"
+        }
+      ],
+      "tests": [
+        "internal/codingagent/crash_log_test.go::TestCrashLogTerminalLostRoundTripAndNotice",
+        "internal/codingagent/dead_terminal_test.go::TestDeadTerminalExitsQuietlyWithoutRecordingACrash",
+        "internal/codingagent/exit_record_test.go::TestDeadTerminalExitLeavesALineWithTheReason",
+        "internal/codingagent/exit_record_test.go::TestDeadTerminalPanicOffTheOwnerLoopKillsTheExtensionProcesses"
+      ]
+    },
+    {
       "id": "BF-d8bed22",
       "title": "`auth.json` keeps every provider's entry as written, as Pi does",
       "symptom": "`auth.json` keeps every provider's entry as written, as Pi does.",
@@ -58349,6 +59255,29 @@
         "coding/extension/host/subprocess/xref_event_bus_test.go::TestXrefEventBusInspectMatchesPi",
         "coding/extension/host/subprocess/xref_event_bus_test.go::TestXrefEventBusIntegrityLevelsMatchPi",
         "coding/extension/host/subprocess/xref_event_bus_test.go::TestXrefEventBusRejectedWritesMatchPi"
+      ]
+    },
+    {
+      "id": "BF-d9012a6",
+      "title": "fix(chord/sync): flush directories after renames and directory creation (Pi, ERNDL-1155)",
+      "symptom": "fix(chord/sync): flush directories after renames and directory creation (Pi, ERNDL-1155)",
+      "rootCause": "- chord/sync/files.go: add required FlushDir(ctx, path) error to SyncFileSystem. - chord/sync/filesystem.go: split head into headFile + chainEnd, create slots/ and batches/ once (when head.json is missing) and flush session and root directories in makeDirectories (for PutBatch and PutMeta), create and flush snapshots/ at each PutSnapshot, and flush the target directory after RenameFile in write. - chord/sync/state.go: flush the state directory after RenameFile in FileSyncStateStore.Set. - chord/sync/*_test.go: implement FlushDir on osFiles and test harnesses; verify exact create/flush/rename/flushDir order on first/subsequent uploads, post-crash directory recreation, snapshots without…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "d9012a6344",
+          "date": "2026-12-01"
+        }
+      ],
+      "tests": [
+        "chord/sync/files_contract_test.go::TestFileSyncStateStoreReadsATextFileAndWritesAThroughATemporaryOne",
+        "chord/sync/state_error_test.go::TestFileSyncStateStoreReadsTornAsLostAndFlushesBeforeRename",
+        "chord/sync/sync_test.go::TestTheDirectoryRemote"
       ]
     },
     {
@@ -62390,6 +63319,25 @@
       ]
     },
     {
+      "id": "BF-e1ba5d1",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "Resolves all items #1-#8 from CI run 47266564951 on release/0.9.5: - Remove chord/nextnode/plugins/node/pi/go.mod so //go:embed all:node includes node/pi again (TestDataOnlyDirectoriesHoldNoGoFileAndNoEmbeddedFile PASS), and apply owner-approved automation/release/module-size-budget.txt bump 133000000 -\u003e 135000000 (134,308,008 B \u003c= 135,000,000 B, make module-size PASS). - Format durable/storage/store/tables_test.go (0 golangci-lint issues across edited packages). - Add @earendil-works/pi-schema (. and ./formats) to coding/extension/host/subprocess/internal/noderuntimepeers/peers.go and rebuild runtime-node.pack (TestHarnessProvidesEveryPeerPackagePiListsAsADependency \u0026 make…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e1ba5d1e11",
+          "date": "2026-12-04"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-e1fdbe4",
       "title": "fix(ai): classify finish_reason error in retry classifier, not provider messages",
       "symptom": "fix(ai): classify finish_reason error in retry classifier, not provider messages",
@@ -63600,6 +64548,27 @@
       ]
     },
     {
+      "id": "BF-e72b11d",
+      "title": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "symptom": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "rootCause": "- chord/next/store/expression.go: add ListedValues(WhereNode) counting total inArray list elements (including inside exists). - chord/next/store/table_handle.go, chord/next/documents/transaction.go: add RowsPageFor(q) returning max(RowsPage, ListedValues(*q.Condition)) and use it in RowsIterator.Next and TxRows.Next so a list of n keys is bound at most once per n rows. - chord/next/store/table_handle_test.go: add TestRowsPageForInArrayListsERNDL1403.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e72b11d81e",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/table_handle_test.go::TestRowsPageForInArrayListsERNDL1403"
+      ]
+    },
+    {
       "id": "BF-e73e536",
       "title": "Codemode scripts no longer fail immediately when both codemode workers are busy, for example with parallel…",
       "symptom": "Codemode scripts no longer fail immediately when both codemode workers are busy, for example with parallel codemode calls or in-process subagents.",
@@ -63741,6 +64710,25 @@
         {
           "hash": "e7b494ac64",
           "date": "2026-10-31"
+        }
+      ],
+      "tests": []
+    },
+    {
+      "id": "BF-e7cd7cb",
+      "title": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "symptom": "fix(modelgen): set supportsMidConvoSystemMessages on deepseek-flash instead of deepseek-v4-pro (Pi, #12658)",
+      "rootCause": "- internal/modelgen/providers/deepseek.go: merge supportsMidConvoSystemMessages=true on deepseek-flash (in-history) rather than deepseek-v4-pro (leading-only).",
+      "rootCauseSource": "commit",
+      "userImpact": "Wrong output or ordering",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "e7cd7cb13f",
+          "date": "2026-12-02"
         }
       ],
       "tests": []
@@ -65965,6 +66953,25 @@
       "tests": [
         "coding/packagecontent/packagecontent_test.go::TestAgentPluginsV1DescriptionLimitCountsUTF16Units"
       ]
+    },
+    {
+      "id": "BF-f09ac7f",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "Clears high-impact test failures from CI run 47466637604 on release/0.9.5: - AI \u0026 SDK retry patterns: align retryable pattern order across Go/Python/Rust/Lisp SDKs with ai/assistant_retry.go (stream was interrupted, http/?2 stream failed, upstream.?sse.?stream.?failed) and refresh sdk-bundles; update ai/registry_test.go (flux-3-image), ai/request_history_scale_test.go, and ai/request_validity_test.go (claude-sonnet-4-6). - Durable schema v3 tests: update durable/storage/sqlite/rows_test.go, durable/storage/sqlite/cloudflare/cloudflare_test.go, and durable/harness/surrogate_observable_test.go (all PASS). - Verified: golangci-lint (0 issues), make lint-rust, make interface-go-drift, make…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "f09ac7fb0b",
+          "date": "2026-12-04"
+        }
+      ],
+      "tests": []
     },
     {
       "id": "BF-f0a9d01",
@@ -70384,6 +71391,27 @@
         "tui/tui_alt_screen_kitty_order_test.go::TestAltScreenDrawsKittyImagesAfterClearingTheRowsTheyCover",
         "tui/tui_alt_screen_kitty_order_test.go::TestAltScreenRedrawsKittyImagesAfterWritesToCoveredRows",
         "tui/tui_render_upstream_test.go::TestUpstreamTUIBoundedRender"
+      ]
+    },
+    {
+      "id": "BF-fb744f2",
+      "title": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "symptom": "fix(chord): page Rows() by at least the values its inArray lists bind (Pi.., ERNDL-1403)",
+      "rootCause": "- chord/next/store/expression.go: add ListedValues(WhereNode) counting total inArray list elements (including inside exists). - chord/next/store/table_handle.go, chord/next/documents/transaction.go: add RowsPageFor(q) returning max(RowsPage, ListedValues(*q.Condition)) and use it in RowsIterator.Next and TxRows.Next so a list of n keys is bound at most once per n rows. - chord/next/store/table_handle_test.go: add TestRowsPageForInArrayListsERNDL1403.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "fb744f28fb",
+          "date": "2026-12-02"
+        }
+      ],
+      "tests": [
+        "chord/next/store/table_handle_test.go::TestRowsPageForInArrayListsERNDL1403"
       ]
     },
     {

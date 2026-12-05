@@ -40,7 +40,7 @@ func idsOf(models []*Obj) []string {
 
 func TestOpenRouterCatalogParsing(t *testing.T) {
 	// upstream: packages/ai/test/image-model-data.test.ts:47
-	t.Run("emits image-only models from the image listing as image models", func(t *testing.T) {
+	t.Run("emits image-only models without endpoints as openrouter-chat-images models", func(t *testing.T) {
 		catalog := BuildOpenRouterCatalog(nil, list(imageOnly), nil)
 		if len(catalog.Chat) != 0 || len(catalog.Images) != 1 {
 			t.Fatalf("catalog = %d chat, %d images, want 0 and 1", len(catalog.Chat), len(catalog.Images))
@@ -48,9 +48,24 @@ func TestOpenRouterCatalogParsing(t *testing.T) {
 		image := catalog.Images[0]
 		requireJSON(t, image.Object("cost"), `{"input":1,"output":2,"cacheRead":0,"cacheWrite":0}`)
 		requireJSON(t, O("type", image.Str("type"), "id", image.Str("id"), "api", image.Str("api"), "input", image.List("input"), "output", image.List("output")),
-			`{"type":"image","id":"example/image-model","api":"openrouter-images","input":["text","image"],"output":["image"]}`)
+			`{"type":"image","id":"example/image-model","api":"openrouter-chat-images","input":["text","image"],"output":["image"]}`)
 		// The full entry, member order included.
-		requireJSON(t, image, `{"type":"image","id":"example/image-model","name":"Example Image Model","api":"openrouter-images","provider":"openrouter","baseUrl":"https://openrouter.ai/api/v1","input":["text","image"],"output":["image"],"cost":{"input":1,"output":2,"cacheRead":0,"cacheWrite":0}}`)
+		requireJSON(t, image, `{"type":"image","id":"example/image-model","name":"Example Image Model","api":"openrouter-chat-images","provider":"openrouter","baseUrl":"https://openrouter.ai/api/v1","input":["text","image"],"output":["image"],"cost":{"input":1,"output":2,"cacheRead":0,"cacheWrite":0}}`)
+	})
+	// upstream: packages/ai/test/image-model-data.test.ts (Pi c80b089fb2)
+	t.Run("selects openrouter-images only when endpoints lists /api/v1/images without /api/v1/chat/completions", func(t *testing.T) {
+		chatEndpoint := Spread(list(imageOnly)[0], O("id", "example/chat-endpoint", "endpoints", Strings("/api/v1/chat/completions", "/api/v1/images")))
+		imagesOnlyEndpoint := Spread(list(chatWithImage)[0], O("id", "example/images-only-endpoint", "endpoints", Strings("/api/v1/images")))
+		catalog := BuildOpenRouterCatalog(nil, []*Obj{chatEndpoint, imagesOnlyEndpoint}, nil)
+		if len(catalog.Images) != 2 {
+			t.Fatalf("images = %d, want 2", len(catalog.Images))
+		}
+		if catalog.Images[0].Str("id") != "example/chat-endpoint" || catalog.Images[0].Str("api") != "openrouter-chat-images" {
+			t.Fatalf("image[0] = %s/%s", catalog.Images[0].Str("id"), catalog.Images[0].Str("api"))
+		}
+		if catalog.Images[1].Str("id") != "example/images-only-endpoint" || catalog.Images[1].Str("api") != "openrouter-images" {
+			t.Fatalf("image[1] = %s/%s", catalog.Images[1].Str("id"), catalog.Images[1].Str("api"))
+		}
 	})
 	// upstream: packages/ai/test/image-model-data.test.ts:62
 	t.Run("emits separate chat and image entries for an id that supports both operations", func(t *testing.T) {

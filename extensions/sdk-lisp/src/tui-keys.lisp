@@ -470,7 +470,7 @@ Return the digit groups (NIL for an absent one) and the final character, or NIL.
              (modifier (if (integerp mod-value) (tk-i32 (1- mod-value)) 0)))
         (unless (or (logtest modifier (lognot (logior +tk-shift+ +tk-lock-mask+))) (logtest modifier (logior +tk-alt+ +tk-ctrl+)))
           (let ((effective (tk-normalize-functional (if (and (logtest modifier +tk-shift+) shifted) shifted codepoint))))
-            (and (integerp effective) (>= effective 32)
+            (and (integerp effective) (>= effective 32) (/= effective #x7f) (not (<= #x80 effective #x9f))
                  (not (<= +tk-functional-pua-start+ effective +tk-functional-pua-end+))
                  (tk-from-code-point effective))))))))
 
@@ -478,5 +478,5 @@ Return the digit groups (NIL for an absent one) and the final character, or NIL.
   "TUI-DECODE-KITTY-PRINTABLE, or the character of a modifyOtherKeys event (pi-tui's decodePrintableKey)."
   (or (tui-decode-kitty-printable data)
       (multiple-value-bind (code modifier) (tk-parse-modify-other (tui-simple data))
-        (and code (not (logtest (tk-i32 modifier) (lognot (logior +tk-lock-mask+ +tk-shift+)))) (integerp code) (>= code 32)
+        (and code (not (logtest (tk-i32 modifier) (lognot (logior +tk-lock-mask+ +tk-shift+)))) (integerp code) (>= code 32) (/= code #x7f) (not (<= #x80 code #x9f))
              (tk-from-code-point code)))))

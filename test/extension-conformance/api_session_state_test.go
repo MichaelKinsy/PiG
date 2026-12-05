@@ -54,7 +54,7 @@ func TestConformance_ExtensionAPIThinkingLevel(t *testing.T) {
 			if h.bridge == nil {
 				t.Skip("no host bridge for " + tc.name)
 			}
-			model := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+			model := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 			if model == nil || len(ai.GetSupportedThinkingLevels(model)) < 3 {
 				t.Fatalf("the catalog model has no thinking levels: %+v", model)
 			}
@@ -126,7 +126,7 @@ func TestConformance_ExtensionAPISetModel(t *testing.T) {
 			if h.bridge == nil {
 				t.Skip("no host bridge for " + tc.name)
 			}
-			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 			target := ai.GetBuiltinModel("anthropic", "claude-haiku-4-5")
 			if start == nil || target == nil {
 				t.Fatalf("catalog models missing: %v %v", start, target)

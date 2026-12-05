@@ -19,7 +19,7 @@ func TestSingletonValueReadFromGoroutinesDoesNotRaceTheObjectsChanges(t *testing
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			mu.Lock()
-			list = self.State(attemptListDoc).(*documents.Singleton)
+			list = self.Document(attemptListDoc).(*documents.Singleton)
 			mu.Unlock()
 			return contracts.MembersImplementation{
 				State:   map[string]chord.Watchable[delta.JsonValue]{"label": constant("")},
@@ -77,7 +77,7 @@ func singletonForBench(b *testing.B) (*documents.Singleton, Host) {
 	host, _ := loaded(b, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			mu.Lock()
-			list = self.State(attemptListDoc).(*documents.Singleton)
+			list = self.Document(attemptListDoc).(*documents.Singleton)
 			mu.Unlock()
 			return contracts.MembersImplementation{
 				State:   map[string]chord.Watchable[delta.JsonValue]{"label": constant("")},

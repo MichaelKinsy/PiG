@@ -68,17 +68,21 @@ func TestDeadTerminalChild(t *testing.T) {
 	os.Exit(0)
 }
 
+// Ports packages/coding-agent/test/suite/regressions/5080-signal-shutdown-extension-cleanup.test.ts "lost terminal" (Pi 402b2134e4, #12701):
+// - Terminal stream dead-terminal errors record a terminal_lost entry and exit 129 without uncaughtException output.
+// - Uncaught EIO/ENOTTY/EPIPE from outside the terminal are reported as regular uncaught_exception crashes.
 func TestDeadTerminalExitsQuietlyWithoutRecordingACrash(t *testing.T) {
 	for _, tc := range []struct {
 		scenario string
 		exit     int
 		records  int
+		kind     string
 	}{
-		{"uncaught-eio", 129, 0},
-		{"uncaught-enotty", 129, 0},
-		{"exit-if-dead-eio", 129, 0},
-		{"uncaught-other", 0, 1},
-		{"exit-if-dead-other", 0, 0},
+		{"uncaught-eio", 0, 1, "uncaught_exception"},
+		{"uncaught-enotty", 0, 1, "uncaught_exception"},
+		{"exit-if-dead-eio", 129, 1, "terminal_lost"},
+		{"uncaught-other", 0, 1, "uncaught_exception"},
+		{"exit-if-dead-other", 0, 0, ""},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
 			agentDir := t.TempDir()
@@ -97,8 +101,12 @@ func TestDeadTerminalExitsQuietlyWithoutRecordingACrash(t *testing.T) {
 			if tc.exit == 129 && (strings.Contains(string(output), "survived") || strings.Contains(string(output), "uncaughtException")) {
 				t.Errorf("dead terminal reported: %s", output)
 			}
-			if got := len(ReadCrashLog(CrashLogPath(agentDir))); got != tc.records {
-				t.Errorf("crash records = %d, want %d", got, tc.records)
+			crashes := ReadCrashLog(CrashLogPath(agentDir))
+			if len(crashes) != tc.records {
+				t.Errorf("crash records = %d, want %d", len(crashes), tc.records)
+			}
+			if tc.kind != "" && len(crashes) == 1 && crashes[0].Kind != tc.kind {
+				t.Errorf("crash kind = %q, want %q", crashes[0].Kind, tc.kind)
 			}
 		})
 	}

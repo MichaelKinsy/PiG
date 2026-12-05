@@ -20,7 +20,7 @@ func TestModelChangedWithoutACallReachesTheNextHandlerAcrossSDKs(t *testing.T) {
 	t.Setenv("PIG_SDK_PY_ROOT", filepath.Join(root, "extensions", "sdk-py"))
 	t.Setenv("PIG_SDK_RS_ROOT", filepath.Join(root, "extensions", "sdk-rs"))
 	small := ai.GetBuiltinModel("anthropic", "claude-haiku-4-5")
-	large := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+	large := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 	if small == nil || large == nil || small.ID == large.ID {
 		t.Fatalf("catalog models %v %v", small, large)
 	}

@@ -2,6 +2,7 @@ import { execFile, spawnSync } from "child_process";
 import { existsSync, readFileSync, statSync, unwatchFile, watchFile } from "fs";
 import { dirname, join, resolve } from "path";
 import { closeWatcher, FS_WATCH_RETRY_DELAY_MS, watchWithErrorHandler } from "../utils/fs-watch.js";
+import { isWSL } from "../utils/wsl.js";
 /**
  * Find git metadata paths by walking up from cwd.
  * Handles both regular git repos (.git is a directory) and worktrees (.git is a file).
@@ -70,14 +71,11 @@ function resolveBranchWithGitAsync(repoDir) {
         });
     });
 }
-function isWslEnvironment() {
-    return process.platform === "linux" && !!(process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP);
-}
 function isWindowsMountedRepoPath(repoDir) {
     return /^\/mnt\/[a-z](?:\/|$)/i.test(repoDir);
 }
 function shouldPollGitHead(repoDir) {
-    return isWslEnvironment() && isWindowsMountedRepoPath(repoDir);
+    return isWSL() && isWindowsMountedRepoPath(repoDir);
 }
 /**
  * Provides git branch and extension statuses - data not otherwise accessible to extensions.

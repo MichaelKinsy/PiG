@@ -40,6 +40,7 @@ package codemode
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/MichaelKinsy/PiG/ai"
@@ -229,9 +230,10 @@ type storedContent struct {
 
 // storedResult is a tool result as the run document keeps it.
 type storedResult struct {
-	Output  []storedContent `json:"output"`
-	IsError bool            `json:"isError"`
-	Details json.RawMessage `json:"details,omitempty"`
+	Output      []storedContent          `json:"output"`
+	IsError     bool                     `json:"isError"`
+	Diagnostics []durable.ToolDiagnostic `json:"diagnostics,omitempty"` //portlint:allow emptydrop diagnostics field omitted when empty per durable tool contract
+	Details     json.RawMessage          `json:"details,omitempty"`
 }
 
 func (stored storedResult) result() durable.ToolExecutionResult {
@@ -244,7 +246,7 @@ func (stored storedResult) result() durable.ToolExecutionResult {
 		}
 	}
 	isError := stored.IsError
-	result := durable.ToolExecutionResult{Output: output, IsError: &isError}
+	result := durable.ToolExecutionResult{Output: output, IsError: &isError, Diagnostics: slices.Clone(stored.Diagnostics)}
 	if stored.Details != nil {
 		var details any
 		// A decode with JavaScript string semantics: a lone surrogate escape is kept (as WTF-8), not replaced by U+FFFD.

@@ -263,6 +263,14 @@ func (m *Markdown) applyDefaultStyle(s string) string {
 	return s
 }
 
+// applyBlockTextStyle styles plain block text with the enclosing context (e.g. a blockquote's), else the default text style.
+func (m *Markdown) applyBlockTextStyle(s string, ctx *inlineStyleContext) string {
+	if ctx != nil {
+		return ctx.applyText(s)
+	}
+	return m.applyDefaultStyle(s)
+}
+
 // renderEntry is the inline rendering of the source of a block token in the style context ctx, or in the document's when ctx is nil. The document's lexer state moves on as marked's does when the inline queue is lexed in order.
 func (m *Markdown) renderEntry(entry *markedInlineEntry, ctx *inlineStyleContext) string {
 	s := entry.src

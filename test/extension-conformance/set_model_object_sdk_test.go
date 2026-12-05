@@ -41,7 +41,7 @@ func TestSetModelTakesTheObjectAcrossSDKs(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 			session, err := coding.NewSession(services, coding.SessionOptions{NoSession: true, SkipBuiltinTools: true, Model: start})
 			if err != nil {
 				t.Fatal(err)

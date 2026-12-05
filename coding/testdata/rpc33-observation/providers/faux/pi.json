@@ -1,5 +1,5 @@
 {
- "pi": "1.7.0",
+ "pi": "1.8.0",
  "node": "v24.19.0",
  "results": [
   {
@@ -26691,7 +26691,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809837893,
+        "timestamp": 1796306033633,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -26724,7 +26724,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809837893,
+        "timestamp": 1796306033633,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -26764,7 +26764,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837900,
+         "timestamp": 1796306033641,
          "durationMs": 0
         }
        }
@@ -26793,7 +26793,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809837900,
+        "timestamp": 1796306033641,
         "durationMs": 0
        }
       }
@@ -26829,7 +26829,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837900,
+         "timestamp": 1796306033641,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -26861,7 +26861,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837900,
+         "timestamp": 1796306033641,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -26900,7 +26900,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0
         }
        }
@@ -26929,7 +26929,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809837901,
+        "timestamp": 1796306033642,
         "durationMs": 0
        }
       }
@@ -26965,7 +26965,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -26997,7 +26997,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -27036,7 +27036,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0
         }
        }
@@ -27065,7 +27065,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809837901,
+        "timestamp": 1796306033642,
         "durationMs": 0
        }
       }
@@ -27101,7 +27101,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -27133,7 +27133,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809837901,
+         "timestamp": 1796306033642,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -30280,7 +30280,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809838669,
+        "timestamp": 1796306034466,
         "durationMs": 2,
         "thinkingLevel": "off"
        }
@@ -30318,7 +30318,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809840679,
+        "timestamp": 1796306036478,
         "durationMs": 0,
         "thinkingLevel": "off"
        }
@@ -30351,7 +30351,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809840679,
+        "timestamp": 1796306036478,
         "durationMs": 0,
         "thinkingLevel": "off"
        }
@@ -30599,7 +30599,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840682,
+         "timestamp": 1796306036481,
          "durationMs": 0
         }
        }
@@ -30628,7 +30628,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809840682,
+        "timestamp": 1796306036481,
         "durationMs": 0
        }
       }
@@ -31027,7 +31027,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840682,
+         "timestamp": 1796306036481,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -31274,7 +31274,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840683,
+         "timestamp": 1796306036481,
          "durationMs": 0
         }
        }
@@ -31303,7 +31303,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809840683,
+        "timestamp": 1796306036481,
         "durationMs": 0
        }
       }
@@ -31702,7 +31702,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840683,
+         "timestamp": 1796306036481,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -31949,7 +31949,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840683,
+         "timestamp": 1796306036482,
          "durationMs": 0
         }
        }
@@ -31978,7 +31978,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809840683,
+        "timestamp": 1796306036482,
         "durationMs": 0
        }
       }
@@ -32377,7 +32377,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809840683,
+         "timestamp": 1796306036482,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59067,7 +59067,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809843722,
+        "timestamp": 1796306039513,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -59100,7 +59100,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809843722,
+        "timestamp": 1796306039513,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -59140,7 +59140,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039520,
          "durationMs": 0
         }
        }
@@ -59169,7 +59169,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809843729,
+        "timestamp": 1796306039520,
         "durationMs": 0
        }
       }
@@ -59205,7 +59205,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039520,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59237,7 +59237,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039520,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59276,7 +59276,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039520,
          "durationMs": 0
         }
        }
@@ -59305,7 +59305,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809843729,
+        "timestamp": 1796306039520,
         "durationMs": 0
        }
       }
@@ -59341,7 +59341,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039521,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59373,7 +59373,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843729,
+         "timestamp": 1796306039521,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59412,7 +59412,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843730,
+         "timestamp": 1796306039521,
          "durationMs": 0
         }
        }
@@ -59441,7 +59441,7 @@
         },
         "stopReason": "error",
         "errorMessage": "scripted factory failure",
-        "timestamp": 1795809843730,
+        "timestamp": 1796306039521,
         "durationMs": 0
        }
       }
@@ -59477,7 +59477,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843730,
+         "timestamp": 1796306039521,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -59509,7 +59509,7 @@
          },
          "stopReason": "error",
          "errorMessage": "scripted factory failure",
-         "timestamp": 1795809843730,
+         "timestamp": 1796306039521,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -62658,8 +62658,8 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809844534,
-        "durationMs": 5,
+        "timestamp": 1796306040323,
+        "durationMs": 6,
         "thinkingLevel": "off"
        }
       }
@@ -62696,7 +62696,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846543,
+        "timestamp": 1796306042333,
         "durationMs": 0,
         "thinkingLevel": "off"
        }
@@ -62729,7 +62729,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846543,
+        "timestamp": 1796306042333,
         "durationMs": 0,
         "thinkingLevel": "off"
        }
@@ -62977,8 +62977,8 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846550,
-         "durationMs": 3
+         "timestamp": 1796306042340,
+         "durationMs": 4
         }
        }
       },
@@ -63006,8 +63006,8 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809846550,
-        "durationMs": 3
+        "timestamp": 1796306042340,
+        "durationMs": 4
        }
       }
      ]
@@ -63405,7 +63405,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846553,
+         "timestamp": 1796306042343,
          "durationMs": 3,
          "thinkingLevel": "off"
         }
@@ -63652,7 +63652,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846557,
+         "timestamp": 1796306042347,
          "durationMs": 3
         }
        }
@@ -63681,7 +63681,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809846557,
+        "timestamp": 1796306042347,
         "durationMs": 3
        }
       }
@@ -64080,7 +64080,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846560,
+         "timestamp": 1796306042350,
          "durationMs": 3,
          "thinkingLevel": "off"
         }
@@ -64327,7 +64327,7 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846564,
+         "timestamp": 1796306042353,
          "durationMs": 3
         }
        }
@@ -64356,7 +64356,7 @@
         },
         "stopReason": "error",
         "errorMessage": "Faux response ended without a stop reason",
-        "timestamp": 1795809846564,
+        "timestamp": 1796306042353,
         "durationMs": 3
        }
       }
@@ -64755,8 +64755,8 @@
          },
          "stopReason": "error",
          "errorMessage": "Faux response ended without a stop reason",
-         "timestamp": 1795809846566,
-         "durationMs": 2,
+         "timestamp": 1796306042357,
+         "durationMs": 3,
          "thinkingLevel": "off"
         }
        }
@@ -64893,7 +64893,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846947,
+        "timestamp": 1796306042735,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -64926,7 +64926,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846947,
+        "timestamp": 1796306042735,
         "durationMs": 1,
         "thinkingLevel": "off"
        }
@@ -64966,7 +64966,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042742,
          "durationMs": 0
         }
        }
@@ -64995,7 +64995,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846954,
+        "timestamp": 1796306042742,
         "durationMs": 0
        }
       }
@@ -65031,7 +65031,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65063,7 +65063,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65102,7 +65102,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0
         }
        }
@@ -65131,7 +65131,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846954,
+        "timestamp": 1796306042743,
         "durationMs": 0
        }
       }
@@ -65167,7 +65167,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65199,7 +65199,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65238,7 +65238,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0
         }
        }
@@ -65267,7 +65267,7 @@
         },
         "stopReason": "error",
         "errorMessage": "No more faux responses queued",
-        "timestamp": 1795809846954,
+        "timestamp": 1796306042743,
         "durationMs": 0
        }
       }
@@ -65303,7 +65303,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65335,7 +65335,7 @@
          },
          "stopReason": "error",
          "errorMessage": "No more faux responses queued",
-         "timestamp": 1795809846954,
+         "timestamp": 1796306042743,
          "durationMs": 0,
          "thinkingLevel": "off"
         }
@@ -65631,10 +65631,10 @@
      "provider": "faux-probe",
      "modelId": "faux-1",
      "api": "faux-probe",
-     "id": "deferred:1795809846955:a4r51bu87ot",
+     "id": "deferred:1796306042743:d1nf9h5w5qw",
      "pollAfterMs": 5
     },
-    "timestamp": 1795809846955,
+    "timestamp": 1796306042744,
     "durationMs": 0
    },
    {
@@ -65662,10 +65662,10 @@
      "provider": "faux-probe",
      "modelId": "faux-1",
      "api": "faux-probe",
-     "id": "deferred:1795809846955:a4r51bu87ot",
+     "id": "deferred:1796306042743:d1nf9h5w5qw",
      "pollAfterMs": 5
     },
-    "timestamp": 1795809846955,
+    "timestamp": 1796306042744,
     "durationMs": 0
    },
    {
@@ -65718,7 +65718,7 @@
     },
     "stopReason": "error",
     "errorMessage": "Unknown faux deferred response: unknown",
-    "timestamp": 1795809846955,
+    "timestamp": 1796306042744,
     "durationMs": 0
    }
   ]

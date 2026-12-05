@@ -415,6 +415,40 @@ func refreshRemoteCatalog(providerID, catalogBaseURL string, localGeneratedAt *f
 	return err
 }
 
+// migrateOpenRouterChatImageApi rewrites a saved OpenRouter list from pi 1.7.0 or older, where "openrouter-images" meant
+// the chat completions image API, to "openrouter-chat-images". "openrouter-images" now means POST /images, so a stale
+// list would send chat-only image models there until the next network refresh, which print mode never runs. A list saved
+// after the rename always holds "openrouter-chat-images" models, so a list with image models but none of those is old.
+// upstream: remote-catalog-provider.ts:migrateOpenRouterChatImageApi (Pi a523974e31)
+func migrateOpenRouterChatImageApi(models []ai.AnyModel) []ai.AnyModel {
+	hasImages := false
+	hasChatImages := false
+	for _, model := range models {
+		if img, ok := model.(*ai.ImageModel); ok {
+			switch img.API {
+			case ai.APIImagesOpenRouter:
+				hasImages = true
+			case ai.APIImagesOpenRouterChat:
+				hasChatImages = true
+			}
+		}
+	}
+	if !hasImages || hasChatImages {
+		return models
+	}
+	out := make([]ai.AnyModel, len(models))
+	for i, model := range models {
+		if img, ok := model.(*ai.ImageModel); ok && img.API == ai.APIImagesOpenRouter {
+			cp := *img
+			cp.API = ai.APIImagesOpenRouterChat
+			out[i] = &cp
+			continue
+		}
+		out[i] = model
+	}
+	return out
+}
+
 // PersonalizeCatalog replaces the catalog with a credential-specific model list.
 // upstream: remote-catalog-provider.ts:PersonalizeCatalog
 type PersonalizeCatalog func(catalog []ai.AnyModel, refresh ai.RefreshModelsContext) ([]ai.AnyModel, error)
@@ -469,6 +503,7 @@ func withPersonalizedCatalogOverlay(provider *ai.ModelsProvider, personalize Per
 		var restored []ai.AnyModel
 		if refresh.Stored != nil {
 			restored, _ = ai.DecodeModelsCatalog(refresh.Stored.Models, provider.ID)
+			restored = migrateOpenRouterChatImageApi(restored)
 		}
 		published, err := refresh.Publish(ai.ModelsPublication{Update: func() { overlay.set(restored) }})
 		if err != nil || !published {
@@ -504,7 +539,7 @@ func withPersonalizedCatalogOverlay(provider *ai.ModelsProvider, personalize Per
 				return err
 			}
 			if isNewerCatalog(&catalog.lastModified, localGeneratedAt) {
-				remote = catalog.models
+				remote = migrateOpenRouterChatImageApi(catalog.models)
 			}
 		}
 		baseline, err := builtinModels()

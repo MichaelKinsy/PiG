@@ -287,6 +287,7 @@ func (m *InteractiveMode) wireInprocContextActions() {
 			},
 			// upstream: agent-session.ts:3416-3465 (_bindExtensionCore) binds these in every mode; the mode's bind replaces the Session's.
 			AppendEntry:      m.appendExtensionEntry,
+			AppendUsage:      m.appendExtensionUsage,
 			SetSessionName:   m.setExtensionSessionName,
 			GetSessionName:   m.extensionSessionName,
 			SetModel:         m.setExtensionModel,
@@ -745,6 +746,17 @@ func (m *InteractiveMode) wireSubprocessHostCallbacks() func() {
 		// sendMessage's live-display path.
 		m.runOnMain(m.runCtx, func() {
 			m.addCustomEntryToChat(entry)
+			m.tuiInst.Render()
+		})
+		return nil
+	})
+	BindAppendUsageAction(b, func() (*Session, error) {
+		if m.currentSession() == nil {
+			return nil, fmt.Errorf("session not available")
+		}
+		return m.currentSession(), nil
+	}, func(_ UsageEntry) error {
+		m.runOnMain(m.runCtx, func() {
 			m.tuiInst.Render()
 		})
 		return nil

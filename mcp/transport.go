@@ -54,6 +54,13 @@ type ProtocolVersionSetter interface {
 	SetProtocolVersion(version string)
 }
 
+// HeaderSender is implemented by HTTP transports that attach per-request headers
+// (`Mcp-Param-*` of MCP 2026-07-28). Mirrors Pi's `sendsHeaders` + `McpTransportSendOptions.headers`.
+type HeaderSender interface {
+	SendsHeaders() bool
+	SendWithHeaders(ctx context.Context, message JSONRPCMessage, headers map[string]string) error
+}
+
 // TransportEvents is listener bookkeeping shared by transports. EmitClose
 // fires at most once per transport. Listeners run on the emitting goroutine,
 // in registration order, outside the internal lock.

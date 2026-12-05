@@ -215,7 +215,7 @@ func TestTheBaseMarkAddsTheTreeDirectoryAgainThatKqueueHoldsForItsRenameAloneWhe
 	k := newKqueueNotifier()
 	f := watcherOverNotifier(t, nil, base, k.notifier)
 	f.joinComparisons()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set at the start")
 	}
 	k.movedAwayAndBack(t, f, base)

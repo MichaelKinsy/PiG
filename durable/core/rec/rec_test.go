@@ -149,7 +149,7 @@ func TestSubmissionColumns(t *testing.T) {
 		t.Fatal(err)
 	}
 	col, ok := s.RequestColumn()
-	if !ok || col != "\"a\\\"b\u2028\"" {
+	if !ok || col != "a\"b " {
 		t.Fatalf("request column %q %v (indexed text is JSON.stringify of the id)", col, ok)
 	}
 	if s.Status() != Placed {
@@ -182,12 +182,12 @@ func TestDocumentRecords(t *testing.T) {
 		t.Fatal("Stamped changed its receiver")
 	}
 	a := stamped.Address()
-	if a.Kind != `"pi.live"` || a.KeyValue != `"k"` || a.Family != 1 || a.ScopeKind != "conversation" || a.OwnerID != 3 {
+	if a.Kind != "pi.live" || a.KeyValue != "k" || a.Family != 1 || a.ScopeKind != "conversation" || a.OwnerID != 3 {
 		t.Fatalf("address %+v", a)
 	}
 	single := NewDocumentCreate(13, "pi.usage", nil, ScopeSession, 0, "", "")
 	sa := single.Address()
-	if sa.Family != 0 || sa.KeyValue != `""` || sa.OwnerID != 0 {
+	if sa.Family != 0 || sa.KeyValue != "" || sa.OwnerID != 0 {
 		t.Fatalf("singleton address %+v", sa)
 	}
 	if !single.CurrentOnly() || d.CurrentOnly() || !NewDocumentCreate(1, "x", nil, ScopeConversation, 1, "latest", "initial").CurrentOnly() {
@@ -218,11 +218,11 @@ func TestDocumentAliveAt(t *testing.T) {
 
 func TestIndexedStringEscapesLikeJSON(t *testing.T) {
 	for in, want := range map[string]string{
-		"plain":            `"plain"`,
-		"q\"\\":            `"q\"\\"`,
-		"\n\t\x01":         `"\n\t\u0001"`,
-		"\xed\xa0\x80lone": `"\ud800lone"`,
-		"\u2028é":          "\"\u2028é\"",
+		"plain":            "plain",
+		"q\"\\":            "q\"\\",
+		"\n\t\x01":         "\n\t\x01",
+		"\xed\xa0\x80lone": "\xed\xa0\x80lone",
+		"\u2028é":          "\u2028é",
 	} {
 		if got := IndexedString(in); got != want {
 			t.Errorf("IndexedString(%q) = %s, want %s", in, got, want)

@@ -176,6 +176,26 @@ func parseInfo(fields Json) RemoteInfo {
 	return info
 }
 
+// TransportEvents is what a Transport tells its Connection; nothing after End.
+type TransportEvents struct {
+	// Data delivers bytes from the daemon as `pi-env serve` writes them to stdout: its sync line `PI-ENV <token>\n`
+	// (anything before it is logged as noise), then frames. Chunk boundaries carry no meaning.
+	Data func(chunk []byte)
+	// Log delivers diagnostic text (the daemon's stderr); the end of what arrives before `hello` is part of a failed
+	// start's error.
+	Log func(text string)
+	// End signals that the stream ended: err may be a *RemoteError (used as-is) or any other error (wrapped as lost).
+	End func(err error)
+}
+
+// Transport is a byte stream to one daemon, as its stdin and stdout are for `pi-env serve --token <token>`.
+type Transport interface {
+	// Write sends bytes to the daemon: frames, as on its stdin.
+	Write(data []byte)
+	// Close ends the stream; the daemon then kills everything it started for it, as on stdin EOF.
+	Close()
+}
+
 // ConnectionOptions configure a Connection.
 type ConnectionOptions struct {
 	// Command starts the daemon, before its `serve --token <hex>` arguments, e.g. `ssh -T -- host
@@ -184,6 +204,10 @@ type ConnectionOptions struct {
 	// CommandFunc computes the command at each start instead (detecting and deploying first, for example); its failure
 	// fails that start, and the next request tries again. It takes precedence over Command.
 	CommandFunc func(ctx context.Context) ([]string, error)
+	// Transport opens the byte stream to a daemon serving token (a relayed channel, say) instead of starting a command;
+	// its events may begin once it returns. An error fails that start, and the next request tries again. It takes
+	// precedence over CommandFunc and Command.
+	Transport func(ctx context.Context, token string, events TransportEvents) (Transport, error)
 	// OnLog receives the daemon's and the transport's diagnostic output.
 	OnLog func(text string)
 }
@@ -326,10 +350,11 @@ func (c *Call) Wait() (Reply, error) {
 
 // session is one running daemon.
 type session struct {
-	id    int
-	cmd   *exec.Cmd
-	stdin io.WriteCloser
-	token string
+	id        int
+	cmd       *exec.Cmd
+	stdin     io.WriteCloser
+	transport Transport
+	token     string
 
 	writeMu sync.Mutex
 
@@ -700,11 +725,18 @@ func (c *Connection) write(s *session, data []byte) {
 	}
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
+	if s.transport != nil {
+		s.transport.Write(data)
+		return
+	}
 	_, _ = s.stdin.Write(data)
 }
 
 // start starts the daemon and waits for its `hello`.
 func (c *Connection) start() (RemoteInfo, *session, error) {
+	if c.options.Transport != nil {
+		return c.startTransport()
+	}
 	var command []string
 	var commandErr error
 	switch {
@@ -864,6 +896,192 @@ func (c *Connection) start() (RemoteInfo, *session, error) {
 	return parseInfo(reply.JSON), s, nil
 }
 
+// transportStream is a non-blocking byte queue feeding readLoop from TransportEvents.Data, so a transport calling
+// Data synchronously (including from Write or before Transport returns) never deadlocks.
+type transportStream struct {
+	mu     sync.Mutex
+	cond   *sync.Cond
+	buf    []byte
+	closed bool
+}
+
+func newTransportStream() *transportStream {
+	ts := &transportStream{}
+	ts.cond = sync.NewCond(&ts.mu)
+	return ts
+}
+
+func (ts *transportStream) push(chunk []byte) {
+	ts.mu.Lock()
+	if !ts.closed {
+		ts.buf = append(ts.buf, chunk...)
+		ts.cond.Signal()
+	}
+	ts.mu.Unlock()
+}
+
+func (ts *transportStream) close() {
+	ts.mu.Lock()
+	if !ts.closed {
+		ts.closed = true
+		ts.cond.Broadcast()
+	}
+	ts.mu.Unlock()
+}
+
+func (ts *transportStream) Read(p []byte) (int, error) {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	for len(ts.buf) == 0 && !ts.closed {
+		ts.cond.Wait()
+	}
+	if len(ts.buf) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, ts.buf)
+	ts.buf = ts.buf[n:]
+	return n, nil
+}
+
+func (ts *transportStream) Close() error {
+	ts.close()
+	return nil
+}
+
+// startTransport opens a custom Transport and waits for `hello` over its byte stream (Pi 492bd42e57).
+func (c *Connection) startTransport() (RemoteInfo, *session, error) {
+	var tokenBytes [16]byte
+	_, _ = rand.Read(tokenBytes[:])
+	token := hex.EncodeToString(tokenBytes[:])
+
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return RemoteInfo{}, nil, closedError()
+	}
+	c.sessions++
+	s := &session{
+		id: c.sessions, token: token, pending: map[uint32]*pendingCall{}, live: true,
+		exited: make(chan struct{}), stopPing: make(chan struct{}),
+		stdoutDone: make(chan struct{}), stderrDone: make(chan struct{}),
+	}
+	s.lastSeen.Store(time.Now().UnixMilli())
+	c.mu.Unlock()
+
+	stream := newTransportStream()
+	var endOnce sync.Once
+	startFailed := make(chan error, 1)
+	events := TransportEvents{
+		Data: func(chunk []byte) {
+			if len(chunk) == 0 {
+				return
+			}
+			stream.push(chunk)
+		},
+		Log: func(text string) {
+			if text == "" {
+				return
+			}
+			s.keepStderr(text)
+			if c.options.OnLog != nil {
+				c.options.OnLog(text)
+			}
+		},
+		End: func(reason error) {
+			endOnce.Do(func() {
+				stream.close()
+				var failure error
+				if reason == nil {
+					failure = lost("pi-env connection lost")
+				} else if _, ok := errors.AsType[*RemoteError](reason); ok {
+					failure = reason
+				} else {
+					failure = lost(reason.Error())
+				}
+				if s.isReady() {
+					c.teardown(s, failure)
+				} else {
+					select {
+					case startFailed <- failure:
+					default:
+					}
+					c.teardown(s, failure)
+				}
+			})
+		},
+	}
+
+	transport, err := c.options.Transport(c.lifetime, token, events)
+	if err != nil {
+		stream.close()
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return RemoteInfo{}, nil, closedError()
+		}
+		if _, ok := errors.AsType[*RemoteError](err); ok {
+			return RemoteInfo{}, nil, err
+		}
+		return RemoteInfo{}, nil, NewRemoteError(Json{"code": "spawn_error", "message": err.Error(), "lost": true})
+	}
+
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		transport.Close()
+		stream.close()
+		return RemoteInfo{}, nil, closedError()
+	}
+	s.transport = transport
+	c.session = s
+	c.mu.Unlock()
+
+	hello := c.send(c.lifetime, s, "hello", Json{"protocol": 1}, RequestOptions{})
+	//portlint:allow golifetime ends when the transport closes or sends a corrupt frame
+	go func() {
+		defer close(s.stdoutDone)
+		c.readLoop(s, stream)
+	}()
+	//portlint:allow golifetime ends when teardown closes s.stopPing
+	go c.pingLoop(s)
+
+	timer := time.NewTimer(startTimeout)
+	defer timer.Stop()
+	type outcome struct {
+		reply Reply
+		err   error
+	}
+	answered := make(chan outcome, 1)
+	go func() {
+		reply, err := hello.Wait()
+		answered <- outcome{reply, err}
+	}()
+	var reply Reply
+	select {
+	case result := <-answered:
+		reply, err = result.reply, result.err
+	case err = <-startFailed:
+	case <-timer.C:
+		err = lost(fmt.Sprintf("pi-env did not answer within %d s", int(startTimeout/time.Second)))
+	}
+	if err == nil && reply.JSON["protocol"] != float64(1) {
+		err = lost("Unsupported protocol " + templateString(reply.JSON, "protocol"))
+	}
+	if err != nil {
+		if remote, ok := errors.AsType[*RemoteError](err); ok {
+			failure := *remote
+			failure.Message = withStderr(remote.Message, s.tail())
+			err = &failure
+		}
+		stream.close()
+		c.teardown(s, err)
+		return RemoteInfo{}, nil, err
+	}
+	s.markReady()
+	return parseInfo(reply.JSON), s, nil
+}
+
 func (c *Connection) pingLoop(s *session) {
 	ticker := time.NewTicker(pingInterval)
 	defer ticker.Stop()
@@ -903,9 +1121,13 @@ func (c *Connection) teardown(s *session, err error) {
 	}
 	c.mu.Unlock()
 	close(s.stopPing)
-	_ = s.stdin.Close()
-	// child.kill() is Node's SIGTERM (connection.ts:316).
-	_ = terminateProcess(s.cmd.Process)
+	if s.transport != nil {
+		s.transport.Close()
+	} else {
+		_ = s.stdin.Close()
+		// child.kill() is Node's SIGTERM (connection.ts:316).
+		_ = terminateProcess(s.cmd.Process)
+	}
 	for _, call := range pending {
 		call.call.finish(Reply{}, err)
 	}

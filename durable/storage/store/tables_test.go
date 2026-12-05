@@ -39,7 +39,7 @@ func TestTaskRowColumnsAreTheIndexedFieldsOfTheRecord(t *testing.T) {
 				t.Fatal(err)
 			}
 			want := map[string]any{
-				"id": int64(7), "conversation_id": int64(3), "kind": `"a\"b"`,
+				"id": int64(7), "conversation_id": int64(3), "kind": `a"b`,
 				"status": c.status, "abort_requested": c.abortRequested, "background": c.bgrnd,
 			}
 			for column, value := range want {
@@ -60,7 +60,7 @@ func TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord(t *testing.T) {
 		wantReq   string
 	}{
 		{"without a request id", nil, durable.SubmissionQueued, ""},
-		{"with a request id", &request, durable.SubmissionDone, `"r\n1"`},
+		{"with a request id", &request, durable.SubmissionDone, "r\n1"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -75,21 +75,6 @@ func TestSubmissionRowColumnsAreTheIndexedFieldsOfTheRecord(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestEncodeIndexedIsJSONStringifyOfTheString(t *testing.T) {
-	cases := map[string]string{
-		"":             `""`,
-		"plain":        `"plain"`,
-		`q"b\`:         `"q\"b\\"`,
-		"a\x00b":       `"a\u0000b"`,
-		"\xed\xa0\x80": `"\ud800"`,
-	}
-	for value, want := range cases {
-		if got := EncodeIndexed(value); got != want {
-			t.Errorf("EncodeIndexed(%q) = %s, want %s", value, got, want)
-		}
 	}
 }
 

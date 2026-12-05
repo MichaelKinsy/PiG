@@ -15,6 +15,7 @@ import (
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
+	"github.com/MichaelKinsy/PiG/chord/next/registries"
 	"github.com/MichaelKinsy/PiG/chord/next/state"
 )
 
@@ -1024,4 +1025,87 @@ func TestHostFollowGCAnEndedObjectsFollowedSourcesAreCollectedAndTheirObserversD
 		}
 	})
 	expectCollectedEventually(t, refs...)
+}
+
+// packages/chord/test/host/follow.test.ts (ERNDL-1289): a live source keeps no first value once a call replaced it.
+func TestHostFollowGCALiveSourceKeepsNoFirstValueOnceACallReplacedIt(t *testing.T) {
+	a, b, loop := followRuntimes()
+	var firstRef weak.Pointer[delta.JsonObject]
+	var s *followServed
+	func() {
+		firstRef = weak.Make(a.value)
+		s = followServeOn(t, a, b, loop)
+		followFinish(t, s)
+		a.set(1, false)
+		deliveredOn(s.Host)
+		got, err := s.View.Member("a").Value()
+		must(t, err)
+		nexttest.RequireJSONEqual(t, got, map[string]any{"n": float64(1)})
+	}()
+	expectCollectedEventually(t, firstRef)
+	must(t, s.Host.Close(background))
+}
+
+// packages/chord/test/host/follow.test.ts (ERNDL-1289): a follow over a changing source keeps no first value of its attachments once a call replaced it.
+func TestHostFollowOverGCKeepsNoFirstValueOnceReplaced(t *testing.T) {
+	reg, err := registries.DefineRegistry[any, any]("app.follow.over.gc.reg", registries.DefineRegistryOptions{Version: 1})
+	must(t, err)
+	viewer := exLocal("app.follow.over.gc.viewer", contracts.Params{}, contracts.Mem("a", kmSchema))
+
+	h, err := CreateHost(HostOptions{})
+	must(t, err)
+	t.Cleanup(func() { _ = h.Close(background) })
+	loop := h.(*chordHost).loop()
+
+	a := newFollowRuntime(loop)
+	b := newFollowRuntime(loop)
+	b.set(10, false)
+	firstOfA := weak.Make(a.value)
+	firstOfB := weak.Make(b.value)
+
+	prov := func(rt *followRuntime) HostFacet {
+		return HostFacet{
+			Name: "@test/prov",
+			Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+				return fh.Serve(reg, registries.RegistryProvider[any, any]{
+					Compose: func(registries.RegistryTable[any], registries.ComposeContext) (any, error) { return rt, nil },
+				}, ServeOptions{})
+			}),
+		}
+	}
+	vPlugin := HostFacet{
+		Name: "@test/viewer",
+		Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
+			return fh.Serve(viewer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
+				r := self.Registry(reg)
+				aVal := self.FollowOver(r, func(val any, obs FollowObserver[any], ctx context.Context) (*FollowAttachment[delta.JsonValue], error) {
+					rt, ok := val.(*followRuntime)
+					if !ok || rt == nil {
+						return nil, nil
+					}
+					return rt.attach(obs, ctx)
+				})
+				return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{"a": aVal}}, nil
+			}, ServeOptions{})
+		}),
+	}
+
+	_, err = h.Load([]HostFacet{prov(a), vPlugin}, background)
+	must(t, err)
+	ref := mustGet(t, h, viewer, jsonObject())
+	defer ref.Release()
+
+	a.set(1, false)
+	deliveredOn(h)
+	expectCollectedEventually(t, firstOfA)
+
+	_, err = h.Reload([]HostFacet{prov(b), vPlugin}, background, ReloadOptions{})
+	must(t, err)
+	deliveredOn(h)
+	b.set(11, false)
+	deliveredOn(h)
+	got, err := ref.Member("a").Value()
+	must(t, err)
+	nexttest.RequireJSONEqual(t, got, map[string]any{"n": float64(11)})
+	expectCollectedEventually(t, firstOfB)
 }

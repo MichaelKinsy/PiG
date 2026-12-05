@@ -100,9 +100,9 @@ func slotRestart(t *testing.T, o *object, failed *attempt, factory func(a *attem
 	return next
 }
 
-func slotDefine(t *testing.T, name string, options StateOptions) *StateDefinition {
+func slotDefine(t *testing.T, name string, options DocumentOptions) *DocumentDefinition {
 	t.Helper()
-	definition, err := DefineState(name, options)
+	definition, err := DefineDocument(name, options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,8 +115,8 @@ func slotListSchema() contracts.Schema {
 
 func slotEmptyList() *JsonObject { return obj("items", []any{}) }
 
-func slotListV1(t *testing.T) *StateDefinition {
-	return slotDefine(t, "list", StateOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList})
+func slotListV1(t *testing.T) *DocumentDefinition {
+	return slotDefine(t, "list", DocumentOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList})
 }
 
 func slotErrorCode(err error) data.ChordErrorCode {
@@ -191,7 +191,7 @@ func TestARetireAndARecreateOfAPresentDocumentInOneTransactionOneFrameRetiredThe
 
 func TestAcrossAttemptsKeepInMemoryDocumentsAcrossAFailureAndRetryInitialIsTakenOnce(t *testing.T) {
 	initials := 0
-	List := slotDefine(t, "list", StateOptions{Schema: slotListSchema(), Version: 1, Initial: func() *JsonObject {
+	List := slotDefine(t, "list", DocumentOptions{Schema: slotListSchema(), Version: 1, Initial: func() *JsonObject {
 		initials++
 		return slotEmptyList()
 	}})
@@ -270,7 +270,7 @@ func TestAcrossAttemptsMigrateInMemoryWhenALaterAttemptDeclaresANewerVersionTheO
 	initials := 0
 	ListV1 := slotListV1(t)
 	entriesSchema := contracts.Obj(contracts.Prop("entries", contracts.Arr(contracts.Obj(contracts.Prop("text", contracts.Str())))))
-	ListV2 := slotDefine(t, "list", StateOptions{
+	ListV2 := slotDefine(t, "list", DocumentOptions{
 		Schema: entriesSchema, Version: 2,
 		Initial: func() *JsonObject {
 			initials++
@@ -284,11 +284,11 @@ func TestAcrossAttemptsMigrateInMemoryWhenALaterAttemptDeclaresANewerVersionTheO
 			return obj("entries", entries), nil
 		},
 	})
-	Notes1 := slotDefine(t, "notes", StateOptions{
+	Notes1 := slotDefine(t, "notes", DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Keyed: true,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
 	})
-	Notes2 := slotDefine(t, "notes", StateOptions{
+	Notes2 := slotDefine(t, "notes", DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int()), contracts.Prop("m", contracts.Int())), Version: 2, Keyed: true,
 		Initial: func() *JsonObject { return obj("n", 0.0, "m", 0.0) },
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) { return obj("n", old.Value("n"), "m", 1.0), nil },
@@ -367,11 +367,11 @@ func TestAcrossAttemptsMigrateInMemoryWhenALaterAttemptDeclaresANewerVersionTheO
 // failure are the host's reports; what is ported is the attempt's declaration failing with the documents' message.
 func TestAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrASchemaChangedWithoutABump(t *testing.T) {
 	ListV1 := slotListV1(t)
-	KeyedList := slotDefine(t, "list", StateOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList, Keyed: true})
-	Changed := slotDefine(t, "list", StateOptions{
+	KeyedList := slotDefine(t, "list", DocumentOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList, Keyed: true})
+	Changed := slotDefine(t, "list", DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Int()))), Version: 1, Initial: slotEmptyList,
 	})
-	Newer := slotDefine(t, "list", StateOptions{
+	Newer := slotDefine(t, "list", DocumentOptions{
 		Schema: slotListSchema(), Version: 2, Initial: slotEmptyList,
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) { return old, nil },
 	})
@@ -379,10 +379,10 @@ func TestAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrASche
 	if err != nil {
 		t.Fatal(err)
 	}
-	ByUser := slotDefine(t, "list", StateOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList, Keyed: user})
+	ByUser := slotDefine(t, "list", DocumentOptions{Schema: slotListSchema(), Version: 1, Initial: slotEmptyList, Keyed: user})
 	cases := []struct {
 		name         string
-		first, later *StateDefinition
+		first, later *DocumentDefinition
 		message      string
 	}{
 		{"flipped keyed", ListV1, KeyedList, "list: declared keyed, its documents are not"},
@@ -405,8 +405,8 @@ func TestAcrossAttemptsFailTheAttemptBrokenForAFlippedKeyedAnOlderVersionOrASche
 
 var slotPrefsSchema = contracts.Obj(contracts.Prop("theme", contracts.Str()), contracts.Prop("n", contracts.Int()))
 
-func slotPrefs(t *testing.T) *StateDefinition {
-	return slotDefine(t, "prefs", StateOptions{
+func slotPrefs(t *testing.T) *DocumentDefinition {
+	return slotDefine(t, "prefs", DocumentOptions{
 		Schema: slotPrefsSchema, Version: 1, Persist: true,
 		Initial:        func() *JsonObject { return obj("theme", "light", "n", 0.0) },
 		CheckpointWhen: func(*JsonObject, []delta.Op, CheckpointInfo) bool { return false },
@@ -420,7 +420,7 @@ type slotPrefsHost struct {
 	prefs  *Singleton
 }
 
-func slotPrefsIn(t *testing.T, chordStore *store.ChordStore, definition *StateDefinition, ctx context.Context) *slotPrefsHost {
+func slotPrefsIn(t *testing.T, chordStore *store.ChordStore, definition *DocumentDefinition, ctx context.Context) *slotPrefsHost {
 	t.Helper()
 	host := &slotPrefsHost{}
 	host.object, host.last = activated(t, objectOptions{label: "app.store", owner: "app.store", store: chordStore, ctx: ctx}, func(a *attempt) {
@@ -429,7 +429,7 @@ func slotPrefsIn(t *testing.T, chordStore *store.ChordStore, definition *StateDe
 	return host
 }
 
-func (host *slotPrefsHost) restart(t *testing.T, definition *StateDefinition) {
+func (host *slotPrefsHost) restart(t *testing.T, definition *DocumentDefinition) {
 	t.Helper()
 	host.last = slotRestart(t, host.object, host.last, func(a *attempt) { host.prefs = a.Singleton(definition) })
 }
@@ -507,7 +507,7 @@ func TestPersistedSingletonsMigrateAStoredOlderVersionAtLoadTheNextChangeWritesT
 		t.Fatal(err)
 	}
 	old.object.End()
-	V2 := slotDefine(t, "prefs", StateOptions{
+	V2 := slotDefine(t, "prefs", DocumentOptions{
 		Schema: slotPrefsSchema, Version: 2, Persist: true,
 		Initial: func() *JsonObject { return obj("theme", "light", "n", 0.0) },
 		Migrate: func(value *JsonObject, _ int) (*JsonObject, error) {
@@ -529,12 +529,12 @@ func TestPersistedSingletonsMigrateAStoredOlderVersionAtLoadTheNextChangeWritesT
 // ported is the activation's error, the documents' message.
 func TestPersistedSingletonsFailTheActivationBrokenForANewerStoredVersionOrAnotherFingerprintAtTheSameVersion(t *testing.T) {
 	chordStore := memoryStore(t)
-	V2 := slotDefine(t, "prefs", StateOptions{
+	V2 := slotDefine(t, "prefs", DocumentOptions{
 		Schema: slotPrefsSchema, Version: 2, Persist: true,
 		Initial:        func() *JsonObject { return obj("theme", "light", "n", 0.0) },
 		CheckpointWhen: func(*JsonObject, []delta.Op, CheckpointInfo) bool { return false },
 	})
-	Edited := slotDefine(t, "prefs", StateOptions{
+	Edited := slotDefine(t, "prefs", DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("theme", contracts.Str())), Version: 2, Persist: true,
 		Initial:        func() *JsonObject { return obj("theme", "light") },
 		CheckpointWhen: func(*JsonObject, []delta.Op, CheckpointInfo) bool { return false },
@@ -546,7 +546,7 @@ func TestPersistedSingletonsFailTheActivationBrokenForANewerStoredVersionOrAnoth
 	writer.object.End()
 	cases := []struct {
 		name       string
-		definition *StateDefinition
+		definition *DocumentDefinition
 		message    string
 	}{
 		{"newer stored version", slotPrefs(t), "prefs: stored at version 2, newer than the code's 1"},
@@ -570,7 +570,7 @@ func TestPersistedSingletonsFailTheActivationBrokenForANewerStoredVersionOrAnoth
 // identity") and "without a store" ("persist needs a store") are Pi's host/attempt.ts:918-920 checks, which documents
 // do not make; the flipped persist is ported (the factory's thrown "app.store: " label is the host's).
 func TestPersistedSingletonsRefusePersistingWithoutAStableIdentityOrAStoreAndAFlippedPersist(t *testing.T) {
-	InMemory := slotDefine(t, "prefs", StateOptions{
+	InMemory := slotDefine(t, "prefs", DocumentOptions{
 		Schema: slotPrefsSchema, Version: 1,
 		Initial: func() *JsonObject { return obj("theme", "light", "n", 0.0) },
 	})

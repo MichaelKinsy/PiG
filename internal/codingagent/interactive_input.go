@@ -101,35 +101,54 @@ func (m *InteractiveMode) exitOnDeadTerminalWrite() (remove func()) {
 // and never returns either, because its callers (uncaughtCrash, Run's unwinding to exit 1) assume the call does not return.
 // pig additive (D102): the exit.log line is the first cause observed and is flushed before os.Exit. The exit code, the restore
 // writes, the output and the timing are Pi's.
+// terminalLostExitTimeout bounds session cleanup after the terminal is lost, matching Pi's TERMINAL_LOST_EXIT_TIMEOUT_MS (Pi 402b2134e4, #12701).
+// upstream: packages/coding-agent/src/modes/interactive/interactive-mode.ts:TERMINAL_LOST_EXIT_TIMEOUT_MS
+const terminalLostExitTimeout = 5 * time.Second
+
 func (m *InteractiveMode) emergencyTerminalExit(reason string) {
 	if !emergencyExiting.CompareAndSwap(false, true) {
 		select {}
 	}
-	// pig additive (D102): Pi exits here with no trace.
+	// pig additive (D102): record the ending in exit.log too.
 	RecordEnding(m.opts.AgentDir, reason+" (exit 129)")
+	// If a SIGHUP/signal shutdown is already running, do not cut it short or record a terminal_lost entry;
+	// just bound the remaining shutdown with terminalLostExitTimeout (Pi 402b2134e4, #12701).
+	alreadyShuttingDown := m.signalShutdownDone.Load() || m.quitDisposing.Load()
+	if !alreadyShuttingDown {
+		msg := strings.TrimPrefix(reason, "terminal gone: ")
+		m.recordCrash("terminal_lost", errors.New(msg), "")
+	}
+	finish := func() {
+		tools.KillTrackedDetachedChildren()
+		if m.opts.TerminateExtensionProcesses != nil {
+			m.opts.TerminateExtensionProcesses()
+		}
+		EndSessionMarker()
+		// Pi's process.exit(129) runs the TUI's exit handler, which restores the terminal modes (9df819de, #11170).
+		tui.RestoreTerminalOnExit()
+		os.Exit(129)
+	}
+	if alreadyShuttingDown {
+		time.AfterFunc(terminalLostExitTimeout, finish)
+		select {}
+	}
 	tools.KillTrackedDetachedChildren()
-	// pig divergence (D186): Pi awaits the handlers without a limit and emits nothing when its event loop is empty at the hangup
-	// or a terminal write fails first; PiG always emits and waits at most the second of shutdownExtensionsBriefly, so no handler
-	// holds a process whose terminal is gone.
-	m.shutdownExtensionsBriefly()
-	if m.opts.TerminateExtensionProcesses != nil {
-		m.opts.TerminateExtensionProcesses()
-	}
-	// pig additive (D614): the view endpoint's socket does not outlive the session. It writes nothing to the terminal,
-	// and it gets a second: nothing may hold this exit.
-	closed := make(chan struct{})
+	// Run session_shutdown cleanup bounded by terminalLostExitTimeout (or test's signalShutdownWait).
+	done := make(chan struct{})
 	go func() {
+		m.shutdownFromSignal(false)
 		m.closeViewEndpoint()
-		close(closed)
+		close(done)
 	}()
-	select {
-	case <-closed:
-	case <-time.After(time.Second):
+	bound := terminalLostExitTimeout
+	if m.signalShutdownWait != 0 {
+		bound = m.signalShutdownWait
 	}
-	EndSessionMarker()
-	// Pi's process.exit(129) runs the TUI's exit handler, which restores the terminal modes (9df819de, #11170).
-	tui.RestoreTerminalOnExit()
-	os.Exit(129)
+	select {
+	case <-done:
+	case <-time.After(bound):
+	}
+	finish()
 }
 
 // emergencyExiting is set by the one emergencyTerminalExit that runs; the process ends in it.

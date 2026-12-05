@@ -199,8 +199,10 @@ func decodeOpenAIReasoningDetailV1(raw json.RawMessage) (*openAIReasoningDetail,
 	}
 	var requiredValue string
 	requiredRaw, hasRequired := values[required]
-	// pig divergence (D122): OpenRouter streams the signature of a reasoning.text block in a delta without text (pi-mono #9534); Pi drops it.
-	signatureOnly := typ == "reasoning.text" && !hasRequired && isJSONString(values["signature"])
+	var sigVal string
+	signatureOnly := typ == "reasoning.text" &&
+		(!hasRequired || bytes.Equal(requiredRaw, []byte("null"))) &&
+		isJSONString(values["signature"]) && json.Unmarshal(values["signature"], &sigVal) == nil && sigVal != ""
 	if !signatureOnly && (bytes.Equal(requiredRaw, []byte("null")) || json.Unmarshal(requiredRaw, &requiredValue) != nil) {
 		return nil, false
 	}
@@ -230,6 +232,9 @@ func decodeOpenAIReasoningDetailV1(raw json.RawMessage) (*openAIReasoningDetail,
 		}
 		positions[name] = len(detail.fields)
 		detail.fields = append(detail.fields, openAIReasoningDetailField{name: name, value: value})
+	}
+	if signatureOnly {
+		detail.setField("text", json.RawMessage(`""`))
 	}
 	return detail, true
 }

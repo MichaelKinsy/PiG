@@ -13,7 +13,7 @@ import (
 // The state pushed to an extension names the Session's current model: switching models between two pushes, and back, always reaches the extension, and the bytes equal the model's metadata encoded directly (runner.ts:906 `get model()` is live).
 func TestExtensionStateFollowsTheSessionModelAcrossSwitches(t *testing.T) {
 	small := ai.GetBuiltinModel("anthropic", "claude-haiku-4-5")
-	large := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+	large := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 	if small == nil || large == nil || small == large {
 		t.Fatalf("catalog models: %v %v", small, large)
 	}

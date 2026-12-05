@@ -1443,8 +1443,14 @@ func (t *TreeList) HandleInput(data string) {
 	case kb.Matches(data, "app.tree.toggleLabelTimestamp"):
 		t.showLabelTimestamps = !t.showLabelTimestamps
 	default:
+		if printable, ok := DecodePrintableKey(data); ok {
+			t.searchQuery += printable
+			t.foldedNodes = map[string]bool{}
+			t.recomputeVisible()
+			break
+		}
 		// Type-to-search: any printable rune appends to the query.
-		// Mirrors upstream tree-selector.ts:1104-1110. Control codes
+		// Mirrors upstream tree-selector.ts. Control codes
 		// fall through silently, matching the label-edit guard.
 		hasControl := false
 		for _, r := range data {

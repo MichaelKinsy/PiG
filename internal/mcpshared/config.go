@@ -107,6 +107,12 @@ func validateBaseFields(fields map[string]json.RawMessage) string {
 	if raw, ok := fields["enabled"]; ok && string(raw) != "true" && string(raw) != "false" {
 		return "enabled must be a boolean"
 	}
+	if raw, ok := fields["protocol"]; ok {
+		var mode string
+		if !isQuotedString(raw) || json.Unmarshal(raw, &mode) != nil || (mode != "auto" && mode != "2026-07-28") {
+			return `protocol must be "auto" or "2026-07-28"`
+		}
+	}
 	if raw, ok := fields["description"]; ok && !isQuotedString(raw) {
 		return "description must be a string"
 	}

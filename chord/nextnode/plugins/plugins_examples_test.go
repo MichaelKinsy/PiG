@@ -269,8 +269,14 @@ func exMarks(t *testing.T, plugins *Plugins, want PluginsState) {
 	if want.Dirty == nil {
 		want.Dirty = []string{}
 	}
+	if got.Base == nil {
+		got.Base = []string{}
+	}
 	if want.Install == nil {
 		want.Install = []string{}
+	}
+	if want.Base == nil {
+		want.Base = []string{}
 	}
 	if runtime.GOOS == "windows" {
 		got = withoutDirectoryStamps(t, got, want)
@@ -957,8 +963,9 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	})
 	exMarks(t, plugins, PluginsState{Dirty: all, Install: []string{"@example/old"}, Set: true})
 	exEdit(t, app, "config.ts", `"example"`, `"example 2"`)
-	exUntil(t, plugins, "base", func(marks PluginsState) bool { return marks.Base })
-	exMarks(t, plugins, PluginsState{Dirty: all, Install: []string{"@example/old"}, Set: true, Base: true})
+	changedBase := []string{realOf(t, filepath.Join(app, "config.ts"))}
+	exUntil(t, plugins, "base", func(marks PluginsState) bool { return len(marks.Base) > 0 })
+	exMarks(t, plugins, PluginsState{Dirty: all, Install: []string{"@example/old"}, Set: true, Base: changedBase})
 
 	// 3. One build of the dirty plugins (discovery runs again first: `set`), rolled out server then worker. The marks clear,
 	// but `base`: that one is the app's to act on.
@@ -981,7 +988,7 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	if got := exReports(result); !reflect.DeepEqual(got, want) {
 		t.Fatalf("3. rollout = %+v, want %+v", got, want)
 	}
-	exMarks(t, plugins, PluginsState{Base: true})
+	exMarks(t, plugins, PluginsState{Base: changedBase})
 
 	// 4. A rollout stops at a step that rejects (a host the app cannot reach): the steps after it do not run, and the marks
 	// stay (the plugin was not applied everywhere). The next rollout clears them.
@@ -998,7 +1005,7 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	if result.Stopped == nil || result.Stopped.Step != "edge" || result.Stopped.Error.Error() != "the edge host is unreachable" {
 		t.Fatalf("stopped = %+v", result.Stopped)
 	}
-	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: true})
+	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: changedBase})
 	result = rollout(steps, notes)
 	want = []exLine{
 		{Added: none, Changed: none, Removed: none, Failed: none},
@@ -1007,7 +1014,7 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	if got := exReports(result); !reflect.DeepEqual(got, want) {
 		t.Fatalf("4. the next rollout = %+v, want %+v", got, want)
 	}
-	exMarks(t, plugins, PluginsState{Base: true})
+	exMarks(t, plugins, PluginsState{Base: changedBase})
 
 	// 5. A failed plugin stays dirty, the others clear: notes gets a syntax error, tags a good edit.
 	exEdit(t, root, "notes/label.ts", `"notes v3"`, `"notes v4" +`)
@@ -1021,7 +1028,7 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	if got := exReports(result); !reflect.DeepEqual(got, want) {
 		t.Fatalf("5. rollout = %+v, want %+v", got, want)
 	}
-	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: true})
+	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: changedBase})
 
 	// 6. An edit after the build started keeps its mark: the rollout applies the build, but the newer edit is not in it.
 	exEdit(t, root, "notes/label.ts", `"notes v4" +`, `"notes v4"`)
@@ -1044,12 +1051,12 @@ func TestExample38WatchAndRollout(t *testing.T) {
 	if got := exReports(result); !reflect.DeepEqual(got, want) {
 		t.Fatalf("6. built before the second edit = %+v, want %+v", got, want)
 	}
-	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: true})
+	exMarks(t, plugins, PluginsState{Dirty: []string{"@example/notes"}, Base: changedBase})
 	result = rollout(steps, exBuild(t, plugins, plugins.Marks().Dirty))
 	if got := exReports(result); !reflect.DeepEqual(got, want) {
 		t.Fatalf("6. building again = %+v, want %+v", got, want)
 	}
-	exMarks(t, plugins, PluginsState{Base: true})
+	exMarks(t, plugins, PluginsState{Base: changedBase})
 	collected.none(t)
 }
 
@@ -1598,9 +1605,9 @@ func TestExample51SingleFilePlugin(t *testing.T) {
 		return marks.Set && slices.Contains(marks.Dirty, "hello")
 	})
 	marks := plugins.Marks()
-	// Pi's run on macOS prints `bad` and `clock` dirty too: FSEvents delivers, late, the events of the example's own copy of
-	// `plugins/` made just before the watch began. Only the files the example changes are marked here (inotify, kqueue).
-	exMarks(t, plugins, PluginsState{Dirty: []string{"hello"}, Set: true})
+	// ERNDL-1292/1305 (D122): `bad` failed its first build and holds a retry mark until an apply ships a successful build,
+	// so `bad` stays dirty alongside `hello`.
+	exMarks(t, plugins, PluginsState{Dirty: []string{"bad", "hello"}, Set: true})
 	printed = append(printed, "3. marks: "+exMarksJSON(marks))
 
 	// 3. A build discovers again; the reload changes `hello` (the same plugin, its object restarted), a holder sees the
@@ -1629,7 +1636,7 @@ func TestExample51SingleFilePlugin(t *testing.T) {
 		"1. hello (file): hello.server.ts, hello.web.ts",
 		`   bad refused: bad.server.ts:4:24: "./helper.ts": a single-file plugin imports only host packages (the app's API); make it a directory "bad/" with a package.json`,
 		"2. hello: hello from one file | clock: ticking on the acme server",
-		`3. marks: {"dirty":["hello"],"install":[],"set":true,"base":false}`,
+		`3. marks: {"dirty":["bad","hello"],"install":[],"set":true,"base":[]}`,
 		`4. reload: {"added":[],"changed":["hello"],"removed":[]} | hello: hello from a directory`,
 		"   hello is now: directory",
 	}
@@ -1645,8 +1652,8 @@ func exMarksJSON(marks PluginsState) string {
 		Dirty   []string `json:"dirty"`
 		Install []string `json:"install"`
 		Set     bool     `json:"set"`
-		Base    bool     `json:"base"`
-	}{exList(marks.Dirty), exList(marks.Install), marks.Set, marks.Base})
+		Base    []string `json:"base"`
+	}{exList(marks.Dirty), exList(marks.Install), marks.Set, exList(marks.Base)})
 	if err != nil {
 		panic(err)
 	}

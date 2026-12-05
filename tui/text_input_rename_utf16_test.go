@@ -8,20 +8,17 @@ import (
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 )
 
-// Pi input.ts:60-63 preserves the UTF-16 cursor even inside a surrogate pair.
-// These public-path cases must not round the cursor or replace either half.
-func TestInputSetTextRetainsUTF16Cursor(t *testing.T) {
+// Pi input.ts setValue puts the cursor at the UTF-16 end of the new value (#12677).
+func TestInputSetTextMovesCursorToUTF16End(t *testing.T) {
 	for _, tc := range []struct {
 		name, initial, replacement, key, want string
 	}{
-		{"fresh", "", "Old", "X", "XOld"},
-		{"retained", "a", "Old", "X", "OXld"},
-		{"clamped", "long", "a", "X", "aX"},
+		{"fresh", "", "Old", "X", "OldX"},
+		{"after typing", "a", "Old", "X", "OldX"},
+		{"shorter replacement", "long", "a", "X", "aX"},
 		{"empty", "a", "", "X", "X"},
-		{"astral prefix", "😀", "abcd", "X", "abXcd"},
-		{"split pair", "a", "😀", "X", "\xed\xa0\xbdX\xed\xb8\x80"},
-		{"backspace half", "a", "😀", "\x7f", "\xed\xb8\x80"},
-		{"delete half", "a", "😀", "\x1b[3~", "\xed\xa0\xbd"},
+		{"astral replacement", "a", "😀", "X", "😀X"},
+		{"backspace astral", "a", "😀", "\x7f", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			input := NewInput(InputOptions{})

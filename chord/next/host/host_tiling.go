@@ -53,7 +53,7 @@ type tilingOwner interface {
 type tiling struct {
 	target store.LiveTarget
 	query  *store.OpenQuery
-	first  int
+	sizing WindowPages
 	order  store.Order
 	owner  tilingOwner
 	// spawn runs a task of the loop the list lives on (the reader site's Go).
@@ -67,8 +67,8 @@ type tiling struct {
 	pages []*tilingPage
 }
 
-func newTiling(site store.ReadSite, target store.LiveTarget, first int, owner tilingOwner, ctx context.Context, spawn func(task func())) *tiling {
-	t := &tiling{target: target, first: first, order: target.Spec.Query.Order(), owner: owner, spawn: spawn}
+func newTiling(site store.ReadSite, target store.LiveTarget, pages WindowPages, owner tilingOwner, ctx context.Context, spawn func(task func())) *tiling {
+	t := &tiling{target: target, sizing: pages, order: target.Spec.Query.Order(), owner: owner, spawn: spawn}
 	t.query = store.NewOpenQuery(site, target.Spec, store.ReadRows, func() { owner.rebound(t) }, ctx)
 	return t
 }
@@ -266,10 +266,13 @@ func (f adoptFunc) Adopt(run store.ReadRun) { f(run) }
 
 // rangeOf is the range a page of `(after, through]` reads.
 func (t *tiling) rangeOf(after, through store.Position) store.Range {
+	if t.sizing.Whole {
+		return store.Range{After: after, Through: through, Limit: -1}
+	}
 	// The open last page reads one page; a bounded one everything between its bookmarks, up to the overflow bound.
-	limit := t.first
+	limit := t.sizing.First
 	if through != nil {
-		limit = t.first * maxPages
+		limit = t.sizing.First * maxPages
 	}
 	return store.Range{After: after, Through: through, Limit: limit}
 }
@@ -359,7 +362,10 @@ func (t *tiling) patch(retired *tilingPage, rows []store.StoredRead, more bool) 
 // cut and the rest of its range loads next; a page of more than two pages' rows is cut into pages; neighbours with at most
 // one page's rows together become one. Called with mu held.
 func (t *tiling) retile() {
-	first := t.first
+	if t.sizing.Whole {
+		return
+	}
+	first := t.sizing.First
 	var pages []*tilingPage
 	for _, page := range t.pages {
 		rows := page.rows
@@ -419,7 +425,7 @@ func (t *tiling) merged(pages []*tilingPage) []*tilingPage {
 		}
 		previous := merged[len(merged)-1]
 		rows := append(slices.Clone(previous.rows), page.rows...)
-		if len(rows) > t.first {
+		if len(rows) > t.sizing.First {
 			merged = append(merged, page)
 			continue
 		}

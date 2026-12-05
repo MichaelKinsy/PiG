@@ -123,7 +123,7 @@ func TestSessionToolUpdatesObservedPerMode(t *testing.T) {
 			var observed atomic.Bool
 			var extMu sync.Mutex
 			var extSeen []string
-			catalog, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-5")
+			catalog, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-6")
 			if !ok {
 				t.Fatal("fixture model missing")
 			}

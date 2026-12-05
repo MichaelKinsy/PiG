@@ -56,7 +56,9 @@ type FlushScheduler struct {
 	// pendingDue is when the commits that arrived during a flush want the next one.
 	pendingDue *int64
 	failures   int
-	closed     bool
+	// notBefore: after a failed flush, the retry's time; no flush is armed before it. Once the retry ran it lies in the past.
+	notBefore *int64
+	closed    bool
 }
 
 // NewFlushScheduler is a scheduler of options.
@@ -114,8 +116,13 @@ func (scheduler *FlushScheduler) Close(ctx context.Context) error {
 	return scheduler.options.Flush()
 }
 
-// arm arms the timer for due unless one is armed for sooner. The caller holds mu.
-func (scheduler *FlushScheduler) arm(due int64) {
+// arm arms the timer for wanted (clamped to notBefore during retry backoff) unless one is armed for sooner. The caller holds mu.
+func (scheduler *FlushScheduler) arm(wanted int64) {
+	// A commit during a backoff waits for the retry: else a busy session retried a down remote every urgent delay (ERNDL-1155).
+	due := wanted
+	if scheduler.notBefore != nil && *scheduler.notBefore > due {
+		due = *scheduler.notBefore
+	}
 	if scheduler.due != nil && *scheduler.due <= due {
 		return
 	}
@@ -157,6 +164,7 @@ func (scheduler *FlushScheduler) run() {
 		scheduler.failures++
 		at := scheduler.options.Now() + delay
 		retry = &at
+		scheduler.notBefore = retry
 	} else {
 		scheduler.failures = 0
 	}

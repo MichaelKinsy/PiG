@@ -47,7 +47,7 @@ func watchFrame(value any, ops []any, retired bool) any {
 func TestKeyedWatchableGetIsTheDocumentAtKeyNotFoundWhenAbsent(t *testing.T) {
 	memo := keyedDefinition(t, "notes.memo", 1, false, keyedTitleSchema, nil)
 	var made handles
-	run := restartable(t, func(_ int, self Self) { made.add(self.State(memo).(*documents.Keyed)) }, loadedOptions{})
+	run := restartable(t, func(_ int, self Self) { made.add(self.Document(memo).(*documents.Keyed)) }, loadedOptions{})
 	memos := made.at(0)
 	for _, key := range []string{"b", "\U0001F600", "a", "\uFFFF"} {
 		_, err := memos.Change(background, key, setTitle(key))
@@ -86,7 +86,7 @@ func TestKeyedWatchableGetIsTheDocumentAtKeyNotFoundWhenAbsent(t *testing.T) {
 func TestKeyedWatchableWatchIsNilWhenAbsentItFollowsTheAddressThroughARetirementAndARecreation(t *testing.T) {
 	memo := keyedDefinition(t, "notes.memo", 1, false, keyedTitleSchema, nil)
 	var made handles
-	run := restartable(t, func(_ int, self Self) { made.add(self.State(memo).(*documents.Keyed)) }, loadedOptions{})
+	run := restartable(t, func(_ int, self Self) { made.add(self.Document(memo).(*documents.Keyed)) }, loadedOptions{})
 	memos := made.at(0)
 	keyed := keyedWatchableOf(memos)
 	absent, err := keyed.Watch(background, "a")
@@ -153,7 +153,7 @@ func TestKeyedWatchableAtIsInitialWhileAbsentAStateMemberDeriveAndOnSourceRetire
 	var pinned, upper chord.Watchable[delta.JsonValue]
 	var seen []seenCall
 	run := restartable(t, func(_ int, self Self) {
-		memos := self.State(memo).(*documents.Keyed)
+		memos := self.Document(memo).(*documents.Keyed)
 		made.add(memos)
 		keyed := keyedWatchableOf(memos)
 		source := keyed.At("a")

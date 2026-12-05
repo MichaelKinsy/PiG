@@ -50,6 +50,8 @@ var retryableProviderErrorPattern = buildProviderErrorPattern([]string{
 	"admission ceiling",
 	"rate.?limit",
 	"too many requests",
+	// formatBedrockError uses this prefix for ThrottlingException (#12573, Pi 84975815b4).
+	"^throttling error:",
 	// OpenAI 429 `slow_down` (Codex) and Alibaba Qwen throttle wording (#12240, #2952).
 	"rate increased too quickly",
 	// Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057, Pi 6e491cfa).
@@ -84,6 +86,8 @@ var retryableProviderErrorPattern = buildProviderErrorPattern([]string{
 	"upstream_stream_read_error",
 	"stream was interrupted",
 	"http/?2 stream failed",
+	// e.g. "upstream_error: upstream SSE stream failed" (#12605, Pi e67240c1fb).
+	"upstream.?sse.?stream.?failed",
 	// Network, proxy, and fetch transport failures.
 	"network.?error",
 	"connection.?error",
@@ -163,6 +167,8 @@ var retryableProviderErrorPattern = buildProviderErrorPattern([]string{
 	"subscription_sharing_user_unavailable",
 	// Mistral's `finish_reason: "error"` for a transient server failure; see `mapMistralStopReason` in mistral.go (#10487, #12455).
 	"provider stopped with: error",
+	// Gemini's transient `MALFORMED_RESPONSE` stop on native google-generative-ai and google-vertex adapters (#12622, Pi db5ee1b18e).
+	"provider stopped with: malformed_response",
 })
 
 // RetryDecision is what a custom RetryDecider chooses for one failed assistant call.

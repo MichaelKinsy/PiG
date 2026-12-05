@@ -41,7 +41,7 @@ import (
 func lastReportsFacet(gate *atomic.Pointer[chan struct{}], log *reportLog) host.HostFacet {
 	return host.HostFacet{Name: "@example/reports", Facet: host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		if err := h.Serve(fixtureJournal, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(fixtureLines).(*documents.Singleton)
+			document := self.Document(fixtureLines).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"lines": self.Derive([]any{document}, func(values []any) (delta.JsonValue, error) {

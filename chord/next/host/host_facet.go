@@ -1,11 +1,13 @@
 package host
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"time"
 
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/next/registries"
 	"github.com/MichaelKinsy/PiG/chord/next/state"
 )
@@ -35,6 +37,9 @@ type FacetHost interface {
 	// References is `host.references(Type)`: the references to objects of Type on this host (§19), for factories to
 	// derive from.
 	References(Type *contracts.Contract) state.SourceHandle
+	// PrincipalKey is the principal key of principal on this host (HostOptions.PrincipalKey, canonical JSON by default;
+	// §4, ERNDL-1320), valid for the host's life, in factories too.
+	PrincipalKey(principal data.Principal, ctx context.Context) string
 }
 
 // ServeOptions is what `host.serve` takes besides the type and the factory.
@@ -142,8 +147,13 @@ type facetSetUp struct {
 
 // setUp runs a facet's setup and returns the types and registries it served and its contributions, in order; references
 // is the host's.
-func setUp(name string, facet Facet, references func(typ *contracts.Contract) state.SourceHandle) (facetSetUp, error) {
-	scope := &facetScope{name: name, open: true, references: references}
+func setUp(
+	name string,
+	facet Facet,
+	references func(typ *contracts.Contract) state.SourceHandle,
+	principalKey func(principal data.Principal, ctx context.Context) string,
+) (facetSetUp, error) {
+	scope := &facetScope{name: name, open: true, references: references, principalKey: principalKey}
 	err := func() error {
 		defer func() { scope.open = false }()
 		return facet.definition.setup(scope, scope)
@@ -156,6 +166,7 @@ type facetScope struct {
 	name          string
 	open          bool
 	references    func(Type *contracts.Contract) state.SourceHandle
+	principalKey  func(principal data.Principal, ctx context.Context) string
 	served        []servedEntry
 	contributions []facetContribution
 }
@@ -192,6 +203,14 @@ func (f *facetScope) Serve(typ any, implementation any, options ServeOptions) er
 // References implements FacetHost.
 func (f *facetScope) References(typ *contracts.Contract) state.SourceHandle {
 	return f.references(typ)
+}
+
+// PrincipalKey implements FacetHost.
+func (f *facetScope) PrincipalKey(principal data.Principal, ctx context.Context) string {
+	if f.principalKey != nil {
+		return f.principalKey(principal, ctx)
+	}
+	return data.PrincipalKey(principal, ctx, nil)
 }
 
 // Contribute implements FacetSelf.

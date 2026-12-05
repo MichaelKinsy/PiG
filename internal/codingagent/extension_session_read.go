@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/MichaelKinsy/PiG/coding/extension"
 	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
 	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
 	"github.com/MichaelKinsy/PiG/internal/jsnumber"
@@ -43,10 +44,23 @@ func (v ExtensionSessionView) persisted() bool {
 	return v.Session != nil && v.Session.Path() != ""
 }
 
-// usesDefaultSessionDir mirrors upstream SessionManager.usesDefaultSessionDir.
+// customSessionDir mirrors upstream SessionManager.getCustomSessionDir.
+func (v ExtensionSessionView) customSessionDir() string {
+	if v.Session != nil && v.Session.GetCustomSessionDir() != "" {
+		return v.Session.GetCustomSessionDir()
+	}
+	if v.Session != nil && v.SessionDir == "" {
+		return v.Session.GetCustomSessionDir()
+	}
+	if v.SessionDir != "" {
+		return resolveCustomSessionDir(v.SessionDir, defaultSessionDir(v.CWD))
+	}
+	return ""
+}
+
+// usesDefaultSessionDir mirrors upstream SessionManager.usesDefaultSessionDir (Pi 9063e9d1f0, #12702).
 func (v ExtensionSessionView) usesDefaultSessionDir() bool {
-	dir := v.sessionDir()
-	return dir != "" && resolvepath.PathsEqual(dir, defaultSessionDir(v.CWD))
+	return v.customSessionDir() == ""
 }
 
 // sessionDir mirrors upstream SessionManager.getSessionDir: the configured or
@@ -617,6 +631,11 @@ func ExtensionSessionRead(view ExtensionSessionView, method string, args json.Ra
 		return view.CWD, nil
 	case "getSessionDir":
 		return view.sessionDir(), nil
+	case "getCustomSessionDir":
+		if dir := view.customSessionDir(); dir != "" {
+			return dir, nil
+		}
+		return nil, nil
 	case "isPersisted":
 		return view.persisted(), nil
 	case "usesDefaultSessionDir":
@@ -749,6 +768,27 @@ func BindAppendEntryAction(bridge HostActionBinder, current func() (*Session, er
 			return nil
 		}
 		return appended(entry, direct)
+	})
+}
+
+// BindAppendUsageAction binds the host's appendUsage action (upstream pi.appendUsage, Pi #12654).
+func BindAppendUsageAction(bridge HostActionBinder, current func() (*Session, error), appended func(entry UsageEntry) error) {
+	bridge.SetHostAction("appendUsage", func(record extension.UsageRecord) error {
+		sess, err := current()
+		if err != nil {
+			return err
+		}
+		if sess == nil {
+			return fmt.Errorf("session not available")
+		}
+		entry, err := sess.AppendUsage(record.Kind, record.Provider, record.Model, record.Usage, record.Note)
+		if err != nil {
+			return err
+		}
+		if appended == nil {
+			return nil
+		}
+		return appended(entry)
 	})
 }
 

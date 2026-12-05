@@ -394,7 +394,7 @@ func (rt *Runtime) freshSessionManager(parent string) (*SessionManager, error) {
 	if err != nil {
 		return nil, err
 	}
-	return newSessionManagerForDir(rt.Services(), in.GetSessionDir()).Create(id, parent)
+	return newSessionManagerForDir(rt.Services(), in.GetCustomSessionDir()).Create(id, parent)
 }
 
 // SwitchSessionOptions is the options object of AgentSessionRuntime.switchSession (agent-session-runtime.ts:196-201).
@@ -455,7 +455,11 @@ func (rt *Runtime) openSwitchTarget(path, cwdOverride string) (*icodingagent.Ses
 	if cwdOverride != "" {
 		override = append(override, cwdOverride)
 	}
-	manager, err := icodingagent.NewSessionManagerWithDir(processCWD(rt.CWD()), filepath.Dir(path)).Open(path, override...)
+	customDir := ""
+	if rt.Session() != nil {
+		customDir = rt.Session().inner.Load().GetCustomSessionDir()
+	}
+	manager, err := icodingagent.NewSessionManagerWithAgentDir(processCWD(rt.CWD()), customDir, rt.Services().AgentDir()).Open(path, override...)
 	if err != nil {
 		return nil, err
 	}
@@ -584,12 +588,13 @@ func (rt *Runtime) Fork(ctx context.Context, entryID string, options *extension.
 		manager, err = rt.freshSessionManager(forkFrom.Path())
 	} else {
 		source := forkFrom.inner.Load()
-		storage := newSessionManagerForDir(rt.Services(), source.GetSessionDir())
+		storage := newSessionManagerForDir(rt.Services(), source.GetCustomSessionDir())
 		if source.IsPersisted() {
 			if _, err := os.Stat(source.Path()); errors.Is(err, os.ErrNotExist) {
 				return RuntimeForkResult{}, errors.New("This session has not been saved yet. Send a message before cloning or forking it.")
 			}
-			source, err = storage.Load(source.Path())
+			// Keep the cwd the session runs in; it differs from the header's after "continue in current cwd" (Pi 9063e9d1f0, #12702).
+			source, err = storage.Open(source.Path(), rt.CWD())
 			if err != nil {
 				return RuntimeForkResult{}, err
 			}
@@ -645,7 +650,7 @@ func (rt *Runtime) ImportFromJsonl(ctx context.Context, input string, cwdOverrid
 			return extension.CancelledResult{}, err
 		}
 	}
-	manager, err := icodingagent.NewSessionManagerWithDir(processCWD(rt.CWD()), dir).Open(destination, cwdOverride...)
+	manager, err := icodingagent.NewSessionManagerWithAgentDir(processCWD(rt.CWD()), rt.Session().inner.Load().GetCustomSessionDir(), rt.Services().AgentDir()).Open(destination, cwdOverride...)
 	if err != nil {
 		return extension.CancelledResult{}, err
 	}

@@ -96,13 +96,27 @@ func TestEditor_InsertsCapitalFromModifyOtherKeys(t *testing.T) {
 	}
 }
 
-// input.ts decodes only Kitty CSI-u text (decodeKittyPrintable), so a modifyOtherKeys sequence is rejected as control input
-// (TestInputHandleInputMatchesPi covers it against Pi); only the Editor accepts it through decodePrintableKey.
-func TestTextInputIgnoresModifyOtherKeysText(t *testing.T) {
+// input.ts decodes both Kitty CSI-u and xterm modifyOtherKeys via decodePrintableKey (#12728, #12740),
+// rejects DEL (0x7f) and C1 (0x80-0x9f), and deletes on Shift+Backspace / Shift+Delete.
+func TestTextInputDecodesModifyOtherKeysAndShiftBackspace(t *testing.T) {
 	ti := NewTextInput("")
 	ti.HandleInput("x")
-	ti.HandleInput("\x1b[27;2;89~") // Shift+y
+	ti.HandleInput("\x1b[27;2;89~") // Shift+Y (modifyOtherKeys)
+	if got := ti.Text(); got != "xY" {
+		t.Fatalf("text input = %q, want %q", got, "xY")
+	}
+	ti.HandleInput("\x1b[127;2u") // Shift+Backspace (Kitty CSI-u)
 	if got := ti.Text(); got != "x" {
-		t.Fatalf("text input = %q, want %q", got, "x")
+		t.Fatalf("after Shift+Backspace CSI-u = %q, want %q", got, "x")
+	}
+	ti.HandleInput("\x1b[27;2;127~") // Shift+Backspace (modifyOtherKeys)
+	if got := ti.Text(); got != "" {
+		t.Fatalf("after Shift+Backspace modifyOtherKeys = %q, want %q", got, "")
+	}
+	if _, ok := DecodePrintableKey("\x1b[127;2u"); ok {
+		t.Fatal("DecodePrintableKey accepted DEL")
+	}
+	if _, ok := DecodePrintableKey("\x1b[133u"); ok {
+		t.Fatal("DecodePrintableKey accepted C1 control 0x85")
 	}
 }

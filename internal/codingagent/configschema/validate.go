@@ -10,6 +10,7 @@ import (
 	"encoding/json/jsontext"
 	"fmt"
 	"math"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,6 +35,7 @@ const (
 type jsonNode struct {
 	kind   jsonKind
 	text   string
+	flag   bool
 	number float64
 	items  []jsonNode
 	keys   []string
@@ -94,7 +96,7 @@ func parseJSONValue(decoder *jsontext.Decoder) (jsonNode, error) {
 	case 't':
 		return jsonNode{kind: jsonBool, number: 1}, nil
 	case 'f':
-		return jsonNode{kind: jsonBool}, nil
+		return jsonNode{kind: jsonBool, flag: token.Bool()}, nil
 	}
 	return jsonNode{kind: jsonNull}, nil
 }
@@ -204,7 +206,7 @@ func (s *Schema) child(key string) *Schema {
 func modelledKeyword(keyword string) bool {
 	switch keyword {
 	case "type", "const", "enum", "anyOf", "items", "properties", "required", "patternProperties",
-		"minLength", "minimum", "maximum", "exclusiveMinimum", "maxItems", "additionalProperties",
+		"pattern", "minLength", "minimum", "maximum", "exclusiveMinimum", "maxItems", "additionalProperties",
 		"description", "default", "deprecated", "title":
 		return true
 	}
@@ -246,7 +248,30 @@ func (s *Schema) check(node jsonNode, path []string, errs *[]schemaError) bool {
 		}
 		return true
 	}
-	kind, _ := s.get("type")
+	kind, hasType := s.get("type")
+	if !hasType {
+		if literal, isLiteral := s.get("const"); isLiteral {
+			switch v := literal.(type) {
+			case string:
+				if node.kind != jsonString || node.text != v {
+					return fail("must be equal to constant")
+				}
+			case bool:
+				if node.kind != jsonBool || node.flag != v {
+					return fail("must be equal to constant")
+				}
+			case int:
+				if node.kind != jsonNumber || node.number != float64(v) {
+					return fail("must be equal to constant")
+				}
+			case float64:
+				if node.kind != jsonNumber || node.number != v {
+					return fail("must be equal to constant")
+				}
+			}
+			return true
+		}
+	}
 	isNumber := node.kind == jsonNumber && !math.IsInf(node.number, 0) && !math.IsNaN(node.number)
 	switch kind {
 	case "string":
@@ -266,6 +291,14 @@ func (s *Schema) check(node jsonNode, path []string, errs *[]schemaError) bool {
 		}
 		if minLength, ok := s.number("minLength"); ok && minLength > 0 && float64(len(utf16.Encode([]rune(node.text)))) < minLength {
 			return fail("must not have fewer than " + strconv.FormatFloat(minLength, 'f', -1, 64) + " characters")
+		}
+		if pat, ok := s.get("pattern"); ok {
+			if expr, isStr := pat.(string); isStr {
+				re, err := regexp.Compile(expr) //perf:ok cold config-schema validation compiles caller-supplied JSON Schema regex patterns
+				if err != nil || !re.MatchString(node.text) {
+					return fail("must match pattern " + expr)
+				}
+			}
 		}
 	case "number", "integer":
 		if !isNumber {
@@ -324,18 +357,61 @@ func (s *Schema) check(node jsonNode, path []string, errs *[]schemaError) bool {
 			*errs = append(*errs, schemaError{formatSchemaPath(path, missing[0]), "must have required properties " + strings.Join(missing, ", ")})
 			ok = false
 		}
+		knownProps := map[string]bool{}
 		if properties := s.child("properties"); properties != nil {
 			for _, prop := range properties.kv {
+				knownProps[prop.K] = true
 				if value, present := node.fields[prop.K]; present && !prop.V.(*Schema).check(value, append(slices.Clone(path), prop.K), errs) {
 					ok = false
 				}
 			}
 		}
+		matchedPattern := map[string]bool{}
 		if pattern := s.child("patternProperties"); pattern != nil {
-			elem := pattern.kv[0].V.(*Schema)
-			for _, key := range node.keys {
-				if !elem.check(node.fields[key], append(slices.Clone(path), key), errs) {
-					ok = false
+			for _, entry := range pattern.kv {
+				elem := entry.V.(*Schema)
+				if entry.K == "^.*$" {
+					for _, key := range node.keys {
+						matchedPattern[key] = true
+						if !elem.check(node.fields[key], append(slices.Clone(path), key), errs) {
+							ok = false
+						}
+					}
+					continue
+				}
+				re, err := regexp.Compile(entry.K) //perf:ok cold config-schema validation compiles caller-supplied JSON Schema regex patterns
+				if err != nil {
+					ok = fail("invalid patternProperties " + entry.K)
+					continue
+				}
+				for _, key := range node.keys {
+					if re.MatchString(key) {
+						matchedPattern[key] = true
+						if !elem.check(node.fields[key], append(slices.Clone(path), key), errs) {
+							ok = false
+						}
+					}
+				}
+			}
+		}
+		if addl, hasAddl := s.get("additionalProperties"); hasAddl {
+			switch a := addl.(type) {
+			case bool:
+				if !a {
+					for _, key := range node.keys {
+						if !knownProps[key] && !matchedPattern[key] {
+							*errs = append(*errs, schemaError{formatSchemaPath(path, key), "must NOT have additional properties"})
+							ok = false
+						}
+					}
+				}
+			case *Schema:
+				for _, key := range node.keys {
+					if !knownProps[key] && !matchedPattern[key] {
+						if !a.check(node.fields[key], append(slices.Clone(path), key), errs) {
+							ok = false
+						}
+					}
 				}
 			}
 		}

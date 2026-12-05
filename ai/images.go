@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	APIImagesOpenRouter ImageAPI = "openrouter-images"
-	APIImagesPiImage    ImageAPI = "pi-image"
+	APIImagesOpenRouterChat ImageAPI = "openrouter-chat-images"
+	APIImagesOpenRouter     ImageAPI = "openrouter-images"
+	APIImagesPiImage        ImageAPI = "pi-image"
 )
 
 const ProviderImagesOpenRouter = "openrouter"

@@ -271,7 +271,7 @@ export async function startVm(options) {
         // match the script as written.
         let fn;
         try {
-            fn = vm.evalCode(`(async (tools, console) => {${data.code}\n})`, "codemode.js");
+            fn = vm.evalCode(`(async () => {${data.code}\n})`, "codemode.js");
         }
         catch (error) {
             if (!(error instanceof JSException))

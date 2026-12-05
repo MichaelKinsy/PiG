@@ -182,23 +182,23 @@ func ksInitial() *JsonObject { return obj("title", "") }
 
 func ksNever(*JsonObject, []delta.Op, CheckpointInfo) bool { return false }
 
-func ksDefine(t testing.TB, name string, options StateOptions) *StateDefinition {
+func ksDefine(t testing.TB, name string, options DocumentOptions) *DocumentDefinition {
 	t.Helper()
-	definition, err := DefineState(name, options)
+	definition, err := DefineDocument(name, options)
 	if err != nil {
-		t.Fatalf("DefineState(%s): %v", name, err)
+		t.Fatalf("DefineDocument(%s): %v", name, err)
 	}
 	return definition
 }
 
 // ksMemo is Pi's `Memo`: keyed, in memory.
-func ksMemo(t testing.TB) *StateDefinition {
-	return ksDefine(t, "notes.memo", StateOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Keyed: true})
+func ksMemo(t testing.TB) *DocumentDefinition {
+	return ksDefine(t, "notes.memo", DocumentOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Keyed: true})
 }
 
 // ksNote is Pi's `Note`: keyed, persisted.
-func ksNote(t testing.TB) *StateDefinition {
-	return ksDefine(t, "notes.note", StateOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever})
+func ksNote(t testing.TB) *DocumentDefinition {
+	return ksDefine(t, "notes.note", DocumentOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever})
 }
 
 func ksTitle(value string) func(*delta.Object) (any, error) {
@@ -379,7 +379,7 @@ func (c *ksProbeCtx) Done() <-chan struct{} {
 type ksPersisted struct {
 	t        *testing.T
 	o        *object
-	def      *StateDefinition
+	def      *DocumentDefinition
 	declare  func(attempt int, a *attempt, notes *Keyed)
 	attempts []*attempt
 	handle   *Keyed
@@ -482,7 +482,7 @@ func TestKeyedSlotGetAndKeysTakeAContextKeysComeInCodePointOrder(t *testing.T) {
 
 func TestKeyedSlotANewerVersionMigratesEachInMemoryKeyWhenItIsReadAKeyWhoseMigrateFailsFailsTheOwnerThen(t *testing.T) {
 	var migrated []string
-	memoV2 := ksDefine(t, "notes.memo", StateOptions{
+	memoV2 := ksDefine(t, "notes.memo", DocumentOptions{
 		Schema: ksTitleSchema, Version: 2, Initial: ksInitial, Keyed: true,
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) {
 			title, _ := old.Value("title").(string)
@@ -987,7 +987,7 @@ func TestKeyedSlotTxRetireOfAColdKeyStoredAtANewerVersionOrAnotherFingerprintFai
 		t.Run(c.name, func(t *testing.T) {
 			chordStore, _ := ksFreshStore(t)
 			// Written by other code: a newer version, or the same version with another schema.
-			other := ksDefine(t, "notes.note", StateOptions{
+			other := ksDefine(t, "notes.note", DocumentOptions{
 				Schema: otherSchema, Version: c.version, Keyed: true, Persist: true, CheckpointWhen: ksNever,
 				Initial: func() *JsonObject { return obj("title", "", "n", "") },
 			})
@@ -1028,7 +1028,7 @@ func TestKeyedSlotTxRetireOfAColdKeyStoredAtANewerVersionOrAnotherFingerprintFai
 
 func TestKeyedSlotARetirementCutByItsAttemptsSealWhileItFindsTheDocumentFailsNoSuccessor(t *testing.T) {
 	chordStore, db := ksFreshStore(t)
-	newer := ksDefine(t, "notes.note", StateOptions{Schema: ksTitleSchema, Version: 2, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever})
+	newer := ksDefine(t, "notes.note", DocumentOptions{Schema: ksTitleSchema, Version: 2, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever})
 	writer, _ := activated(t, objectOptions{store: chordStore}, func(a *attempt) {
 		ksChange(t, a.Keyed(newer), "a", "kept")
 	})
@@ -1140,7 +1140,7 @@ func TestKeyedSlotColdReadsQueuedOnTheLineBeforeTheObjectsEndAreRefusedReleasedW
 func TestKeyedSlotColdReadsQueuedBehindAnAdmittedStepAreRefusedReleasedWhenTheirAttemptFailedLiveMeanwhile(t *testing.T) {
 	chordStore, db := ksFreshStore(t)
 	ksSeed(t, chordStore, ksEntry{"a", "x"})
-	pDefinition := ksDefine(t, "notes.p", StateOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Persist: true, CheckpointWhen: ksNever})
+	pDefinition := ksDefine(t, "notes.p", DocumentOptions{Schema: ksTitleSchema, Version: 1, Initial: ksInitial, Persist: true, CheckpointWhen: ksNever})
 	var single *Singleton
 	p := ksPersistedOver(t, chordStore, func(_ int, a *attempt, _ *Keyed) { single = a.Singleton(pDefinition) })
 	held := db.holdNextCommit()
@@ -1246,7 +1246,7 @@ func TestKeyedSlotALoadCutByTheSealNeverInstallsASuccessorsRetirementStands(t *t
 func TestKeyedSlotAPluginMigrateThrowingAChordErrorFailsItsOwnerLikeAnyOtherError(t *testing.T) {
 	chordStore, _ := ksFreshStore(t)
 	ksSeed(t, chordStore, ksEntry{"a", "x"})
-	v2 := ksDefine(t, "notes.note", StateOptions{
+	v2 := ksDefine(t, "notes.note", DocumentOptions{
 		Schema: ksTitleSchema, Version: 2, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever,
 		Migrate: func(*JsonObject, int) (*JsonObject, error) {
 			return nil, data.NewChordError(data.ChordErrorInit{Code: data.CodeUnavailable, Message: "plugin says no"}, nil)
@@ -1268,7 +1268,7 @@ func TestKeyedSlotAPluginMigrateThrowingAChordErrorFailsItsOwnerLikeAnyOtherErro
 func TestKeyedSlotAKeyWhoseMigrateFailsFailsItsOwnerBrokenTheGetRejectsWithTheCause(t *testing.T) {
 	chordStore, _ := ksFreshStore(t)
 	ksSeed(t, chordStore, ksEntry{"a", "x"})
-	v2 := ksDefine(t, "notes.note", StateOptions{
+	v2 := ksDefine(t, "notes.note", DocumentOptions{
 		Schema: ksTitleSchema, Version: 2, Initial: ksInitial, Keyed: true, Persist: true, CheckpointWhen: ksNever,
 		Migrate: func(*JsonObject, int) (*JsonObject, error) { return nil, errorString("cannot migrate") },
 	})

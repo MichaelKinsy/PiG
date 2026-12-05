@@ -13,7 +13,7 @@ import (
 func TestPortWave13AnthropicThinkingDisableE2E(t *testing.T) {
 	// upstream: packages/ai/test/anthropic-thinking-disable.test.ts:164
 	t.Run("disables thinking for Claude reasoning models", func(t *testing.T) {
-		model := cloneGeneratedModel(t, "anthropic/claude-sonnet-4-5").ToModel()
+		model := cloneGeneratedModel(t, "anthropic/claude-haiku-4-5").ToModel()
 		key := liveProviderKey(t, "anthropic")
 		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 		defer cancel()

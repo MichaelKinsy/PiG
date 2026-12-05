@@ -7,16 +7,25 @@ import (
 )
 
 // Ports packages/chord/src/contracts/evolve.ts (evolution: `evolve(previous, (e) => e...)` appends the next
-// version of a history with structured edits).
+// version of a history with structured edits, including D149 tick edits).
 
 // Editor is the editor of one kind of contract.
 type Editor interface {
 	*RemoteEditor | *LocalEditor
 }
 
+// TickChange describes an update to an existing tick via ChangeTick: Label (non-nil replaces the label; nil keeps
+// the current label) and Gives (non-nil replaces Gives; nil keeps the current Gives). Use Gives: []string{} to clear
+// what a tick gives.
+type TickChange struct {
+	Label *MessageData
+	Gives []string
+}
+
 // Evolve appends the next version (`previous.Version + 1`) with the edits edit makes; edit must return the editor it
-// was given. Params and flags never change: a change to either is a new history base. The previous contract is left
-// untouched; snapshots of members no edit touched are shared with it.
+// was given. Params, and whether a member is given by some tick, never change: a change to either is a new history
+// base (slice 15 §1.1, D153). The previous contract is left untouched; snapshots of members no edit touched are
+// shared with it.
 func Evolve[E Editor](previous *Contract, edit func(E) E) (*Contract, error) {
 	data, err := ContractDataOf(previous)
 	if err != nil {
@@ -59,7 +68,7 @@ func EditWith[E comparable](editor E, edit func(E) E, what string) error {
 	return nil
 }
 
-// RemoteEditor edits a remote contract.
+// RemoteEditor edits a remote contract: member edits, its admission, and its ticks (D149).
 type RemoteEditor struct{ d *draft }
 
 // Admission replaces the schema of the admission's value (slice 14 §2.5), or gives the contract one.
@@ -68,33 +77,27 @@ func (e *RemoteEditor) Admission(schema Schema) *RemoteEditor {
 	return e
 }
 
-// State changes a state member.
-func (e *RemoteEditor) State(member string, schema Schema) *RemoteEditor {
+// State changes a state member's schema; ListOf(row) or WhileFollowed(schema) makes it followed, a bare schema plain.
+func (e *RemoteEditor) State(member string, schema any) *RemoteEditor {
 	e.d.run(func() error { return e.d.state(member, schema) })
 	return e
 }
 
-// AddState adds a state member (Schema or *Grantable wrapping Schema).
+// AddState adds a state member (Schema or *Followed).
 func (e *RemoteEditor) AddState(member string, schema RemoteStateMember) *RemoteEditor {
 	e.d.run(func() error { return e.d.addState(member, schema) })
 	return e
 }
 
-// RemoveState removes a state member.
+// RemoveState removes a state member and removes it from every tick's gives.
 func (e *RemoteEditor) RemoveState(member string) *RemoteEditor {
 	e.d.run(func() error { return e.d.removeState(member) })
 	return e
 }
 
-// AddMethod adds a method (args, result) — plain (non-grantable).
+// AddMethod adds a method (args, result).
 func (e *RemoteEditor) AddMethod(member string, args, result Schema) *RemoteEditor {
 	e.d.run(func() error { return e.d.addMethod(member, NewMethod(args, result)) })
-	return e
-}
-
-// AddGrantableMethod adds a grantable method (`NewGrantable(NewMethod(...))`).
-func (e *RemoteEditor) AddGrantableMethod(member string, method *Grantable) *RemoteEditor {
-	e.d.run(func() error { return e.d.addMethod(member, method) })
 	return e
 }
 
@@ -116,7 +119,7 @@ func (e *RemoteEditor) Method(member string, args, result Schema) *RemoteEditor 
 	return e
 }
 
-// RemoveMethod removes a method.
+// RemoveMethod removes a method and removes it from every tick's gives.
 func (e *RemoteEditor) RemoveMethod(member string) *RemoteEditor {
 	e.d.run(func() error { return e.d.removeMethod(member) })
 	return e
@@ -128,29 +131,59 @@ func (e *RemoteEditor) Event(member string, schema Schema) *RemoteEditor {
 	return e
 }
 
-// AddEvent adds an event member (Schema or *Grantable wrapping Schema).
-func (e *RemoteEditor) AddEvent(member string, schema RemoteEventMember) *RemoteEditor {
+// AddEvent adds an event member.
+func (e *RemoteEditor) AddEvent(member string, schema Schema) *RemoteEditor {
 	e.d.run(func() error { return e.d.addEvent(member, schema) })
 	return e
 }
 
-// RemoveEvent removes an event member.
+// RemoveEvent removes an event member and removes it from every tick's gives.
 func (e *RemoteEditor) RemoveEvent(member string) *RemoteEditor {
 	e.d.run(func() error { return e.d.removeEvent(member) })
+	return e
+}
+
+// AddTick adds tick giving the members and ticks of decl.Gives (D149).
+func (e *RemoteEditor) AddTick(tick string, decl TickDeclaration) *RemoteEditor {
+	e.d.run(func() error { return e.d.addTick(tick, decl) })
+	return e
+}
+
+// RemoveTick removes tick: data naming it at an older version counts for nothing (TickMapping maps it to []).
+func (e *RemoteEditor) RemoveTick(tick string) *RemoteEditor {
+	e.d.run(func() error { return e.d.removeTick(tick) })
+	return e
+}
+
+// RenameTick renames tick from to to (same label and gives); ticks that gave from give to.
+func (e *RemoteEditor) RenameTick(from, to string) *RemoteEditor {
+	e.d.run(func() error { return e.d.renameTick(from, to) })
+	return e
+}
+
+// ChangeTick changes tick's label and/or what it gives.
+func (e *RemoteEditor) ChangeTick(tick string, change TickChange) *RemoteEditor {
+	e.d.run(func() error { return e.d.changeTick(tick, change) })
+	return e
+}
+
+// SplitTick splits tick from into the new ticks of targets (at least two, named unlike every member and tick).
+func (e *RemoteEditor) SplitTick(from string, targets []TickEntry) *RemoteEditor {
+	e.d.run(func() error { return e.d.splitTick(from, targets) })
 	return e
 }
 
 // LocalEditor edits a local contract.
 type LocalEditor struct{ d *draft }
 
-// State changes a state member.
-func (e *LocalEditor) State(member string, schema Schema) *LocalEditor {
+// State changes a state member's schema; ListOf(row) or WhileFollowed(schema) makes it followed, a bare schema plain.
+func (e *LocalEditor) State(member string, schema any) *LocalEditor {
 	e.d.run(func() error { return e.d.state(member, schema) })
 	return e
 }
 
-// AddState adds a state member.
-func (e *LocalEditor) AddState(member string, schema Schema) *LocalEditor {
+// AddState adds a state member (Schema or *Followed).
+func (e *LocalEditor) AddState(member string, schema any) *LocalEditor {
 	e.d.run(func() error { return e.d.addState(member, schema) })
 	return e
 }
@@ -241,8 +274,10 @@ type draft struct {
 	version   int
 	path      string
 	members   *MembersData
-	grantable map[string]bool
-	kinds     map[string]MemberKind
+	ticks     *NamedMap[DeclaredTick]
+	images    TickImages
+	followed  map[string]bool
+	kinds     map[string]NameKind
 	changes   []Change
 	admission *AdmissionData
 	err       error
@@ -251,6 +286,10 @@ type draft struct {
 func newDraft(data *ContractData) *draft {
 	current := data.Versions[len(data.Versions)-1]
 	version := current.Version + 1
+	ticks := NewNamedMap[DeclaredTick](len(current.Ticks))
+	for _, t := range current.Ticks {
+		ticks.Set(t.Name, DeclaredTick{Label: cloneMessageDataPtr(t.Label), Gives: slices.Clone(t.Gives)})
+	}
 	return &draft{
 		kind:    data.Kind,
 		data:    data,
@@ -262,8 +301,12 @@ func newDraft(data *ContractData) *draft {
 			Keyed:   current.Members.Keyed.Clone(),
 			Events:  current.Members.Events.Clone(),
 			Queries: current.Members.Queries,
+			Ordered: current.Members.Ordered,
+			Cached:  current.Members.Cached,
 		},
-		grantable: maps.Clone(current.Grantable),
+		ticks:     ticks,
+		images:    sameTicks(current.Ticks),
+		followed:  maps.Clone(current.Followed),
 		kinds:     maps.Clone(data.Kinds),
 		admission: data.Admission,
 	}
@@ -288,49 +331,38 @@ func (d *draft) setAdmission(schema Schema) error {
 	return nil
 }
 
-func (d *draft) state(member string, schema Schema) error {
+func (d *draft) state(member string, declared any) error {
 	if !d.members.State.Has(member) {
 		return fail("%s: no such state member", d.memberPath(member, MemberKindState))
 	}
-	return d.putState(member, schema)
+	return d.putState(member, declared)
 }
 
 func (d *draft) addState(member string, raw any) error {
-	if err := d.refuseDeclared(member, MemberKindState); err != nil {
+	if err := d.refuseDeclared(member, d.memberPath(member, MemberKindState)); err != nil {
 		return err
 	}
-	unmarked, err := d.unmarked(member, raw, MemberKindState)
-	if err != nil {
-		return err
-	}
-	schema, ok := unmarked.(Schema)
-	if !ok {
-		return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
-	}
-	return d.putState(member, schema)
+	return d.putState(member, raw)
 }
 
 func (d *draft) removeState(member string) error {
 	if !d.members.State.Delete(member) {
 		return fail("%s: no such state member", d.memberPath(member, MemberKindState))
 	}
-	delete(d.grantable, member)
+	delete(d.followed, member)
+	d.ungiven(member)
 	return nil
 }
 
-func (d *draft) addMethod(member string, raw any) error {
-	if err := d.refuseDeclared(member, MemberKindMethod); err != nil {
+func (d *draft) addMethod(member string, m *Method) error {
+	path := d.memberPath(member, MemberKindMethod)
+	if err := d.refuseDeclared(member, path); err != nil {
 		return err
 	}
-	unmarked, err := d.unmarked(member, raw, MemberKindMethod)
-	if err != nil {
-		return err
+	if m == nil {
+		return fail("%s: expected method(...)", path)
 	}
-	m, ok := unmarked.(*Method)
-	if !ok || m == nil {
-		return fail("%s: expected grantable(method(...))", d.memberPath(member, MemberKindMethod))
-	}
-	md, err := readMethod(m, d.memberPath(member, MemberKindMethod))
+	md, err := readMethod(m, path)
 	if err != nil {
 		return err
 	}
@@ -343,7 +375,7 @@ func (d *draft) removeMethod(member string) error {
 	if !d.members.Methods.Delete(member) {
 		return fail(`%s: no method "%s"`, d.path, member)
 	}
-	delete(d.grantable, member)
+	d.ungiven(member)
 	return nil
 }
 
@@ -355,7 +387,7 @@ func (d *draft) keyed(member string, schema Schema, key *HostKind) error {
 }
 
 func (d *draft) addKeyed(member string, schema Schema, key *HostKind) error {
-	if err := d.refuseDeclared(member, MemberKindKeyed); err != nil {
+	if err := d.refuseDeclared(member, d.memberPath(member, MemberKindKeyed)); err != nil {
 		return err
 	}
 	return d.putKeyed(member, schema, key)
@@ -375,17 +407,9 @@ func (d *draft) event(member string, schema Schema) error {
 	return d.putEvent(member, schema)
 }
 
-func (d *draft) addEvent(member string, raw any) error {
-	if err := d.refuseDeclared(member, MemberKindEvent); err != nil {
+func (d *draft) addEvent(member string, schema Schema) error {
+	if err := d.refuseDeclared(member, d.memberPath(member, MemberKindEvent)); err != nil {
 		return err
-	}
-	unmarked, err := d.unmarked(member, raw, MemberKindEvent)
-	if err != nil {
-		return err
-	}
-	schema, ok := unmarked.(Schema)
-	if !ok {
-		return fail("%s: expected the schema of the event's values", d.memberPath(member, MemberKindEvent))
 	}
 	return d.putEvent(member, schema)
 }
@@ -394,12 +418,113 @@ func (d *draft) removeEvent(member string) error {
 	if !d.members.Events.Delete(member) {
 		return fail("%s: no such event member", d.memberPath(member, MemberKindEvent))
 	}
-	delete(d.grantable, member)
+	d.ungiven(member)
+	return nil
+}
+
+func (d *draft) addTick(tick string, decl TickDeclaration) error {
+	path := d.tickPath(tick)
+	if err := d.newTick(tick, path); err != nil {
+		return err
+	}
+	dt, err := ReadTick(decl, path)
+	if err != nil {
+		return err
+	}
+	d.ticks.Set(tick, dt)
+	return nil
+}
+
+func (d *draft) removeTick(tick string) error {
+	if _, err := d.tick(tick); err != nil {
+		return err
+	}
+	d.ticks.Delete(tick)
+	d.replaceTick(tick, nil)
+	return nil
+}
+
+func (d *draft) renameTick(from, to string) error {
+	declared, err := d.tick(from)
+	if err != nil {
+		return err
+	}
+	if err := d.newTick(to, d.tickPath(to)); err != nil {
+		return err
+	}
+	d.ticks.Delete(from)
+	d.ticks.Set(to, declared)
+	d.replaceTick(from, []string{to})
+	return nil
+}
+
+func (d *draft) changeTick(tick string, change TickChange) error {
+	declared, err := d.tick(tick)
+	if err != nil {
+		return err
+	}
+	path := d.tickPath(tick)
+	label := declared.Label
+	if change.Label != nil {
+		label = change.Label
+	}
+	gives := declared.Gives
+	if change.Gives != nil {
+		gives = change.Gives
+	}
+	dt, err := ReadTick(TickDeclaration{Label: label, Gives: gives}, path)
+	if err != nil {
+		return err
+	}
+	d.ticks.Set(tick, dt)
+	return nil
+}
+
+func (d *draft) splitTick(from string, targets []TickEntry) error {
+	if _, err := d.tick(from); err != nil {
+		return err
+	}
+	declared, err := entriesOf(targets, d.tickPath(from)+": splitTick's targets")
+	if err != nil {
+		return err
+	}
+	if len(declared) < 2 {
+		return fail("%s: a split names at least two new ticks (one is renameTick)", d.tickPath(from))
+	}
+	targetNames := make([]string, 0, len(declared))
+	for _, entry := range declared {
+		path := d.tickPath(entry.Name)
+		if err := d.newTick(entry.Name, path); err != nil {
+			return err
+		}
+		dt, err := ReadTick(entry.Value, path)
+		if err != nil {
+			return err
+		}
+		d.ticks.Set(entry.Name, dt)
+		targetNames = append(targetNames, entry.Name)
+	}
+	d.ticks.Delete(from)
+	d.replaceTick(from, targetNames)
 	return nil
 }
 
 func (d *draft) next() (ContractData, error) {
-	version, err := Materialize(d.kind, d.data.Params, d.version, d.members, d.grantable, d.data.Flags.Keys(), d.changes)
+	vt, err := VersionTicksOf(d.ticks, d.members, d.path+".ticks")
+	if err != nil {
+		return ContractData{}, err
+	}
+	given := d.data.Given
+	if d.kind == KindRemote {
+		given, err = recordGiven(d.data.Given, d.members, vt.Grantable, d.path)
+		if err != nil {
+			return ContractData{}, err
+		}
+	}
+	if !d.namesKept(vt) {
+		vt.Step = d.images
+	}
+	version, err := Materialize(d.kind, d.data.Params, d.version, d.members, d.followed, vt, d.changes)
 	if err != nil {
 		return ContractData{}, err
 	}
@@ -412,42 +537,114 @@ func (d *draft) next() (ContractData, error) {
 		Versions:    versions,
 		Kinds:       d.kinds,
 		Admission:   d.admission,
-		Flags:       d.data.Flags,
+		Given:       given,
 	}, nil
 }
 
-func (d *draft) unmarked(member string, declared any, kind MemberKind) (any, error) {
-	g, marked := declared.(*Grantable)
-	if marked && g == nil {
-		marked = false
+func (d *draft) namesKept(vt VersionTicks) bool {
+	if len(vt.Ticks) != len(d.images) {
+		return false
 	}
-	known := d.data.Kinds[member] == kind
-	if known {
-		wasGrantable := false
-		for _, v := range d.data.Versions {
-			if v.Grantable[member] {
-				wasGrantable = true
-				break
-			}
-		}
-		if marked != wasGrantable {
-			return nil, fail("%s: whether it is grantable never changes across a history", d.memberPath(member, kind))
+	for tick, now := range d.images {
+		if len(now) != 1 || now[0] != tick {
+			return false
 		}
 	}
-	if !marked {
-		return declared, nil
-	}
-	if d.kind == KindLocal {
-		return nil, fail("%s: only a remote contract has grantable members", d.memberPath(member, kind))
-	}
-	if d.grantable == nil {
-		d.grantable = map[string]bool{}
-	}
-	d.grantable[member] = true
-	return g.Member, nil
+	return true
 }
 
-func (d *draft) putState(member string, schema Schema) error {
+func (d *draft) tick(tick string) (DeclaredTick, error) {
+	if d.kind == KindLocal {
+		return DeclaredTick{}, fail("%s: only a remote contract has ticks", d.path)
+	}
+	declared, ok := d.ticks.Get(tick)
+	if !ok {
+		return DeclaredTick{}, fail("%s: no such tick", d.tickPath(tick))
+	}
+	return declared, nil
+}
+
+func (d *draft) newTick(tick, path string) error {
+	if d.kind == KindLocal {
+		return fail("%s: only a remote contract has ticks", d.path)
+	}
+	if err := d.refuseDeclared(tick, path); err != nil {
+		return err
+	}
+	return checkTickNames([]string{tick}, d.kinds, func(string) string { return path })
+}
+
+func (d *draft) replaceTick(tick string, now []string) {
+	for name, declared := range d.ticks.All() {
+		if !slices.Contains(declared.Gives, tick) {
+			continue
+		}
+		seen := map[string]bool{}
+		gives := make([]string, 0, len(declared.Gives)+len(now))
+		for _, g := range declared.Gives {
+			if g != tick && !seen[g] {
+				seen[g] = true
+				gives = append(gives, g)
+			}
+		}
+		for _, g := range now {
+			if !seen[g] {
+				seen[g] = true
+				gives = append(gives, g)
+			}
+		}
+		slices.SortFunc(gives, compare16)
+		d.ticks.Set(name, DeclaredTick{Label: declared.Label, Gives: gives})
+	}
+	for old, images := range d.images {
+		if !slices.Contains(images, tick) {
+			continue
+		}
+		next := make([]string, 0, len(images)+len(now))
+		for _, img := range images {
+			if img == tick {
+				next = append(next, now...)
+			} else {
+				next = append(next, img)
+			}
+		}
+		d.images[old] = next
+	}
+}
+
+func (d *draft) ungiven(member string) {
+	for name, declared := range d.ticks.All() {
+		if !slices.Contains(declared.Gives, member) {
+			continue
+		}
+		gives := make([]string, 0, len(declared.Gives)-1)
+		for _, g := range declared.Gives {
+			if g != member {
+				gives = append(gives, g)
+			}
+		}
+		d.ticks.Set(name, DeclaredTick{Label: declared.Label, Gives: gives})
+	}
+}
+
+func (d *draft) putState(member string, declared any) error {
+	var schema Schema
+	switch v := declared.(type) {
+	case *Followed:
+		if v == nil {
+			return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
+		}
+		schema = v.Schema
+		if d.followed == nil {
+			d.followed = map[string]bool{}
+		}
+		d.followed[member] = true
+	case Schema:
+		schema = v
+		delete(d.followed, member)
+	default:
+		return fail("%s: expected a schema", d.memberPath(member, MemberKindState))
+	}
 	snapshot, err := SnapshotSchema(schema, d.memberPath(member, MemberKindState))
 	if err != nil {
 		return err
@@ -506,16 +703,20 @@ func (d *draft) changeMethod(member string, args, result *Schema) error {
 	return d.checked()
 }
 
-func (d *draft) refuseDeclared(member string, kind MemberKind) error {
-	if d.members.State.Has(member) || d.members.Methods.Has(member) || d.members.Keyed.Has(member) ||
-		d.members.Events.Has(member) || d.members.Queries.Has(member) || d.data.Flags.Has(member) {
-		return fail("%s: already declared", d.memberPath(member, kind))
+func (d *draft) refuseDeclared(name, path string) error {
+	if d.members.State.Has(name) || d.members.Methods.Has(name) || d.members.Keyed.Has(name) ||
+		d.members.Events.Has(name) || d.members.Queries.Has(name) || d.members.Ordered.Has(name) || d.ticks.Has(name) {
+		return fail("%s: already declared", path)
 	}
 	return nil
 }
 
 func (d *draft) memberPath(member string, kind MemberKind) string {
 	return memberPath(d.path, d.kind, member, kind)
+}
+
+func (d *draft) tickPath(tick string) string {
+	return d.path + ".ticks." + tick
 }
 
 func (d *draft) checked() error {

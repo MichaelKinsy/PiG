@@ -41,6 +41,8 @@ func upstreamShutdownMode(t *testing.T, order *[]string, persisted bool) *Intera
 		if _, err := session.AppendMessage(mkAssistantMsg("finished")); err != nil {
 			t.Fatal(err)
 		}
+		// Mirror upstream 5080-signal-shutdown-extension-cleanup.test.ts (Pi 9063e9d1f0): default storage (customSessionDir == "") with file in sessionDir.
+		session.customSessionDir = ""
 		m.opts.SessionHandle = &recordingCompactHandle{inner: session}
 	}
 	return m

@@ -46,8 +46,8 @@ func TestDurableSQLiteMigrations(t *testing.T) {
 		database := openDatabase(t, path)
 		mustDo(t, sqlite.ApplySqliteMigrations(database, sqlite.SqliteMigrations[:1]))
 		waiting := `{"id":5,"conversationId":1,"kind":"test.task","version":1,"input":null,"background":false,"abortRequested":false,"state":{"status":"waiting","checkpoint":{"phase":"run"},"on":[],"policy":"allSettled"}}`
-		insertSleeping := "INSERT INTO tasks (id, conversation_id, kind, status, abort_requested, background, record) VALUES (6, 1, 'test.task', 'sleeping', 0, 0, '{}')"
-		mustDo(t, database.Run("INSERT INTO tasks (id, conversation_id, kind, status, abort_requested, background, record) VALUES (5, 1, 'test.task', 'waiting', 0, 0, ?)", waiting))
+		insertSleeping := `INSERT INTO tasks (id, conversation_id, kind, status, abort_requested, background, record) VALUES (6, 1, 'test.task', 'sleeping', 0, 0, '{}')`
+		mustDo(t, database.Run(`INSERT INTO tasks (id, conversation_id, kind, status, abort_requested, background, record) VALUES (5, 1, '"test.task"', 'waiting', 0, 0, ?)`, waiting))
 		if err := database.Run(insertSleeping); err == nil {
 			t.Fatal("version 1 admitted a sleeping task")
 		}
@@ -57,7 +57,7 @@ func TestDurableSQLiteMigrations(t *testing.T) {
 		mustDo(t, storage.Close(testContext))
 		migrated := openDatabase(t, path)
 		defer func() { mustDo(t, migrated.Close()) }()
-		expectRow(t, migrated, "SELECT version FROM durable_schema WHERE singleton = 1", sqlite.SqliteRow{"version": 2})
+		expectRow(t, migrated, "SELECT version FROM durable_schema WHERE singleton = 1", sqlite.SqliteRow{"version": sqlite.CurrentSqliteSchemaVersion})
 		expectRow(t, migrated, "SELECT status, record FROM tasks WHERE id = 5", sqlite.SqliteRow{"status": "waiting", "record": waiting})
 		mustDo(t, migrated.Run(insertSleeping))
 		indexes := must(migrated.All("SELECT name FROM sqlite_schema WHERE type = 'index' AND tbl_name = 'tasks' ORDER BY name"))

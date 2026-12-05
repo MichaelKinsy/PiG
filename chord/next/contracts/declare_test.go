@@ -18,15 +18,15 @@ func TestDeclareRemoteAndLocal(t *testing.T) {
 	)
 	wantError(t, err, `"x" is declared twice`)
 
-	// Flag colliding with member refused
+	// Tick colliding with member refused
 	_, err = contracts.Remote("n", contracts.RemoteDeclaration{
 		Version:     1,
 		Params:      props(),
 		HostAddress: serverAddress,
 		State:       rstate(contracts.StateEntry("x", contracts.Str())),
-		Flags:       []contracts.FlagEntry{contracts.Flag("x", contracts.MessageData{Namespace: "a", Key: "b", Params: []any{}})},
+		Ticks:       []contracts.TickEntry{contracts.Tick("x", contracts.TickDeclaration{Label: &contracts.MessageData{Namespace: "a", Key: "b", Params: []any{}}})},
 	})
-	wantError(t, err, `"x" is a member`)
+	wantError(t, err, `a name is a member or a tick`)
 
 	// Local contract works
 	loc := local(t, "loc", 1, props(),

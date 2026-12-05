@@ -80,7 +80,7 @@ type Self interface {
 	RoutineDeclarations
 	// State is this object's documents of definition, in memory for its life (across its attempts): a *documents.Singleton,
 	// or a *documents.Keyed when the definition is keyed.
-	State(definition documents.AnyDefinition) any
+	Document(definition documents.AnyDefinition) any
 	// Derive is a value computed from sources (JSON watchables and native ones: a writable, a registry value, `ref.state`)
 	// by the pure, synchronous compute; always JSON.
 	Derive(sources []any, compute func(values []any) (delta.JsonValue, error)) chord.Watchable[delta.JsonValue]
@@ -137,7 +137,15 @@ type Self interface {
 	// bookmarks, so loaded rows stay live, `More` sends only the new rows, and a row that moves leaves no gap and no
 	// duplicate. name is the list's within this object: its bookmarks survive a reload by it. One source; its arguments may
 	// be a watchable of them.
-	List(name string, sources []ListSource, options ListOptions) *ListHandle
+	List(name string, sources []ListSource, options ...ListOptions) *ListHandle
+	// ListOrdered is a list over a reference's ordered member (ERNDL-1317): rows from the start of its order through the
+	// list's end, read from its provider's rows in memory. Refuses this object's own self.Ordered source.
+	ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle
+	// Ordered is the implementation of an ordered member (ERNDL-1317): another runtime's rows in the member's order,
+	// attached only while a list reads it.
+	Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource
+	// OrderedOver is an ordered member over a changing writable input (ERNDL-1399).
+	OrderedOver(over any, attach OrderedOverAttach, options ...OrderedSourceOptions) *OrderedSource
 	// Job is this object's job definition (§15), once per job name: Run runs each started run outside transactions, Finish
 	// records its outcome in one. Starts are taken once the object is live.
 	Job(definition *JobDefinition, implementation JobImplementation) JobHandle
@@ -149,6 +157,10 @@ type StoreSelf interface {
 	Self
 	// Table is this object's table definition in the host's store, once per table name.
 	Table(definition *store.TableDefinition) store.Table
+	// Cache declares a synchronous in-memory cache of a table this factory declared (ERNDL-1354).
+	Cache(table store.Table, spec store.CacheSpec) *store.TableCache
+	// SubscribeCommit calls listener once per adopted commit that changed any of this object's caches (ERNDL-1389).
+	SubscribeCommit(listener store.CommitListener)
 	// Query is a live query (decision "Live queries over an object's own tables"): the rows of q (at most limit, in its
 	// order) over table, a table this factory declared, as a JSON watchable (a state member, a derive source). Run before
 	// the object goes live, and again in the commit step of every commit of this object that writes table (one query per
@@ -186,6 +198,11 @@ const (
 	// activationEnded: it was abandoned because its object ended, with err.
 	activationEnded
 )
+
+type demandWait struct {
+	dropped *keyedPromise[struct{}]
+	current bool
+}
 
 // activation is how an attempt's activation ended; only the fields of its kind are set. Pi's `NotLive` is an activation
 // of kind failed or ended.
@@ -337,6 +354,11 @@ type attempt struct {
 	isLive bool
 	// members are the checked implementation, once activation checked them.
 	members *members
+	// current holds the attempt's exposed current methods and state members for method replacements (ERNDL-1358),
+	// populated only when the served provider has at least one method replacement.
+	current contracts.ReplacementMembers
+	// facade is what this attempt follows of references it re-exposes named queries through (ERNDL-1290, D115).
+	facade  *queryFacade
 	derives []*state.Derive
 	// follows are its followed sources, attached in declaration order after the natives.
 	follows          []*followSource
@@ -347,11 +369,19 @@ type attempt struct {
 	// tables are the tables it declared, by name.
 	tables     []declaredTable
 	tableNames map[string]struct{}
-	// queries are its own live queries with what each reads, run at activation (after the tables are prepared), detached at
-	// its end.
-	queries []ownQuery
+	caches     *attemptCaches
+	commits    *store.CommitFeed
+	// queries are its own live queries, run at activation (after the tables are prepared; with followed members at its
+	// reader step, and then only while followed, ERNDL-1242), detached at its end.
+	queries []*ownLiveQuery
 	// readers are its readers of named queries (`LiveQuery`, `Count`, `List`), opened once its dependencies are live.
 	readers []*reader
+	// demandWait is set while the reader step waits on followed reads/queries and ended when holders drop demand.
+	demandWait *demandWait
+	// lifeFollows are the plain state members and non-followed-only readers followed for this attempt's life (ERNDL-1242).
+	lifeFollows []state.SourceHandle
+	// demanded are the followed members currently demanded by this object's holders.
+	demanded map[string]state.SourceHandle
 	// listed are the names of the lists its factory declared: one list per name.
 	listed map[string]struct{}
 	// readerWake follows a reader this attempt is parked on: its next adoption (a good run heals it) checks again.
@@ -386,7 +416,8 @@ type attempt struct {
 	// registry are its registry reads, contributions, wake signals and writables, made by the first: most attempts have none.
 	registry *registryDeclarations
 	// sourceOwner is what its own event sources check (its seal) and count with, made by the first `self.events()`.
-	sourceOwner *eventSourceOwner
+	sourceOwner    *eventSourceOwner
+	orderedSources []*OrderedSource
 	// sources are its own event sources, detached at its end; made by the first.
 	sources []*ownEventSource
 	// check is its first dependency check; nil is Pi's undefined.
@@ -423,9 +454,9 @@ func (a *attempt) loop() sectionLoop { return a.object.host.loop() }
 func declarationError(format string, args ...any) error { return fmt.Errorf(format, args...) }
 
 // State implements Self.
-func (a *attempt) State(definition documents.AnyDefinition) any {
-	a.assertDeclaring("state")
-	what := `state "` + definition.Name + `"`
+func (a *attempt) Document(definition documents.AnyDefinition) any {
+	a.assertDeclaring("document")
+	what := `document "` + definition.Name + `"`
 	if _, twice := a.declaredNames[definition.Name]; twice {
 		panic(declarationError("%s: %s is declared twice", a.object.text, what))
 	}
@@ -444,7 +475,7 @@ func (a *attempt) State(definition documents.AnyDefinition) any {
 
 // At is `handle.at(key)`: pins key of slot while this attempt's factory's pins are held, and returns its source.
 func (a *attempt) At(slot *documents.KeyedSlot, key string) (*documents.KeySource, error) {
-	a.assertDeclaring("state(...).at")
+	a.assertDeclaring("document(...).at")
 	release, err := slot.Pin(key, a.opening)
 	if err != nil {
 		return nil, err
@@ -476,6 +507,47 @@ func (a *attempt) Table(definition *store.TableDefinition) store.Table {
 	return handle
 }
 
+// Cache implements StoreSelf (ERNDL-1354): declares an in-memory cache over a table declared by this factory.
+func (a *attempt) Cache(given store.Table, spec store.CacheSpec) *store.TableCache {
+	a.assertDeclaring("cache")
+	label := a.object.text
+	handle, ok := given.(*store.TableHandle)
+	if !ok || handle == nil {
+		panic(undeclaredTable(label, "cache"))
+	}
+	found := false
+	for _, each := range a.tables {
+		if each.handle == handle {
+			found = true
+			break
+		}
+	}
+	if !found {
+		panic(undeclaredTable(label, "cache"))
+	}
+	if a.caches == nil {
+		a.caches = newAttemptCaches(handle.Store, a.commitFeed())
+	}
+	cache, err := a.caches.declare(handle.Definition, handle.Sql.Table, spec, label)
+	if err != nil {
+		panic(err)
+	}
+	return cache
+}
+
+// SubscribeCommit implements StoreSelf (ERNDL-1389).
+func (a *attempt) SubscribeCommit(listener store.CommitListener) {
+	a.assertDeclaring("subscribeCommit")
+	a.commitFeed().Listen(listener)
+}
+
+func (a *attempt) commitFeed() *store.CommitFeed {
+	if a.commits == nil {
+		a.commits = store.NewCommitFeed()
+	}
+	return a.commits
+}
+
 // attemptTableOwner is the attempt as the owner of its table handles.
 type attemptTableOwner struct{ attempt *attempt }
 
@@ -500,11 +572,6 @@ func (o *attemptTableOwner) Fail(err *data.ChordError) {
 }
 
 // ownQuery is one of an attempt's own live queries (`self.query`) and what it reads.
-type ownQuery struct {
-	live   *store.LiveQuery
-	target store.LiveTarget
-}
-
 // attemptQueryOwner is the attempt's object as the owner of a live query: failures after its activation are reported.
 type attemptQueryOwner struct {
 	attempt *attempt
@@ -535,7 +602,8 @@ func (a *attempt) Query(given store.Table, q *store.Query, limit int64) chord.Wa
 	}
 	definition := table.Definition
 	// The owner's window: its value the rows themselves.
-	live := store.NewLiveQuery(store.ReadSite{Store: table.Store, Batch: object.host.batch}, &attemptQueryOwner{attempt: a, query: definition.Name}, store.LiveShape{
+	owner := &attemptQueryOwner{attempt: a, query: definition.Name}
+	live := store.NewLiveQuery(store.ReadSite{Store: table.Store, Batch: object.host.batch}, owner, store.LiveShape{
 		Kind: "rows",
 		// Checked above: a positive integer.
 		Range:   store.Range{Limit: int(limit)},
@@ -549,7 +617,8 @@ func (a *attempt) Query(given store.Table, q *store.Query, limit int64) chord.Wa
 			return store.DecodedRowJSON(definition, stored, ctx)
 		},
 	}
-	a.queries = append(a.queries, ownQuery{live: live, target: target})
+	spawn := func(task func()) { goTask(a.loop(), task, task) }
+	a.queries = append(a.queries, newOwnLiveQuery(live, target, owner, spawn))
 	return Expose(live)
 }
 
@@ -610,10 +679,11 @@ func (a *attempt) Count(query contracts.NamedQuery[delta.JsonValue, delta.JsonVa
 }
 
 // List implements Self.
-func (a *attempt) List(name string, sources []ListSource, options ListOptions) *ListHandle {
+func (a *attempt) List(name string, sources []ListSource, options ...ListOptions) *ListHandle {
 	a.assertDeclaring("list")
 	at := a.readerSite()
-	if err := firstOf(at.Label, "list", int64(options.First)); err != nil {
+	pages, err := pagesOf(at.Label, options)
+	if err != nil {
 		panic(err)
 	}
 	source, err := oneSource(at.Label, sources)
@@ -624,13 +694,95 @@ func (a *attempt) List(name string, sources []ListSource, options ListOptions) *
 	if err := listName(at.Label, name, a.listed); err != nil {
 		panic(err)
 	}
-	reader, list, err := listReader(at, name, source, options.First, a.object.listMemory(name))
+	reader, list, err := listReader(at, name, source, pages, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
 	if err != nil {
 		panic(err)
 	}
 	a.readers = append(a.readers, reader)
 	// Its value is `{ rows, moreAfter }` of the query's items.
-	return &ListHandle{value: Expose(list), more: list.more, list: list}
+	h := &ListHandle{value: Expose(list), list: list}
+	if !pages.Whole {
+		h.more = list.more
+	}
+	return h
+}
+
+// ListOrdered implements Self (ERNDL-1317).
+func (a *attempt) ListOrdered(name string, rows OrderedRows, options ...ListOptions) *ListHandle {
+	a.assertDeclaring("list")
+	host := a.object.host
+	label := a.object.text
+	pages, err := pagesOf(label, options)
+	if err != nil {
+		panic(err)
+	}
+	member, ok := rows.(*ReferenceOrdered)
+	if !ok || member == nil {
+		if _, isOwn := rows.(*OrderedSource); isOwn {
+			panic(ownOrderedRefused(label))
+		}
+		panic(declarationError("%s: self.list: a reference's ordered member, or one source, [[namedQuery, args]]", label))
+	}
+	if err := listName(label, name, a.listed); err != nil {
+		panic(err)
+	}
+	spawn := func(task func()) { goTask(a.loop(), task, task) }
+	site := orderedSiteOf(host, label, a.dependencyMoved, spawn)
+	reader, ol := orderedListReader(site, name, member, pages, a.object.listMemory(name), func() bool { return !a.token.Sealed() })
+	a.readers = append(a.readers, reader)
+	h := &ListHandle{value: Expose(ol)}
+	if !pages.Whole {
+		h.more = ol.more
+	}
+	return h
+}
+
+// Ordered implements Self (ERNDL-1317).
+func (a *attempt) Ordered(attach FollowAttach[[]delta.JsonValue], options ...OrderedSourceOptions) *OrderedSource {
+	a.assertDeclaring("ordered")
+	host := a.object.host
+	label := a.object.text
+	liveCtx := chordctx.WithAbortSignal(a.ctx, a.opening)
+	var project OrderedProjection
+	if len(options) > 0 {
+		project = options[0].Project
+	}
+	source := newOrderedSource(attach, orderedOwner{
+		label:   label,
+		ctx:     liveCtx,
+		loop:    host.loop(),
+		metrics: host.telemetry.Metrics(),
+		batch:   host.batch,
+		report:  func(err error) { host.report(HostError{Kind: ErrFollowFailed, Object: label, Error: err}) },
+	}, project)
+	a.orderedSources = append(a.orderedSources, source)
+	return source
+}
+
+// OrderedOver implements Self (ERNDL-1399).
+func (a *attempt) OrderedOver(over any, attach OrderedOverAttach, options ...OrderedSourceOptions) *OrderedSource {
+	a.assertDeclaring("ordered")
+	host := a.object.host
+	label := a.object.text
+	writable, ok := over.(*state.WritableSource[any])
+	if !ok || writable == nil {
+		panic(notWritableOrdered(label))
+	}
+	var project OrderedProjection
+	if len(options) > 0 {
+		project = options[0].Project
+	}
+	liveCtx := chordctx.WithAbortSignal(a.ctx, a.opening)
+	source := newOrderedSourceOver(writable, attach, orderedOwner{
+		label:   label,
+		ctx:     liveCtx,
+		loop:    host.loop(),
+		metrics: host.telemetry.Metrics(),
+		batch:   host.batch,
+		report:  func(err error) { host.report(HostError{Kind: ErrFollowFailed, Object: label, Error: err}) },
+	}, project)
+	a.orderedSources = append(a.orderedSources, source)
+	return source
 }
 
 // readerSite is where this attempt's readers live. A reader's drain is `void this.#reading.read(...)` (query-reader.ts:123): a
@@ -953,6 +1105,18 @@ func (a *attempt) abandon(outcome activation) {
 	a.token.EndsWith(a.opening)
 	a.abort(reason)
 	a.stopRoutinesWith(reason)
+	a.endFacade()
+}
+
+// endFacade stops following re-exposed query sources and tells holders that its re-exposed members stopped serving (D115).
+func (a *attempt) endFacade() {
+	facade := a.facade
+	if facade == nil {
+		return
+	}
+	a.facade = nil
+	facade.stop()
+	a.object.queriesChanged(QueriesChange{Kind: QueriesGone, Members: facade.members})
 }
 
 // followEnded: a followed runtime ended its observer (R4): `failed` fails this attempt `transient`, live or activating;
@@ -1190,7 +1354,7 @@ func (a *attempt) call(method string, args any, ctx context.Context, parent tele
 		at, _ := contracts.VersionAt(entry.contract, version)
 		refused := version == entry.contract.Version
 		if at != nil && at.Grantable[method] {
-			refused = !a.grantedSet()[method]
+			refused = !contracts.GrantedAt(entry.contract, version, a.grantedSet())[method]
 		}
 		if at != nil && refused {
 			result.settle(nil, lacking(object.text, entry.contract, method, "method", at))
@@ -1205,8 +1369,9 @@ func (a *attempt) call(method string, args any, ctx context.Context, parent tele
 	handler := own
 	if checked.Kind == data.CheckedCall {
 		call := checked.Call
+		current := a.current
 		handler = func(callArgs delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
-			return call(callArgs, ctx)
+			return call(callArgs, ctx, current)
 		}
 	} else if !hasOwn {
 		result.settle(nil, lacking(object.text, entry.contract, method, "method", nil))
@@ -1316,13 +1481,54 @@ func (a *attempt) keyedMember(member string) (*documents.KeyedSlot, error) {
 	return keyed.binding.keyedSlot(keyed.member)
 }
 
-// queryMember is the named query `name` of its queries member `member`; an unknown one fails `invalid/member`.
-func (a *attempt) queryMember(member, name string) (*OwnQuery, error) {
-	query := a.members.queries[member][name]
-	if query == nil {
-		return nil, data.Invalid(data.ReasonMember, a.object.text+` has no query "`+member+`.`+name+`"`)
+// resolveQuery reports where the named query `name` of its queries member `member` stands: its own declaration, or
+// through a re-exposed member what its reference resolves (through every facade, ERNDL-1290).
+func (a *attempt) resolveQuery(member, name string) ResolvedQuery {
+	impl := a.members.queries[member]
+	if impl != nil && impl.kind == queriesReexposed {
+		return impl.binding.resolveQuery(impl.member, name)
 	}
-	return query, nil
+	var query *OwnQuery
+	if impl != nil {
+		query = impl.queries[name]
+	}
+	if query == nil {
+		return ResolvedQuery{
+			Kind: ResolvedQueryFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no query "`+member+`.`+name+`"`),
+		}
+	}
+	return query.Resolve()
+}
+
+// resolveOrdered reports where its ordered member `member` stands (ERNDL-1317).
+// resolveCached reports where its cached member `member` stands (ERNDL-1354).
+func (a *attempt) resolveCached(member string) ResolvedCached {
+	var caches map[string]*store.TableCache
+	if a.members != nil {
+		caches = a.members.cached[member]
+	}
+	if caches == nil {
+		return ResolvedCached{
+			Kind: resolvedCachedFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no cached member "`+member+`"`),
+		}
+	}
+	return ResolvedCached{Kind: resolvedCachedCaches, Caches: caches}
+}
+
+func (a *attempt) resolveOrdered(member string) ResolvedOrdered {
+	var source *OrderedSource
+	if a.members != nil {
+		source = a.members.ordered[member]
+	}
+	if source == nil {
+		return ResolvedOrdered{
+			Kind: resolvedOrderedFailed,
+			Err:  data.Invalid(data.ReasonMember, a.object.text+` has no ordered member "`+member+`"`),
+		}
+	}
+	return ResolvedOrdered{Kind: resolvedOrderedSource, Source: source}
 }
 
 // memberAt is state member `member` as a consumer of version follows it: its own member at its version, else its shared
@@ -1544,11 +1750,12 @@ func (a *attempt) detach() {
 		each.detach(ended)
 	}
 	a.adapted = nil
+	a.unfollowMembers()
 	for _, derive := range a.derives {
 		derive.Detach(ended)
 	}
 	for _, each := range a.queries {
-		each.live.Detach(ended)
+		each.detach(ended)
 	}
 	for _, each := range a.readers {
 		each.Close(ended)
@@ -1558,10 +1765,19 @@ func (a *attempt) detach() {
 	for _, each := range a.tables {
 		each.handle.Store.Reads.Retire(each.handle)
 	}
+	if a.caches != nil {
+		a.caches.end(ended)
+	}
+	if a.commits != nil {
+		a.commits.End()
+	}
 	for _, follow := range a.follows {
 		follow.detach()
 	}
 	for _, source := range a.sources {
+		source.detach()
+	}
+	for _, source := range a.orderedSources {
 		source.detach()
 	}
 	if a.members != nil {
@@ -1649,7 +1865,14 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 		}
 		return nil
 	}
-	ownSteps := func() { a.ownSteps(implementation, dl, finish) }
+	ownSteps := func() {
+		// Abandoned while it waited (its object ended, a hold released at once): it checks no member and follows nothing (ERNDL-1290).
+		if a.abandoned != nil {
+			finish(*a.abandoned)
+			return
+		}
+		a.ownSteps(implementation, dl, finish)
+	}
 	afterBind := func() {
 		// Parked only when something is not live yet (most activations find their dependencies live).
 		if (len(dependencies) > 0 && checkDependencies(dependencies).kind != checkLive) || a.pinsKeys() {
@@ -1710,12 +1933,29 @@ func (a *attempt) activateSteps(dl *deadline, finish func(activation)) {
 				failedLoading(err)
 				return
 			}
-			a.loadQueries(0, func(err error) {
+			afterCaches := func() {
+				if a.followsMembers() {
+					loaded()
+					return
+				}
+				a.loadQueries(0, func(err error) {
+					if err != nil {
+						failedLoading(err)
+						return
+					}
+					loaded()
+				})
+			}
+			if a.caches == nil {
+				afterCaches()
+				return
+			}
+			awaitTask(host, func() (struct{}, error) { return struct{}{}, a.caches.load(host.batch.ReportListener, a.opening) }).then(func(_ struct{}, err error) {
 				if err != nil {
 					failedLoading(err)
 					return
 				}
-				loaded()
+				afterCaches()
 			})
 		})
 	}
@@ -1764,7 +2004,8 @@ func (a *attempt) loadQueries(index int, done func(err error)) {
 		return
 	}
 	each := a.queries[index]
-	awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, each.live.Load(each.target, a.opening) }).then(
+	each.markReading()
+	awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, each.load(a.opening) }).then(
 		func(_ struct{}, err error) {
 			if err != nil {
 				done(err)
@@ -1986,8 +2227,17 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 		finish(activation{kind: activationFailed, cause: cause})
 	}
 	afterFollows := func() {
+		follows := a.followsMembers()
 		for _, derive := range a.derives {
-			// `void derive.value` throws a failing derive's error: the first one fails the attempt.
+			if follows {
+				// One whose compute throws breaks the attempt; StartNone over an unfollowed member computes once valued (ERNDL-1242).
+				if start := derive.Start(); start.Kind == state.StartFailed {
+					finish(a.broken(start.Error))
+					return
+				}
+				continue
+			}
+			// Without followed members, any failing read (including an unbound key's not_ready) breaks the attempt.
 			if _, err := derive.Value(); err != nil {
 				finish(a.broken(err))
 				return
@@ -2045,13 +2295,22 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 		finish(a.broken(err))
 		return
 	}
-	// Before the natives: an attempt that waits on a reader holds none (design §6), as one parked on a dependency. Awaited
-	// only with readers: an attempt without any takes no extra turn before its natives open.
+	// Before the natives: an attempt that waits on a reader holds none (design §6), as one parked on a dependency.
+	if a.followsMembers() {
+		a.followedSteps(dl, func(outcome *activation) {
+			if outcome != nil {
+				finish(*outcome)
+				return
+			}
+			openFrom(0)
+		})
+		return
+	}
 	if len(a.readers) == 0 {
 		openFrom(0)
 		return
 	}
-	a.awaitReaders(dl, func(outcome *activation) {
+	a.awaitReaders(a.readers, false, dl, func(outcome *activation) {
 		if outcome != nil {
 			finish(*outcome)
 			return
@@ -2066,13 +2325,229 @@ func (a *attempt) ownSteps(implementation implementation, dl *deadline, finish f
 // `failed { waiting }`): its next adoption (`readerWake`) or a move of what it reads checks again. Arguments its provider
 // refuses and a builder that throws fail the attempt `broken`. done gets nil once all have values, else how the attempt
 // ends.
-func (a *attempt) awaitReaders(dl *deadline, done func(*activation)) {
+func (a *attempt) followsMembers() bool {
+	cur, err := contracts.CurrentVersion(a.object.served.contract)
+	return err == nil && len(cur.Followed) > 0
+}
+
+func (a *attempt) newDemandWait() *demandWait {
+	wait := &demandWait{dropped: newKeyedPromise[struct{}](a.loop()), current: true}
+	a.demandWait = wait
+	return wait
+}
+
+func (a *attempt) demand(member string, followed bool) {
+	if a.members == nil {
+		return
+	}
+	src, ok := a.members.state.Get(member)
+	if !ok {
+		return
+	}
+	handle, ok := src.(state.SourceHandle)
+	if !ok {
+		return
+	}
+	cur, err := contracts.CurrentVersion(a.object.served.contract)
+	if err != nil || !cur.Followed[member] {
+		return
+	}
+	if followed {
+		if a.demanded[member] != nil {
+			return
+		}
+		if a.demanded == nil {
+			a.demanded = map[string]state.SourceHandle{}
+		}
+		a.demanded[member] = handle
+		handle.Follow()
+		return
+	}
+	if _, had := a.demanded[member]; !had {
+		return
+	}
+	delete(a.demanded, member)
+	handle.Unfollow()
+	if a.isLive {
+		return
+	}
+	a.dependencyMoved()
+	if wait := a.demandWait; wait != nil {
+		wait.current = false
+		wait.dropped.resolve(struct{}{})
+	}
+}
+
+func (a *attempt) unfollowMembers() {
+	life := a.lifeFollows
+	demanded := a.demanded
+	a.lifeFollows = nil
+	a.demanded = nil
+	for _, src := range life {
+		src.Unfollow()
+	}
+	for _, src := range demanded {
+		src.Unfollow()
+	}
+}
+
+func (a *attempt) followMembers(followed map[string]bool, followedReach map[any]struct{}) {
+	var follows []state.SourceHandle
+	for _, r := range a.readers {
+		if _, onlyFollowed := followedReach[r.sourceKey()]; !onlyFollowed {
+			follows = append(follows, r.source())
+		}
+	}
+	for _, q := range a.queries {
+		if _, onlyFollowed := followedReach[q.live]; !onlyFollowed {
+			follows = append(follows, q.live)
+		}
+	}
+	for member, src := range a.members.state.All() {
+		if followed[member] {
+			continue
+		}
+		if handle, ok := src.(state.SourceHandle); ok {
+			follows = append(follows, handle)
+		}
+	}
+	for _, src := range follows {
+		src.Follow()
+	}
+	a.lifeFollows = follows
+	if demand := a.object.memberDemand(); demand != nil {
+		for _, member := range demand.members() {
+			a.demand(member, true)
+		}
+	}
+}
+
+func (a *attempt) wantedReaders() []*reader {
+	var wanted []*reader
+	for _, v := range slices.Backward(a.readers) {
+		if v.wanted(a.opening) {
+			wanted = append(wanted, v)
+		}
+	}
+	slices.Reverse(wanted)
+	return wanted
+}
+
+func (a *attempt) followedSteps(dl *deadline, done func(*activation)) {
+	var loadOwn func(index int)
+	loadOwn = func(index int) {
+		if index == len(a.queries) {
+			for _, q := range a.queries {
+				q.arm(a.opening)
+			}
+			if len(a.readers) == 0 {
+				done(nil)
+				return
+			}
+			wanted := a.wantedReaders()
+			if len(wanted) == 0 {
+				for _, r := range a.readers {
+					r.Arm(a.opening)
+				}
+				done(nil)
+				return
+			}
+			a.awaitReaders(wanted, true, dl, func(outcome *activation) {
+				if outcome != nil {
+					done(outcome)
+					return
+				}
+				for _, r := range a.readers {
+					r.Arm(a.opening)
+				}
+				done(nil)
+			})
+			return
+		}
+		q := a.queries[index]
+		if q.live.Followers() == 0 {
+			loadOwn(index + 1)
+			return
+		}
+		q.markReading()
+		loading := awaitTask(a.object.host, func() (struct{}, error) { return struct{}{}, q.load(a.opening) })
+		var waitLoad func()
+		waitLoad = func() {
+			wait := a.newDemandWait()
+			settled := false
+			loading.then(func(_ struct{}, err error) {
+				if settled {
+					return
+				}
+				settled = true
+				if a.demandWait == wait {
+					a.demandWait = nil
+				}
+				if err != nil {
+					broken := a.broken(err)
+					done(&broken)
+					return
+				}
+				loadOwn(index + 1)
+			})
+			wait.dropped.then(func(_ struct{}, _ error) {
+				if settled {
+					return
+				}
+				if a.demandWait == wait {
+					a.demandWait = nil
+				}
+				if q.live.Followers() > 0 {
+					waitLoad()
+					return
+				}
+				settled = true
+				loading.then(func(_ struct{}, err error) { q.reportAbandoned(err) })
+				loadOwn(index + 1)
+			})
+		}
+		waitLoad()
+	}
+	loadOwn(0)
+}
+
+func (a *attempt) awaitReaders(readers []*reader, followedMode bool, dl *deadline, done func(*activation)) {
 	label := a.object.text + ": a live query"
 	open := func(long *parkedLong, settle func(parkResult)) {
-		openReaders(a.object.host, a.readers, a.readerWake, long, label, a.opening, settle)
+		if !followedMode {
+			openReaders(a.object.host, readers, a.readerWake, long, label, a.opening, nil, settle)
+			return
+		}
+		for _, reader := range slices.Backward(readers) {
+			if reader.source().Followers() == 0 {
+				reader.Pause()
+			}
+		}
+		var active []*reader
+		for _, r := range readers {
+			if r.source().Followers() > 0 {
+				active = append(active, r)
+			}
+		}
+		wait := a.newDemandWait()
+		settled := false
+		finishStep := func(res parkResult) {
+			if settled {
+				return
+			}
+			settled = true
+			if a.demandWait == wait {
+				a.demandWait = nil
+			}
+			settle(res)
+		}
+		wait.dropped.then(func(_ struct{}, _ error) {
+			finishStep(parkResult{kind: parkingParked, shown: refLoading, firstPass: false})
+		})
+		openReaders(a.object.host, active, a.readerWake, long, label, a.opening, func() bool { return wait.current }, finishStep)
 	}
 	a.park(nil, open, dl, func(outcome *activation) {
-		for _, each := range a.readers {
+		for _, each := range readers {
 			each.source().DependentSet().Delete(a.readerWake)
 		}
 		done(outcome)
@@ -2084,16 +2559,24 @@ func (a *attempt) awaitReaders(dl *deadline, done func(*activation)) {
 // alone).
 func (a *attempt) checkMembers(impl implementation) error {
 	object := a.object
-	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.grantedSet())
+	checked, err := checkImplementation(object.served.contract, impl, a.sourceOwner, a.orderedSources, a.caches, a.grantedSet())
 	if err != nil {
 		return err
 	}
 	a.members = checked
+	if a.served.provider.Replaces {
+		a.current = replacementMembersOf(impl)
+	}
 	// Fed by their references from now on (the object's bindings tap them once it is live).
 	for _, event := range checked.events.All() {
 		if event.reexposed != nil {
 			event.reexposed.attach()
 		}
+	}
+	// Told to its holders as they come: an attempt not yet live leaves its readers' path not bound (they wait, D125),
+	// and one that ended follows nothing (endFacade).
+	if facade := newQueryFacade(checked.queries, func(change QueriesChange) { object.queriesChanged(change) }); facade != nil {
+		a.facade = facade
 	}
 	if a.registry != nil {
 		contributions, err := a.resolveContributions(a.registry)
@@ -2116,7 +2599,31 @@ func (a *attempt) checkMembers(impl implementation) error {
 			host.report(failure)
 		}
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	cur, err := contracts.CurrentVersion(object.served.contract)
+	if err != nil {
+		return err
+	}
+	listRule := len(a.listed) > 0 || getsFollowed(a.references)
+	if !listRule && len(cur.Followed) == 0 {
+		return nil
+	}
+	entries := make([]memberEntry, 0, checked.state.Len())
+	for member, src := range checked.state.All() {
+		entries = append(entries, memberEntry{name: member, source: src})
+	}
+	nodes := attemptReadNodes(a.readers)
+	if listRule {
+		if err := checkListRule(entries, cur.Followed, nodes); err != nil {
+			return err
+		}
+	}
+	if len(cur.Followed) > 0 {
+		a.followMembers(cur.Followed, followedReads(entries, cur.Followed, nodes))
+	}
+	return nil
 }
 
 // resolveContributions are its declared contributions, as Chord follows them (its references are live now), by its plugin
@@ -2265,6 +2772,12 @@ func implementationOf(members contracts.MembersImplementation) implementation {
 	}
 	for _, name := range sortedKeys(members.Queries) {
 		add(name, members.Queries[name])
+	}
+	for _, name := range sortedKeys(members.Ordered) {
+		add(name, members.Ordered[name])
+	}
+	for _, name := range sortedKeys(members.Cached) {
+		add(name, members.Cached[name])
 	}
 	return result
 }

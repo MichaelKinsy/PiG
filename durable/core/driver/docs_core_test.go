@@ -76,7 +76,7 @@ func openCoreRigMode(t *testing.T, mode string, phases func(context.Context, dri
 // revisions lists "kind@version" of every stored revision of the documents of one definition kind, in write order.
 func (r *coreRig) revisions(t *testing.T, kind string) []string {
 	t.Helper()
-	rows, _, err := r.db.All(t.Context(), "SELECT r.kind, r.version FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = ? ORDER BY d.id, r.rowid", []abi.Value{abi.Text(`"` + kind + `"`)})
+	rows, _, err := r.db.All(t.Context(), "SELECT r.kind, r.version FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = ? ORDER BY d.id, r.rowid", []abi.Value{abi.Text(kind)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func (r *coreRig) revisions(t *testing.T, kind string) []string {
 // write Pi persists before the retirement is observable only as the predicate calls and the commit succeeding).
 func (r *coreRig) retired(t *testing.T, kind string) {
 	t.Helper()
-	rows, _, err := r.db.All(t.Context(), "SELECT retired_at IS NOT NULL FROM documents WHERE kind = ?", []abi.Value{abi.Text(`"` + kind + `"`)})
+	rows, _, err := r.db.All(t.Context(), "SELECT retired_at IS NOT NULL FROM documents WHERE kind = ?", []abi.Value{abi.Text(kind)})
 	if err != nil || len(rows) != 1 || rows[0][0].Int != 1 {
 		t.Fatalf("%s is retired: %v %v", kind, rows, err)
 	}
@@ -281,7 +281,7 @@ func TestCoreMigrationWritesTheRequiredBaseOnceThenDeltas(t *testing.T) {
 	r.commit(t, func(tx durable.Tx) error { return touch(tx, current) })
 	eq(t, "revisions after the migrating transaction", r.revisions(t, "migration.transition"), []string{"base@3"})
 	eq(t, "checkpoints", checkpoints, 0)
-	rows, _, err := r.db.All(t.Context(), `SELECT r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = '"migration.transition"' ORDER BY r.rowid DESC LIMIT 1`, nil)
+	rows, _, err := r.db.All(t.Context(), `SELECT r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = 'migration.transition' ORDER BY r.rowid DESC LIMIT 1`, nil)
 	if err != nil || len(rows) != 1 || !strings.Contains(string(rows[0][0].Bytes), `"count":4`) {
 		t.Fatalf("the migrated base keeps the value: %v %v", rows, err)
 	}
@@ -766,7 +766,7 @@ func TestCoreRootReplacementStaysADeltaWhenThePredicateIsFalse(t *testing.T) {
 		return nil
 	})
 	eq(t, "revisions", r.revisions(t, "checkpoint.root-replacement"), []string{"base@1", "delta@1"})
-	rows, _, err := r.db.All(t.Context(), `SELECT r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = '"checkpoint.root-replacement"' AND r.kind = 'delta'`, nil)
+	rows, _, err := r.db.All(t.Context(), `SELECT r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = 'checkpoint.root-replacement' AND r.kind = 'delta'`, nil)
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("delta rows: %v %v", rows, err)
 	}
@@ -1057,7 +1057,7 @@ func TestCoreRetiredDocumentsGetANewIncarnationAtTheSameAddress(t *testing.T) {
 	if got, err := durable.Snapshot[obj](t.Context(), r.s, live, conversationId); err != nil || got == nil || plain(*got) != "map[items:[] message:new]" {
 		t.Fatalf("new incarnation = %v, %v", got, err)
 	}
-	rows, _, err := r.db.All(t.Context(), `SELECT retired_at IS NOT NULL FROM documents WHERE kind = '"test.live"' ORDER BY id`, nil)
+	rows, _, err := r.db.All(t.Context(), `SELECT retired_at IS NOT NULL FROM documents WHERE kind = 'test.live' ORDER BY id`, nil)
 	if err != nil || len(rows) != 2 || rows[0][0].Int != 1 || rows[1][0].Int != 0 {
 		t.Fatalf("documents = %v, %v: the old incarnation is retired and the new one is live", rows, err)
 	}
@@ -1532,7 +1532,7 @@ func TestCoreForkCopiesEveryFamilyMemberAcrossScanPages(t *testing.T) {
 			t.Fatalf("member-%d = %v, %v", i, got, err)
 		}
 	}
-	rows, _, err := r.db.All(t.Context(), `SELECT COUNT(*) FROM documents WHERE kind = '"fork.pagination"' AND owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
+	rows, _, err := r.db.All(t.Context(), `SELECT COUNT(*) FROM documents WHERE kind = 'fork.pagination' AND owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
 	if err != nil || len(rows) != 1 || rows[0][0].Int != members {
 		t.Fatalf("copied members = %v, %v; want %d", rows, err, members)
 	}
@@ -1592,7 +1592,7 @@ func TestCoreForkCopiesTheStoredVersionWithoutConsultingMigrations(t *testing.T)
 	eq(t, "migrations after the parent read", migrations, 1)
 	child := r.forkOf(t, parentId, forkAt, nil)
 	eq(t, "migrations after the fork", migrations, 1)
-	rows, _, err := r.db.All(t.Context(), `SELECT r.version, r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = '"fork.stored-version"' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
+	rows, _, err := r.db.All(t.Context(), `SELECT r.version, r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = 'fork.stored-version' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
 	if err != nil || len(rows) != 1 || rows[0][0].Int != 1 || !strings.Contains(string(rows[0][1].Bytes), `"count":1`) {
 		t.Fatalf("the copied base keeps version 1: %v %v", rows, err)
 	}
@@ -1628,7 +1628,7 @@ func TestCoreForkCoalescesATypedMigrationAndOverrideIntoTheCopiedCreationBase(t 
 		return o.Set("count", 9)
 	})
 	eq(t, "checkpoint predicate calls", checkpoints, 0)
-	rows, _, err := r.db.All(t.Context(), `SELECT r.kind, r.version, r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = '"fork.override"' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
+	rows, _, err := r.db.All(t.Context(), `SELECT r.kind, r.version, r.content FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = 'fork.override' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(child.Id))})
 	if err != nil || len(rows) != 1 || string(rows[0][0].Bytes) != "base" || rows[0][1].Int != 2 ||
 		!strings.Contains(string(rows[0][2].Bytes), `"count":9`) || !strings.Contains(string(rows[0][2].Bytes), `"migrated":true`) {
 		t.Fatalf("one creation base of version 2 with count 9 and migrated true: %v %v", rows, err)
@@ -1636,7 +1636,7 @@ func TestCoreForkCoalescesATypedMigrationAndOverrideIntoTheCopiedCreationBase(t 
 	if got, err := durable.Snapshot[obj](t.Context(), r.s, v2, child.Id); err != nil || got == nil || plain(*got) != "map[count:9 migrated:true]" {
 		t.Fatalf("child = %v, %v", got, err)
 	}
-	prow, _, err := r.db.All(t.Context(), `SELECT r.version FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = '"fork.override"' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(parentId))})
+	prow, _, err := r.db.All(t.Context(), `SELECT r.version FROM document_revisions r JOIN documents d ON d.id = r.document_id WHERE d.kind = 'fork.override' AND d.owner_id = ?`, []abi.Value{abi.Int(int64(parentId))})
 	if err != nil || len(prow) == 0 || prow[len(prow)-1][0].Int != 1 {
 		t.Fatalf("the parent stays at version 1: %v %v", prow, err)
 	}
@@ -1842,7 +1842,7 @@ func TestCoreForkRollsEveryCopiedBaseBackWhenLaterAssemblyFails(t *testing.T) {
 // commit's writes: the SQL error reaches the core as a failed Storage commit.
 func (r *coreRig) failRevisionsOfKind(t *testing.T, kind, message string) {
 	t.Helper()
-	trigger := fmt.Sprintf(`CREATE TRIGGER fail_%s BEFORE INSERT ON document_revisions WHEN (SELECT kind FROM documents WHERE id = NEW.document_id) = '"%s"' BEGIN SELECT RAISE(ABORT, '%s'); END`,
+	trigger := fmt.Sprintf(`CREATE TRIGGER fail_%s BEFORE INSERT ON document_revisions WHEN (SELECT kind FROM documents WHERE id = NEW.document_id) = '%s' BEGIN SELECT RAISE(ABORT, '%s'); END`,
 		strings.NewReplacer(".", "_", "-", "_").Replace(kind), kind, message)
 	if _, err := r.db.Run(t.Context(), trigger, nil); err != nil {
 		t.Fatal(err)

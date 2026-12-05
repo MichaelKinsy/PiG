@@ -3647,14 +3647,6 @@ class = "hot-kept: unfixed at integrate-042 tip, fix pending on a port lane; shr
 file = "internal/codingagent/git_watcher.go"
 func = "gitBranchWatcher.run"
 pattern = "env-stat"
-detail = "os.Getenv"
-count = 2
-class = "hot-kept: unfixed at integrate-042 tip, fix pending on a port lane; shrink-only"
-
-[[hit]]
-file = "internal/codingagent/git_watcher.go"
-func = "gitBranchWatcher.run"
-pattern = "env-stat"
 detail = "os.Stat"
 count = 1
 class = "hot-kept: unfixed at integrate-042 tip, fix pending on a port lane; shrink-only"

@@ -1,5 +1,5 @@
 {
-  "piVersion": "1.7.0",
+  "piVersion": "1.8.0",
   "node": "v24.19.0",
   "scenarios": [
     {
@@ -4605,7 +4605,7 @@
         "stopReason": "error",
         "responseId": "r1",
         "errorMessage": "body failed",
-        "durationMs": 4
+        "durationMs": 0
       }
     },
     {

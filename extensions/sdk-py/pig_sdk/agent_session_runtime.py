@@ -198,8 +198,10 @@ class AgentSessionRuntime:
             raise RuntimeError(_TRUST_FACTORY)
         if self._emit_before_switch("resume", session_path):
             return {"cancelled": True}
-        previous = _session_file(self._session.session_manager())
-        manager = SessionManager.open(self._context, session_path, None, options.get("cwdOverride"))
+        cur_mgr = self._session.session_manager()
+        previous = _session_file(cur_mgr)
+        session_dir = cur_mgr.get_session_dir() or None
+        manager = SessionManager.open(self._context, session_path, session_dir, options.get("cwdOverride"))
         _assert_session_cwd_exists(manager, self.cwd)
         self._teardown_current("resume", _session_file(manager))
         self._replace(manager.get_cwd(), manager, "resume", previous)

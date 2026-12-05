@@ -51,12 +51,12 @@ func (s *session) themeStep() error {
 		return err
 	}
 	defer scripts.Release()
-	set, err := scripts.Member("set").Value()
+	st, err := scripts.Member("scripts").Value()
 	if err != nil {
 		return err
 	}
 	var names []string
-	for _, plugin := range nextsurfaces.ScriptSetOf(set).Plugins {
+	for _, plugin := range nextsurfaces.ScriptsStateOf(st).Set.Plugins {
 		names = append(names, plugin.Name)
 	}
 	_, _ = fmt.Fprintln(s.out, "   the page's plugins:", strings.Join(names, ", "))

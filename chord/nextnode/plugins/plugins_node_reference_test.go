@@ -24,7 +24,7 @@ import (
 
 // rfThingModule is a core facet serving `test.thing`: a local type with a constant, a derived count, a keyed member and
 // the methods that read and change them (the oracle is the fingerprint: the Go contract below declares the same members).
-const rfThingModule = `import { ChordError, bytes, constant, defineFacet, defineState, int, keyed, local, method, obj, str, unknown } from "@earendil-works/chord";
+const rfThingModule = `import { ChordError, bytes, constant, defineFacet, defineDocument, int, keyed, local, method, obj, str, unknown } from "@earendil-works/chord";
 const Thing = local("test.thing", {
 	version: 1,
 	params: { id: str() },
@@ -43,8 +43,8 @@ const Thing = local("test.thing", {
 		echoAny: method(unknown(), unknown()),
 	},
 });
-const Count = defineState("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });
-const Notes = defineState("notes", { schema: obj({ title: str() }), version: 1, initial: () => ({ title: "" }), keyed: true });
+const Count = defineDocument("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });
+const Notes = defineDocument("notes", { schema: obj({ title: str() }), version: 1, initial: () => ({ title: "" }), keyed: true });
 const Audit = local("test.audit", { version: 1, params: {}, members: { things: int() } });
 export default defineFacet((host) => {
 	const things = host.references(Thing);
@@ -52,8 +52,8 @@ export default defineFacet((host) => {
 	host.serve(Thing, ({ id }, self) => {
 		// The object "gated" never becomes live: a get of it waits, holding the reference that the audit counts.
 		if (id === "gated") self.open(() => new Promise(() => {}), () => {});
-		const doc = self.state(Count);
-		const notes = self.state(Notes);
+		const doc = self.document(Count);
+		const notes = self.document(Notes);
 		return {
 			label: constant("thing-" + id),
 			count: self.derive([doc], ([value]) => value.n),

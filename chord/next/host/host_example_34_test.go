@@ -29,7 +29,7 @@ func TestExample34Versions(t *testing.T) {
 			Method("add", exObj(exProp("text", exStr()), exProp("tag", exStr())), exObj(exProp("count", exInt())))
 	})
 	must(t, err)
-	list := exDefineState("example.list", documents.StateOptions{
+	list := exDefineState("example.list", documents.DocumentOptions{
 		Schema:  exObj(exProp("notes", exArr(exObj(exProp("text", exStr()), exProp("tag", exStr()))))),
 		Initial: func() *delta.JsonObject { return jsonObject("notes", []any{}) },
 	})

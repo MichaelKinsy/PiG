@@ -155,6 +155,8 @@ type TableSql struct {
 	// selected are the columns a read selects: the declared ones and each `json(...)` column's version.
 	selected string
 	byKey    string
+	// onKey joins each key column to its value in a bound JSON array's element j.value (GetManyColumns).
+	onKey string
 	// Put is `INSERT OR REPLACE` of a whole row, in RowCodec.Physical's order (`put` is an upsert).
 	Put    string
 	Get    string
@@ -174,10 +176,17 @@ func NewTableSql(table string, columns []NamedType, physical, key []string) *Tab
 		}
 	}
 	conditions := make([]string, len(key))
+	onKeyParts := make([]string, len(key))
 	for index, column := range key {
 		conditions[index] = Quote(column) + " = ?"
+		onKeyParts[index] = fmt.Sprintf("t.%s = json_extract(j.value, '$[%d]')", Quote(column), index)
 	}
-	sql := &TableSql{Table: table, selected: strings.Join(selected, ", "), byKey: strings.Join(conditions, " AND ")}
+	sql := &TableSql{
+		Table:    table,
+		selected: strings.Join(selected, ", "),
+		byKey:    strings.Join(conditions, " AND "),
+		onKey:    strings.Join(onKeyParts, " AND "),
+	}
 	sql.Put = putSql(table, physical)
 	sql.Get = "SELECT " + sql.selected + " FROM " + id + " WHERE " + sql.byKey
 	sql.Delete = "DELETE FROM " + id + " WHERE " + sql.byKey
@@ -187,6 +196,16 @@ func NewTableSql(table string, columns []NamedType, physical, key []string) *Tab
 // GetColumns is `SELECT` of columns of one row by key: a point lookup, without the `ORDER BY` and `LIMIT` of a page.
 func (sql *TableSql) GetColumns(columns []string) string {
 	return "SELECT " + strings.Join(quoteAll(columns), ", ") + " FROM " + Quote(sql.Table) + " WHERE " + sql.byKey
+}
+
+// GetManyColumns is SELECT of columns of the rows of any number of keys bound as one JSON array, each key the array
+// of its values in key order, each row with its key's place in the array as "~at" (ERNDL-1382).
+func (sql *TableSql) GetManyColumns(columns []string) string {
+	selected := make([]string, len(columns))
+	for i, col := range columns {
+		selected[i] = "t." + Quote(col)
+	}
+	return `SELECT j.key AS "~at", ` + strings.Join(selected, ", ") + ` FROM json_each(?) AS j JOIN ` + Quote(sql.Table) + ` AS t ON ` + sql.onKey
 }
 
 // Update is `UPDATE` of one row by key; versions gives each `json(...)` column's version to stamp.
@@ -215,6 +234,17 @@ func (sql *TableSql) DeleteWhere(where WhereNode) Statement {
 // row-value comparison; the key in the order makes it total), at most limit (bound); every column, or only columns
 // (nil: every column).
 func (sql *TableSql) Select(where *WhereNode, order Order, after []sqlite.SqliteValue, limit int64, columns []string) Statement {
+	stmt := sql.ordered(where, order, after, sqlite.BoundLimit, columns)
+	stmt.Params = append(stmt.Params, limit)
+	return stmt
+}
+
+// First returns the statement for the first row matching where in order: Select with literal `LIMIT 1` in its text.
+func (sql *TableSql) First(where *WhereNode, order Order, columns []string) Statement {
+	return sql.ordered(where, order, nil, "LIMIT 1", columns)
+}
+
+func (sql *TableSql) ordered(where *WhereNode, order Order, after []sqlite.SqliteValue, limit string, columns []string) Statement {
 	var params []sqlite.SqliteValue
 	var conditions []string
 	if where != nil {
@@ -242,12 +272,11 @@ func (sql *TableSql) Select(where *WhereNode, order Order, after []sqlite.Sqlite
 	for index, column := range order.Columns {
 		sorting[index] = Quote(column) + " " + direction
 	}
-	params = append(params, limit)
 	selected := sql.selected
 	if columns != nil {
 		selected = strings.Join(quoteAll(columns), ", ")
 	}
-	return Statement{SQL: "SELECT " + selected + " FROM " + Quote(sql.Table) + filter + " ORDER BY " + strings.Join(sorting, ", ") + " LIMIT ?", Params: params}
+	return Statement{SQL: "SELECT " + selected + " FROM " + Quote(sql.Table) + filter + " ORDER BY " + strings.Join(sorting, ", ") + " " + limit, Params: params}
 }
 
 // Count is `count(*)` of the rows matching where (nil: all).
@@ -324,11 +353,48 @@ func exprSql(node ExprNode, params *[]sqlite.SqliteValue) string {
 
 var comparisons = map[WhereOp]string{WhereEq: "=", WhereNe: "<>", WhereLt: "<", WhereLte: "<=", WhereGt: ">", WhereGte: ">="}
 
-// ConditionSql is how the parts of a condition that depend on where it runs are rendered: a column's name, and an
-// `exists`.
+// ListTerm is an `inArray`'s term: its column and its list.
+type ListTerm struct {
+	Column string
+	Values []Scalar
+}
+
+// ListValues is the values of one bound list (`ListJson`): what an `inArray` reads, and a read's list CTE.
+const ListValues = "SELECT value FROM json_each(?)"
+
+// ListValue is an `eq`'s or a list's value as SQLite compares it: as stored (a boolean as 0 or 1), a lone surrogate
+// replaced by U+FFFD as in stored text (a bound text parameter is so; `ListJson` makes a list's so).
+func ListValue(value Scalar) sqlite.SqliteValue {
+	if text, ok := value.(string); ok && !utf8.ValidString(text) {
+		return jsstring.StreamText(text)
+	}
+	return ToSqlite(value)
+}
+
+// ListJson is a list's values as the JSON array its statement binds, each as `ListValue` has it: `json_each` reads a
+// JSON escape's code unit as it stands, so a lone surrogate is replaced first, as the store keeps text.
+func ListJson(values []Scalar) string {
+	encoded := make([]any, len(values))
+	for index, value := range values {
+		encoded[index] = ListValue(value)
+	}
+	text, _ := jsstring.MarshalJSON(encoded)
+	return string(text)
+}
+
+// InlineList renders an `inArray` as one bound JSON array (`inArray` binds its values so: one text whatever the count,
+// and no adapter's limit on bound variables applies); `json_each` parses it at every run of the statement.
+func InlineList(column string, term ListTerm, params *[]sqlite.SqliteValue) string {
+	*params = append(*params, ListJson(term.Values))
+	return column + " IN (" + ListValues + ")"
+}
+
+// ConditionSql is how the parts of a condition that depend on where it runs are rendered: a column's name, an
+// `exists`, and an `inArray` (`column` rendered already) with its term. A nil `List` defaults to `InlineList`.
 type ConditionSql struct {
 	Column func(name string) string
 	Exists func(node ExistsNode, params *[]sqlite.SqliteValue) string
+	List   func(column string, term ListTerm, params *[]sqlite.SqliteValue) string
 }
 
 // ownColumns is a write's condition: its table's columns unqualified; an `exists` never reaches one (refused when
@@ -336,6 +402,7 @@ type ConditionSql struct {
 var ownColumns = ConditionSql{
 	Column: Quote,
 	Exists: func(ExistsNode, *[]sqlite.SqliteValue) string { panic("exists is rendered by a read") },
+	List:   InlineList,
 }
 
 // WhereSql is a condition with its operands bound; SQL's `NULL` rules are the vocabulary's. The optional render
@@ -364,13 +431,11 @@ func WhereSql(node WhereNode, params *[]sqlite.SqliteValue, renders ...Condition
 	case WhereIsNull:
 		return name(node.Column) + " IS NULL"
 	case WhereInArray:
-		values := make([]any, len(node.Values))
-		for index, value := range node.Values {
-			values[index] = ToSqlite(value)
+		list := render.List
+		if list == nil {
+			list = InlineList
 		}
-		text, _ := jsstring.MarshalJSON(values)
-		*params = append(*params, string(text))
-		return name(node.Column) + " IN (SELECT value FROM json_each(?))"
+		return list(name(node.Column), ListTerm{Column: node.Column, Values: node.Values}, params)
 	case WherePrefix:
 		prefix, _ := node.Value.(string)
 		upper, bounded := PrefixUpperBound(prefix)

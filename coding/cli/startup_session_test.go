@@ -57,8 +57,8 @@ func TestResolveStartupSessionSelectionUsesSessionCWD(t *testing.T) {
 	if got.runtimeCWD != wantTarget {
 		t.Fatalf("runtimeCWD = %q, want %q", got.runtimeCWD, wantTarget)
 	}
-	if got.sessionDir != filepath.Dir(sessionPath) {
-		t.Fatalf("sessionDir = %q, want %q", got.sessionDir, filepath.Dir(sessionPath))
+	if got.sessionDir != "" {
+		t.Fatalf("sessionDir = %q, want empty (default sessionDir)", got.sessionDir)
 	}
 }
 

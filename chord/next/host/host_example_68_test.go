@@ -59,7 +59,7 @@ func TestExample68SharedHolds(t *testing.T) {
 		State:   []contracts.RemoteStateEntry{contracts.StateEntry("count", exInt())},
 		Methods: []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
 	})
-	count := exDefineState("count", documents.StateOptions{
+	count := exDefineState("count", documents.DocumentOptions{
 		Schema: exObj(exProp("n", exInt())), Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
 

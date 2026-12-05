@@ -245,7 +245,7 @@ func (l *hostLink) dispatch(message link.Message) (*link.Handling, error) {
 	switch m := message.(type) {
 	case *link.HoldMessage:
 		return nil, l.hold(m)
-	case *link.ReleaseMessage, *link.CallMessage, *link.AbortMessage, *link.RetryMessage, *link.AckMessage:
+	case *link.ReleaseMessage, *link.FollowMessage, *link.CallMessage, *link.AbortMessage, *link.RetryMessage, *link.AckMessage:
 		// An origin this link has no holds for: its ids are unknown (Q1).
 		origin := link.OriginOf(message)
 		if provider, ok := l.providers.get(origin.Value); ok {

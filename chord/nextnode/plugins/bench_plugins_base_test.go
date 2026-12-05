@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
 )
 
 // BenchmarkPluginsWatcherStart is the watcher's start over a base directory of source files, the cost of an app's start with
@@ -25,7 +26,7 @@ func BenchmarkPluginsWatcherStart(b *testing.B) {
 	root := b.TempDir()
 	b.ReportAllocs()
 	for b.Loop() {
-		w := newPluginWatcher(watcherOptions{Roots: []string{root}, Base: []string{base}, Kinds: kinds, Failed: func(error) {}},
+		w := newPluginWatcher(watcherOptions{Roots: []model.PluginRoot{{Path: root}}, Base: []string{base}, Kinds: kinds, Failed: func(error) {}},
 			state.NewBatch(func(state.BatchError) {}, nil))
 		w.close()
 		w.join()

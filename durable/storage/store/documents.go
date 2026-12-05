@@ -37,10 +37,10 @@ func NamespaceOf(scope durable.DocumentRecordScope) string {
 
 // AddressOf is the engine address of a Durable address under owner.
 func AddressOf(kind string, scope durable.DocumentRecordScope, key *string, owner string) chordstore.DocumentAddress {
-	address := chordstore.DocumentAddress{Owner: owner, Namespace: NamespaceOf(scope), Kind: EncodeIndexed(kind)}
+	address := chordstore.DocumentAddress{Owner: owner, Namespace: NamespaceOf(scope), Kind: kind}
 	if key != nil {
-		encoded := EncodeIndexed(*key)
-		address.Key = &encoded
+		copied := *key
+		address.Key = &copied
 	}
 	return address
 }

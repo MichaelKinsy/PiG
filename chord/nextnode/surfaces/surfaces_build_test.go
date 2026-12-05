@@ -52,8 +52,8 @@ func newBuildFixture(t *testing.T, entry string) *buildFixture {
 	created := plugins.CreatePlugins(plugins.PluginsOptions{
 		Build: build.BuildFacet, Roots: []model.PluginRoot{{Path: root}}, Kinds: []plugins.KindEntry{{Name: "web", Definition: plugins.KindDefinition{Platform: model.PlatformBrowser}}},
 	}, chordctx.Background())
-	building := newSurfaceBuild(Web, PlatformBrowser, WebPrefix, surfaceBuildOptions{kind: "web", entry: entry, plugins: created}, server)
-	report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: ScriptsFacet(Web, building.set)}}, chordctx.Background())
+	building := newSurfaceBuild(PlatformBrowser, WebPrefix, surfaceBuildOptions{kind: "web", entry: entry, plugins: created}, chordctx.Background())
+	report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: ScriptsFacet(Web, building.source.Attach)}}, chordctx.Background())
 	if err != nil || len(report.Failed) != 0 {
 		t.Fatalf("load = %+v, %v", report.Failed, err)
 	}
@@ -81,15 +81,22 @@ func TestOneSharedBuildBuildsOnceForEveryWaiterTheScriptsObjectShowsAnEmptySetBe
 		t.Fatal(err)
 	}
 	defer scripts.Release()
-	current := func() next.ScriptSet {
-		value, err := scripts.Member("set").Value()
+	currentState := func() next.ScriptsState {
+		value, err := scripts.Member("scripts").Value()
 		if err != nil {
 			t.Fatal(err)
 		}
-		return next.ScriptSetOf(value)
+		return next.ScriptsStateOf(value)
 	}
-	if set := current(); set.Base != "" || set.Combined != "" || len(set.Plugins) != 0 {
-		t.Fatalf("set before the build = %+v, want empty", set)
+	current := func() next.ScriptSet {
+		st := currentState()
+		if st.Kind != next.ScriptsStateBuilt {
+			t.Fatalf("scripts state = %+v, want built", st)
+		}
+		return st.Set
+	}
+	if st := currentState(); st.Kind != next.ScriptsStateBuilding {
+		t.Fatalf("state before the build = %+v, want building", st)
 	}
 	if f.building.built() != nil {
 		t.Fatal("built before anything built it")

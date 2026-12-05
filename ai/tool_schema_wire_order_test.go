@@ -90,14 +90,14 @@ func toolsMember(t *testing.T, body []byte, member string) string {
 var providerToolsWire = []struct {
 	api, provider, model, member, want string
 }{
-	{"anthropic-messages", "anthropic", "claude-sonnet-4-5", "tools",
+	{"anthropic-messages", "anthropic", "claude-sonnet-4-6", "tools",
 		`[{"name":"enum_probe","description":"probe","eager_input_streaming":true,"input_schema":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false},"cache_control":{"type":"ephemeral"}}]`},
 	{"openai-responses", "openai", "gpt-5", "tools",
 		`[{"type":"function","name":"enum_probe","description":"probe","parameters":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false},"strict":false}]`},
 	{"azure-openai-responses", "azure", "gpt-4.1", "tools",
 		`[{"type":"function","name":"enum_probe","description":"probe","parameters":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false},"strict":false}]`},
 	{"openai-completions", "groq", "openai/gpt-oss-120b", "tools",
-		`[{"type":"function","function":{"name":"enum_probe","description":"probe","parameters":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false},"strict":false}}]`},
+		`[{"type":"function","function":{"name":"enum_probe","description":"probe","parameters":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false}}}]`},
 	{"mistral-conversations", "mistral", "mistral-medium-latest", "tools",
 		`[{"type":"function","function":{"name":"enum_probe","description":"probe","parameters":{"type":"object","properties":{"zeta":{"type":"string","description":"z"},"mode":{"type":"string","enum":["fast","slow"],"description":"how","default":"fast"},"alpha":{"type":"number"}},"required":["zeta","mode"],"additionalProperties":false},"strict":false}}]`},
 	{"google-generative-ai", "google", "gemini-2.5-flash", "tools",

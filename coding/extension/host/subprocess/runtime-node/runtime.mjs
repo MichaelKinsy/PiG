@@ -2815,6 +2815,7 @@ export class Runtime {
       }),
       // Upstream appends to the in-process log at once (agent-session.ts:3406-3411), so a read in the same handler sees the entry.
       appendEntry: action((customType, data) => { this.contextValues.sessionManager.appendCustomEntry(customType, data, true); }),
+      appendUsage: action((record) => { this.fireAndForget("appendUsage", record ?? {}); }),
       messageRole: (data) => Runtime.messageRole(data),
       messageText: (data) => Runtime.messageText(data),
       getSessionName: action(() => this.state.session?.sessionName || undefined),

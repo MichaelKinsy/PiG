@@ -32,6 +32,7 @@ const publishedBase = "0123456789abcdef"
 type publishedFixture struct {
 	t         *testing.T
 	published *PublishedScripts
+	source    *ScriptsSource
 	server    host.Host
 }
 
@@ -49,8 +50,9 @@ func newPublishedFixture(t *testing.T) *publishedFixture {
 	created := plugins.CreatePlugins(plugins.PluginsOptions{
 		Build: build.BuildFacet, Kinds: []plugins.KindEntry{{Name: "web", Definition: plugins.KindDefinition{Platform: model.PlatformBrowser}}},
 	}, chordctx.Background())
-	published := NewPublishedScripts(Web, "web", WebPrefix, publishedBase, created, server)
-	report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: ScriptsFacet(Web, published.Set)}}, chordctx.Background())
+	published := NewPublishedScripts(WebPrefix, publishedBase)
+	source := NewScriptsSource(next.ScriptsState{Kind: next.ScriptsStateBuilding})
+	report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: ScriptsFacet(Web, source.Attach)}}, chordctx.Background())
 	if err != nil || len(report.Failed) != 0 {
 		t.Fatalf("load = %+v, %v", report.Failed, err)
 	}
@@ -58,7 +60,7 @@ func newPublishedFixture(t *testing.T) *publishedFixture {
 		_ = server.Close(chordctx.Background())
 		created.Close()
 	})
-	return &publishedFixture{t: t, published: published, server: server}
+	return &publishedFixture{t: t, published: published, source: source, server: server}
 }
 
 // shown is the set the server's scripts object shows.
@@ -69,11 +71,11 @@ func (f *publishedFixture) shown() next.ScriptSet {
 		f.t.Fatal(err)
 	}
 	defer scripts.Release()
-	value, err := scripts.Member("set").Value()
+	value, err := scripts.Member("scripts").Value()
 	if err != nil {
 		f.t.Fatal(err)
 	}
-	return next.ScriptSetOf(value)
+	return next.ScriptsStateOf(value).Set
 }
 
 // built is a plugin whose build made a script.
@@ -127,9 +129,8 @@ func TestPublishedScriptsFilesNameEachScriptStylesheetAndAssetByContentAndCombin
 		model.Asset{Name: "logo.abc123.svg", Bytes: []byte("<svg/>")}, model.Asset{Name: "font.def456.woff2", Bytes: []byte{0, 1, 2}})
 	plain := built("alpha", "d-alpha", "function(){return 2}")
 	// Pi sorts the plugins by name (`<` over UTF-16): `@` (0x40) before `a` (0x61), whatever order the build lists them in.
-	failed, err := f.published.publish([]plugins.PluginScript{plain, scoped})
-	if err != nil || len(failed) != 0 {
-		t.Fatalf("publish = %v, %v", failed, err)
+	if pub := f.published.Publish([]plugins.PluginScript{plain, scoped}); len(pub.Failed) != 0 {
+		t.Fatalf("publish failed = %v", pub.Failed)
 	}
 	set := f.published.Set()
 	scopedText := next.RegisteredSource("@scope/name", "d-scoped", "function(){return 1}"+mapComment)
@@ -183,13 +184,9 @@ func TestPublishedScriptsFilesNameEachScriptStylesheetAndAssetByContentAndCombin
 
 func TestPublishedScriptsAStylesheetChangeAloneKeepsTheScriptsDigestAndChangesItsName(t *testing.T) {
 	f := newPublishedFixture(t)
-	if _, err := f.published.publish([]plugins.PluginScript{withCSS(built("a", "d1", "function(){}"), ".one{}")}); err != nil {
-		t.Fatal(err)
-	}
+	f.published.Publish([]plugins.PluginScript{withCSS(built("a", "d1", "function(){}"), ".one{}")})
 	first := f.published.Set()
-	if _, err := f.published.publish([]plugins.PluginScript{withCSS(built("a", "d1", "function(){}"), ".two{}")}); err != nil {
-		t.Fatal(err)
-	}
+	f.published.Publish([]plugins.PluginScript{withCSS(built("a", "d1", "function(){}"), ".two{}")})
 	second := f.published.Set()
 	if first.Plugins[0].URL != second.Plugins[0].URL || *first.Plugins[0].CSS == *second.Plugins[0].CSS {
 		t.Fatalf("css-only change: script %q then %q, style %q then %q", first.Plugins[0].URL, second.Plugins[0].URL, *first.Plugins[0].CSS, *second.Plugins[0].CSS)
@@ -204,9 +201,7 @@ func TestPublishedScriptsTheFilesOfTheLastFourSetsStayServed(t *testing.T) {
 	f := newPublishedFixture(t)
 	var urls, combined []string
 	for _, digest := range []string{"d1", "d2", "d3", "d4", "d5"} {
-		if _, err := f.published.publish([]plugins.PluginScript{built("a", digest, "function(){return '"+digest+"'}")}); err != nil {
-			t.Fatal(err)
-		}
+		f.published.Publish([]plugins.PluginScript{built("a", digest, "function(){return '"+digest+"'}")})
 		set := f.published.Set()
 		urls = append(urls, set.Plugins[0].URL)
 		combined = append(combined, set.Combined)
@@ -232,9 +227,7 @@ func TestPublishedScriptsAFilePublishedInAnEarlierSetStaysServedWhileALaterSetSt
 	steady := built("steady", "s1", "function(){}")
 	var steadyURL string
 	for i, digest := range []string{"d1", "d2", "d3", "d4", "d5", "d6"} {
-		if _, err := f.published.publish([]plugins.PluginScript{steady, built("moving", digest, "function(){}")}); err != nil {
-			t.Fatal(err)
-		}
+		f.published.Publish([]plugins.PluginScript{steady, built("moving", digest, "function(){}")})
 		if i == 0 {
 			steadyURL = f.published.Set().Plugins[1].URL
 		}
@@ -253,11 +246,11 @@ func TestPublishedScriptsAFilePublishedInAnEarlierSetStaysServedWhileALaterSetSt
 func TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetAndAssets(t *testing.T) {
 	f := newPublishedFixture(t)
 	ok := withAssets(withCSS(built("a", "d1", "function(){return 'a'}"+mapComment), ".a{}"), model.Asset{Name: "pic.1.png", Bytes: []byte("png")})
-	if _, err := f.published.publish([]plugins.PluginScript{ok}); err != nil {
-		t.Fatal(err)
-	}
+	f.published.Publish([]plugins.PluginScript{ok})
 	before := f.published.Set()
-	failed, err := f.published.publish([]plugins.PluginScript{failedBuild("a", "a.ts:1: bad", "a.ts:2: worse"), failedBuild("never", "never.ts: bad"), built("b", "e1", "function(){}")})
+	pub := f.published.Publish([]plugins.PluginScript{failedBuild("a", "a.ts:1: bad", "a.ts:2: worse"), failedBuild("never", "never.ts: bad"), built("b", "e1", "function(){}")})
+	failed := pub.Failed
+	var err error
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +258,7 @@ func TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetA
 	if len(failed) != 2 || failed[0].Plugin != "a" || failed[0].Error.Error() != "a.ts:1: bad\na.ts:2: worse" || failed[1].Plugin != "never" || failed[1].Error.Error() != "never.ts: bad" {
 		t.Fatalf("failed = %+v", failed)
 	}
-	if _, ok := errors.AsType[*buildFailure](failed[0].Error); !ok {
+	if _, ok := errors.AsType[*buildFailureError](failed[0].Error); !ok {
 		t.Fatalf("failure is %T, want the build's failure", failed[0].Error)
 	}
 	set := f.published.Set()
@@ -283,9 +276,7 @@ func TestPublishedScriptsAPluginWhoseNextBuildFailsKeepsItsDigestTextStylesheetA
 		t.Fatal("a plugin whose build failed lost its stylesheet or assets")
 	}
 	// a plugin the next build no longer lists (not failed: gone) is dropped, with its files from the current set
-	if _, err := f.published.publish([]plugins.PluginScript{built("b", "e1", "function(){}")}); err != nil {
-		t.Fatal(err)
-	}
+	f.published.Publish([]plugins.PluginScript{built("b", "e1", "function(){}")})
 	if got := f.published.Set(); len(got.Plugins) != 1 || got.Plugins[0].Name != "b" {
 		t.Fatalf("plugins after a removal = %+v", got.Plugins)
 	}
@@ -296,48 +287,27 @@ func TestPublishedScriptsTheRolloutStepReportsAddedChangedAndRemovedInPisOrderAn
 	// U+1F600 is the surrogate pair D83D DE00 and U+FF5E one unit FF5E: by UTF-16 code unit the emoji sorts first, by code point
 	// (UTF-8 bytes) after. Pi's `<` compares code units.
 	const emoji, tilde = "\U0001F600", "\uFF5E"
-	if _, err := f.published.publish([]plugins.PluginScript{
+	f.published.Publish([]plugins.PluginScript{
 		built("keep", "k1", "function(){}"), built("change", "c1", "function(){}"), built("gone-b", "g1", "function(){}"),
 		built(emoji, "e1", "function(){}"), built(tilde, "t1", "function(){}"),
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.published.Push(chordctx.Background()); err != nil {
-		t.Fatal(err)
-	}
-	step := f.published.Step("web")
-	if step.Name != "web" || !slices.Equal(step.Kinds, []string{"web"}) {
-		t.Fatalf("step = %q %v, want one \"web\" host of the web kind", step.Name, step.Kinds)
-	}
-	applied := map[string][]plugins.PluginScript{"web": {
+	})
+	f.source.Show(f.published.Set())
+	pub := f.published.Publish([]plugins.PluginScript{
 		built("keep", "k1", "function(){}"), built("change", "c2", "function(){}"), failedBuild("broken", "broken.ts: bad"),
 		built("added-b", "a1", "function(){}"), built("added-a", "a2", "function(){}"),
-	}}
-	result, err := step.Reload(nil, applied, chordctx.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(result.Hosts) != 1 {
-		t.Fatalf("hosts = %+v, want one", result.Hosts)
-	}
-	got := result.Hosts[0]
-	if got.Kind != plugins.RolloutReloaded || got.Host != "web" || got.Error != nil {
-		t.Fatalf("host = %+v", got)
-	}
+	})
+	f.source.Show(f.published.Set())
 	// added in the set's name order, changed those whose digest moved, removed in the order of the set they leave
-	if !slices.Equal(got.Report.Plugins.Added, []string{"added-a", "added-b"}) || !slices.Equal(got.Report.Plugins.Changed, []string{"change"}) {
-		t.Errorf("added %v changed %v", got.Report.Plugins.Added, got.Report.Plugins.Changed)
+	if !slices.Equal(pub.Plugins.Added, []string{"added-a", "added-b"}) || !slices.Equal(pub.Plugins.Changed, []string{"change"}) {
+		t.Errorf("added %v changed %v", pub.Plugins.Added, pub.Plugins.Changed)
 	}
-	if want := []string{"gone-b", emoji, tilde}; !slices.Equal(got.Report.Plugins.Removed, want) {
-		t.Errorf("removed %q, want %q (UTF-16 order, as the set Pi leaves)", got.Report.Plugins.Removed, want)
+	if want := []string{"gone-b", emoji, tilde}; !slices.Equal(pub.Plugins.Removed, want) {
+		t.Errorf("removed %q, want %q (UTF-16 order, as the set Pi leaves)", pub.Plugins.Removed, want)
 	}
-	if len(got.Report.Failed) != 1 || got.Report.Failed[0].Plugin != "broken" || got.Report.Failed[0].Error.Error() != "broken.ts: bad" {
-		t.Errorf("failed = %+v", got.Report.Failed)
+	if len(pub.Failed) != 1 || pub.Failed[0].Plugin != "broken" || pub.Failed[0].Error.Error() != "broken.ts: bad" {
+		t.Errorf("failed = %+v", pub.Failed)
 	}
-	if len(got.Report.Objects) != 0 {
-		t.Errorf("objects = %+v", got.Report.Objects)
-	}
-	// the step published the set to the server's scripts object, and its files are served
+	// the set was published to the server's scripts object, and its files are served
 	shown, current := f.shown(), f.published.Set()
 	if shown.Base != publishedBase || shown.Combined != current.Combined || len(shown.Plugins) != len(current.Plugins) || len(current.Plugins) != 4 {
 		t.Fatalf("shown = %+v, set = %+v", shown, current)
@@ -347,21 +317,21 @@ func TestPublishedScriptsTheRolloutStepReportsAddedChangedAndRemovedInPisOrderAn
 			t.Errorf("%s: no file for %q", entry.Name, entry.URL)
 		}
 	}
-	// a second step with the same scripts reports nothing
-	again, err := step.Reload(nil, applied, chordctx.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if report := again.Hosts[0].Report; len(report.Plugins.Added)+len(report.Plugins.Changed)+len(report.Plugins.Removed) != 0 {
-		t.Errorf("a repeated step reports %+v", report.Plugins)
+	// a second publish with the same scripts reports nothing
+	again := f.published.Publish([]plugins.PluginScript{
+		built("keep", "k1", "function(){}"), built("change", "c2", "function(){}"), failedBuild("broken", "broken.ts: bad"),
+		built("added-b", "a1", "function(){}"), built("added-a", "a2", "function(){}"),
+	})
+	if len(again.Plugins.Added)+len(again.Plugins.Changed)+len(again.Plugins.Removed) != 0 {
+		t.Errorf("a repeated publish reports %+v", again.Plugins)
 	}
 }
 
-func TestPublishedScriptsStartPublishesTheKindsFirstSet(t *testing.T) {
+func TestPublishedScriptsFirstPublishOfEmptySet(t *testing.T) {
 	f := newPublishedFixture(t)
-	failed, err := f.published.Start(chordctx.Background())
-	if err != nil || len(failed) != 0 {
-		t.Fatalf("start = %v, %v", failed, err)
+	pub := f.published.Publish(nil)
+	if len(pub.Failed) != 0 {
+		t.Fatalf("first publish failed = %v", pub.Failed)
 	}
 	set := f.published.Set()
 	body := ""

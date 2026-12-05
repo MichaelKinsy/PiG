@@ -66,6 +66,20 @@ func TestColumnSetDefine(t *testing.T) {
 		qEqual(t, []string{column, Columns.Refs["app"].Set}, []string{"app", "sessions.columns"})
 	})
 
+	t.Run("takes a bool() column in an index, not in its key (ERNDL-1317)", func(t *testing.T) {
+		flags, err := DefineColumns("sessions.flags", ColumnSetOptions{
+			Columns: []ColumnProp{Col("id", Str()), Col("private", Bool())},
+			Key:     []string{"id"},
+			Indexes: IndexRecords{{Name: "ofPrivate", Columns: []string{"private"}}},
+		})
+		if err != nil {
+			t.Fatalf("DefineColumns: %v", err)
+		}
+		qEqual(t, flags.Indexes, IndexRecords{{Name: "ofPrivate", Columns: []string{"private"}}})
+		_, err = DefineColumns("x", ColumnSetOptions{Columns: []ColumnProp{Col("id", Bool())}, Key: []string{"id"}})
+		qFails(t, err, `column "id" is not a non-opt str() or int() column`)
+	})
+
 	t.Run("refuses a json column, a key or an index of a column it has not, and a bad name", func(t *testing.T) {
 		meta := Json(contracts.Obj(), JsonColumnOptions{Version: 1})
 		_, err := DefineColumns("x", ColumnSetOptions{Columns: []ColumnProp{Col("id", Str()), Col("meta", meta)}, Key: []string{"id"}})

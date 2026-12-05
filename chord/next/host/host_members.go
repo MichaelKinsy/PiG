@@ -4,13 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/next/documents"
 	"github.com/MichaelKinsy/PiG/chord/next/registries"
 	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/MichaelKinsy/PiG/chord/next/store"
 	"github.com/MichaelKinsy/PiG/internal/jsstring"
 )
 
@@ -41,8 +44,12 @@ type members struct {
 	// events is the event members: the attempt's own sources, or nodes fed by the references they re-expose
 	// (reexposedEvents).
 	events *contracts.NamedMap[*memberEvent]
-	// queries is the `queries` members (slice 14 §3.1): the object's own named queries, by member and query name.
-	queries map[string]map[string]*OwnQuery
+	// queries is the `queries` members (slice 14 §3.1): the object's own named queries or a reference's re-exposed (a facade).
+	queries map[string]*queriesImplementation
+	// ordered is the ordered members (ERNDL-1317): the attempt's own sources (self.Ordered).
+	ordered map[string]*OrderedSource
+	// cached is the cached members (ERNDL-1354): the attempt's own caches (self.Cache).
+	cached map[string]map[string]*store.TableCache
 }
 
 // memberEvent is an event member's node: the attempt's own source (own), or a node fed by the reference it re-exposes
@@ -56,35 +63,107 @@ type memberEvent struct {
 var noEvents = contracts.NewNamedMap[*memberEvent](0)
 
 // noQueries is the queries members of a variant without any: shared, never written.
-var noQueries = map[string]map[string]*OwnQuery{}
+var noQueries = map[string]*queriesImplementation{}
 
-// checkQueries checks the `queries` members: each is what `self.queries` returned (an object's own named queries: a
-// reference's are not re-exposed), with a builder for every query the contract lists, which takes the contract's argument
-// schema.
-func checkQueries(queries *contracts.NamedMap[*contracts.QueriesData], own func(member string) any) (map[string]map[string]*OwnQuery, error) {
-	checked := make(map[string]map[string]*OwnQuery, queries.Len())
-	for member, listed := range queries.All() {
-		declared, ok := ownQueries(own(member))
-		if !ok {
-			return nil, errors.New(member + ": a queries member is what self.queries returned")
+// noOrdered is the ordered members of a variant without any: shared, never written.
+var noOrdered = map[string]*OrderedSource{}
+
+var noCached = map[string]map[string]*store.TableCache{}
+
+func reexposedOrdered(member string) error {
+	return errors.New(member + ": an ordered member is what self.ordered returned, not a reference's ordered member")
+}
+
+func notOwnOrdered(member string) error {
+	return errors.New(member + ": an ordered member is what this factory's self.ordered returned")
+}
+
+func checkOrdered(ordered *contracts.NamedMap[*contracts.OrderedData], own func(member string) any, sources []*OrderedSource) (map[string]*OrderedSource, error) {
+	checked := make(map[string]*OrderedSource, ordered.Len())
+	for member := range ordered.All() {
+		value := own(member)
+		if _, isRef := value.(*ReferenceOrdered); isRef {
+			return nil, reexposedOrdered(member)
 		}
-		for name, schema := range listed.Args.All() {
-			query, found := declared[name]
-			if !found {
-				return nil, errors.New(member + `: no builder for the listed query "` + name + `"`)
+		src, ok := value.(*OrderedSource)
+		if !ok || src == nil || !containsOrderedSource(sources, src) {
+			return nil, notOwnOrdered(member)
+		}
+		checked[member] = src
+	}
+	return checked, nil
+}
+
+func containsOrderedSource(sources []*OrderedSource, target *OrderedSource) bool {
+	return slices.Contains(sources, target)
+}
+
+// checkQueries checks the `queries` members: each is what `self.queries` returned, with a builder for every query the
+// contract lists, or a reference's `queries` member re-exposed with the schemas of the queries it lists (ERNDL-1290).
+func checkQueries(queries *contracts.NamedMap[*contracts.QueriesData], own func(member string) any) (map[string]*queriesImplementation, error) {
+	checked := make(map[string]*queriesImplementation, queries.Len())
+	for member, listed := range queries.All() {
+		impl, ok := resolveQueries(own(member))
+		if !ok {
+			return nil, errors.New(member + ": a queries member is what self.queries returned or a reference's queries member")
+		}
+		if impl.kind == queriesReexposed {
+			if err := checkReexposedQueries(member, listed, impl); err != nil {
+				return nil, err
 			}
-			if err := query.Listed(schema); err != nil {
+		} else {
+			if err := checkOwnQueries(member, listed, impl.queries); err != nil {
 				return nil, err
 			}
 		}
-		for _, name := range ownQueryNames(declared) {
-			if !declared[name].Checked() {
-				return nil, errors.New(member + `: query "` + name + `" is not listed and brings no argument schema`)
-			}
-		}
-		checked[member] = declared
+		checked[member] = impl
 	}
 	return checked, nil
+}
+
+func checkOwnQueries(member string, listed *contracts.QueriesData, declared map[string]*OwnQuery) error {
+	for name, schema := range listed.Args.All() {
+		query, found := declared[name]
+		if !found {
+			return errors.New(member + `: no builder for the listed query "` + name + `"`)
+		}
+		if err := query.Listed(schema); err != nil {
+			return err
+		}
+	}
+	for _, name := range ownQueryNames(declared) {
+		if !declared[name].Checked() {
+			return errors.New(member + `: query "` + name + `" is not listed and brings no argument schema`)
+		}
+	}
+	return nil
+}
+
+// checkReexposedQueries checks a re-exposed `queries` member: its reference's member has every query this contract
+// lists, with the same argument schema and the same item schema (ERNDL-1290).
+func checkReexposedQueries(member string, listed *contracts.QueriesData, impl *queriesImplementation) error {
+	cur, err := contracts.CurrentVersion(impl.binding.consumer)
+	if err != nil {
+		return err
+	}
+	offered, found := cur.Members.Queries.Get(impl.member)
+	if !found || offered == nil {
+		return errors.New(member + `: re-exposed source has no queries member "` + impl.member + `"`)
+	}
+	from := impl.binding.label() + `'s "` + impl.member + `"`
+	if !data.SameJson(offered.Item.Normal, listed.Item.Normal, "") {
+		return errors.New(member + ": re-exposes " + from + " with another item schema")
+	}
+	for name, schema := range listed.Args.All() {
+		args, exists := offered.Args.Get(name)
+		if !exists || args == nil {
+			return errors.New(member + ": " + from + ` has no query "` + name + `"`)
+		}
+		if !data.SameJson(args.Normal, schema.Normal, "") {
+			return errors.New(member + `: query "` + name + `" has another argument schema than ` + from)
+		}
+	}
+	return nil
 }
 
 // keyedBindingKind tells what a keyed member is.
@@ -204,13 +283,15 @@ func checkImplementation(
 	contract *contracts.Contract,
 	impl implementation,
 	sources *eventSourceOwner,
+	orderedSources []*OrderedSource,
+	caches ownCaches,
 	granted map[string]bool,
 ) (*members, error) {
 	version, err := contracts.CurrentVersion(contract)
 	if err != nil {
 		return nil, err
 	}
-	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources)
+	return checkMembers(contracts.GrantedMembers(version, granted), impl, sources, orderedSources, caches)
 }
 
 // lacking is the error of a use of member (what: "method" or "state member") that the object label lacks: `forbidden`
@@ -246,9 +327,11 @@ func checkMembers(
 	variant *contracts.MembersData,
 	given implementation,
 	sources *eventSourceOwner,
+	orderedSources []*OrderedSource,
+	caches ownCaches,
 ) (*members, error) {
 	for _, each := range given {
-		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) {
+		if !variant.State.Has(each.name) && !variant.Methods.Has(each.name) && !variant.Keyed.Has(each.name) && !variant.Events.Has(each.name) && !variant.Queries.Has(each.name) && !variant.Ordered.Has(each.name) && (variant.Cached == nil || !variant.Cached.Has(each.name)) {
 			return nil, errors.New(each.name + ": not a member")
 		}
 	}
@@ -258,6 +341,8 @@ func checkMembers(
 		keyed:   contracts.NewNamedMap[*keyedBinding](variant.Keyed.Len()),
 		events:  noEvents,
 		queries: noQueries,
+		ordered: noOrdered,
+		cached:  noCached,
 	}
 	for member := range variant.Methods.All() {
 		method, ok := asMethod(given.own(member))
@@ -321,6 +406,20 @@ func checkMembers(
 			return nil, err
 		}
 		checked.queries = queries
+	}
+	if variant.Ordered.Len() > 0 {
+		ordered, err := checkOrdered(variant.Ordered, given.own, orderedSources)
+		if err != nil {
+			return nil, err
+		}
+		checked.ordered = ordered
+	}
+	if variant.Cached != nil && variant.Cached.Len() > 0 {
+		cached, err := checkCached(variant.Cached, given.own, caches)
+		if err != nil {
+			return nil, err
+		}
+		checked.cached = cached
 	}
 	return checked, nil
 }
@@ -424,4 +523,24 @@ func contentOf(value any) (registries.ContributionContent, error) {
 		return registries.ContributionContent{Kind: registries.ContributionPlain, Value: value}, nil
 	}
 	return registries.ContributionContent{Kind: registries.ContributionJSON, Source: source}, nil
+}
+
+// replacementMembersOf projects the checked/granted factory implementation into the current methods and state
+// watchables passed to a method replacement (ERNDL-1358). Absent/ungranted members are omitted from the maps.
+func replacementMembersOf(impl implementation) contracts.ReplacementMembers {
+	methods := map[string]contracts.MethodFunction{}
+	stateMembers := map[string]chord.Watchable[delta.JsonValue]{}
+	for _, each := range impl {
+		switch v := each.value.(type) {
+		case contracts.MethodFunction:
+			if v != nil {
+				methods[each.name] = v
+			}
+		case chord.Watchable[delta.JsonValue]:
+			if v != nil {
+				stateMembers[each.name] = v
+			}
+		}
+	}
+	return contracts.ReplacementMembers{Methods: methods, State: stateMembers}
 }

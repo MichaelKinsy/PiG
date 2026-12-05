@@ -310,11 +310,13 @@ func TestRefreshModelsExposesUnloadedPresetsOnlyWhenRouterAutoloadIsEnabled(t *t
 	if propsRequests.Load() != 1 {
 		t.Fatalf("props requests = %d, want 1", propsRequests.Load())
 	}
-	if got := modelIDs(controller.Provider.GetModels()); !reflect.DeepEqual(got, []string{"preset"}) {
+	if got := modelIDs(controller.Provider.GetModels()); !reflect.DeepEqual(got, []string{"preset", "cache", "models-dir"}) {
 		t.Fatalf("models = %v", got)
 	}
-	// .upstream/v0.99.1/packages/coding-agent/test/llama-extension.test.ts:325
-	if got, want := storedIDsAndAPIs(t, cached), [][2]string{{"preset", "openai-completions"}, {"preset", "llama-cpp-classify"}}; !reflect.DeepEqual(got, want) {
+	if got, want := storedIDsAndAPIs(t, cached), [][2]string{
+		{"preset", "openai-completions"}, {"cache", "openai-completions"}, {"models-dir", "openai-completions"},
+		{"preset", "llama-cpp-classify"}, {"cache", "llama-cpp-classify"}, {"models-dir", "llama-cpp-classify"},
+	}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("cached = %v, want %v", got, want)
 	}
 
@@ -399,5 +401,24 @@ func TestResolveFallsBackToEnvironmentServerAndKey(t *testing.T) {
 	delete(env, "LLAMA_API_KEY")
 	if result, _ := auth.Resolve(context.Background(), authContext, nil); result.Auth.APIKey != "local" {
 		t.Fatalf("default key = %q, want local", result.Auth.APIKey)
+	}
+}
+
+func TestContextWindowUsesTopLevelContextLengthForUnloadedModels(t *testing.T) {
+	ctxLen := 32768.0
+	nCtxTrain := 65536.0
+	// Unloaded model without meta uses top-level context_length (#12736).
+	unloaded := LlamaModelInfo{ID: "m1", Status: LlamaModelInfoStatus{Value: LlamaModelStatusUnloaded}, ContextLength: &ctxLen}
+	if got := contextWindowOf(unloaded, 0); got != 32768 {
+		t.Fatalf("unloaded contextWindowOf = %d, want 32768", got)
+	}
+	// Cached context window from an earlier loaded refresh still wins over context_length.
+	if got := contextWindowOf(unloaded, 16384); got != 16384 {
+		t.Fatalf("cached contextWindowOf = %d, want 16384", got)
+	}
+	// meta.n_ctx_train wins over context_length when present.
+	withMeta := LlamaModelInfo{ID: "m2", Status: LlamaModelInfoStatus{Value: LlamaModelStatusLoaded}, ContextLength: &ctxLen, Meta: &LlamaModelMeta{NCtxTrain: &nCtxTrain}}
+	if got := contextWindowOf(withMeta, 0); got != 65536 {
+		t.Fatalf("withMeta contextWindowOf = %d, want 65536", got)
 	}
 }

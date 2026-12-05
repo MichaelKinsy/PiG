@@ -48,6 +48,23 @@ func evolveErr(previous *TableDefinition, edit func(e *TableEditor) TableTailEdi
 	return err
 }
 
+func TestEvolveBoolIndexColumns(t *testing.T) {
+	t.Run("adds an index over a bool() column (ERNDL-1317)", func(t *testing.T) {
+		V1 := evolveEditsV1(t)
+		V2, err := EvolveTable(V1, func(e *TableEditor) TableTailEditor {
+			return e.Add("shown", Bool(contracts.Default(true))).Index("by_shown", []string{"shown", "at"})
+		})
+		if err != nil {
+			t.Fatalf("EvolveTable: %v", err)
+		}
+		got, ok := V2.Index("by_shown")
+		if !ok {
+			t.Fatalf("missing index by_shown")
+		}
+		qEqual(t, got, []string{"shown", "at"})
+	})
+}
+
 func TestEvolveVersions(t *testing.T) {
 	EditsV1 := evolveEditsV1(t)
 
@@ -188,7 +205,7 @@ func TestEvolveChecks(t *testing.T) {
 		}, `no index "nope"`},
 		{"an index over an opt(...) column", func() error {
 			return evolveErr(EditsV1, func(e *TableEditor) TableTailEditor { return e.Index("by_meta", []string{"meta"}) })
-		}, "is not a non-opt str() or int() column"},
+		}, "is not a non-opt str(), int() or bool() column"},
 		{"a json edit of a scalar column", func() error {
 			return evolveErr(EditsV1, func(e *TableEditor) TableTailEditor { return e.Json("file", jsonV2()) })
 		}, "is not a json(...) column"},

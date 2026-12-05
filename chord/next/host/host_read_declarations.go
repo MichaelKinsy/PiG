@@ -20,12 +20,32 @@ import (
 // maxSafeInteger is JavaScript's Number.MAX_SAFE_INTEGER: Pi's `Number.isSafeInteger` bound of a page size.
 const maxSafeInteger = 1<<53 - 1
 
+// WindowPages is how a list loads its rows: pages of First rows (a first page, then one per More), or the whole list
+// at once (Whole=true, no end ever, so no More; ERNDL-1411).
+type WindowPages struct {
+	Whole bool
+	First int
+}
+
 // firstOf checks the page size `{ first: n }` of a live query or a list: a positive integer (a bound is required).
 func firstOf(label, declaration string, first int64) error {
 	if first < 1 || first > maxSafeInteger {
 		return declarationError("%s: self.%s: { first: n } is required, a positive integer", label, declaration)
 	}
 	return nil
+}
+
+// pagesOf resolves optional ListOptions: omitted means a whole list (ERNDL-1411); given options require a positive
+// integer First.
+func pagesOf(label string, options []ListOptions) (WindowPages, error) {
+	if len(options) == 0 {
+		return WindowPages{Whole: true}, nil
+	}
+	first := int64(options[0].First)
+	if first < 1 || first > maxSafeInteger {
+		return WindowPages{}, declarationError("%s: self.list: { first: n } is a positive integer; omit the options for a whole list", label)
+	}
+	return WindowPages{First: options[0].First}, nil
 }
 
 // listName checks a list's name (non-empty, once per object: its bookmarks are kept by it) and remembers it in listed.
@@ -104,7 +124,7 @@ func namedBuilders(label string, builders map[string]QueryBuilder) ([]namedBuild
 // its next adoption (its table ready, a good run after a failed one) checks again. A reader's Open blocks on the store's
 // first run: it runs on an owned task, and how it ended is read in the section that settles it (awaitTail), the same turn as
 // the follow below; settle is called in a section.
-func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long blocked, label string, ctx context.Context, settle func(parkResult)) {
+func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long blocked, label string, ctx context.Context, current func() bool, settle func(parkResult)) {
 	var open func(index int)
 	open = func(index int) {
 		if index == len(readers) {
@@ -118,6 +138,10 @@ func openReaders(host *chordHost, readers []*reader, wake state.Dependent, long 
 		// followed, when the reader is not ready, in the same turn: an adoption between the two would make the reader ready and
 		// tell nobody, and the attempt would park on a ready reader for good.
 		awaitTail(host, func() func() Opened { return each.Open(ctx) }).then(func(opened Opened, _ error) {
+			if current != nil && !current() {
+				settle(parkResult{kind: parkingParked, shown: refLoading, firstPass: false})
+				return
+			}
 			if opened.Kind == OpenedReady {
 				open(index + 1)
 				return
@@ -201,12 +225,12 @@ func liveReader(at ReaderSite, declaration string, query contracts.NamedQuery[de
 }
 
 // listReader is the reader of `self.list(name, [[query, args]], { first })`; memory is what the object keeps of the list.
-func listReader(at ReaderSite, name string, source ListSource, first int, memory *ListMemory) (*reader, *list, error) {
+func listReader(at ReaderSite, name string, source ListSource, pages WindowPages, memory *ListMemory, serving func() bool) (*reader, *list, error) {
 	given, err := givenQuery(at, `list "`+name+`"`, source.Query, source.Args)
 	if err != nil {
 		return nil, nil, err
 	}
-	l := newList(at.Site, readerOwnerOf(at, given), first, memory, at.Go)
+	l := newList(name, at.Site, readerOwnerOf(at, given), pages, memory, serving, at.Go)
 	return newReader(given, l, at.Wake, at.Go), l, nil
 }
 
@@ -243,4 +267,52 @@ func (o readerOwner) Report(err error) { o.at.Report(o.given.Handle.Label(), err
 
 func readerOwnerOf(at ReaderSite, given *GivenQuery) state.FramedOwner {
 	return readerOwner{at: at, given: given}
+}
+
+// ownOrderedRefused is the refusal of a list over its object's own ordered source (D232 6c).
+func ownOrderedRefused(label string) error {
+	return declarationError("%s: self.list reads a reference's ordered member, not this object's own self.ordered source", label)
+}
+
+// orderedSite is where a list over an ordered member lives (ERNDL-1317): no store (its rows are its source's).
+type orderedSite struct {
+	batch  *state.Batch
+	loop   sectionLoop
+	label  string
+	report func(member string, err error)
+	wake   func()
+	spawn  func(task func())
+}
+
+func orderedSiteOf(host *chordHost, label string, wake func(), spawn func(task func())) orderedSite {
+	return orderedSite{
+		batch: host.batch,
+		loop:  host.loop(),
+		label: label,
+		report: func(member string, err error) {
+			host.report(HostError{Kind: ErrQueryFailed, Object: label, Query: member, Error: err})
+		},
+		wake:  wake,
+		spawn: spawn,
+	}
+}
+
+type orderedListOwner struct {
+	at     orderedSite
+	member *ReferenceOrdered
+}
+
+func (o orderedListOwner) Label() string    { return o.at.label }
+func (o orderedListOwner) Report(err error) { o.at.report(o.member.Label(), err) }
+
+func orderedListReader(
+	at orderedSite,
+	name string,
+	member *ReferenceOrdered,
+	pages WindowPages,
+	memory *ListMemory,
+	serving func() bool,
+) (*reader, *orderedList) {
+	ol := newOrderedList(name, at.batch, at.loop, orderedListOwner{at: at, member: member}, member, pages, memory, serving)
+	return newReader(newGivenOrdered(member, at.batch), ol, at.wake, at.spawn), ol
 }

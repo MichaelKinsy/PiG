@@ -277,28 +277,28 @@ make async-contracts` or `make verify` from `docs/parity/PORT_MAP.md` and `test/
   port. Everything else is invariant rule, not progress narrative.
 -->
 
-**Porting:** 1064 / 1067 intended-portable entries ✅ (99.7%); **Verification:** 826 behavioral (77.6%), 238 untested.
-Raw PORT_MAP rows: 1191. Breakdown: 124 n/a (designed out) · 3 🟡 partial. See docs/parity/DIVERGENCES.md for the documented exceptions.
+**Porting:** 1117 / 1120 intended-portable entries ✅ (99.7%); **Verification:** 826 behavioral (73.9%), 291 untested.
+Raw PORT_MAP rows: 1247. Breakdown: 127 n/a (designed out) · 3 🟡 partial. See docs/parity/DIVERGENCES.md for the documented exceptions.
 
 | package | src files | n/a | intended | ✅ | 🟡 | ⬜ | ported | behavioral |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `agent` | 6 | 1 | 5 | 5 | 0 | 0 | 100.0% | 100.0% |
-| `ai` | 280 | 26 | 254 | 254 | 0 | 0 | 100.0% | 94.9% |
-| `chord` | 359 | 45 | 314 | 314 | 0 | 0 | 100.0% | 54.5% |
+| `ai` | 283 | 27 | 256 | 256 | 0 | 0 | 100.0% | 94.1% |
+| `chord` | 398 | 45 | 353 | 353 | 0 | 0 | 100.0% | 48.4% |
 | `codemode` | 17 | 4 | 13 | 13 | 0 | 0 | 100.0% | 100.0% |
-| `coding-agent` | 267 | 27 | 240 | 239 | 1 | 0 | 99.6% | 94.6% |
-| `durable` | 103 | 10 | 93 | 93 | 0 | 0 | 100.0% | 83.9% |
+| `coding-agent` | 268 | 27 | 241 | 240 | 1 | 0 | 99.6% | 94.2% |
+| `durable` | 113 | 12 | 101 | 101 | 0 | 0 | 100.0% | 77.2% |
 | `env` | 25 | 3 | 22 | 20 | 2 | 0 | 90.9% | 95.0% |
 | `evals` | 6 | 0 | 6 | 6 | 0 | 0 | 100.0% | 100.0% |
-| `mcp` | 30 | 3 | 27 | 27 | 0 | 0 | 100.0% | 55.6% |
+| `mcp` | 33 | 3 | 30 | 30 | 0 | 0 | 100.0% | 50.0% |
 | `schema` | 43 | 3 | 40 | 40 | 0 | 0 | 100.0% | 0.0% |
 | `telemetry` | 8 | 1 | 7 | 7 | 0 | 0 | 100.0% | 100.0% |
 | `tui` | 47 | 1 | 46 | 46 | 0 | 0 | 100.0% | 97.8% |
 
-- **Four core packages (agent, ai, coding-agent, tui):** 544 / 545 intended-portable files ✅ (99.8%) from 600 rows; 517 behavioral (95.0%), 0 weak-only, 27 untested.
-- **Shipped surface (agent, ai, codemode, coding-agent, mcp, schema, telemetry, tui; coding-agent without ):** 631 / 632 intended-portable files ✅ (99.8%) from 698 rows; 552 behavioral (87.5%), 0 weak-only, 79 untested.
-- **Whole monorepo (12 packages):** 1064 / 1067 intended-portable files ✅ (99.7%) from 1191 rows; 826 behavioral (77.6%), 0 weak-only, 238 untested.
-- **Interface closure:** 15593 of 15593 semantic interface IDs closed (583 designed-out, 15010 ported). A file-level ✅ does not close an interface ID.
+- **Four core packages (agent, ai, coding-agent, tui):** 547 / 548 intended-portable files ✅ (99.8%) from 604 rows; 517 behavioral (94.5%), 0 weak-only, 30 untested.
+- **Shipped surface (agent, ai, codemode, coding-agent, mcp, schema, telemetry, tui; coding-agent without ):** 637 / 638 intended-portable files ✅ (99.8%) from 705 rows; 552 behavioral (86.7%), 0 weak-only, 85 untested.
+- **Whole monorepo (12 packages):** 1117 / 1120 intended-portable files ✅ (99.7%) from 1247 rows; 826 behavioral (73.9%), 0 weak-only, 291 untested.
+- **Interface closure:** 15713 of 15915 semantic interface IDs closed (583 designed-out, 202 pending, 15130 ported). A file-level ✅ does not close an interface ID.
 
 Behavioral evidence includes paired scenarios and reviewed mutation-proven unit tests; the family table below counts paired scenarios only.
 Weak scenarios not counted as behavioral verification: 4 boot-only, 4 registration-only, 1 smoke-only.

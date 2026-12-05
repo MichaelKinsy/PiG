@@ -307,7 +307,13 @@ func resolveWindow(window *ConversationWindow) (windowBounds, error) {
 	return bounds, nil
 }
 
+// windowSlot holds the registered observer for its release closure; nil until registered.
+type windowSlot struct {
+	windowed *windowedObserver
+}
+
 // Attach registers an observer created from its window's first revision, atomically on the Session line: it sees every later publication and nothing earlier. The returned detach drops the observer, and the mount with its last observer.
+// The mount is looked up after the window's read: one its last observer let go of meanwhile missed the publications since, so it is hydrated again rather than put back stale. An absent conversation is rejected before the read (ERNDL-1289).
 func (views *ConversationViews) Attach(ctx context.Context, id durable.ConversationId, window *ConversationWindow, create func(value ConversationView, release func()) *ViewObserver) (*ViewObserver, func(), error) {
 	bounds, err := resolveWindow(window)
 	if err != nil {
@@ -318,34 +324,47 @@ func (views *ConversationViews) Attach(ctx context.Context, id durable.Conversat
 		detach   func()
 	}
 	result, err := views.session.ReadOnLineCtx(ctx, func(storage durable.Storage) (any, error) {
+		// The record never changes: a mount's, else the stored one (the read build made before), absent rejected first.
 		views.mu.Lock()
-		mount := views.mounts[id]
+		existing := views.mounts[id]
+		var conversation durable.ConversationRecord
+		hasConversation := existing != nil
+		if existing != nil {
+			conversation = existing.conversation
+		}
 		views.mu.Unlock()
-		if mount == nil {
-			built, err := views.build(ctx, storage, id)
+		if !hasConversation {
+			stored, err := storage.Conversation(ctx, id)
 			if err != nil {
 				return nil, err
 			}
-			mount = built
+			if stored == nil {
+				return nil, fmt.Errorf("Conversation %d does not exist", id)
+			}
+			conversation = *stored
 		}
 		entries, before, err := loadWindow(ctx, storage, id, bounds)
 		if err != nil {
 			return nil, err
 		}
+		// Look up the live mount after loadWindow so a mount dropped while loadWindow ran is hydrated afresh rather than put back stale.
+		views.mu.Lock()
+		mount := views.mounts[id]
+		views.mu.Unlock()
+		if mount == nil {
+			built, err := views.build(ctx, conversation)
+			if err != nil {
+				return nil, err
+			}
+			mount = built
+		}
 		views.mu.Lock()
 		docs := mount.docs
 		views.mu.Unlock()
-		windowed := &windowedObserver{min: bounds.min, max: bounds.max, value: viewOf(mount.conversation, entries, before, docs)}
-		detach := func() {
-			views.mu.Lock()
-			defer views.mu.Unlock()
-			mount.observers = slices.DeleteFunc(mount.observers, func(candidate *windowedObserver) bool { return candidate == windowed })
-			if len(mount.observers) == 0 && views.mounts[id] == mount {
-				delete(views.mounts, id)
-				views.order = slices.DeleteFunc(views.order, func(candidate durable.ConversationId) bool { return candidate == id })
-			}
-		}
-		windowed.observer = create(windowed.value, detach)
+		value := viewOf(mount.conversation, entries, before, docs)
+		slot := &windowSlot{}
+		detach := views.release(id, mount, slot)
+		observer := create(value, detach)
 		views.mu.Lock()
 		defer views.mu.Unlock()
 		// Close or cancellation may begin while the mount hydrates; register nothing then.
@@ -355,12 +374,14 @@ func (views *ConversationViews) Attach(ctx context.Context, id durable.Conversat
 		if ctx.Err() != nil {
 			return nil, context.Cause(ctx)
 		}
+		windowed := &windowedObserver{min: bounds.min, max: bounds.max, value: value, observer: observer}
+		slot.windowed = windowed
 		if _, exists := views.mounts[id]; !exists {
 			views.order = append(views.order, id)
 		}
 		views.mounts[id] = mount
 		mount.observers = append(mount.observers, windowed)
-		return attached{observer: windowed.observer, detach: detach}, nil
+		return attached{observer: observer, detach: detach}, nil
 	})
 	if err != nil {
 		return nil, nil, err
@@ -369,18 +390,26 @@ func (views *ConversationViews) Attach(ctx context.Context, id durable.Conversat
 	return registered.observer, registered.detach, nil
 }
 
-func (views *ConversationViews) build(ctx context.Context, storage durable.Storage, id durable.ConversationId) (*viewMount, error) {
-	conversation, err := storage.Conversation(ctx, id)
-	if err != nil {
-		return nil, err
+// release returns the observer's detach closure without capturing Attach's scope (context, create, first value) (ERNDL-1289).
+func (views *ConversationViews) release(id durable.ConversationId, mount *viewMount, slot *windowSlot) func() {
+	return func() {
+		views.mu.Lock()
+		defer views.mu.Unlock()
+		if slot.windowed != nil {
+			mount.observers = slices.DeleteFunc(mount.observers, func(candidate *windowedObserver) bool { return candidate == slot.windowed })
+		}
+		if len(mount.observers) == 0 && views.mounts[id] == mount {
+			delete(views.mounts, id)
+			views.order = slices.DeleteFunc(views.order, func(candidate durable.ConversationId) bool { return candidate == id })
+		}
 	}
-	if conversation == nil {
-		return nil, fmt.Errorf("Conversation %d does not exist", id)
-	}
+}
+
+func (views *ConversationViews) build(ctx context.Context, conversation durable.ConversationRecord) (*viewMount, error) {
 	docs := ViewDocs{delta.NewJsonObject(0)}
 	incarnations := map[string]docIncarnation{}
 	for _, token := range mountedDocs() {
-		loaded, err := views.session.ConversationDocumentOnLine(ctx, token, id)
+		loaded, err := views.session.ConversationDocumentOnLine(ctx, token, conversation.Id)
 		if err != nil {
 			return nil, err
 		}
@@ -391,7 +420,7 @@ func (views *ConversationViews) build(ctx context.Context, storage durable.Stora
 		docs.object.Set(kind, loaded.Value)
 		incarnations[kind] = docIncarnation{id: loaded.Record.Id, version: loaded.Version}
 	}
-	return &viewMount{conversation: *conversation, docs: docs, incarnations: incarnations}, nil
+	return &viewMount{conversation: conversation, docs: docs, incarnations: incarnations}, nil
 }
 
 // viewOf is a view revision; Before is set only when there is an entry before the window.

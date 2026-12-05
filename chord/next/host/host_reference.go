@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 	"weak"
 
@@ -72,6 +73,12 @@ func (r *Reference) Keyed(name string) *ReferenceKeyed { return r.binding.keyed[
 func (r *Reference) Queries(member string) map[string]*ReferenceQuery {
 	return r.binding.queriesOf(member)
 }
+
+// Ordered is the ordered member `name`, nil when the contract has none (ERNDL-1317).
+func (r *Reference) Ordered(name string) *ReferenceOrdered { return r.binding.ordered[name] }
+
+// Cached is the cached member `name`, nil when the contract has none (ERNDL-1354).
+func (r *Reference) Cached(name string) *ReferenceCached { return r.binding.cached[name] }
 
 // Events is the event member `name`, nil when the contract has none.
 func (r *Reference) Events(name string) *ReferenceEvents { return r.binding.events[name] }
@@ -151,11 +158,14 @@ type target interface {
 	// stateFor is its state as a reference of version and fingerprint sees it: on this host `live` also while a restart's
 	// open old attempt binds that version (decision "Reload restarts every affected object", rule 5); `state` over a link.
 	stateFor(version int, fingerprint string) *RefState
-	// hydrated is whether its state members have values: live once, for a remote object bound once.
-	hydrated() bool
+	// hydratedFor is whether its state members have values for a reference of version (ERNDL-1242).
+	hydratedFor(version int) bool
 	// granted is the set of names bound last (slice 15 §1.4): kept while loading or failed; contracts.NoGrants for a local
 	// object, before the first binding and while denied.
 	granted() map[string]bool
+	// grantedFor is granted as a binding of version has it (D153 Q1): the same set at the version that granted it;
+	// an older version's names (contracts.GrantedAt) for an older consumer on this host.
+	grantedFor(version int) map[string]bool
 	// lastFailure is the error of its last failure (an attempt's, or the dependencies it is parked on) while none went
 	// live since; nil otherwise.
 	lastFailure() *data.ChordError
@@ -168,6 +178,8 @@ type target interface {
 	hold(holder holder)
 	// unhold: holder was released.
 	unhold(holder holder)
+	// memberFollowed tells the target when a followed state member is followed or unfollowed through a reference (ERNDL-1242).
+	memberFollowed(member string, followed bool)
 	// call calls a method of the live object for b (its caller, at its contract's version: an older one is mapped, Q10);
 	// over a link the call is the binding's own, cancelled with its release. The admission is the synchronous part of Pi's
 	// async call (in a section), the result settles later, in one.
@@ -182,9 +194,13 @@ type target interface {
 	instance() any
 	// keyedMember is the keyed member's ultimate slot (slice 6a §12; only local objects have any).
 	keyedMember(member string) (*documents.KeyedSlot, error)
-	// queryMember is the named query `name` of queries member `member` of the live object (slice 14 §3.1; only local
-	// objects have any).
-	queryMember(member, name string, contract *contracts.Contract) (*OwnQuery, error)
+	// resolveQuery reports where the named query `name` of queries member `member` stands for a consumer of contract
+	// (slice 14 §3.1, ERNDL-1290; only local objects have any).
+	resolveQuery(member, name string, contract *contracts.Contract) ResolvedQuery
+	// resolveOrdered reports where ordered member `member` stands for a consumer of contract (ERNDL-1317; local only).
+	resolveOrdered(member string, contract *contracts.Contract) ResolvedOrdered
+	// resolveCached reports where cached member `member` stands for a consumer of contract (ERNDL-1354; local only).
+	resolveCached(member string, contract *contracts.Contract) ResolvedCached
 	// keyedMapping is how a consumer of version reads keyed member's documents: mapped back to its version when older
 	// (slice 7b §7), nil when as they are; `contract_mismatch` when the provider refuses it.
 	keyedMapping(member string, version int) (contracts.Mapping, error)
@@ -361,9 +377,9 @@ type binding struct {
 	// unseen are the state members it has not seen since it joined a shared remote object, each with its replica's count
 	// of values then (decision "References share one wire hold"); one is seen once that count passes. Made at the join.
 	unseen map[string]int
-	// followers are who reads its object's named queries, each told when another instance is live (followInstance), in the
+	// followers are who reads its object's named queries, each told what they read changed (followQueries), in the
 	// order they asked.
-	followers []*instanceFollower
+	followers []QueryFollower
 	// followedInstance is the instance its followers were told of last, held weakly: an ended instance is kept by nothing
 	// here; followedSet is whether there is one (Pi's undefined).
 	followedInstance weak.Pointer[attempt]
@@ -378,6 +394,8 @@ type binding struct {
 	methods map[string]struct{}
 	// querySpecs are the queries members' declared query names (lazy materialization on first Queries(member) call).
 	querySpecs map[string]*contracts.QueriesData
+	ordered    map[string]*ReferenceOrdered
+	cached     map[string]*ReferenceCached
 	// queries are its queries members' named queries, by member and name; made lazily on first use (slice 15 §5).
 	queries map[string]map[string]*ReferenceQuery
 	// wasLive is whether this reference last settled live (slice 15 §1.5, Pi's WAS_LIVE).
@@ -433,6 +451,20 @@ func newBinding(
 		}
 		b.querySpecs[member] = listed
 	}
+	for member, ord := range curMembers.Ordered.All() {
+		if b.ordered == nil {
+			b.ordered = map[string]*ReferenceOrdered{}
+		}
+		b.ordered[member] = &ReferenceOrdered{binding: b, Member: member, Data: ord}
+	}
+	if curMembers.Cached != nil {
+		for member, cd := range curMembers.Cached.All() {
+			if b.cached == nil {
+				b.cached = map[string]*ReferenceCached{}
+			}
+			b.cached[member] = newReferenceCached(b, member, cd.Facts.Keys())
+		}
+	}
 	for _, member := range curMembers.Methods.Keys() {
 		b.methods[member] = struct{}{}
 	}
@@ -459,7 +491,11 @@ func (b *binding) refState() *RefState {
 	switch b.state.kind {
 	case bindingBound:
 		// A bound reference keeps its contract until it is released.
-		return b.state.target.stateFor(b.consumer.Version, b.consumer.Fingerprint)
+		shown := b.state.target.stateFor(b.consumer.Version, b.consumer.Fingerprint)
+		if shown.Kind == RefStateLive && !b.state.target.hydratedFor(b.consumer.Version) {
+			return refLoading
+		}
+		return shown
 	case bindingWaiting:
 		if b.state.failure != nil {
 			return b.state.failure
@@ -479,9 +515,37 @@ func (b *binding) listed() bool { return !b.unlisted }
 // unlist keeps it out of presence lists, before it binds: a restart's readiness binding is no consumer of its own.
 func (b *binding) unlist() { b.unlisted = true }
 
+// contractVersion implements holder.
+func (b *binding) contractVersion() int { return b.consumer.Version }
+
 // hydratedNow is whether its members have values now: bound to an object that shows it live and has them.
 func (b *binding) hydratedNow() bool {
-	return b.state.kind == bindingBound && b.state.target.hydrated() && b.refState().Kind == RefStateLive
+	return b.state.kind == bindingBound && b.state.target.hydratedFor(b.consumer.Version) && b.refState().Kind == RefStateLive
+}
+
+// memberFollowed implements memberFollows.
+func (b *binding) memberFollowed(member string, followed bool) {
+	if b.state.kind == bindingBound {
+		b.state.target.memberFollowed(member, followed)
+	}
+}
+
+// followedMembers implements holder.
+func (b *binding) followedMembers() []string {
+	ver, err := contracts.CurrentVersion(b.consumer)
+	if err != nil || len(ver.Followed) == 0 || b.sources.len() == 0 {
+		return nil
+	}
+	var members []string
+	for member, isFollowed := range ver.Followed {
+		if !isFollowed {
+			continue
+		}
+		if src, ok := b.sources.get(member); ok && src.Followers() > 0 {
+			members = append(members, member)
+		}
+	}
+	return members
 }
 
 // untilState settles once done holds for the reference's state, checked now and at every change; rejects at its end or
@@ -686,7 +750,7 @@ func (b *binding) retarget() {
 		b.attached = current
 	} else if b.attached != nil {
 		// Detaching from an instance it attached to: every member keeps its last value (none before it ever attached).
-		b.keepAll(b.attached)
+		b.keepAll()
 	}
 	attached := b.attached
 	for _, member := range b.sources.keys() {
@@ -704,7 +768,6 @@ func (b *binding) retarget() {
 }
 
 // instanceFollower is one follower of the instances of a binding's object.
-type instanceFollower struct{ moved func() }
 
 // toldOfInstance tells the readers of its object's named queries of another live instance (not of none: they keep their rows).
 func (b *binding) toldOfInstance(instance any) {
@@ -717,25 +780,33 @@ func (b *binding) toldOfInstance(instance any) {
 		return
 	}
 	b.followedInstance, b.followedSet = weak.Make(live), true
+	b.queriesChanged(anotherInstanceChange)
+}
+
+// queriesChanged tells the readers of its object's named queries what they read changed: another live instance, or (a
+// facade) some of its queries members moved or stopped serving (ERNDL-1290, D115).
+func (b *binding) queriesChanged(change QueriesChange) {
+	if len(b.followers) == 0 {
+		return
+	}
 	for _, follower := range slices.Clone(b.followers) {
-		follower.moved()
+		follower.QueriesChanged(change)
 	}
 }
 
-// followInstance calls moved whenever its object has another live instance than the one it was told of last (a restart's
-// successor: the readers of its named queries read that one's, slice 14 §3.2), until the returned release. It runs in a
-// section.
-func (b *binding) followInstance(moved func()) (release func()) {
-	follower := &instanceFollower{moved: moved}
+// followQueries tells follower of what its object's named queries read from now on, until unfollowQueries. Runs in a section.
+func (b *binding) followQueries(follower QueryFollower) {
 	b.followers = append(b.followers, follower)
 	if goal := b.target(); goal != nil && !b.followedSet {
 		if live, ok := goal.instance().(*attempt); ok && live != nil {
 			b.followedInstance, b.followedSet = weak.Make(live), true
 		}
 	}
-	return func() {
-		b.followers = slices.DeleteFunc(b.followers, func(each *instanceFollower) bool { return each == follower })
-	}
+}
+
+// unfollowQueries stops telling follower. Runs in a section.
+func (b *binding) unfollowQueries(follower QueryFollower) {
+	b.followers = slices.DeleteFunc(b.followers, func(each QueryFollower) bool { return each == follower })
 }
 
 // removed: its object left it (slice 7b §6): its type was removed, or its provider no longer binds its version. The
@@ -752,7 +823,7 @@ func (b *binding) removed(r removal) {
 	_ = batch.Within(func() error {
 		// Its last values from the instance it attached to (one refused at its binding attached to none).
 		if b.attached != nil {
-			b.keepAll(b.attached)
+			b.keepAll()
 		}
 		for _, source := range b.sources.values() {
 			source.fail(cause, chordctx.Background())
@@ -777,13 +848,20 @@ func (b *binding) removed(r removal) {
 
 // keepAll gives every state member of its version, in the variant of the instance it attached to (its object may be
 // live no more), a source, read or not, so each keeps a last value while it points at nothing (no-op for one made).
-func (b *binding) keepAll(attached attachable) {
+func (b *binding) keepAll() {
 	ver, err := contracts.CurrentVersion(b.consumer)
 	if err != nil {
 		panic(err)
 	}
-	granted := contracts.GrantedMembers(ver, attached.attachedGranted())
+	to := b.grantTo
+	if to == nil {
+		to = contracts.NoGrants
+	}
+	granted := contracts.GrantedMembers(ver, to)
 	for _, member := range granted.State.Keys() {
+		if ver.Followed[member] {
+			continue
+		}
 		if _, err := b.memberSource(member); err != nil {
 			panic(err)
 		}
@@ -835,6 +913,9 @@ func (b *binding) refuse(cause data.FailureCause, bind func()) {
 // moved: the state may have changed: `ref.state`'s watches are told; live sends the parked calls in order, failed
 // rejects them with the cause; waits for a state decide; the object whose attempt declared it re-evaluates.
 func (b *binding) moved() {
+	if b.eventsOf != nil && b.state.kind == bindingBound {
+		b.retargetEvents(b.eventsOf, b.state.target.attachable())
+	}
 	current := b.refState()
 	b.settled(current)
 	if b.refStateOf != nil {
@@ -918,7 +999,11 @@ func (b *binding) memberSource(member string) (*referenceSource, error) {
 	if b.state.kind == bindingReleased {
 		return nil, b.state.ended.Error
 	}
-	source := newReferenceSource(b.state.batch, b.scheduler, b)
+	var followed *followedMemberInfo
+	if ver, err := contracts.CurrentVersion(b.consumer); err == nil && ver.Followed[member] {
+		followed = &followedMemberInfo{member: member, reference: b}
+	}
+	source := newReferenceSource(b.state.batch, b.scheduler, b, followed)
 	b.sources.set(member, source)
 	if _, is := b.unseen[member]; is {
 		source.unseen(func() bool { return b.seen(member) })
@@ -988,13 +1073,40 @@ func (b *binding) queriesOf(member string) map[string]*ReferenceQuery {
 	return named
 }
 
-// queryMember is the named query of the live object, as keyedSlot resolves a keyed member's slot.
-func (b *binding) queryMember(member, name string) (*OwnQuery, error) {
-	goal, err := b.boundTarget()
-	if err != nil {
-		return nil, err
+// resolveQuery reports where the named query `name` of queries member `member` stands (ResolvedQuery): its object's
+// while bound and not failed, else this reference's own state says loading or failed (ERNDL-1290, D125).
+func (b *binding) resolveQuery(member, name string) ResolvedQuery {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedQuery{Kind: ResolvedQueryLoading, Err: s.err}
 	}
-	return goal.queryMember(member, name, b.consumer)
+	if s.kind == boundFailed {
+		return ResolvedQuery{Kind: ResolvedQueryFailed, Err: s.err}
+	}
+	return s.target.resolveQuery(member, name, b.consumer)
+}
+
+// resolveCached reports where cached member `member` stands (ERNDL-1354).
+func (b *binding) resolveCached(member string) ResolvedCached {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedCached{Kind: resolvedCachedLoading, Err: s.err}
+	}
+	if s.kind == boundFailed {
+		return ResolvedCached{Kind: resolvedCachedFailed, Err: s.err}
+	}
+	return s.target.resolveCached(member, b.consumer)
+}
+
+func (b *binding) resolveOrdered(member string) ResolvedOrdered {
+	s := b.bound()
+	if s.kind == boundLoading {
+		return ResolvedOrdered{Kind: resolvedOrderedLoading, Err: s.err}
+	}
+	if s.kind == boundFailed {
+		return ResolvedOrdered{Kind: resolvedOrderedFailed, Err: s.err}
+	}
+	return s.target.resolveOrdered(member, b.consumer)
 }
 
 // keyedMapping is how this reference reads keyed member's documents (`target.keyedMapping`), as keyedSlot resolves.
@@ -1048,25 +1160,48 @@ func (b *binding) pinKey(member, key string, ctx context.Context) (pinnedKey, er
 	return keys.hold(member, key, ctx)
 }
 
+type boundKind uint8
+
+const (
+	boundTargetKind boundKind = iota
+	boundLoading
+	boundFailed
+)
+
+type bindingBoundState struct {
+	kind   boundKind
+	target target
+	err    error
+}
+
 // boundTarget is the bound object unless it failed: `released`, the failure's error, `not_ready` before the binding.
 func (b *binding) boundTarget() (target, error) {
+	s := b.bound()
+	if s.kind == boundTargetKind {
+		return s.target, nil
+	}
+	return nil, s.err
+}
+
+// bound reports the bound object unless it failed, by state: loading before the binding, failed with cause/end error (ERNDL-1290).
+func (b *binding) bound() bindingBoundState {
 	switch b.state.kind {
 	case bindingBound:
 		if current := b.refState(); current.Kind == RefStateFailed {
-			return nil, current.Cause.Error
+			return bindingBoundState{kind: boundFailed, err: current.Cause.Error}
 		}
-		return b.state.target, nil
+		return bindingBoundState{kind: boundTargetKind, target: b.state.target}
 	case bindingUnbound:
-		return nil, notReady(b.name + ": not live yet")
+		return bindingBoundState{kind: boundLoading, err: notReady(b.name + ": not live yet")}
 	case bindingWaiting:
 		if b.state.failure == nil {
-			return nil, notReady(b.name + ": not live yet")
+			return bindingBoundState{kind: boundLoading, err: notReady(b.name + ": not live yet")}
 		}
-		return nil, b.state.failure.Cause.Error
+		return bindingBoundState{kind: boundFailed, err: b.state.failure.Cause.Error}
 	case bindingRefused:
-		return nil, b.state.failure.Cause.Error
+		return bindingBoundState{kind: boundFailed, err: b.state.failure.Cause.Error}
 	}
-	return nil, b.state.ended.Error
+	return bindingBoundState{kind: boundFailed, err: b.state.ended.Error}
 }
 
 func notReady(message string) error {
@@ -1090,7 +1225,12 @@ func (b *binding) watch(member string, ctx context.Context) (*chord.Watch[delta.
 			return
 		}
 		if !source.unbound() {
-			watch, err = b.openMemberWatch(source, ctx)
+			if !state.Valueless(source) {
+				watch, err = b.openMemberWatch(source, ctx)
+				return
+			}
+			opened = newKeyedPromise[*chord.Watch[delta.JsonValue]](b.loop)
+			b.openMemberWatchThen(source, ctx, opened.settle)
 			return
 		}
 		opened = newKeyedPromise[*chord.Watch[delta.JsonValue]](b.loop)
@@ -1116,7 +1256,7 @@ func (b *binding) watchThen(member string, ctx context.Context, then func(*chord
 		return
 	}
 	if !source.unbound() {
-		settled(b.openMemberWatch(source, ctx))
+		b.openMemberWatchThen(source, ctx, settled)
 		return
 	}
 	b.openWhenBound(source, ctx, settled)
@@ -1142,16 +1282,80 @@ func (b *binding) openMemberWatch(source *referenceSource, ctx context.Context) 
 	return b.follow(watch)
 }
 
+// openMemberWatchThen opens a watch once source has a value or failure (waiting while valueless for followed members).
+func (b *binding) openMemberWatchThen(source *referenceSource, ctx context.Context, then func(*chord.Watch[delta.JsonValue], error)) {
+	if !state.Valueless(source) {
+		then(b.openMemberWatch(source, ctx))
+		return
+	}
+	var waiting *watchValuelessSubscriber
+	waiting = &watchValuelessSubscriber{
+		done: make(chan struct{}),
+		onDone: func() {
+			b.loop.Queue(func() {
+				defer source.Unsubscribe(waiting)
+				if ctx.Err() != nil {
+					then(nil, ctx.Err())
+					return
+				}
+				then(b.openMemberWatch(source, ctx))
+			})
+		},
+	}
+	source.Subscribe(waiting)
+	if !state.Valueless(source) {
+		watch, err := b.openMemberWatch(source, ctx)
+		source.Unsubscribe(waiting)
+		then(watch, err)
+		return
+	}
+	if ctx.Done() != nil {
+		startTask(b.loop, func() {
+			select {
+			case <-ctx.Done():
+				waiting.trigger()
+			case <-waiting.done:
+			}
+		})
+	}
+}
+
+type watchValuelessSubscriber struct {
+	once   sync.Once
+	done   chan struct{}
+	onDone func()
+}
+
+func (w *watchValuelessSubscriber) init() {
+	if w.done == nil {
+		w.done = make(chan struct{})
+	}
+}
+
+func (w *watchValuelessSubscriber) trigger() {
+	w.once.Do(func() {
+		if w.done != nil {
+			close(w.done)
+		}
+		w.onDone()
+	})
+}
+
+func (w *watchValuelessSubscriber) Advance(chord.WatchCall[delta.JsonValue], context.Context) {
+	w.trigger()
+}
+func (w *watchValuelessSubscriber) End(chord.WatchEnd) { w.trigger() }
+func (w *watchValuelessSubscriber) EndAfterDelivery()  { w.trigger() }
+
 // openWhenBound is `if (source.unbound) await this.firstValues(context)` and the open after it, for a member that never had
-// a value: it waits for its object's, as before the first binding. The microtask that resumes after the wait opens the
-// watch and calls then with it (or with the wait's error), still in that turn.
+// a value: it waits for its object's, as before the first binding.
 func (b *binding) openWhenBound(source *referenceSource, ctx context.Context, then func(*chord.Watch[delta.JsonValue], error)) {
 	b.firstValues(ctx).then(func(_ struct{}, err error) {
 		if err != nil {
 			then(nil, err)
 			return
 		}
-		then(b.openMemberWatch(source, ctx))
+		b.openMemberWatchThen(source, ctx, then)
 	})
 }
 
@@ -1495,38 +1699,19 @@ func (b *binding) settled(state *RefState) {
 	if state.Kind != RefStateLive {
 		return
 	}
+	var tgt target
 	granted := contracts.NoGrants
 	if b.state.kind == bindingBound {
-		granted = b.state.target.granted()
+		tgt = b.state.target
+		granted = tgt.granted()
 	}
-	// Project granted to consumer's version grants.
 	if b.consumer != nil {
-		ver, err := contracts.CurrentVersion(b.consumer)
-		if err == nil {
-			var kept map[string]bool
-			allKept := true
-			for name, ok := range granted {
-				if !ok {
-					continue
-				}
-				if !slices.Contains(ver.Grants, name) {
-					allKept = false
-					break
-				}
-			}
-			if allKept {
-				kept = granted
-			} else {
-				kept = map[string]bool{}
-				for name, ok := range granted {
-					if ok && slices.Contains(ver.Grants, name) {
-						kept[name] = true
-					}
-				}
-			}
-			b.grantFrom = granted
-			b.grantTo = kept
+		to := contracts.NoGrants
+		if tgt != nil {
+			to = tgt.grantedFor(b.consumer.Version)
 		}
+		b.grantFrom = granted
+		b.grantTo = to
 	}
 	b.wasLive = true
 	b.decided = true

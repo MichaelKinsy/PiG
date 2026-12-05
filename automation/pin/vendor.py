@@ -59,7 +59,13 @@ EXEMPT = {
 COPIES = {"chord/nextnode/plugins/node/pi/node_modules/@earendil-works/pi-telemetry": "@earendil-works/pi-telemetry"}
 
 DEP_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "overrides")
+# External @earendil-works/pi-* packages published separately on npm (not workspace packages of Pi's monorepo).
+EXTERNAL_PI_PACKAGES = frozenset({"@earendil-works/pi-images"})
 PI_PACKAGE = re.compile(r"^@earendil-works/(chord|pi-[a-z-]+)$")
+
+
+def is_pi_package(name: str) -> bool:
+    return bool(PI_PACKAGE.match(name)) and name not in EXTERNAL_PI_PACKAGES
 SKIP_DIRS = {"node_modules", ".git", ".upstream", "tmp", ".cache"}
 NPM_FLAGS = ["--ignore-scripts", "--no-audit", "--no-fund"]
 
@@ -99,7 +105,7 @@ def exempt(rel: str) -> bool:
 def pi_named(manifest: dict) -> list[str]:
     names = []
     for field in DEP_FIELDS:
-        names += [name for name in manifest.get(field, {}) if PI_PACKAGE.match(name)]
+        names += [name for name in manifest.get(field, {}) if is_pi_package(name)]
     return sorted(set(names))
 
 
@@ -131,7 +137,7 @@ def check_consumer(root: Path, consumer: str, manifest: dict) -> list[str]:
     package = json.loads((root / consumer / "package.json").read_text(encoding="utf-8"))
     for field in DEP_FIELDS:
         for name, spec in package.get(field, {}).items():
-            if PI_PACKAGE.match(name) and (name not in by_name or spec != rel_spec(consumer, by_name[name])):
+            if is_pi_package(name) and (name not in by_name or spec != rel_spec(consumer, by_name[name])):
                 problems.append(f"{consumer}/package.json {field} names {name} as {spec!r}, not the vendored pack ({rel_spec(consumer, by_name[name]) if name in by_name else 'no such pack'})")
     for name, file in by_name.items():
         if package.get("overrides", {}).get(name) != rel_spec(consumer, file):
@@ -140,7 +146,7 @@ def check_consumer(root: Path, consumer: str, manifest: dict) -> list[str]:
     seen = set()
     for key, entry in lock.get("packages", {}).items():
         name = key.rpartition("node_modules/")[2]
-        if not PI_PACKAGE.match(name):
+        if not is_pi_package(name):
             continue
         seen.add(name)
         file = by_name.get(name)
@@ -150,7 +156,7 @@ def check_consumer(root: Path, consumer: str, manifest: dict) -> list[str]:
         elif resolved != rel_spec(consumer, file) or entry.get("integrity") != packs[file]["integrity"] or entry.get("version") != packs[file]["version"]:
             problems.append(f"{consumer}/package-lock.json {key} resolves {resolved!r} {entry.get('integrity')!r} (version {entry.get('version')}), the vendored pack is {rel_spec(consumer, file)} {packs[file]['integrity']} (version {packs[file]['version']})")
     for name in package.get("dependencies", {}):
-        if PI_PACKAGE.match(name) and name not in seen:
+        if is_pi_package(name) and name not in seen:
             problems.append(f"{consumer}/package-lock.json has no entry for {name}")
     return problems
 
@@ -218,7 +224,7 @@ def check_installed(consumer: str, root: Path = ROOT) -> list[str]:
     seen = set()
     for key, entry in sorted(json.loads(hidden.read_text(encoding="utf-8")).get("packages", {}).items()):
         name = key.rpartition("node_modules/")[2]
-        if not PI_PACKAGE.match(name):
+        if not is_pi_package(name):
             continue
         seen.add(name)
         if name not in packs:
@@ -368,15 +374,15 @@ def rewrite_consumer(root: Path, consumer: str, manifest: dict, by_name: dict[st
     package = json.loads((directory / "package.json").read_text(encoding="utf-8"))
     for field in DEP_FIELDS[:-1]:
         for name in list(package.get(field, {})):
-            if PI_PACKAGE.match(name):
+            if is_pi_package(name):
                 if name not in by_name:
                     raise PinError(f"{consumer}/package.json names {name}, which the pinned durable closure does not contain")
                 package[field][name] = rel_spec(consumer, by_name[name])
-    package["overrides"] = {**{k: v for k, v in package.get("overrides", {}).items() if not PI_PACKAGE.match(k)}, **{name: rel_spec(consumer, file) for name, file in sorted(by_name.items())}}
+    package["overrides"] = {**{k: v for k, v in package.get("overrides", {}).items() if not is_pi_package(k)}, **{name: rel_spec(consumer, file) for name, file in sorted(by_name.items())}}
     write_json(directory / "package.json", package)
     lock_path = directory / "package-lock.json"
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
-    for key in [k for k in lock["packages"] if PI_PACKAGE.match(k.rpartition("node_modules/")[2])]:
+    for key in [k for k in lock["packages"] if is_pi_package(k.rpartition("node_modules/")[2])]:
         del lock["packages"][key]
     write_json(lock_path, lock)
     exe = shutil.which("npm") or "npm"
@@ -384,7 +390,7 @@ def rewrite_consumer(root: Path, consumer: str, manifest: dict, by_name: dict[st
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     for key, entry in lock["packages"].items():
         name = key.rpartition("node_modules/")[2]
-        if PI_PACKAGE.match(name):
+        if is_pi_package(name):
             meta = manifest["packs"][by_name[name]]
             entry["version"], entry["resolved"], entry["integrity"] = meta["version"], rel_spec(consumer, by_name[name]), meta["integrity"]
     write_json(lock_path, lock)

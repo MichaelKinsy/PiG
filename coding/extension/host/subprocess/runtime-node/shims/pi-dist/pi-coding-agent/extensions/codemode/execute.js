@@ -540,7 +540,7 @@ export async function executeCodemode(toolCallId, input, signal, onUpdate, ctx, 
             globals: [
                 ...createDiscoveryGlobals(callable, samples, options),
                 ...(options.models && ctx
-                    ? createModelGlobals(ctx.modelRegistry, toolCallId, calls, publish, addModelUsage, addGeneratedImages)
+                    ? createModelGlobals(ctx.modelRegistry, toolCallId, ctx.sessionManager.getSessionId(), calls, publish, addModelUsage, addGeneratedImages)
                     : []),
             ],
             timeoutMs: Math.max(1, Math.round(deadline - waitedMs)),
@@ -689,7 +689,7 @@ function createDiscoveryGlobals(tools, samples, options) {
  * Classifier and image calls appear as nested call rows so the renderer shows them, and their usage
  * goes to `addUsage`. Rows show only the model, never prompts or image data.
  */
-function createModelGlobals(models, toolCallId, calls, publish, addUsage, addGeneratedImages) {
+function createModelGlobals(models, toolCallId, sessionId, calls, publish, addUsage, addGeneratedImages) {
     const limit = createLimiter(MAX_CONCURRENT_MODEL_CALLS);
     let callCount = 0;
     /**
@@ -756,11 +756,15 @@ function createModelGlobals(models, toolCallId, calls, publish, addUsage, addGen
             const model = models.getModelOfType(toModelType(type), provider, id);
             return model === undefined ? undefined : toModelInfo(model);
         },
-        "models.classify": (args, { signal }) => runModelCall("models.classify", "classifier", args, checkClassifierContext, (resolved, context) => models.classify(resolved, context, { signal })),
+        "models.classify": (args, { signal }) => runModelCall("models.classify", "classifier", args, checkClassifierContext, (resolved, context) => models.classify(resolved, context, { signal, ...(sessionId ? { sessionId } : {}) })),
         "models.generateImages": (args, { signal }) => {
             const [, , rawOptions] = args;
             return runModelCall("models.generateImages", "image", args, (context) => ({ context: checkImagesContext(context), options: checkImagesOptions(rawOptions) }), async (resolved, { context, options }) => {
-                const result = await models.generateImages(resolved, context, { ...options, signal });
+                const result = await models.generateImages(resolved, context, {
+                    ...options,
+                    signal,
+                    ...(sessionId ? { sessionId } : {}),
+                });
                 addGeneratedImages(result.output.filter((block) => block.type === "image").length);
                 return result;
             });

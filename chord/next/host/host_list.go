@@ -48,16 +48,33 @@ type ListHandle struct {
 func (h *ListHandle) Value() chord.Watchable[delta.JsonValue] { return h.value }
 
 // More loads one more page behind the last one; it returns once its rows are in Value, or with ctx's error.
-func (h *ListHandle) More(ctx context.Context) error { return h.more(ctx) }
+func (h *ListHandle) More(ctx context.Context) error {
+	if h.more == nil {
+		return nil
+	}
+	return h.more(ctx)
+}
+
+// WholeList is what `self.List` / `self.ListOrdered` return when read whole (ERNDL-1411): its value for a state
+// member; nothing to load, so no `More`.
+type WholeList struct {
+	value chord.Watchable[delta.JsonValue]
+}
+
+// Value is every row in order (`moreAfter` is always false).
+func (w *WholeList) Value() chord.Watchable[delta.JsonValue] { return w.value }
 
 // ListMemory is what an object keeps of a list across its attempts (a reload, a restart): the bookmarks, whether the last
 // page was open at its end, and the order they are positions of. It goes with the object. Go form: a lock guards it (a
 // tiling's read starts on a goroutine of its own while an adoption writes it; Pi's one thread).
 type ListMemory struct {
-	mu        sync.Mutex
-	signature string
-	bookmarks []store.Position
-	open      bool
+	mu          sync.Mutex
+	signature   string
+	bookmarks   []store.Position
+	open        bool
+	hasOrdered  bool
+	orderedRead OrderedRead
+	orderedEnd  contracts.OrderedEnd
 }
 
 // opening is the bookmarks and the openness a tiling of `signature` starts with: the memory's when they are positions of its
@@ -76,15 +93,44 @@ func (m *ListMemory) keep(signature string, bookmarks []store.Position, open boo
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.signature, m.bookmarks, m.open = signature, bookmarks, open
+	m.hasOrdered, m.orderedRead, m.orderedEnd = false, OrderedRead{}, nil
+}
+
+// openingOrdered returns the kept end when it is a position of read (same provider, member, and effective order).
+func (m *ListMemory) openingOrdered(read OrderedRead) (contracts.OrderedEnd, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.hasOrdered && sameOrderedRead(m.orderedRead, read) {
+		return m.orderedEnd, true
+	}
+	return nil, false
+}
+
+// keepOrdered keeps end (nil means the whole order) as what its object restores for read.
+func (m *ListMemory) keepOrdered(read OrderedRead, end contracts.OrderedEnd) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.signature, m.bookmarks, m.open = "", nil, false
+	m.hasOrdered, m.orderedRead, m.orderedEnd = true, read, end
+}
+
+// clear forgets what was kept when a list pauses while its attempt still serves (ERNDL-1242).
+func (m *ListMemory) clear() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.signature, m.bookmarks, m.open = "", nil, false
+	m.hasOrdered, m.orderedRead, m.orderedEnd = false, OrderedRead{}, nil
 }
 
 // list is a list as a JSON source.
 type list struct {
 	state.FramedSource
-	site   store.ReadSite
-	first  int
-	memory *ListMemory
-	rows   store.DecodedRows
+	name    string
+	site    store.ReadSite
+	pages   WindowPages
+	memory  *ListMemory
+	serving func() bool
+	rows    store.DecodedRows
 
 	// spawn runs a task of the host's loop (the reader site's Go): Pi's `void` calls and awaited chains of the list.
 	spawn func(task func())
@@ -97,6 +143,9 @@ type list struct {
 	tail chan struct{}
 	// switched is closed when the list has another current tiling, or none (a switch, a failure, its end).
 	switched chan struct{}
+	// retired is whether what it reads stopped serving (Retire) and no read replaced it since: it has no tiling then,
+	// and a `more` is the next tiling's (ERNDL-1290).
+	retired bool
 }
 
 var _ tilingOwner = (*list)(nil)
@@ -109,8 +158,12 @@ func closedChannel() chan struct{} {
 	return done
 }
 
-func newList(site store.ReadSite, owner state.FramedOwner, first int, memory *ListMemory, spawn func(task func())) *list {
-	l := &list{site: site, first: first, memory: memory, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
+func newList(name string, site store.ReadSite, owner state.FramedOwner, pages WindowPages, memory *ListMemory, serving func() bool, spawn func(task func())) *list {
+	if pages.Whole && memory != nil {
+		// ERNDL-1411: a whole list forgets any end kept by prior paged code at its declaration.
+		memory.clear()
+	}
+	l := &list{name: name, site: site, pages: pages, memory: memory, serving: serving, spawn: spawn, tail: closedChannel(), switched: make(chan struct{})}
 	l.Init(site.Batch, owner)
 	return l
 }
@@ -119,7 +172,11 @@ func newList(site store.ReadSite, owner state.FramedOwner, first int, memory *Li
 // the list has (when they are positions of its order: another order starts again with a first page), and the previous
 // pending tiling closes. It returns the load: the list shows its previous rows until every page of the new tiling ran,
 // then switches in one frame; the load returns once every page's load settled. Called inside a section; the load is not.
-func (l *list) Open(target store.LiveTarget, ctx context.Context) (load func()) {
+func (l *list) Open(target any, ctx context.Context) (load func()) {
+	return l.openTarget(target.(store.LiveTarget), ctx)
+}
+
+func (l *list) openTarget(target store.LiveTarget, ctx context.Context) (load func()) {
 	load = func() {}
 	// `if (this.detached) return Promise.resolve(); this.#next?.close(); ... this.#next = tiling` (list.ts:57-61): the check of
 	// `detached` and the installation of the tiling are one turn.
@@ -128,15 +185,20 @@ func (l *list) Open(target store.LiveTarget, ctx context.Context) (load func()) 
 			return nil
 		}
 		return func() {
-			tiling := newTiling(l.site, target, l.first, l, ctx, l.spawn)
+			tiling := newTiling(l.site, target, l.pages, l, ctx, l.spawn)
 			l.mu.Lock()
+			l.retired = false
 			previous := l.next
 			l.next = tiling
 			l.mu.Unlock()
 			if previous != nil {
 				previous.close()
 			}
-			load = tiling.openPages(l.memory.opening(tiling.signature()))
+			if l.pages.Whole {
+				load = tiling.openPages(nil, true)
+			} else {
+				load = tiling.openPages(l.memory.opening(tiling.signature()))
+			}
 		}
 	})
 	return load
@@ -149,8 +211,37 @@ func (l *list) Fail(err error, ctx context.Context) {
 	if l.Detached() {
 		return
 	}
+	l.mu.Lock()
+	// A failure replaces a gap: a `more` from now on is the failed list's (design §11), not a successor's.
+	l.retired = false
+	l.mu.Unlock()
 	l.closeAll()
 	_ = l.site.Batch.Within(func() error { l.FailWith(err); return nil }, ctx)
+}
+
+// Retire is: what it reads stopped serving (a facade on its path stopped): it lets go of its tilings and keeps its
+// value and bookmarks; a `more` from now on waits for the successor's tiling (ERNDL-1290).
+func (l *list) Retire() {
+	l.mu.Lock()
+	l.retired = true
+	l.mu.Unlock()
+	l.closeAll()
+}
+
+// Pause is: nothing follows it (ERNDL-1242; list design D3): its tilings close, waiting `more` calls return, its
+// object forgets the kept end while its attempt still serves, and its value goes.
+func (l *list) Pause() {
+	if l.Detached() {
+		return
+	}
+	l.mu.Lock()
+	l.retired = false
+	l.mu.Unlock()
+	l.closeAll()
+	if l.serving == nil || l.serving() {
+		l.memory.clear()
+	}
+	l.Vacate()
 }
 
 // Detach is: its attempt ended: no commit runs its pages again, reads throw `err`, its watches end.
@@ -179,9 +270,9 @@ func (l *list) more(ctx context.Context) error {
 		parkedOn(previous)
 		for {
 			l.mu.Lock()
-			current, pending, switched := l.current, l.next, l.switched
+			current, pending, switched, retired := l.current, l.next, l.switched, l.retired
 			l.mu.Unlock()
-			if pending == nil && (current == nil || !current.retired()) {
+			if !retired && pending == nil && (current == nil || !current.retired()) {
 				if current != nil {
 					current.more()
 				}
@@ -234,7 +325,7 @@ func (l *list) rebound(tiling *tiling) {
 		}
 		// The read opens now, as Pi's `void this.read` runs up to its first await when it is called: the new tiling is the
 		// pending one at once. A failed page fails the list, as any read's failure does; nothing awaits the loads.
-		return func() { load = l.Open(tiling.target, tiling.context()) }
+		return func() { load = l.openTarget(tiling.target, tiling.context()) }
 	})
 	if load != nil {
 		l.spawn(load)
@@ -278,7 +369,11 @@ func (l *list) adopted(tiling *tiling) {
 	if !l.Ready() && !tiling.complete() {
 		return
 	}
-	l.memory.keep(tiling.signature(), tiling.bookmarks(), tiling.open())
+	if l.pages.Whole {
+		l.memory.clear()
+	} else {
+		l.memory.keep(tiling.signature(), tiling.bookmarks(), tiling.open())
+	}
 	rows, err := l.rows.Decode(tiling.rows(), tiling.target, tiling.context())
 	if err != nil {
 		l.FailWith(err)

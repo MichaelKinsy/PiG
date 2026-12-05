@@ -113,6 +113,15 @@ func (d *Documents) Context() context.Context { return d.owner.Context() }
 // Line is the object's line.
 func (d *Documents) Line() *Line { return d.line }
 
+// Store returns the host's store when the object has one (ERNDL-1354: tx.Check commits through it).
+func (d *Documents) Store() *store.ChordStore {
+	s, _, ok := d.owner.Store()
+	if !ok {
+		return nil
+	}
+	return s
+}
+
 // Residency is the idle persisted keyed documents and their eviction, made by the first keyed slot that asks (most
 // objects have no keyed document). One made after the object ended (a slot dropped at its end) evicts nothing.
 func (d *Documents) Residency() *Residency {

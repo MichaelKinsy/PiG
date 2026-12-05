@@ -4,7 +4,6 @@ import (
 	"os"
 
 	"github.com/MichaelKinsy/PiG/internal/installchange"
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
 	"github.com/MichaelKinsy/PiG/tui"
 )
 
@@ -26,15 +25,26 @@ func (m *InteractiveMode) resumeCommandSessionState() (resumeCommandSession, str
 	if session == nil {
 		return resumeCommandSession{}, "", false
 	}
-	resolvedDir, _ := nodepath.Resolve(m.opts.SessionDir)
-	defaultDir, _ := nodepath.Resolve(defaultSessionDir(session.CWD()))
+	sessionDir := session.GetSessionDir()
+	customDir := session.GetCustomSessionDir()
+	if sessionDir == "" && m.opts.SessionDir != "" {
+		sessionDir = m.opts.SessionDir
+	}
+	if customDir == "" && m.opts.SessionDir != "" && session.UsesDefaultSessionDir() {
+		// Honor explicit opts.SessionDir in unit tests that constructed a Session directly without SessionManager.
+		defaultDir := defaultSessionDir(session.CWD())
+		if resolved := resolveCustomSessionDir(m.opts.SessionDir, defaultDir); resolved != "" && session.sessionDir == "" {
+			customDir = resolved
+			sessionDir = resolved
+		}
+	}
 	return resumeCommandSession{
-		programName:           m.opts.ResumeProgramName,
-		persisted:             session.Path() != "",
-		sessionFile:           session.Path(),
-		sessionID:             session.ID(),
-		sessionDir:            m.opts.SessionDir,
-		usesDefaultSessionDir: m.opts.SessionDir == "" || resolvedDir == defaultDir,
+		programName:      m.opts.ResumeProgramName,
+		persisted:        session.Path() != "",
+		sessionFile:      session.Path(),
+		sessionID:        session.ID(),
+		sessionDir:       sessionDir,
+		customSessionDir: customDir,
 	}, session.CWD(), true
 }
 

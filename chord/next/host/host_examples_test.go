@@ -69,9 +69,9 @@ func exSessionAddress(params *delta.JsonObject) (contracts.Address, error) {
 }
 
 // exDefineState is `defineState(name, { schema, version: 1, initial })` with the options given.
-func exDefineState(name string, options documents.StateOptions) *documents.StateDefinition {
+func exDefineState(name string, options documents.DocumentOptions) *documents.DocumentDefinition {
 	options.Version = 1
-	definition, err := documents.DefineState(name, options)
+	definition, err := documents.DefineDocument(name, options)
 	if err != nil {
 		panic(err)
 	}
@@ -309,14 +309,14 @@ func exWatch(t testing.TB, ctx context.Context, source JSONSource) (chord.WatchH
 }
 
 // exNotesDoc is the `notes` document of the examples: `{ list: arr(obj({ text: str() })) }`.
-var exNotesDoc = exDefineState("notes", documents.StateOptions{
+var exNotesDoc = exDefineState("notes", documents.DocumentOptions{
 	Schema:  exObj(exProp("list", exArr(exObj(exProp("text", exStr()))))),
 	Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 })
 
 // exStringListDoc is `{ list: arr(str()) }` under name.
-func exStringListDoc(name string) *documents.StateDefinition {
-	return exDefineState(name, documents.StateOptions{
+func exStringListDoc(name string) *documents.DocumentDefinition {
+	return exDefineState(name, documents.DocumentOptions{
 		Schema:  exObj(exProp("list", exArr(exStr()))),
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 	})

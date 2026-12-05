@@ -18,8 +18,8 @@ import (
 // over bursts and the heap allocated per operation; the Go form is `testing.B`: ns/op and allocs/op (`b.ReportAllocs`)
 // per row. Run by hand (not in CI): go test -run '^$' -bench BenchmarkCalls ./chord/next/host/
 
-var benchCounterDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("bench.counter", documents.StateOptions{
+var benchCounterDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("bench.counter", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
@@ -66,7 +66,7 @@ func benchCalls(b *testing.B, recorder *telemetry.InMemoryTelemetryContext) {
 	host := newHost(b, options)
 	mustLoad(b)(host.Load([]HostFacet{{Name: "@bench/calls", Facet: DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(benchStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			counter := self.State(benchCounterDoc).(*documents.Singleton)
+			counter := self.Document(benchCounterDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"doubled": self.Derive([]any{counter}, func(values []any) (delta.JsonValue, error) {

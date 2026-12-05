@@ -166,8 +166,8 @@ func mustTable(name string, options store.TableOptions) *store.TableDefinition {
 	return definition
 }
 
-func mustState(name string, options documents.StateOptions) *documents.StateDefinition {
-	definition, err := documents.DefineState(name, options)
+func mustState(name string, options documents.DocumentOptions) *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument(name, options)
 	if err != nil {
 		panic(err)
 	}
@@ -237,7 +237,7 @@ func (s SpaceSummary) JSON() *delta.JsonObject {
 }
 
 // summaries are the summary of each space, by space.
-var summaries = mustState("summary", documents.StateOptions{
+var summaries = mustState("summary", documents.DocumentOptions{
 	Schema:  SummarySchema,
 	Version: 1,
 	Initial: func() *delta.JsonObject {
@@ -249,7 +249,7 @@ var summaries = mustState("summary", documents.StateOptions{
 })
 
 // usage is the bytes of every blob on disk: what the host's total cap counts.
-var usage = mustState("usage", documents.StateOptions{
+var usage = mustState("usage", documents.DocumentOptions{
 	Schema:         contracts.Obj(contracts.Prop("bytes", contracts.Int())),
 	Version:        1,
 	Initial:        func() *delta.JsonObject { return delta.JsonObjectOf("bytes", float64(0)) },
@@ -294,7 +294,7 @@ type FilesIndex struct {
 func NewFilesIndex(self host.StoreSelf) *FilesIndex {
 	return &FilesIndex{
 		files: self.Table(fileRows), folders: self.Table(folderRows), blobs: self.Table(blobRows), marks: self.Table(markRows),
-		Summary: self.State(summaries).(*documents.Keyed), Usage: self.State(usage).(*documents.Singleton), self: self,
+		Summary: self.Document(summaries).(*documents.Keyed), Usage: self.Document(usage).(*documents.Singleton), self: self,
 	}
 }
 

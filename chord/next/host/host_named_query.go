@@ -282,22 +282,151 @@ func partnerRow(set *store.ColumnSet, names []string, stored store.StoredRead) (
 	return row, nil
 }
 
-// ownQueries is the named queries of value when it is what `self.queries` returned: a map of OwnQuerys (a nil map or a
-// foreign NamedQuery is not).
-func ownQueries(value any) (map[string]*OwnQuery, bool) {
-	given, ok := value.(map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue])
-	if !ok || given == nil {
-		return nil, false
+// QueriesChangeKind is what changed for the readers of a reference's named queries (ERNDL-1290, D115).
+type QueriesChangeKind string
+
+const (
+	// QueriesInstance: the reference's object has another live instance (every query reads another declaration).
+	QueriesInstance QueriesChangeKind = "instance"
+	// QueriesMoved: through a facade, the named queries members read another declaration (source's successor is live).
+	QueriesMoved QueriesChangeKind = "moved"
+	// QueriesGone: through a facade, the named queries members stopped serving (facade's attempt ended).
+	QueriesGone QueriesChangeKind = "gone"
+)
+
+// QueriesChange is what changed for the readers of a reference's named queries.
+type QueriesChange struct {
+	Kind    QueriesChangeKind
+	Members map[string]struct{}
+}
+
+// anotherInstanceChange is shared, never mutated.
+var anotherInstanceChange = QueriesChange{Kind: QueriesInstance}
+
+// ResolvedQueryKind tells where resolving a named query's path stands (ERNDL-1290, D125).
+type ResolvedQueryKind string
+
+const (
+	ResolvedQueryFound   ResolvedQueryKind = "query"
+	ResolvedQueryLoading ResolvedQueryKind = "loading"
+	ResolvedQueryFailed  ResolvedQueryKind = "failed"
+)
+
+// ResolvedQuery is the provider's declaration, or why there is none by state (loading vs failed), never by error code.
+type ResolvedQuery struct {
+	Kind  ResolvedQueryKind
+	Query *OwnQuery
+	Err   error
+}
+
+// QueryFollower follows what a reference's named queries read: a reader's GivenQuery or a facade's forwarder.
+type QueryFollower interface {
+	QueriesChanged(change QueriesChange)
+}
+
+// queriesImplKind distinguishes own named queries from a re-exposed reference's queries member (a facade).
+type queriesImplKind string
+
+const (
+	queriesOwn       queriesImplKind = "own"
+	queriesReexposed queriesImplKind = "reexposed"
+)
+
+// queriesImplementation is what implements a `queries` member: own declarations or a re-exposed reference member.
+type queriesImplementation struct {
+	kind    queriesImplKind
+	queries map[string]*OwnQuery
+	binding *binding
+	member  string
+}
+
+// ReexposeQueries wraps a reference's queries member so a facade can return it in MembersImplementation.Queries
+// (ERNDL-1290). It returns a map of the reference's ReferenceQuery handles, which checkQueries recognizes as a
+// re-exposed queries member when passed to MembersImplementation.Queries.
+func ReexposeQueries(ref *Reference, member string) map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue] {
+	if ref == nil {
+		return nil
 	}
-	queries := make(map[string]*OwnQuery, len(given))
-	for name, each := range given {
-		own, ok := each.(*OwnQuery)
-		if !ok {
+	named := ref.Queries(member)
+	if named == nil {
+		return nil
+	}
+	out := make(map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue], len(named))
+	for name, q := range named {
+		out[name] = q
+	}
+	return out
+}
+
+// resolveQueries inspects value for a `queries` member implementation: either own OwnQuery declarations or a
+// reference's queries member re-exposed (a facade).
+func resolveQueries(value any) (*queriesImplementation, bool) {
+	switch given := value.(type) {
+	case map[string]contracts.NamedQuery[delta.JsonValue, delta.JsonValue]:
+		if given == nil {
 			return nil, false
 		}
-		queries[name] = own
+		var (
+			own    map[string]*OwnQuery
+			reBind *binding
+			reMem  string
+			hasOwn bool
+			hasRef bool
+		)
+		for name, each := range given {
+			switch q := each.(type) {
+			case *OwnQuery:
+				if hasRef {
+					return nil, false
+				}
+				if own == nil {
+					own = make(map[string]*OwnQuery, len(given))
+				}
+				own[name] = q
+				hasOwn = true
+			case *ReferenceQuery:
+				if hasOwn || q == nil {
+					return nil, false
+				}
+				if hasRef {
+					if q.binding != reBind || q.member != reMem {
+						return nil, false
+					}
+				} else {
+					reBind, reMem = q.binding, q.member
+					hasRef = true
+				}
+			default:
+				return nil, false
+			}
+		}
+		if hasRef {
+			return &queriesImplementation{kind: queriesReexposed, binding: reBind, member: reMem}, true
+		}
+		if own == nil {
+			own = map[string]*OwnQuery{}
+		}
+		return &queriesImplementation{kind: queriesOwn, queries: own}, true
+	case map[string]*ReferenceQuery:
+		if len(given) == 0 {
+			return nil, false
+		}
+		var reBind *binding
+		var reMem string
+		for _, q := range given {
+			if q == nil {
+				return nil, false
+			}
+			if reBind == nil {
+				reBind, reMem = q.binding, q.member
+			} else if q.binding != reBind || q.member != reMem {
+				return nil, false
+			}
+		}
+		return &queriesImplementation{kind: queriesReexposed, binding: reBind, member: reMem}, true
+	default:
+		return nil, false
 	}
-	return queries, true
 }
 
 // ownQueryNames is the names of queries in order: a refusal names the first.
@@ -316,8 +445,16 @@ type NamedQueryHandle interface {
 	contracts.NamedQuery[delta.JsonValue, delta.JsonValue]
 	// Label is the query in errors and reports: its name, with its member for a reference's.
 	Label() string
+	// Resolve reports where its path stands: the provider's declaration, loading, or failed (by state, D125).
+	Resolve() ResolvedQuery
 	// Provided is the provider's declaration; an error while the provider is not live (a reference's state says why).
 	Provided() (*OwnQuery, error)
+	// FollowQueries tells follower of changes to what its reference's named queries read, until UnfollowQueries.
+	FollowQueries(follower QueryFollower)
+	// UnfollowQueries stops telling follower.
+	UnfollowQueries(follower QueryFollower)
+	// Concerns reports whether change concerns this query.
+	Concerns(change QueriesChange) bool
 	// Follow calls moved whenever another instance of the provider is live, until the returned release.
 	Follow(moved func()) (release func())
 }
@@ -325,11 +462,35 @@ type NamedQueryHandle interface {
 // Label implements NamedQueryHandle.
 func (q *OwnQuery) Label() string { return q.label }
 
+// Resolve implements NamedQueryHandle: itself.
+func (q *OwnQuery) Resolve() ResolvedQuery { return ResolvedQuery{Kind: ResolvedQueryFound, Query: q} }
+
 // Provided implements NamedQueryHandle: itself.
 func (q *OwnQuery) Provided() (*OwnQuery, error) { return q, nil }
 
+// FollowQueries implements NamedQueryHandle: an own query's provider never moves.
+func (q *OwnQuery) FollowQueries(QueryFollower) {}
+
+// UnfollowQueries implements NamedQueryHandle.
+func (q *OwnQuery) UnfollowQueries(QueryFollower) {}
+
+// Concerns implements NamedQueryHandle.
+func (q *OwnQuery) Concerns(QueriesChange) bool { return false }
+
 // Follow implements NamedQueryHandle: an own query's provider is the one declaring it, which never moves.
 func (q *OwnQuery) Follow(func()) (release func()) { return func() {} }
+
+// funcQueryFollower adapts a plain func() callback to QueryFollower (for NamedQueryHandle.Follow).
+type funcQueryFollower struct {
+	handle *ReferenceQuery
+	moved  func()
+}
+
+func (f *funcQueryFollower) QueriesChanged(change QueriesChange) {
+	if f.handle.Concerns(change) && change.Kind != QueriesGone {
+		f.moved()
+	}
+}
 
 // ReferenceQuery is a named query of a reference's `queries` member: the provider's declaration of that name, while it is
 // live.
@@ -348,19 +509,46 @@ func (q *ReferenceQuery) Label() string {
 	return label + `: query "` + q.member + "." + q.name + `"`
 }
 
-// Follow implements NamedQueryHandle: its binding tells of every other live instance of the provider, on the host's loop.
+// Resolve implements NamedQueryHandle: resolved on the host's loop by state.
+func (q *ReferenceQuery) Resolve() ResolvedQuery {
+	var resolved ResolvedQuery
+	q.binding.loop.Run(func() { resolved = q.binding.resolveQuery(q.member, q.name) })
+	return resolved
+}
+
+// FollowQueries implements NamedQueryHandle.
+func (q *ReferenceQuery) FollowQueries(follower QueryFollower) {
+	q.binding.loop.Run(func() { q.binding.followQueries(follower) })
+}
+
+// UnfollowQueries implements NamedQueryHandle.
+func (q *ReferenceQuery) UnfollowQueries(follower QueryFollower) {
+	q.binding.loop.Run(func() { q.binding.unfollowQueries(follower) })
+}
+
+// Concerns implements NamedQueryHandle: another instance of its object, or a change of its member.
+func (q *ReferenceQuery) Concerns(change QueriesChange) bool {
+	if change.Kind == QueriesInstance {
+		return true
+	}
+	_, ok := change.Members[q.member]
+	return ok
+}
+
+// Follow implements NamedQueryHandle: its binding tells of every other live instance or moved member, on the host's loop.
 func (q *ReferenceQuery) Follow(moved func()) (release func()) {
-	var unfollow func()
-	q.binding.loop.Run(func() { unfollow = q.binding.followInstance(moved) })
-	return func() { q.binding.loop.Run(unfollow) }
+	follower := &funcQueryFollower{handle: q, moved: moved}
+	q.FollowQueries(follower)
+	return func() { q.UnfollowQueries(follower) }
 }
 
 // Provided implements NamedQueryHandle: the provider's declaration, resolved on the host's loop as a keyed member's slot is.
 func (q *ReferenceQuery) Provided() (*OwnQuery, error) {
-	var own *OwnQuery
-	var err error
-	q.binding.loop.Run(func() { own, err = q.binding.queryMember(q.member, q.name) })
-	return own, err
+	resolved := q.Resolve()
+	if resolved.Kind == ResolvedQueryFound {
+		return resolved.Query, nil
+	}
+	return nil, resolved.Err
 }
 
 // Page implements contracts.NamedQuery: up to limit items for args (after options.After) of the provider's query.

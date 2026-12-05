@@ -123,6 +123,9 @@ func eraseDocDefinition[T any](common CommonDocDefinition[T], semantics Document
 }
 
 func validateDefinition(definition *AnyDocDefinition) {
+	if err := CheckIdentity(IdentityDocumentKind, definition.Kind); err != nil {
+		panic(err)
+	}
 	if definition.Version < 1 || definition.Version > maxSafeInteger {
 		panic(fmt.Sprintf("Document %s version must be a positive integer", definition.Kind))
 	}
@@ -198,9 +201,14 @@ func ResolveAddress(definition *AnyDocDefinition, args []any) (ResolvedAddress, 
 	}
 	address := DocumentAddress{Kind: definition.Kind, Scope: scope}
 	if definition.Family {
-		// Upstream casts the argument to a string without checking it; an absent key leaves the address keyless.
+		// A key comes from data (a name, a slice of text): its lone surrogates become U+FFFD as in Chord's store,
+		// so the stored key, the record's and every lookup's are one string.
 		if key, ok := argumentAt(args, index).(string); ok {
-			address.Key = &key
+			wellFormed := ToWellFormedString(key)
+			if err := CheckIdentity(IdentityDocumentKey, wellFormed); err != nil {
+				return ResolvedAddress{}, err
+			}
+			address.Key = &wellFormed
 		}
 		index++
 	}

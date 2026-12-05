@@ -1,16 +1,16 @@
 // The counter's [[.Placement]] facet, code [[.Code]].
-import { defineFacet, defineState, defineTable, int, local, method, obj, query, str } from "@test/app/v1";
+import { defineFacet, defineDocument, defineTable, int, local, method, obj, query, str } from "@test/app/v1";
 import { Counter } from "./contract.ts";
 [[if eq .Broken "build"]]const broken = ;[[end]]
 [[if eq .Broken "evaluation"]]throw new Error("the counter's new code throws when evaluated");[[end]]
 [[.Latch]]
-const Count = defineState("reload.count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }), persist: true, checkpointWhen: () => false });
+const Count = defineDocument("reload.count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }), persist: true, checkpointWhen: () => false });
 const Visits = defineTable("reload.visits", { version: 1, columns: { at: int() }, key: ["at"] });
 const Store = local("reload.store", { version: 1, params: {}, members: { count: int(), add: method(int(), str()), visits: method(undefined, int()) } });
 export default defineFacet((host) => {
 	[[if eq .Broken "setup"]]throw new Error("the counter's new setup throws");[[end]]
 	host.serve(Store, (_params, self) => {
-		const doc = self.state(Count);
+		const doc = self.document(Count);
 		const visits = self.table(Visits);
 		return {
 			count: self.derive([doc], ([value]) => value.n),

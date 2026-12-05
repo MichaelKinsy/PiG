@@ -26,6 +26,9 @@ import (
 // argument when spawning, unless CommandTransport is "stdin".
 type ShellConfig = shellconfig.Config
 
+// ShellCommandEnvVar is the environment variable carrying the command for "env" transport (upstream SHELL_COMMAND_ENV_VAR).
+const ShellCommandEnvVar = shellconfig.CommandEnvVar
+
 // SettingsView is the minimum settings surface needed to resolve a
 // ShellConfig. Defining it here (rather than importing internal/codingagent)
 // keeps the tools package free of upward dependencies.

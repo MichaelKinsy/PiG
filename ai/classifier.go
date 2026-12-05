@@ -179,6 +179,8 @@ type ClassifierOptions struct {
 	// Temperature divides the answer logits before they are normalized into probabilities. It must be positive; APIs
 	// that cannot apply it ignore it.
 	Temperature *float64
+	// SessionID is an optional session identifier forwarded by providers that support it (e.g. pi-decision).
+	SessionID *string
 }
 
 // ClassifierFunction classifies with one classifier API. It reports failures in the result.

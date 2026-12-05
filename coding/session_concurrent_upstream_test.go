@@ -130,7 +130,7 @@ func (concurrentDummyTool) Execute(_ context.Context, _ string, args json.RawMes
 
 func newConcurrentSession(t *testing.T, p *concurrentProvider, ext extension.Extension, tools ...agent.AgentTool) *Session {
 	t.Helper()
-	catalog, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-5")
+	catalog, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-6")
 	if !ok {
 		t.Fatal("upstream fixture model missing")
 	}

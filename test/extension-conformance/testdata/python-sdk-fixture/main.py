@@ -3170,6 +3170,7 @@ def new_extension() -> pig_sdk.Extension:
 
     ext.command("set_model_object_before_agent_start", "Switch to the model object in the arguments before each agent start", set_model_object_before_agent_start)
     ext.command("append_entry", "Append a custom entry", lambda ctx, args: ctx.append_entry("conformance-entry", "hello-entry"))
+    ext.command("append_usage", "Append a usage entry", lambda ctx, args: ctx.append_usage({"kind": "subagent", "provider": "anthropic", "model": "claude-sonnet-4-6", "usage": {"input": 10, "output": 5, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 15, "cost": {"input": 0.001, "output": 0.002, "cacheRead": 0, "cacheWrite": 0, "total": 0.003}}, "note": "conformance-usage"}))
 
     def entry_null_members(ctx: pig_sdk.Context, args: str) -> None:
         # An entry and a message with the optional member left out, then with it written as null: None is Pi's omitted argument and pig_sdk.NULL is its null.

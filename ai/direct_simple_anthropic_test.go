@@ -62,7 +62,7 @@ func TestDirectSimpleAnthropicSelectedModel(t *testing.T) {
 }
 
 func BenchmarkDirectSimpleAnthropicPayload(b *testing.B) {
-	generated, ok := LookupModelExact("anthropic/claude-sonnet-4-5")
+	generated, ok := LookupModelExact("anthropic/claude-sonnet-4-6")
 	if !ok {
 		b.Fatal("missing model")
 	}

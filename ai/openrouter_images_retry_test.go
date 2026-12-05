@@ -28,6 +28,13 @@ func TestOpenRouterImagesHonorPerRequestRetryOptions(t *testing.T) {
 			t.Fatalf("result=%+v err=%v calls=%d", result, err, calls.Load())
 		}
 	})
+	t.Run("does not retry failed requests when maxRetries is omitted", func(t *testing.T) {
+		var calls atomic.Int32
+		result, _ := GenerateImages(t.Context(), model, request, ProviderImagesOptions{APIKey: "k", Fetch: flaky(&calls, "1")})
+		if result.StopReason != ImagesStopReasonError || calls.Load() != 1 {
+			t.Fatalf("result=%+v calls=%d", result, calls.Load())
+		}
+	})
 	t.Run("an explicit zero budget does not retry", func(t *testing.T) {
 		var calls atomic.Int32
 		result, _ := GenerateImages(t.Context(), model, request, ProviderImagesOptions{APIKey: "k", Fetch: flaky(&calls, "1"), MaxRetries: new(0)})

@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
+	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
 	"github.com/MichaelKinsy/PiG/durable"
 	"github.com/MichaelKinsy/PiG/durable/internal/ordered"
 	"github.com/MichaelKinsy/PiG/durable/storage/internal/ops"
@@ -162,14 +163,6 @@ func parseOps(text string) ([]durable.Op, error) {
 	return ops, nil
 }
 
-// encodeIndexedString keeps indexed identities lossless: some SQLite bindings replace lone UTF-16 surrogates, while
-// their JSON escapes survive. The text is JSON.stringify's (storage.ts encodeIndexedString), since a query matches the
-// stored column byte for byte and either implementation may have written it.
-func encodeIndexedString(value string) string {
-	var scratch [64]byte
-	return string(jsstring.AppendString(scratch[:0], value))
-}
-
 func cursorId(cursor durable.Cursor) (int64, bool, error) {
 	if cursor == nil {
 		return 0, false, nil
@@ -257,13 +250,13 @@ type addressParts struct {
 }
 
 func addressPartsOf(kind string, scope durable.DocumentRecordScope, key *string) addressParts {
-	parts := addressParts{kind: encodeIndexedString(kind), scopeColumns: scopeColumnsOf(scope)}
+	parts := addressParts{kind: kind, scopeColumns: scopeColumnsOf(scope)}
 	keyValue := ""
 	if key != nil {
 		parts.family = 1
 		keyValue = *key
 	}
-	parts.keyValue = encodeIndexedString(keyValue)
+	parts.keyValue = keyValue
 	return parts
 }
 
@@ -678,7 +671,7 @@ func (storage *SqliteStorage) ScanConversations(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.ConversationRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Conversations+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Conversations+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -892,7 +885,7 @@ func (storage *SqliteStorage) readEntries(
 		params = append(params, int64(limit+1-len(values)))
 		records, err := allRecords[durable.EntryRecord](
 			storage.db,
-			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id DESC LIMIT ?",
+			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id DESC "+chordsqlite.BoundLimit,
 			params...,
 		)
 		if err != nil {
@@ -990,7 +983,7 @@ func (storage *SqliteStorage) readEntriesAscending(
 		params = append(params, int64(limit+1-len(values)))
 		records, err := allRecords[durable.EntryRecord](
 			storage.db,
-			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id ASC LIMIT ?",
+			"SELECT record FROM "+storage.schema.Tables.Entries+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id ASC "+chordsqlite.BoundLimit,
 			params...,
 		)
 		if err != nil {
@@ -1032,7 +1025,7 @@ func (storage *SqliteStorage) ScanTasks(
 	}
 	if query.Kind != nil {
 		clauses = append(clauses, "kind = ?")
-		params = append(params, encodeIndexedString(*query.Kind))
+		params = append(params, *query.Kind)
 	}
 	if query.Status != nil {
 		clauses = append(clauses, "status = ?")
@@ -1049,7 +1042,7 @@ func (storage *SqliteStorage) ScanTasks(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[storedTask](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Tasks+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Tasks+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -1100,7 +1093,7 @@ func (storage *SqliteStorage) ScanSubmissions(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.SubmissionRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+direction+" "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -1120,7 +1113,7 @@ func (storage *SqliteStorage) SubmissionByRequest(
 		storage.db,
 		"SELECT record FROM "+storage.schema.Tables.Submissions+" WHERE conversation_id = ? AND request_id = ?",
 		int64(conversationId),
-		encodeIndexedString(requestId),
+		requestId,
 	)
 }
 
@@ -1178,7 +1171,7 @@ func (storage *SqliteStorage) ScanDocuments(
 	params := []SqliteValue{scope.scopeKind, scope.ownerId, after}
 	if query.Kind != nil {
 		clauses = append(clauses, "kind = ?")
-		params = append(params, encodeIndexedString(*query.Kind))
+		params = append(params, *query.Kind)
 	}
 	if query.At.Current {
 		clauses = append(clauses, "retired_at IS NULL")
@@ -1189,7 +1182,7 @@ func (storage *SqliteStorage) ScanDocuments(
 	params = append(params, int64(limit)+1)
 	records, err := allRecords[durable.DocumentRecord](
 		storage.db,
-		"SELECT record FROM "+storage.schema.Tables.Documents+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id LIMIT ?",
+		"SELECT record FROM "+storage.schema.Tables.Documents+" WHERE "+strings.Join(clauses, " AND ")+" ORDER BY id "+chordsqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {

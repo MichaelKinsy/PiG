@@ -1185,6 +1185,9 @@ export function parseKey(data) {
 // =============================================================================
 const KITTY_CSI_U_REGEX = /^\x1b\[(\d+)(?::(\d*))?(?::(\d+))?(?:;(\d+))?(?::(\d+))?u$/;
 const KITTY_PRINTABLE_ALLOWED_MODIFIERS = MODIFIERS.shift | LOCK_MASK;
+function isControlCodepoint(codepoint) {
+    return codepoint < 32 || codepoint === 0x7f || (codepoint >= 0x80 && codepoint <= 0x9f);
+}
 /**
  * Decode a Kitty CSI-u sequence into a printable character, if applicable.
  *
@@ -1224,8 +1227,8 @@ export function decodeKittyPrintable(data) {
         effectiveCodepoint = shiftedKey;
     }
     effectiveCodepoint = normalizeKittyFunctionalCodepoint(effectiveCodepoint);
-    // Drop control characters or invalid codepoints.
-    if (!Number.isFinite(effectiveCodepoint) || effectiveCodepoint < 32)
+    // Drop control characters (C0, DEL, C1) or invalid codepoints.
+    if (!Number.isFinite(effectiveCodepoint) || isControlCodepoint(effectiveCodepoint))
         return undefined;
     // Drop unmapped Kitty functional keys (F13-F35, media keys, ...).
     if (effectiveCodepoint >= KITTY_FUNCTIONAL_PUA_START && effectiveCodepoint <= KITTY_FUNCTIONAL_PUA_END) {
@@ -1245,7 +1248,7 @@ function decodeModifyOtherKeysPrintable(data) {
     const modifier = parsed.modifier & ~LOCK_MASK;
     if ((modifier & ~MODIFIERS.shift) !== 0)
         return undefined;
-    if (!Number.isFinite(parsed.codepoint) || parsed.codepoint < 32)
+    if (!Number.isFinite(parsed.codepoint) || isControlCodepoint(parsed.codepoint))
         return undefined;
     try {
         return String.fromCodePoint(parsed.codepoint);

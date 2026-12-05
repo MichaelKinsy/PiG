@@ -18,12 +18,16 @@ type Translation struct {
 	// Messages may be partial: a missing key falls back (the locale's base, then the namespace's first catalog).
 	Messages Catalog
 	Override bool
+	// Declaration is the namespace's declaration, set on its first catalog's entry by DefineMessages (ERNDL-1320).
+	Declaration *MessagesSource
 }
 
-// TranslationIndex is the composed catalogs: the one used per namespace and canonical locale, with its plugin; every
-// locale offered.
+// TranslationIndex is the composed catalogs: the one used per namespace and canonical locale, with its plugin; each
+// namespace's declaration; every locale offered.
 type TranslationIndex struct {
 	Catalogs map[string]map[string]registries.TableItem[Translation]
+	// Own maps each namespace to its declaration (with its plugin): what RenderMessage renders from (ERNDL-1320).
+	Own map[string]registries.TableItem[*MessagesSource]
 	// Locales is every locale some catalog offers, canonical (`pt-BR`), sorted.
 	Locales []string
 }
@@ -41,7 +45,7 @@ func mustRegistry[C, V any](name string) registries.Registry[C, V] {
 }
 
 // NoTranslations is what a host's language has before its `Translations` value arrives.
-var NoTranslations = &TranslationIndex{Catalogs: map[string]map[string]registries.TableItem[Translation]{}}
+var NoTranslations = &TranslationIndex{Catalogs: map[string]map[string]registries.TableItem[Translation]{}, Own: map[string]registries.TableItem[*MessagesSource]{}}
 
 // TranslationsFacet is the kit's facet serving `Translations` on a host.
 func TranslationsFacet() host.Facet {
@@ -55,6 +59,7 @@ func TranslationsFacet() host.Facet {
 // locales reported. It never fails (upstream's compose is total).
 func ComposeTranslations(table registries.RegistryTable[[]Translation], ctx registries.ComposeContext) (*TranslationIndex, error) {
 	catalogs := map[string]map[string]registries.TableItem[Translation]{}
+	own := map[string]registries.TableItem[*MessagesSource]{}
 	var locales []string
 	for _, entry := range table {
 		for _, translation := range entry.Value {
@@ -68,6 +73,9 @@ func ComposeTranslations(table registries.RegistryTable[[]Translation], ctx regi
 			}
 			if !slices.Contains(locales, locale) {
 				locales = append(locales, locale)
+			}
+			if translation.Declaration != nil {
+				keepDeclaration(own, translation.Declaration, entry.Plugin, ctx.Report)
 			}
 			byLocale := catalogs[translation.Namespace]
 			if byLocale == nil {
@@ -87,5 +95,21 @@ func ComposeTranslations(table registries.RegistryTable[[]Translation], ctx regi
 		}
 	}
 	slices.Sort(locales)
-	return &TranslationIndex{Catalogs: catalogs, Locales: locales}, nil
+	return &TranslationIndex{Catalogs: catalogs, Own: own, Locales: locales}, nil
+}
+
+func keepDeclaration(
+	own map[string]registries.TableItem[*MessagesSource],
+	source *MessagesSource,
+	plugin string,
+	report func(registries.RegistryConflict),
+) {
+	if taken, exists := own[source.Namespace]; !exists {
+		own[source.Namespace] = registries.TableItem[*MessagesSource]{Value: source, Plugin: plugin}
+	} else {
+		report(registries.RegistryConflict{
+			Message: fmt.Sprintf("%s's declaration is contributed twice", source.Namespace),
+			Plugins: []string{taken.Plugin, plugin},
+		})
+	}
 }

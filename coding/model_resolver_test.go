@@ -88,7 +88,7 @@ func TestResolveCliModelOverModelRuntime(t *testing.T) {
 		// :330 "resolves fuzzy patterns within an explicit provider"
 		{name: "fuzzy within a provider", options: ResolveCliModelOptions{CliProvider: "openai", CliModel: "4o"}, provider: "openai", id: "gpt-4o-mini"},
 		// :353 "supports --model <pattern>:<thinking> (without explicit --thinking)"
-		{name: "thinking suffix", options: ResolveCliModelOptions{CliProvider: "anthropic", CliModel: "claude-sonnet-4-5:high"}, provider: "anthropic", id: "claude-sonnet-4-5", level: "high"},
+		{name: "thinking suffix", options: ResolveCliModelOptions{CliProvider: "anthropic", CliModel: "claude-sonnet-4-6:high"}, provider: "anthropic", id: "claude-sonnet-4-6", level: "high"},
 		// :386 "does not strip invalid :suffix as thinking level in --model (treat as raw id)"
 		{name: "invalid suffix is a raw id", options: ResolveCliModelOptions{CliProvider: "openai", CliModel: "gpt-4o:extended"}, provider: "openai", id: "gpt-4o:extended", warning: true},
 		// :402 "allows custom model ids for explicit providers without double prefixing"

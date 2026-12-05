@@ -134,15 +134,13 @@ func TestLineLimit(t *testing.T) {
 func TestSizesCountUTF16Units(t *testing.T) {
 	const pad = 256 * 1024
 	commit := bigCommit(t, pad)
-	text, err := appendWrites(nil, commit)
+	line, err := EncodeLogLine(commit)
 	noError(t, err)
-	want := jsstring.Length(string(text)) + 64
+	want := jsstring.Length(line)
 
-	t.Run("a commit's encoded size", func(t *testing.T) {
-		got, err := encodedSize(commit)
-		noError(t, err)
-		if got != want || got >= len(text) {
-			t.Fatalf("encodedSize = %d, want %d units (%d bytes)", got, want, len(text))
+	t.Run("a commit's encoded line size", func(t *testing.T) {
+		if want <= 0 || want >= len(line) {
+			t.Fatalf("line UTF-16 units = %d, want < %d bytes", want, len(line))
 		}
 	})
 

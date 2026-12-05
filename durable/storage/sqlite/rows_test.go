@@ -25,7 +25,7 @@ func TestDocumentRowCellsAreTheDocumentsColumnsInOrder(t *testing.T) {
 		{
 			"a live session singleton",
 			durable.DocumentRecord{Id: 11, Kind: "kind", CreatedAt: 5, Scope: durable.DocumentRecordScope{Kind: durable.ScopeSession}},
-			[]cell{int64(11), `"kind"`, int64(0), `""`, "session", int64(0), int64(5), nil,
+			[]cell{int64(11), "kind", int64(0), "", "session", int64(0), int64(5), nil,
 				`{"id":11,"kind":"kind","scope":{"kind":"session"},"createdAt":5}`},
 		},
 		{
@@ -35,13 +35,13 @@ func TestDocumentRowCellsAreTheDocumentsColumnsInOrder(t *testing.T) {
 				Scope:   durable.DocumentRecordScope{Kind: durable.ScopeConversation, ConversationId: 7},
 				History: durable.HistoryRewindable, Fork: durable.ForkAsOf,
 			},
-			[]cell{int64(11), `"kind"`, int64(1), `"k"`, "conversation", int64(7), int64(5), int64(8),
+			[]cell{int64(11), "kind", int64(1), "k", "conversation", int64(7), int64(5), int64(8),
 				`{"id":11,"kind":"kind","key":"k","scope":{"kind":"conversation","conversationId":7},"history":"rewindable","fork":"asOf","createdAt":5,"retiredAt":8}`},
 		},
 		{
 			"a live task document with an empty key is a family member",
 			durable.DocumentRecord{Id: 11, Kind: "a\"b", Key: &empty, CreatedAt: 5, Scope: durable.DocumentRecordScope{Kind: durable.ScopeTask, TaskId: 7}},
-			[]cell{int64(11), `"a\"b"`, int64(1), `""`, "task", int64(7), int64(5), nil,
+			[]cell{int64(11), `a"b`, int64(1), "", "task", int64(7), int64(5), nil,
 				`{"id":11,"kind":"a\"b","key":"","scope":{"kind":"task","taskId":7},"createdAt":5}`},
 		},
 	}
@@ -68,15 +68,15 @@ func TestAddressPartsAreTheAddressColumns(t *testing.T) {
 		want  addressParts
 	}{
 		{"session singleton", durable.DocumentRecordScope{Kind: durable.ScopeSession}, nil,
-			addressParts{kind: `"kind"`, scopeKind: "session", family: 0, keyValue: `""`}},
+			addressParts{kind: "kind", scopeKind: "session", family: 0, keyValue: ""}},
 		{"session family member with an empty key", durable.DocumentRecordScope{Kind: durable.ScopeSession}, &empty,
-			addressParts{kind: `"kind"`, scopeKind: "session", family: 1, keyValue: `""`}},
+			addressParts{kind: "kind", scopeKind: "session", family: 1, keyValue: ""}},
 		{"conversation owner", durable.DocumentRecordScope{Kind: durable.ScopeConversation, ConversationId: 4, TaskId: 6}, &key,
-			addressParts{kind: `"kind"`, scopeKind: "conversation", ownerId: 4, family: 1, keyValue: `"k"`}},
+			addressParts{kind: "kind", scopeKind: "conversation", ownerId: 4, family: 1, keyValue: "k"}},
 		{"task owner", durable.DocumentRecordScope{Kind: durable.ScopeTask, TaskId: 6, ConversationId: 4}, &key,
-			addressParts{kind: `"kind"`, scopeKind: "task", ownerId: 6, family: 1, keyValue: `"k"`}},
+			addressParts{kind: "kind", scopeKind: "task", ownerId: 6, family: 1, keyValue: "k"}},
 		{"session ignores stray owners", durable.DocumentRecordScope{Kind: durable.ScopeSession, ConversationId: 4, TaskId: 6}, nil,
-			addressParts{kind: `"kind"`, scopeKind: "session", family: 0, keyValue: `""`}},
+			addressParts{kind: "kind", scopeKind: "session", family: 0, keyValue: ""}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -84,18 +84,6 @@ func TestAddressPartsAreTheAddressColumns(t *testing.T) {
 				t.Fatalf("addressPartsOf = %+v, want %+v", got, c.want)
 			}
 		})
-	}
-}
-
-func TestEncodeIndexedStringHoldsTheLiteralJSONStringifyText(t *testing.T) {
-	cases := map[string]string{
-		"": `""`, "plain": `"plain"`, `q"b\`: `"q\"b\\"`, "a\x00b": `"a\u0000b"`, "\xed\xa0\x80": `"\ud800"`, "\xed\xb0\x80": `"\udc00"`,
-		"</&\u2028>": "\"</&\u2028>\"", "é日本": `"é日本"`, "\n\t": `"\n\t"`,
-	}
-	for value, want := range cases {
-		if got := encodeIndexedString(value); got != want {
-			t.Errorf("encodeIndexedString(%q) = %s, want %s", value, got, want)
-		}
 	}
 }
 

@@ -1,6 +1,7 @@
 package store
 
 import (
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -363,5 +364,42 @@ func TestReadPlanRowsTableHandle(t *testing.T) {
 		if got := rpMessage(t, err); !strings.Contains(got, "a joined query is read as a named query") {
 			t.Errorf("count: %q", got)
 		}
+	})
+}
+
+func TestReadPlanBoolIndexColumns(t *testing.T) {
+	children := qDefine(t, "children", TableOptions{
+		Version: 1,
+		Columns: []ColumnProp{Col("id", Str()), Col("parent", Str()), Col("showsPeople", Bool()), Col("name", Str())},
+		Key:     []string{"id"},
+		Indexes: IndexRecords{{Name: "showing", Columns: []string{"parent", "showsPeople"}}},
+	})
+
+	t.Run("runs an equality on a bool index column through the index (ERNDL-1317)", func(t *testing.T) {
+		store := memoryStore(t)
+		handle := tableIn(t, store, children)
+		var staged []StagedWrite
+		changes := NewTableChanges(handle, &staged)
+		for at := range 20 {
+			must(t, changes.Put(Row{"id": fmt.Sprintf("c%d", at), "parent": "p", "showsPeople": at%5 == 0, "name": fmt.Sprintf("n%d", at)}))
+		}
+		fence := CommitFence{Admit: func() bool { return true }, Adopt: func(int64, []int64, int) error { return nil }}
+		if _, err := store.Commit(staged, fence, background); err != nil {
+			t.Fatal(err)
+		}
+		q := NewQuery(children).Where(func(c, _ ColumnRefs) Condition {
+			return And(Eq(c["parent"], "p"), Eq(c["showsPeople"], true))
+		})
+		must(t, q.Err())
+		plan, err := NewReadPlan(q, handle.Sql.Table, Projection{}, ReadRows, store.Reads)
+		must(t, err)
+		w := &rpWorld{store: store}
+		statement := plan.Select(Range{Limit: 10})
+		detail := w.explained(t, statement)
+		if !regexp.MustCompile(`USING (COVERING )?INDEX .*showing`).MatchString(detail) {
+			t.Fatalf("EXPLAIN = %q, want USING [COVERING] INDEX ...showing", detail)
+		}
+		rows := w.rows(t, plan, Range{Limit: 10})
+		qEqual(t, rpColumn(rows, "id"), []any{"c0", "c10", "c15", "c5"})
 	})
 }

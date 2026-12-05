@@ -26,8 +26,8 @@ func noteInitial() *JsonObject { return obj("title", "", "n", 0.0) }
 
 func noCheckpoint(*JsonObject, []delta.Op, CheckpointInfo) bool { return false }
 
-func newNote(t *testing.T) *StateDefinition {
-	return mustDefine(t, "notes.note", StateOptions{
+func newNote(t *testing.T) *DocumentDefinition {
+	return mustDefine(t, "notes.note", DocumentOptions{
 		Schema: noteSchema(), Version: 1, Initial: noteInitial, Persist: true,
 		CheckpointWhen: func(_ *JsonObject, _ []delta.Op, info CheckpointInfo) bool { return info.DeltasSinceBase >= 2 },
 	})
@@ -38,7 +38,7 @@ type persistFixture struct {
 	t     *testing.T
 	store *store.ChordStore
 	notes *Persistence
-	note  *StateDefinition
+	note  *DocumentDefinition
 }
 
 func newPersistFixture(t *testing.T) *persistFixture {
@@ -48,7 +48,7 @@ func newPersistFixture(t *testing.T) *persistFixture {
 }
 
 // change stages the change of `before` to `after` at `key` and commits it; it returns what is stored afterwards.
-func (f *persistFixture) change(key string, before *JsonObject, after func(draft *delta.Object), stored *Stored, definition ...*StateDefinition) *Stored {
+func (f *persistFixture) change(key string, before *JsonObject, after func(draft *delta.Object), stored *Stored, definition ...*DocumentDefinition) *Stored {
 	f.t.Helper()
 	def := f.note
 	if len(definition) > 0 {
@@ -83,7 +83,7 @@ func (f *persistFixture) change(key string, before *JsonObject, after func(draft
 }
 
 // load is the document at key read from the store and decoded by definition, nil when absent.
-func (f *persistFixture) load(key string, definition *StateDefinition, at context.Context) (*Loaded, error) {
+func (f *persistFixture) load(key string, definition *DocumentDefinition, at context.Context) (*Loaded, error) {
 	document, err := f.notes.Read(key, at)
 	if err != nil || document == nil {
 		return nil, err
@@ -95,7 +95,7 @@ func (f *persistFixture) load(key string, definition *StateDefinition, at contex
 	return &loaded, nil
 }
 
-func (f *persistFixture) mustLoad(key string, definition *StateDefinition) *Loaded {
+func (f *persistFixture) mustLoad(key string, definition *DocumentDefinition) *Loaded {
 	f.t.Helper()
 	loaded, err := f.load(key, definition, background)
 	if err != nil || loaded == nil {
@@ -177,12 +177,12 @@ func TestLoadsAnAbsentDocumentAsNilAndAStoredOneWithItsRecord(t *testing.T) {
 
 func TestLoadsMigrateAnOlderStoredVersionAndCheckTheResultOnce(t *testing.T) {
 	f := newPersistFixture(t)
-	v1 := mustDefine(t, "notes.note", StateOptions{
+	v1 := mustDefine(t, "notes.note", DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("title", contracts.Str())), Version: 1,
 		Initial: func() *JsonObject { return obj("title", "") }, Persist: true, CheckpointWhen: noCheckpoint,
 	})
 	f.change("a", nil, setTitle("x"), nil, v1)
-	v2 := mustDefine(t, "notes.note", StateOptions{
+	v2 := mustDefine(t, "notes.note", DocumentOptions{
 		Schema: noteSchema(), Version: 2, Initial: noteInitial,
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) {
 			return obj("title", old.Value("title").(string), "n", 7.0), nil
@@ -201,7 +201,7 @@ func TestLoadsMigrateAnOlderStoredVersionAndCheckTheResultOnce(t *testing.T) {
 	if got := meter.Counts()["chord.data.validations"]; got != 1 {
 		t.Errorf("validations = %v, want 1", got)
 	}
-	bad := mustDefine(t, "notes.note", StateOptions{
+	bad := mustDefine(t, "notes.note", DocumentOptions{
 		Schema: noteSchema(), Version: 2, Initial: noteInitial,
 		// A migrate returning a wrong shape: the load is refused.
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) {
@@ -216,12 +216,12 @@ func TestLoadsMigrateAnOlderStoredVersionAndCheckTheResultOnce(t *testing.T) {
 func TestLoadsRefuseAStoredVersionNewerThanTheCodesAndTheSameVersionWithAnotherFingerprint(t *testing.T) {
 	f := newPersistFixture(t)
 	f.change("a", nil, setTitle("x"), nil)
-	old := mustDefine(t, "notes.note", StateOptions{
+	old := mustDefine(t, "notes.note", DocumentOptions{
 		Schema: noteSchema(), Version: 0, Initial: noteInitial, Persist: true, CheckpointWhen: noCheckpoint,
 	})
 	_, err := f.load("a", old, background)
 	requireErrorContaining(t, err, "stored at version 1, newer than the code's 0")
-	edited := mustDefine(t, "notes.note", StateOptions{
+	edited := mustDefine(t, "notes.note", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("title", contracts.Str()), contracts.Prop("n", contracts.Int()), contracts.Prop("extra", contracts.Str())),
 		Version: 1, Initial: func() *JsonObject { return obj("title", "", "n", 0.0, "extra", "") },
 		Persist: true, CheckpointWhen: noCheckpoint,
@@ -283,7 +283,7 @@ func TestStagedWritesStoreACreationAsABaseChangesAsDeltasUntilCheckpointWhenAsks
 func TestStagedWritesStoreABaseWhenTheStoredVersionIsOlderThanTheDefinitions(t *testing.T) {
 	f := newPersistFixture(t)
 	stored := f.change("a", nil, setN(1), nil)
-	v2 := mustDefine(t, "notes.note", StateOptions{
+	v2 := mustDefine(t, "notes.note", DocumentOptions{
 		Schema: noteSchema(), Version: 2, Initial: noteInitial,
 		Migrate: func(old *JsonObject, _ int) (*JsonObject, error) { return old, nil },
 		Persist: true, CheckpointWhen: noCheckpoint,

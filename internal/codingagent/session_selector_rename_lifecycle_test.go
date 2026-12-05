@@ -10,8 +10,8 @@ func TestSessionSelectorRenameRetainsInputAcrossVisits(t *testing.T) {
 	for _, tc := range []struct {
 		name, next, want string
 	}{
-		{"ASCII", "Old", "OXld"},
-		{"surrogate half", "😀", "\xed\xa0\xbdX\xed\xb8\x80"},
+		{"ASCII", "Old", "OldX"},
+		{"astral", "😀", "😀X"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			sessions := []SessionInfo{{Path: "/tmp/a.jsonl", ID: "a", Created: time.UnixMilli(0), Modified: time.UnixMilli(0)}}

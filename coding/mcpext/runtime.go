@@ -40,6 +40,14 @@ const (
 // upstream: packages/coding-agent/src/extensions/mcp/runtime.ts:CONNECT_RETRY_DELAYS_MS
 var connectRetryDelays = []time.Duration{250 * time.Millisecond, 1_000 * time.Millisecond}
 
+// listenRetryDelays are the delays before reopening a stateless subscriptions/listen stream.
+// upstream: packages/coding-agent/src/extensions/mcp/runtime.ts:LISTEN_RETRY_DELAYS_MS
+var listenRetryDelays = []time.Duration{1 * time.Second, 5 * time.Second, 30 * time.Second}
+
+// restartConnectTimeoutMs bounds server/discover of a stdio server restarted after rejecting initialize.
+// upstream: packages/coding-agent/src/extensions/mcp/runtime.ts:RESTART_CONNECT_TIMEOUT_MS
+const restartConnectTimeoutMs = 10_000
+
 // stderrTailOf is `stderr.trim().slice(-STDERR_TAIL_CHARS)`: the last stderrTailChars UTF-16 units of the trimmed text.
 func stderrTailOf(stderr string) string {
 	return jsstring.SliceTail(strings.TrimFunc(stderr, isJSWhitespace), stderrTailChars)
@@ -619,29 +627,53 @@ func (c *Connection) open(ctx context.Context) (*mcp.Client, error) {
 	if c.Entry.Config.IsHTTP() {
 		retries = connectRetryDelays
 	}
-	for attempt := 0; ; attempt++ {
+	configured := mcp.McpProtocolMode(c.Entry.Config.Protocol)
+	protocol := configured
+	if protocol == "" {
+		protocol = mcp.McpProtocolModeAuto
+	}
+	var rejected *mcp.McpInitializeRejectedError
+	for attempt := 0; ; {
 		c.mu.Lock()
 		c.stderrTail = ""
 		c.mu.Unlock()
-		client, err := c.connectOnce(ctx)
+		connectTimeoutMs := 0
+		if rejected != nil {
+			connectTimeoutMs = restartConnectTimeoutMs
+		}
+		client, err := c.connectOnce(ctx, protocol, connectTimeoutMs)
 		if err == nil {
 			return client, nil
 		}
+		var initRejected *mcp.McpInitializeRejectedError
+		var discoverTimeout *mcp.McpTimeoutError
 		c.mu.Lock()
 		closed := c.closed
 		c.mu.Unlock()
-		if closed || attempt >= len(retries) || !isTransientError(err) {
-			return nil, c.connectFailed(err)
+		if configured == "" && rejected == nil && !c.Entry.Config.IsHTTP() &&
+			errors.As(err, &initRejected) && !errors.As(initRejected.DiscoverError, &discoverTimeout) && !closed {
+			rejected = initRejected
+			protocol = mcp.McpProtocolModeStateless
+			continue
 		}
+		reported := err
+		if rejected != nil {
+			reported = rejected
+		}
+		if closed || attempt >= len(retries) || !isTransientError(err) {
+			return nil, c.connectFailed(reported)
+		}
+		delay := retries[attempt]
+		attempt++
 		select {
-		case <-time.After(retries[attempt]):
+		case <-time.After(delay): //portlint:allow golifetime cold reconnect backoff loop exits on ctx.Done
 		case <-c.closedCh:
 		}
 		c.mu.Lock()
 		closed = c.closed
 		c.mu.Unlock()
 		if closed {
-			return nil, c.connectFailed(err)
+			return nil, c.connectFailed(reported)
 		}
 	}
 }
@@ -653,12 +685,21 @@ func pathToFileURL(path string) string {
 
 func pathToFileURLFor(path string, windows bool) string { return nodeurl.PathToFileURL(path, windows) }
 
-func (c *Connection) connectOnce(ctx context.Context) (*mcp.Client, error) {
-	client := mcp.NewClient(mcp.ClientOptions{
+func (c *Connection) connectOnce(ctx context.Context, protocol mcp.McpProtocolMode, connectTimeoutMs int) (*mcp.Client, error) {
+	timeoutMs := int(c.Timeout().Milliseconds())
+	opts := mcp.ClientOptions{
 		Name: c.clientName, Version: c.clientVersion,
-		RequestTimeoutMs: int(c.Timeout().Milliseconds()),
+		Protocol:         protocol,
+		RequestTimeoutMs: timeoutMs,
 		Roots:            []mcp.Root{{URI: pathToFileURL(c.cwd), Name: filepath.Base(c.cwd)}},
-	})
+	}
+	if connectTimeoutMs > 0 {
+		opts.ConnectTimeoutMs = min(connectTimeoutMs, timeoutMs)
+	}
+	if c.log != nil {
+		opts.LogLevel = "info"
+	}
+	client := mcp.NewClient(opts)
 	if c.log != nil {
 		client.OnNotification("notifications/message", func(params json.RawMessage) { c.log.Write(c.Entry.Name, params) })
 	}
@@ -721,7 +762,49 @@ func (c *Connection) connectOnce(ctx context.Context) (*mcp.Client, error) {
 		c.onTools(c)
 	}
 	c.changed()
+	if client.ProtocolVersion() == mcp.StatelessProtocolVersion && caps != nil && caps.Tools != nil && caps.Tools.ListChanged != nil && *caps.Tools.ListChanged {
+		c.startBackground(func() { c.watchToolChanges(client) })
+	}
 	return client, nil
+}
+
+// watchToolChanges keeps a `subscriptions/listen` stream open while client is the active stateless connection,
+// reopening with backoff and refreshing tools on reopen (Pi runtime.ts:watchToolChanges).
+func (c *Connection) watchToolChanges(client *mcp.Client) {
+	isCurrent := func() bool {
+		c.mu.Lock()
+		ok := c.client == client && !c.closed
+		c.mu.Unlock()
+		return ok && client.ConnectionState() == mcp.ClientStateConnected
+	}
+	lastDelay := listenRetryDelays[len(listenRetryDelays)-1]
+	ends := 0
+	for opened := 0; isCurrent(); opened++ {
+		openedAt := time.Now()
+		wantTools := true
+		sub, err := client.Listen(c.lifetime, mcp.SubscriptionFilter{ToolsListChanged: &wantTools})
+		if err == nil {
+			if sub.Notifications.ToolsListChanged == nil || !*sub.Notifications.ToolsListChanged {
+				sub.Close()
+				return
+			}
+			if opened > 0 {
+				c.startBackground(func() { c.refreshTools(client) })
+			}
+			_ = sub.Wait()
+		}
+		if time.Since(openedAt) > lastDelay {
+			ends = 1
+		} else {
+			ends++
+		}
+		if ends-1 >= len(listenRetryDelays) || !isCurrent() {
+			return
+		}
+		if !c.sleep(c.lifetime, listenRetryDelays[ends-1]) {
+			return
+		}
+	}
 }
 
 // startBackground runs f on a goroutine the connection owns and drains in Close.

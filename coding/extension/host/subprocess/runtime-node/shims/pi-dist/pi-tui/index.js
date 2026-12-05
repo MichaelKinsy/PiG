@@ -26,7 +26,7 @@ export { fuzzyFilter, fuzzyMatch } from "./fuzzy.js";
 // Keybindings
 export { getKeybindings, getSelectPageIndex, KeybindingsManager, setKeybindings, TUI_KEYBINDINGS, } from "./keybindings.js";
 // Keyboard input handling
-export { decodeKittyPrintable, isKeyRelease, isKeyRepeat, isKittyProtocolActive, Key, matchesKey, parseKey, setKittyProtocolActive, } from "./keys.js";
+export { decodeKittyPrintable, decodePrintableKey, isKeyRelease, isKeyRepeat, isKittyProtocolActive, Key, matchesKey, parseKey, setKittyProtocolActive, } from "./keys.js";
 // LaTeX rendering
 export { renderLatex } from "./latex.js";
 // Native platform integration

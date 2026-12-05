@@ -133,17 +133,19 @@ func (h *codemodeHarness) setCodemodeInlineBudget(t *testing.T, budget int) {
 // classifierCall is one call the scorer provider's classifier API receives: upstream's observation record
 // (agent-session-codemode.test.ts:497-501) with the model's base URL and the request's API key.
 type classifierCall struct {
-	BaseURL string
-	APIKey  string
-	Text    any
+	BaseURL   string
+	APIKey    string
+	SessionID *string
+	Text      any
 }
 
 // imagesCall is one request the scorer provider's image API receives: upstream's ImagesObservation
 // (agent-session-codemode.test.ts:574-578, v1.0.0) with the model's base URL, the request's API key and the input blocks.
 type imagesCall struct {
-	BaseURL string
-	APIKey  string
-	Input   []ai.ContentBlock
+	BaseURL   string
+	APIKey    string
+	SessionID *string
+	Input     []ai.ContentBlock
 }
 
 // registerScorerProvider is upstream's `harness.session.modelRuntime.registerProvider("scorer", ...)`
@@ -166,7 +168,7 @@ func (h *codemodeHarness) registerScorerProvider(t *testing.T) (observed func() 
 	}
 	generateImages := func(_ context.Context, model *ai.ImageModel, request ai.ImagesContext, options ai.ImagesOptions) (ai.AssistantImages, error) {
 		mu.Lock()
-		images = append(images, imagesCall{BaseURL: model.BaseURL, APIKey: options.APIKey, Input: slices.Clone(request.Input)})
+		images = append(images, imagesCall{BaseURL: model.BaseURL, APIKey: options.APIKey, SessionID: options.SessionID, Input: slices.Clone(request.Input)})
 		mu.Unlock()
 		var prompt string
 		for _, block := range request.Input {
@@ -212,7 +214,7 @@ func (h *codemodeHarness) registerScorerProvider(t *testing.T) (observed func() 
 		mu.Lock()
 		active--
 		text := request.State["text"]
-		calls = append(calls, classifierCall{BaseURL: model.BaseURL, APIKey: options.APIKey, Text: text})
+		calls = append(calls, classifierCall{BaseURL: model.BaseURL, APIKey: options.APIKey, SessionID: options.SessionID, Text: text})
 		mu.Unlock()
 		result := ai.ClassifierResult{API: model.API, Provider: model.Provider, Model: model.ID}
 		if text == "explode" {

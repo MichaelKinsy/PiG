@@ -44,12 +44,12 @@ func TestSessionManagerCreateReportsNodesMkdirErrorForAnUnmakeableDirectory(t *t
 let message = "ok";
 try { const { SessionManager } = await load("pi-coding-agent/core/session-manager.js"); SessionManager.create(input.cwd, input.dir); } catch (error) { message = error.message; }
 emit(message);`, map[string]string{"cwd": root, "dir": dir}, &want)
-			if want == "ok" {
-				t.Fatalf("Pi created %s", dir)
+			// Pi v1.8.0 creates the session directory lazily when the first session file is written, so SessionManager.create succeeds.
+			if want != "ok" {
+				t.Fatalf("Pi SessionManager.create = %q, want ok", want)
 			}
-			_, err := NewSessionManagerWithDir(root, dir).Create("", "")
-			if err == nil || err.Error() != want {
-				t.Fatalf("Create error = %v, want Pi's %q", err, want)
+			if _, err := NewSessionManagerWithDir(root, dir).Create("", ""); err != nil {
+				t.Fatalf("Create error = %v, want nil (lazy dir creation)", err)
 			}
 		})
 	}

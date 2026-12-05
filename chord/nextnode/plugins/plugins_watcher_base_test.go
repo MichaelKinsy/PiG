@@ -29,7 +29,7 @@ func based(t *testing.T, files map[string]string) (string, *watcherFixture) {
 // baseIs waits until the watcher's `base` mark is value.
 func (f *watcherFixture) baseIs(value bool) {
 	f.t.Helper()
-	eventually(f.t, 5*time.Second, "base to be "+map[bool]string{true: "set", false: "clear"}[value], func() bool { return f.marks().Base == value })
+	eventually(f.t, 5*time.Second, "base to be "+map[bool]string{true: "set", false: "clear"}[value], func() bool { return (len(f.marks().Base) > 0) == value })
 }
 
 // settled lets the watch events and the comparisons of the last writes run (pluginstest.Settle waits for both).
@@ -75,7 +75,7 @@ func TestTheWatchersMarksComparesARecordedBaseFileNotItsSiblingsNeverUnderNodeMo
 	f.mark(filepath.Join(elsewhere, "sibling.ts"))
 	f.mark(filepath.Join(elsewhere, "node_modules", "react", "index.js"))
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a sibling or a file under node_modules")
 	}
 	// A real event on the file: its directory is watched.
@@ -88,7 +88,7 @@ func TestTheBaseMarkIgnoresARewriteWithTheSameBytesMarksAChangeAndClearsAtItsRev
 	base, f := based(t, map[string]string{"core.ts": "export const a = 1;\n"})
 	write(t, filepath.Join(base, "core.ts"), "export const a = 1;\n")
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a rewrite with the same bytes")
 	}
 	write(t, filepath.Join(base, "core.ts"), "export const a = 2;\n")
@@ -107,7 +107,7 @@ func TestTheBaseMarkTakesTheLatestOfABurstOfWritesAChangeAndItsQuickRevertLeaveN
 	write(t, filepath.Join(base, "core.ts"), "v1")
 	f.mark(filepath.Join(base, "core.ts"))
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set after the revert")
 	}
 }
@@ -118,7 +118,7 @@ func TestTheBaseMarkIgnoresASwapFileMarksANewSourceFileAndClearsOnceItIsRemoved(
 	write(t, filepath.Join(base, ".core.ts.swp"), "swap")
 	write(t, filepath.Join(base, "notes.md"), "notes")
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a swap file or a note")
 	}
 	write(t, filepath.Join(base, "extra.ts"), "export {};")
@@ -147,7 +147,7 @@ func TestARecordedBaseAfterTheCloseWatchesNothing(t *testing.T) {
 	f.run(func() { records = len(f.watcher.records) })
 	f.close()
 	f.recordBase(model.BaseInputs{filepath.Join(elsewhere, "entry.ts"): hashOf("as built")})
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a record that arrived after the close")
 	}
 	f.run(func() {
@@ -198,7 +198,7 @@ func TestTheBaseMarkFollowsAnAncestorOfARecordedFileMovedAwayAndItsSubtreeMadeAg
 	writeFiles(t, filepath.Join(root, "parent", "child"), map[string]string{"entry.ts": "v1"})
 	f.recordBase(model.BaseInputs{file: hashOf("v1")})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set at the record")
 	}
 	if err := os.Rename(filepath.Join(root, "parent"), filepath.Join(root, "moved")); err != nil {
@@ -207,7 +207,7 @@ func TestTheBaseMarkFollowsAnAncestorOfARecordedFileMovedAwayAndItsSubtreeMadeAg
 	f.baseIs(true)
 	writeFiles(t, filepath.Join(root, "parent", "child"), map[string]string{"entry.ts": "v2"})
 	f.settled()
-	if !f.marks().Base {
+	if len(f.marks().Base) == 0 {
 		t.Fatal("base cleared by the file made again with other bytes")
 	}
 	write(t, file, "v1")
@@ -252,7 +252,7 @@ func TestTheBaseMarkKeepsAFileTwoBasesReadWithDifferentBytesMarkedWhateverItHold
 	f.baseIs(true)
 	write(t, file, "second")
 	f.settled()
-	if !f.marks().Base {
+	if len(f.marks().Base) == 0 {
 		t.Fatal("base cleared though a record holds the other bytes")
 	}
 }
@@ -278,7 +278,7 @@ func TestTheBaseMarkReadsRecordedFilesOnBoundedGoroutinesThatEndWithTheWatcher(t
 		t.Fatalf("%d goroutines reading %d files, want 1 to %d", started, len(inputs), model.MaxComparers)
 	}
 	f.joinComparisons()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by files as they were recorded")
 	}
 	f.run(f.watcher.close)
@@ -314,7 +314,7 @@ func TestRecordBaseSettlesOnceItsFirstComparisonsEnded(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the first comparisons did not end")
 	}
-	if !f.marks().Base {
+	if len(f.marks().Base) == 0 {
 		t.Fatal("base is not set once the record's comparisons ended, a.ts differs from it")
 	}
 	f.run(func() { done = f.watcher.recordBase(model.BaseInputs{}) })

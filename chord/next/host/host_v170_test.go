@@ -177,7 +177,7 @@ func TestFollowOverChangingSource(t *testing.T) {
 }
 
 func TestTransactionCancelledAttributionERNDL1190(t *testing.T) {
-	listDef, err := documents.DefineState("list", documents.StateOptions{
+	listDef, err := documents.DefineDocument("list", documents.DocumentOptions{
 		Schema:  exObj(exProp("items", contracts.Arr(exStr()))),
 		Version: 1,
 		Initial: func() *documents.JsonObject { return delta.JsonObjectOf("items", []delta.JsonValue{}) },
@@ -202,7 +202,7 @@ func TestTransactionCancelledAttributionERNDL1190(t *testing.T) {
 			Name: "@test/owner",
 			Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
 				return fh.Serve(ownerContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-					list := self.State(listDef)
+					list := self.Document(listDef)
 					self.OnLive(func(c Ctx) *Handled {
 						return Awaiting(h.(*chordHost).loop(), func() error {
 							defer close(done)
@@ -256,7 +256,7 @@ func TestTransactionCancelledAttributionERNDL1190(t *testing.T) {
 			Name: "@test/owner",
 			Facet: DefineFacet(func(fh FacetHost, _ FacetSelf) error {
 				return fh.Serve(ownerContract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-					_ = self.State(listDef)
+					_ = self.Document(listDef)
 					return contracts.MembersImplementation{
 						Methods: map[string]contracts.MethodFunction{
 							"touch": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {

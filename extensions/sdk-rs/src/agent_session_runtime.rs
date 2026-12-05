@@ -386,11 +386,14 @@ impl AgentSessionRuntime {
         if self.emit_before_switch("resume", Some(session_path))? {
             return Ok(CancelledResult { cancelled: true });
         }
-        let previous = self.current_session_file()?;
+        let cur_mgr = self.session().session_manager()?;
+        let previous = session_file(&cur_mgr)?;
+        let session_dir = cur_mgr.get_session_dir()?;
+        let session_dir_opt = session_dir.as_str().filter(|s| !s.is_empty());
         let manager = Arc::new(SessionManager::open(
             &self.context,
             session_path,
-            None,
+            session_dir_opt,
             options.cwd_override.as_deref(),
         )?);
         assert_session_cwd_exists(&manager, &self.cwd())?;

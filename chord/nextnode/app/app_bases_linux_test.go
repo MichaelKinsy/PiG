@@ -16,7 +16,6 @@ import (
 	"time"
 
 	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
 	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
 )
 
@@ -181,7 +180,7 @@ func TestAppCloseDoesNotWaitForABaseBuildStalledOnAReadItsLateResultIsDroppedAnd
 	if reported := s.errors.kinds(); len(reported) != 0 {
 		t.Fatalf("reported %v after the close, want none (no base_build, no late error)", reported)
 	}
-	if s.app.Plugins.Component.Marks().Base {
+	if len(s.app.Plugins.Component.Marks().Base) > 0 {
 		t.Fatal("base is marked: a record of the late build was added to what the plugins compare")
 	}
 }
@@ -296,7 +295,7 @@ func TestAppAnAbortedApplyWaitingAtTheWebStepForTheInitialBuildStopsThereTheBuil
 	s := startUnbuilt(t, nil, withPublicWeb(entry, func(chordhttp.HttpRequest, nodesurfaces.PageAssets) (string, error) { return "<p>page</p>", nil }))
 	ctx, cancel := context.WithCancelCause(background)
 	defer cancel(nil)
-	applied := make(chan plugins.RolloutResult, 1)
+	applied := make(chan AppliedChanges, 1)
 	go func() {
 		result, err := s.app.ApplyChanges(ctx)
 		if err != nil {

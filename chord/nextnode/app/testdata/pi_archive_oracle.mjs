@@ -30,18 +30,18 @@ const pi = (path) => import(pathToFileURL(`${interop}node_modules/@earendil-work
 const { BACKGROUND_CONTEXT: context } = await pi("context/index.js");
 const { createHost, defineFacet } = await pi("host/index.js");
 const { arr, hostKind, local, method, int, obj, str } = await pi("contracts/index.js");
-const { defineState } = await pi("documents/index.js");
+const { defineDocument } = await pi("documents/index.js");
 const { openNodeSqliteDatabase } = await pi("sqlite/node.js");
 const { decodeJsonl, defineTable, host: hostColumn, openStore, sqliteBackend } = await pi("store/index.js");
 const { Files, filesFacet } = await pi("node/app/files.js");
 const { packData, unpackStaging } = await pi("node/app/archive.js");
 
 const Notes = local("test.notes", { version: 1, params: {}, members: { text: str(), write: method(str()), visit: method(str(), int()) } });
-const Text = defineState("test.text", { schema: obj({ text: str() }), version: 1, initial: () => ({ text: "" }), persist: true, checkpointWhen: () => false });
+const Text = defineDocument("test.text", { schema: obj({ text: str() }), version: 1, initial: () => ({ text: "" }), persist: true, checkpointWhen: () => false });
 const Visits = defineTable("test.visits", { version: 1, columns: { page: str(), count: int() }, key: ["page"] });
 const notesFacet = defineFacet((host) =>
 	host.serve(Notes, (_params, self) => {
-		const text = self.state(Text);
+		const text = self.document(Text);
 		const visits = self.table(Visits);
 		return {
 			text: self.derive([text], ([value]) => value.text),
@@ -63,7 +63,7 @@ const notesFacet = defineFacet((host) =>
 
 // The meta object of the app kit's tests (chord/nextnode/app/app_export_host_test.go: metaPlugin): a document and a table keyed by a project.
 const Project = hostKind("project", { id: str() });
-const Meta = defineState("test.meta", { schema: obj({ title: str() }), version: 1, initial: () => ({ title: "" }), keyed: Project, persist: true, checkpointWhen: () => false });
+const Meta = defineDocument("test.meta", { schema: obj({ title: str() }), version: 1, initial: () => ({ title: "" }), keyed: Project, persist: true, checkpointWhen: () => false });
 const Labels = defineTable("test.labels", { version: 1, columns: { project: hostColumn(Project), label: str() }, key: ["project", "label"] });
 const MetaStore = local("test.meta-store", {
 	version: 1,
@@ -72,7 +72,7 @@ const MetaStore = local("test.meta-store", {
 });
 const metaFacet = defineFacet((host) =>
 	host.serve(MetaStore, (_params, self) => {
-		self.state(Meta);
+		self.document(Meta);
 		self.table(Labels);
 		return { set: async () => null, get: async () => ({ title: "", labels: [] }) };
 	}),

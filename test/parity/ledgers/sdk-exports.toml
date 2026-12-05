@@ -584,6 +584,7 @@ closing = "Pure helpers ported per SDK with vector tests from Pi at the pin (tes
 "pi-coding-agent: RpcClient.stop" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-coding-agent: RpcClient.switchSession" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-coding-agent: RpcClient.waitForIdle" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
+"pi-coding-agent: SHELL_COMMAND_ENV_VAR" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-coding-agent: SessionManager" = { go = "native:SessionManager", rust = "native:SessionManager", python = "native:SessionManager", lisp = "native:pig:sm" }
 "pi-coding-agent: SessionManager._persist" = { go = "gap:SdkSessionGraph", rust = "gap:SdkSessionGraph", python = "gap:SdkSessionGraph", lisp = "gap:SdkSessionGraph" }
 "pi-coding-agent: SessionManager.appendCompaction" = { go = "native:SessionManager.AppendCompaction", rust = "native:SessionManager::append_compaction", python = "native:SessionManager.append_compaction", lisp = "native:pig:sm-append-compaction" }
@@ -604,6 +605,7 @@ closing = "Pure helpers ported per SDK with vector tests from Pi at the pin (tes
 "pi-coding-agent: SessionManager.createBranchedSession" = { go = "native:SessionManager.CreateBranchedSession", rust = "native:SessionManager::create_branched_session", python = "native:SessionManager.create_branched_session", lisp = "native:pig:sm-create-branched-session" }
 "pi-coding-agent: SessionManager.getBranch" = { go = "native:SessionManager.GetBranch", rust = "native:SessionManager::get_branch", python = "native:SessionManager.get_branch", lisp = "native:pig:session-get-branch" }
 "pi-coding-agent: SessionManager.getChildren" = { go = "native:SessionManager.GetChildren", rust = "native:SessionManager::get_children", python = "native:SessionManager.get_children", lisp = "native:pig:session-get-children" }
+"pi-coding-agent: SessionManager.getCustomSessionDir" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-coding-agent: SessionManager.getCwd" = { go = "native:SessionManager.GetCwd", rust = "native:SessionManager::get_cwd", python = "native:SessionManager.get_cwd", lisp = "native:pig:session-get-cwd" }
 "pi-coding-agent: SessionManager.getEntries" = { go = "native:SessionManager.GetEntries", rust = "native:SessionManager::get_entries", python = "native:SessionManager.get_entries", lisp = "native:pig:session-get-entries" }
 "pi-coding-agent: SessionManager.getEntry" = { go = "native:SessionManager.GetEntry", rust = "native:SessionManager::get_entry", python = "native:SessionManager.get_entry", lisp = "native:pig:session-get-entry" }
@@ -1312,6 +1314,7 @@ closing = "Pure helpers ported per SDK with vector tests from Pi at the pin (tes
 "pi-tui: colorToRgb" = { go = "native:tui.ColorToRgb", rust = "native:tui::color_to_rgb", python = "native:tui.color_to_rgb", lisp = "native:pig:tui-color-to-rgb" }
 "pi-tui: compositeTuiLine" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-tui: decodeKittyPrintable" = { go = "native:tui.DecodeKittyPrintable", rust = "native:tui::decode_kitty_printable", python = "native:tui.decode_kitty_printable", lisp = "native:pig:tui-decode-kitty-printable" }
+"pi-tui: decodePrintableKey" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-tui: deleteAllKittyImages" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-tui: deleteKittyImage" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-tui: detectCapabilities" = { go = "native:tui.DetectCapabilities", rust = "native:tui::detect_capabilities", python = "native:tui.detect_capabilities", lisp = "native:pig:tui-detect-capabilities" }
@@ -1567,6 +1570,7 @@ closing = "Pure helpers ported per SDK with vector tests from Pi at the pin (tes
 "pi-ai/compat: findEnvKeys" = { go = "gap:SdkPiAiHelpers", rust = "gap:SdkPiAiHelpers", python = "gap:SdkPiAiHelpers", lisp = "gap:SdkPiAiHelpers" }
 "pi-ai/compat: formatThrownValue" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-ai/compat: formatUserAgent" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
+"pi-ai/compat: generateChatImagesOpenRouter" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-ai/compat: generateImages" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-ai/compat: generateImagesOpenRouter" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }
 "pi-ai/compat: getApiProvider" = { go = "gap:SdkExportsLedger", rust = "gap:SdkExportsLedger", python = "gap:SdkExportsLedger", lisp = "gap:SdkExportsLedger" }

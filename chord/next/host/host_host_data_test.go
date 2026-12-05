@@ -61,8 +61,8 @@ var (
 	hdS1 = Session.Address(jsonObject("id", "S1"))
 )
 
-func hdMetaOf(version int, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error)) *documents.StateDefinition {
-	definition, err := documents.DefineState("meta", documents.StateOptions{
+func hdMetaOf(version int, migrate func(*delta.JsonObject, int) (*delta.JsonObject, error)) *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("meta", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Version: version, Migrate: migrate,
 		Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 		Keyed:   Session, Persist: true,
@@ -143,11 +143,11 @@ func hdRowsOf(ctx context.Context, table store.Table, definition *store.TableDef
 
 // setup is the facet setup serving `Board` (with `meta` at metaDefinition, its labels at labelsDefinition) and `Ledger`: a
 // reload takes it again with another table version.
-func (w *hdWorld) setup(metaDefinition *documents.StateDefinition, labelsDefinition *store.TableDefinition) func(FacetHost, FacetSelf) error {
+func (w *hdWorld) setup(metaDefinition *documents.DocumentDefinition, labelsDefinition *store.TableDefinition) func(FacetHost, FacetSelf) error {
 	return func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(hdBoard, func(_ *delta.JsonObject, plain Self) (contracts.MembersImplementation, error) {
 			self := plain.(StoreSelf)
-			meta := self.State(metaDefinition).(*documents.Keyed)
+			meta := self.Document(metaDefinition).(*documents.Keyed)
 			// Version 2 adds a defaulted column only: version 1's puts and queries fit both.
 			labels := self.Table(labelsDefinition)
 			pinned, err := meta.At(hdS1)
@@ -265,13 +265,13 @@ type hdBoardHost struct {
 }
 
 // served is a host serving `setup(metaDefinition)` on chordStore, its errors; nothing activated yet.
-func (w *hdWorld) served(t *testing.T, chordStore *store.ChordStore, metaDefinition *documents.StateDefinition) (Host, *hostErrors) {
+func (w *hdWorld) served(t *testing.T, chordStore *store.ChordStore, metaDefinition *documents.DocumentDefinition) (Host, *hostErrors) {
 	t.Helper()
 	return loaded(t, w.setup(metaDefinition, hdLabels), loadedOptions{Store: chordStore})
 }
 
 // board is a host serving `setup(metaDefinition)` on chordStore, references to the board and the ledger.
-func (w *hdWorld) board(t *testing.T, chordStore *store.ChordStore, metaDefinition *documents.StateDefinition) hdBoardHost {
+func (w *hdWorld) board(t *testing.T, chordStore *store.ChordStore, metaDefinition *documents.DocumentDefinition) hdBoardHost {
 	t.Helper()
 	h, errs := w.served(t, chordStore, metaDefinition)
 	return hdBoardHost{host: h, board: mustGet(t, h, hdBoard, jsonObject()), ledger: mustGet(t, h, hdLedger, jsonObject()), errors: errs}
@@ -375,7 +375,7 @@ func hdExported(t *testing.T, h Host) []store.ArchivePart {
 }
 
 // hdArchiveOfS1 is S1's data from another store: title "one", labels a and b, one ledger entry.
-func hdArchiveOfS1(t *testing.T, metaDefinition *documents.StateDefinition) []store.ArchivePart {
+func hdArchiveOfS1(t *testing.T, metaDefinition *documents.DocumentDefinition) []store.ArchivePart {
 	t.Helper()
 	w := newHdWorld()
 	source := w.board(t, memoryStore(t), metaDefinition)
@@ -1150,8 +1150,8 @@ func TestHostDataObjectsAreOrderedByIdentityInUTF16CodeUnitOrderAsJavaScriptSort
 }
 
 // hdScratchDoc is the scratch object's in-memory document: declared by every activation of it, owned by no table.
-var hdScratchDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("scratch", documents.StateOptions{
+var hdScratchDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("scratch", documents.DocumentOptions{
 		Schema: exObj(exProp("n", exInt())), Version: 1, Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
 	if err != nil {
@@ -1175,7 +1175,7 @@ func TestHostDataAnActivationWaitingAtTheGateWhoseObjectEndedMeanwhileFailsRelea
 			return err
 		}
 		return h.Serve(hdScratch, func(_ *delta.JsonObject, plain Self) (contracts.MembersImplementation, error) {
-			counter := plain.State(hdScratchDoc).(*documents.Singleton)
+			counter := plain.Document(hdScratchDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"n": Expose(counter)},
 			}, nil
