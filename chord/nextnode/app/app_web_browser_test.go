@@ -154,9 +154,9 @@ var deskMode = mustLocal("test.desk.mode", contracts.LocalDeclaration{Version: 1
 // (`reader` at first), else denied.
 var deskPlugin = map[string]string{
 	"server.ts": strings.Join([]string{
-		`import { allow, defineFacet, deny, grantable, hostKind, local, method, remote, str } from "@test/app/v1";`,
+		`import { allow, defineFacet, deny, hostKind, local, method, remote, str } from "@test/app/v1";`,
 		`const DeskMode = local("test.desk.mode", { version: 1, params: {}, members: { mode: str(), set: method(str()) } });`,
-		`const Desk = remote("test.desk", { version: 1, params: {}, hostAddress: () => hostKind("server")(), state: { text: str() }, methods: { write: grantable(method(str())) } });`,
+		`const Desk = remote("test.desk", { version: 1, params: {}, hostAddress: () => hostKind("server")(), state: { text: str() }, methods: { write: method(str()) }, ticks: { writer: { gives: ["write"] } } });`,
 		`export default defineFacet((h) => {`,
 		`	h.serve(DeskMode, (_params, self) => {`,
 		`		const mode = self.writable("reader");`,
@@ -168,7 +168,7 @@ var deskPlugin = map[string]string{
 		`		return { text: shown, write: async (next) => { text.set(next); return null; } };`,
 		`	}, {`,
 		`		admit: (_params, _principal, self) => self.derive([self.get(DeskMode, {}).mode], ([mode]) =>`,
-		`			mode === "editor" ? allow({ granted: ["write"] }) : mode === "reader" ? allow({}) : deny("no access")),`,
+		`			mode === "reader" ? allow({}) : mode === "editor" ? allow({ granted: ["writer"] }) : deny("no access")),`,
 		`	});`,
 		`});`,
 	}, "\n"),
