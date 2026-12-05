@@ -232,7 +232,7 @@ func (s *Session) prepareRequest(ctx context.Context, request agent.PrepareReque
 	failed := s.failedResponse.Swap(nil)
 	// prepare projects the Session and passes the projection through the hook the supplied Agent had before the Session installed its own.
 	prepare := func() (previous *agent.AgentRequestUpdate, requestContext *agent.AgentContext, projection codingagent.SessionProjection, err error) {
-		projection = s.inner.Load().BuildSessionProjectionView()
+		projection = codingagent.ContextProjectionWithoutCustomData(s.inner.Load())
 		requestContext = s.executableContext(s.contextFromProjection(projection))
 		if s.previousPrepareRequest == nil {
 			return nil, requestContext, projection, nil
@@ -296,7 +296,7 @@ func (s *Session) exceedsCompactionThreshold(model *ai.Model, projection codinga
 	if model == nil || model.Capabilities.ContextWindow <= 0 {
 		return false, nil
 	}
-	tokens := compaction.EstimateProjectedContextTokens(projection, s.currentBranch()).Tokens
+	tokens := compaction.EstimateProjectedContextTokens(projection, codingagent.ContextBranchWithoutCustomData(s.inner.Load())).Tokens
 	settings, err := s.compactionSettings()
 	if err != nil {
 		return false, err
@@ -311,7 +311,7 @@ func (s *Session) exceedsCompactionThreshold(model *ai.Model, projection codinga
 // Send, which holds s.mu.
 func (s *Session) prepareNextTurn(ctx context.Context, turn agent.PrepareNextTurnContext) (*agent.AgentLoopTurnUpdate, error) {
 	// The projection is the session's own messages, as Pi's buildSessionContext returns the entries' objects: the loop reads them and the request that follows projects the session again, so a deep copy of every message before each request only grows with the history.
-	projection := s.inner.Load().BuildSessionProjectionView()
+	projection := codingagent.ContextProjectionWithoutCustomData(s.inner.Load())
 	// A virtual selection is checked in prepareRequest, against the model the request is routed to.
 	if model := s.Model(); model != nil && !IsVirtualModel(model) {
 		exceeds, err := s.exceedsCompactionThreshold(model, projection)
@@ -322,7 +322,7 @@ func (s *Session) prepareNextTurn(ctx context.Context, turn agent.PrepareNextTur
 			if _, err := s.runAutoCompaction(ctx, "threshold", false); err != nil {
 				return nil, err
 			}
-			projection = s.inner.Load().BuildSessionProjectionView()
+			projection = codingagent.ContextProjectionWithoutCustomData(s.inner.Load())
 		}
 	}
 	projected := s.contextFromProjection(projection)

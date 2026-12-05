@@ -423,11 +423,26 @@ func (s *Session) entryAtLocked(i int) SessionEntry {
 // entriesAtLocked returns the entries of the given slots, in the given order, reading the ones that are not resident from the backing file in
 // file order. The caller holds s.mu.
 func (s *Session) entriesAtLocked(indexes []int32) []SessionEntry {
+	return s.readEntriesAtLocked(indexes, false)
+}
+
+// contextCustomRef preserves the position and base of a cold custom entry for compaction, context edits, and provenance.
+// A plain custom entry contributes no model message. Whole-entry readers replace these refs before returning to callers.
+type contextCustomRef struct {
+	CustomEntry
+	slot int32
+}
+
+func (s *Session) readEntriesAtLocked(indexes []int32, deferCustom bool) []SessionEntry {
 	out := make([]SessionEntry, len(indexes))
 	var missing []int
 	for k, i := range indexes {
 		if entry := s.resident.get(int(i)); entry != nil {
 			out[k] = entry
+		} else if slot := &s.slots[i]; deferCustom && slot.typ() == typeCustom {
+			out[k] = contextCustomRef{slot: i, CustomEntry: CustomEntry{SessionEntryBase: SessionEntryBase{
+				Type: typeCustom, ID: s.idOf(slot), ParentID: s.parentPtrLocked(int(i)), Timestamp: s.timestampLocked(int(i)),
+			}}}
 		} else {
 			missing = append(missing, k)
 		}
@@ -444,6 +459,22 @@ func (s *Session) entriesAtLocked(indexes []int32) []SessionEntry {
 		out[k] = read[j]
 	}
 	return out
+}
+
+// readContextCustomLocked fills cold custom records for an explicit whole-entry read. The slice belongs to the caller.
+func (s *Session) readContextCustomLocked(entries []SessionEntry) []SessionEntry {
+	var slots []int32
+	var positions []int
+	for i, entry := range entries {
+		if ref, ok := entry.(contextCustomRef); ok {
+			slots = append(slots, ref.slot)
+			positions = append(positions, i)
+		}
+	}
+	for i, entry := range s.entriesAtLocked(slots) {
+		entries[positions[i]] = entry
+	}
+	return entries
 }
 
 // retainReadLocked makes resident the entries just read for indexes: a full-context read (a prompt) would otherwise read and decode every

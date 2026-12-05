@@ -451,7 +451,7 @@ func (s *Session) recordSelection() {
 	if in == nil {
 		return
 	}
-	branch := in.GetContextBranch()
+	branch := icodingagent.ContextBranchWithoutCustomData(in)
 	if s.modelRuntime != nil {
 		s.recordModelSelection(branch)
 	}
