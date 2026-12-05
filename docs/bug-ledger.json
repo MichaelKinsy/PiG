@@ -66955,6 +66955,25 @@
       ]
     },
     {
+      "id": "BF-f09ac7f",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "Clears high-impact test failures from CI run 47466637604 on release/0.9.5: - AI \u0026 SDK retry patterns: align retryable pattern order across Go/Python/Rust/Lisp SDKs with ai/assistant_retry.go (stream was interrupted, http/?2 stream failed, upstream.?sse.?stream.?failed) and refresh sdk-bundles; update ai/registry_test.go (flux-3-image), ai/request_history_scale_test.go, and ai/request_validity_test.go (claude-sonnet-4-6). - Durable schema v3 tests: update durable/storage/sqlite/rows_test.go, durable/storage/sqlite/cloudflare/cloudflare_test.go, and durable/harness/surrogate_observable_test.go (all PASS). - Verified: golangci-lint (0 issues), make lint-rust, make interface-go-drift, make…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "f09ac7fb0b",
+          "date": "2026-12-04"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-f0a9d01",
       "title": "An interactive session ended by SIGINT now always exits 130 and leaves its `exit.log` line",
       "symptom": "An interactive session ended by SIGINT now always exits 130 and leaves its `exit.log` line.",
