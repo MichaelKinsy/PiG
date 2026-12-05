@@ -2066,3 +2066,38 @@ commit = "00942432c91a7f947c02df469288fe4071c64fb1"
 class = "CITE"
 cite = "packages/chord/src/store/adapter.ts:1"
 reason = "Pi v1.8.0 parity update (fix(chord,durable): use sqlite.BoundLimit (LIMIT +?) to keep bound-limit SQLite statements prepared (Pi ERNDL-1297))."
+
+[[entry]]
+path = "durable/core/rec/rec_test.go"
+commit = "68250b35c0038eae49a7a381f29d5ff5beb5a87c"
+class = "CITE"
+cite = "packages/durable/src/storage/sqlite/migrations.ts:113"
+reason = "Pi v1.8.0 schema v3 (#12682) stores indexed strings as plain text instead of JSON string literals."
+
+[[entry]]
+path = "durable/core/store/open_test.go"
+commit = "68250b35c0038eae49a7a381f29d5ff5beb5a87c"
+class = "CITE"
+cite = "packages/durable/src/storage/sqlite/migrations.ts:135"
+reason = "Pi v1.8.0 bumps CURRENT_SQLITE_SCHEMA_VERSION from 2 to 3, so the newer-version refusal test checks version 4 against supported version 3."
+
+[[entry]]
+path = "ai/images_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/src/api/openrouter-chat-images.ts:1"
+reason = "Pi v1.8.0 splits OpenRouter chat image models onto openrouter-chat-images and adds radius image models to IMAGE_MODELS."
+
+[[entry]]
+path = "ai/openai_reasoning_details_signature_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/src/api/openai-completions.ts:249"
+reason = "Pi v1.8.0 keeps reasoning_details entries with distinct index values separate rather than merging index 9 into index 0."
+
+[[entry]]
+path = "ai/usage_cost_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/catalog/providers/google.ts:1"
+reason = "Pi v1.8.0 updates google/gemini-2.5-pro catalog pricing to 0.75/3.75/0.075 per million tokens."
