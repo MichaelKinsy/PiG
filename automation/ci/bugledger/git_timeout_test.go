@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -20,6 +21,8 @@ const (
 // The test binary doubles as a fake git for timeout and failure tests, so no shell or child sleep process is spawned and the test runs on every platform.
 func init() {
 	switch os.Getenv(fakeGitModeEnv) {
+	case "warmup":
+		os.Exit(0)
 	case "sleep":
 		time.Sleep(10 * time.Second)
 		os.Exit(0)
@@ -52,6 +55,12 @@ func installFakeGit(t *testing.T, mode, stderr string) {
 	}
 	if err := os.WriteFile(filepath.Join(bin, name), data, 0o755); err != nil {
 		t.Fatal(err)
+	}
+	// The first execution of a freshly written executable is slow on Windows: antivirus scans the new file before it runs (measured at 659ms here, against an 80ms warm start), which would turn the fast exit the failure tests below assert into a timeout. Run the copy once so the timed invocation starts warm.
+	warm := exec.Command(filepath.Join(bin, name))
+	warm.Env = append(os.Environ(), fakeGitModeEnv+"=warmup")
+	if err := warm.Run(); err != nil {
+		t.Fatalf("warm up fake git: %v", err)
 	}
 	t.Setenv("PATH", bin)
 	t.Setenv(fakeGitModeEnv, mode)

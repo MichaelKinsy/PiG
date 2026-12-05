@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestSentencesKeepCodeSpansAndAbbreviationsWhole(t *testing.T) {
@@ -2111,5 +2112,74 @@ func TestAnUncreditedTestIsNotOneOfTheFixCommitsTests(t *testing.T) {
 	r.write("automation/ci/bugledger/uncredited-tests.txt", fix[:10]+" edit_test.go::TestEdited\n")
 	if _, err := build(r.root, "0.4.1"); err == nil || !strings.Contains(err.Error(), "uncredited-tests.txt") {
 		t.Errorf("a line without a reason: err = %v, want the line refused", err)
+	}
+}
+
+// The prefetched commit cache must hold a whole body: a body containing \x01 split the old record framing, and the cache accepted the five-field prefix, truncating what commit() returns.
+func TestAPrefetchedCommitKeepsAControlByteInTheBody(t *testing.T) {
+	dev := newFixture(t)
+	dev.write("b.go", "package x\n")
+	hash := dev.commit("Explain the fix\n\nfirst part\x01second part", "b.go")
+	cachedRepo := repo{root: dev.root}
+	if err := cachedRepo.prefetchCommits(); err != nil {
+		t.Fatal(err)
+	}
+	cached, ok := cachedRepo.lookupCommit(hash)
+	if !ok {
+		t.Fatal("the commit is not in the prefetched cache")
+	}
+	direct, err := repo{root: dev.root}.commit(hash)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cached.Body != direct.Body {
+		t.Fatalf("cached body = %q, git returns %q", cached.Body, direct.Body)
+	}
+	if !strings.Contains(cached.Body, "second part") {
+		t.Fatalf("cached body = %q, want the whole body", cached.Body)
+	}
+}
+
+// A baseline read that fails for a reason other than the path being absent must not become the baseline's answer: the next lookup reads again, as every lookup did before the cache existed.
+func TestABaselineReadFailureIsRetried(t *testing.T) {
+	dev := newFixture(t)
+	release := dev.run("rev-parse", "HEAD")
+	b := &builder{r: repo{root: dev.root}, base: "no-such-revision"}
+	added, err := b.addedSinceBase("docs/parity/DIVERGENCES.md", "D1")
+	if err != nil || !added {
+		t.Fatalf("added with an unreadable baseline = %v, %v; want true, nil", added, err)
+	}
+	b.base = release
+	added, err = b.addedSinceBase("docs/parity/DIVERGENCES.md", "D1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if added {
+		t.Fatal("D1 is held by the baseline release; a failed earlier read must not make it look added")
+	}
+}
+
+// Two git invocations of one subcommand share one aggregate row, so retained keys stay bounded by the subcommands the gate runs.
+func TestTraceGitAggregatesBySubcommand(t *testing.T) {
+	trace.mu.Lock()
+	oldOn, oldOut, oldGit := trace.on, trace.out, trace.git
+	trace.on = true
+	trace.out = &bytes.Buffer{}
+	trace.git = map[string]*traceStat{}
+	trace.mu.Unlock()
+	defer func() {
+		trace.mu.Lock()
+		trace.on, trace.out, trace.git = oldOn, oldOut, oldGit
+		trace.mu.Unlock()
+	}()
+	traceGit("git", []string{"show", strings.Repeat("a", 40)}, time.Millisecond)
+	traceGit("git", []string{"show", strings.Repeat("b", 40)}, time.Millisecond)
+	trace.mu.Lock()
+	defer trace.mu.Unlock()
+	if len(trace.git) != 1 {
+		t.Fatalf("aggregate keys = %d, want one row per subcommand", len(trace.git))
+	}
+	if s := trace.git["git show"]; s == nil || s.n != 2 {
+		t.Fatalf("git show row = %+v, want n=2", trace.git["git show"])
 	}
 }
