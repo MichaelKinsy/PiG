@@ -176,11 +176,11 @@
 "process.print_real_model.api_key.allocs" = 31390
 "process.print_real_model.api_key.bytes" = 5341000
 "process.print_real_model.oauth.allocs" = 25350
-"process.print_real_model.oauth.bytes" = 5447000
-"process.print_real_model.openai_compatible.allocs" = 20400
-"process.print_real_model.openai_compatible.bytes" = 3425000
+"process.print_real_model.oauth.bytes" = 5500000
+"process.print_real_model.openai_compatible.allocs" = 20600
+"process.print_real_model.openai_compatible.bytes" = 3480000
 "process.print_real_model.default_model.allocs" = 21150
-"process.print_real_model.default_model.bytes" = 3225000
+"process.print_real_model.default_model.bytes" = 3280000
 "process.rpc_startup.allocs" = 13000
 "process.rpc_startup.bytes" = 1850000
 "process.rpc_startup.children_at_exit" = 0

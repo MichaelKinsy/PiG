@@ -22,7 +22,7 @@ func TestTreeLabelInputUsesProductionPersistence(t *testing.T) {
 	t.Cleanup(base.CancelPendingRender)
 	painted := false
 	renderer := &treeCaptureRenderer{TuiMainScreen: base, capture: func() {
-		if overlay := base.ActiveOverlay(); overlay != nil && strings.Contains(stripANSITest(strings.Join(overlay.Render(120), "\n")), "[Xcheckpoint]") {
+		if overlay := base.ActiveOverlay(); overlay != nil && strings.Contains(stripANSITest(strings.Join(overlay.Render(120), "\n")), "[checkpointX]") {
 			painted = true
 		}
 	}}
@@ -33,8 +33,8 @@ func TestTreeLabelInputUsesProductionPersistence(t *testing.T) {
 	if _, selected := m.buildSlashContext(t.Context()).PickTreeEntry(""); selected {
 		t.Fatal("label save and cancel selected a branch")
 	}
-	if got := session.GetTree()[0].Children[0].Label; got != "Xcheckpoint" {
-		t.Fatalf("persisted label=%q, want Xcheckpoint", got)
+	if got := session.GetTree()[0].Children[0].Label; got != "checkpointX" {
+		t.Fatalf("persisted label=%q, want checkpointX", got)
 	}
 	if !painted {
 		t.Fatal("updated label did not paint before the tree closed")

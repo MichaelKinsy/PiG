@@ -18,7 +18,7 @@ func TestTotalTokensUpstream(t *testing.T) {
 		effort       string
 	}{
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:106
-		{"anthropic", "claude-sonnet-4-5", "", false, true, ""},
+		{"anthropic", "claude-sonnet-4-6", "", false, true, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:129
 		{"anthropic", "claude-sonnet-4-6", "", true, true, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:156
@@ -28,7 +28,7 @@ func TestTotalTokensUpstream(t *testing.T) {
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:199
 		{"azure", "gpt-4o-mini", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:224
-		{"google", "gemini-2.5-flash", "", false, false, ""},
+		{"google", "gemini-3-flash-preview", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:247
 		{"xai", "grok-4.3", "", false, false, ""},
 		// .upstream/v0.87.1/packages/ai/test/total-tokens.test.ts:266

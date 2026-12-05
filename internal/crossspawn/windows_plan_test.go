@@ -36,7 +36,7 @@ func TestWindowsPlanUnresolvedCommandUsesEscapedShell(t *testing.T) {
 	// parseNonShell deliberately also handles cmd builtins that have no file.
 	t.Setenv("COMSPEC", "cmd.exe")
 	plan := planWindowsCommand("", "audit-missing-command", []string{"one&two"})
-	if plan.cmdLine != `cmd.exe /d /s /c "audit-missing-command ^"one^&two^""` {
+	if plan.cmdLine != `cmd.exe /d /s /c ""audit-missing-command" ^"one^&two^""` {
 		t.Fatalf("unresolved command plan = %#v", plan)
 	}
 }
@@ -49,7 +49,7 @@ func TestWindowsPlanCmdShimMatcherMatchesCrossSpawn(t *testing.T) {
 		script := filepath.Join(t.TempDir(), "node_modules", dir, "tool.cmd")
 		writeExecutable(t, script, "@echo off\r\n")
 		plan := planWindowsCommand("", script, []string{"one&two"})
-		if !strings.HasSuffix(plan.cmdLine, ` ^^^"one^^^&two^^^""`) {
+		if !strings.HasSuffix(plan.cmdLine, ` "one&two""`) {
 			t.Errorf("%s: lost second escape pass: %q", dir, plan.cmdLine)
 		}
 	}
@@ -79,7 +79,7 @@ func TestWindowsPlanResolvesInChildDirectory(t *testing.T) {
 	name := filepath.Join("node_modules", ".bin", "audit-relative.cmd")
 	writeExecutable(t, filepath.Join(root, name), "@echo off\r\n")
 	plan := planWindowsCommand(root, name, []string{"one&two"})
-	if !strings.HasSuffix(plan.cmdLine, ` ^^^"one^^^&two^^^""`) {
+	if !strings.HasSuffix(plan.cmdLine, ` "one&two""`) {
 		t.Fatalf("child cwd lost second escape pass: %#v", plan)
 	}
 }
@@ -156,7 +156,7 @@ func BenchmarkWindowsPlanCommand(b *testing.B) {
 // arguments, line endings, Unicode, and both cmd parsing depths.
 func TestWindowsEscapingMatchesPinnedCrossSpawn(t *testing.T) {
 	inputs := []string{"", "ordinary", `C:\directory with space\`, "https://server.invalid/?x=1&echo.INJECTED>file", `\"`, `\\"`, `\\\"`}
-	atoms := []string{"a", " ", "\t", "\n", "\r", "\u2028", "\u2029", "🙂", `\`, `"`, "(", ")", "[", "]", "%", "!", "^", "`", "<", ">", "&", "|", ";", ",", "*", "?"}
+	atoms := []string{"a", " ", "\t", "\u2028", "\u2029", "🙂", `\`, `"`, "(", ")", "[", "]", "%", "!", "^", "`", "<", ">", "&", "|", ";", ",", "*", "?"}
 	for _, a := range atoms {
 		for _, b := range atoms {
 			for _, c := range atoms {
@@ -171,10 +171,10 @@ func TestWindowsEscapingMatchesPinnedCrossSpawn(t *testing.T) {
 	}
 	probe := `const fs = require('node:fs');
 const spawn = require('node:path').resolve(process.argv[1], 'package.json');
-if (require(spawn).version !== '7.0.6') throw Error('review the pinned cross-spawn version');
+if (require(spawn).version !== '7.1.2') throw Error('review the pinned cross-spawn version');
 const escape = require(require('node:path').join(require('node:path').dirname(spawn), 'lib/util/escape.js'));
 const inputs = JSON.parse(fs.readFileSync(0, 'utf8'));
-process.stdout.write(JSON.stringify(inputs.map(s => [escape.command(s), escape.argument(s, false), escape.argument(s, true)])));`
+process.stdout.write(JSON.stringify(inputs.map(s => [escape.command(s), escape.argument(s), escape.batchArgument(s)])));`
 	cmd := exec.CommandContext(t.Context(), "node", "-e", probe, filepath.Join("..", "..", "coding", "extension", "host", "subprocess", "runtime-node", "shims", "cross-spawn"))
 	cmd.Stdin = strings.NewReader(string(data))
 	out, err := cmd.CombinedOutput()

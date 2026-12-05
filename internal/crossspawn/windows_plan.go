@@ -24,9 +24,8 @@ var (
 	// (cross-spawn lib/parse.js isCmdShimRegExp).
 	cmdShim = lazyregexp.NewJSIgnoreCase(`node_modules[\\/].bin[\\/][^\\/]+\.cmd$`)
 	// metaChars are the characters cmd.exe interprets (cross-spawn lib/util/escape.js metaCharsRegExp).
-	metaChars = lazyregexp.New("([()\\][%!^\"`<>&|;, *?])")
+	metaChars = lazyregexp.New("([()\\][!^\"`<>&|;, *?])")
 	// The lazy lookahead in cross-spawn 7.0.6 captures at most one backslash, not the whole run. Preserve its command-line bytes at both parse depths.
-	backslashesQuote    = lazyregexp.New(`(\\?)"`)
 	trailingBackslashes = lazyregexp.New(`(\\?)$`)
 	shebangLine         = lazyregexp.New(`^#![^\r\n\x{2028}\x{2029}]*`)
 )
@@ -173,21 +172,50 @@ func readShebang(file string) string {
 	return binary
 }
 
-// escapeCommand is cross-spawn lib/util/escape.js escapeCommand.
-func escapeCommand(command string) string {
-	return metaChars.ReplaceAllString(command, "^$1")
+func escapePercent(arg string) string {
+	return strings.ReplaceAll(arg, "%", "%%cd:~,%")
 }
 
-// escapeArgument is cross-spawn lib/util/escape.js escapeArgument: quote the
-// argument for the C runtime, then escape cmd.exe metacharacters (twice when
-// cmd.exe parses the line a second time).
-func escapeArgument(arg string, doubleEscape bool) string {
-	arg = backslashesQuote.ReplaceAllString(arg, `$1$1\"`)
-	arg = trailingBackslashes.ReplaceAllString(arg, `$1$1`)
-	arg = `"` + arg + `"`
-	arg = metaChars.ReplaceAllString(arg, "^$1")
-	if doubleEscape {
-		arg = metaChars.ReplaceAllString(arg, "^$1")
+func quoteArgument(arg, escapedQuote string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	backslashes := 0
+	for _, r := range arg {
+		if r == '\\' {
+			backslashes++
+			continue
+		}
+		if r == '"' {
+			for range backslashes * 2 {
+				b.WriteByte('\\')
+			}
+			b.WriteString(escapedQuote)
+		} else {
+			for range backslashes {
+				b.WriteByte('\\')
+			}
+			b.WriteRune(r)
+		}
+		backslashes = 0
 	}
-	return arg
+	for range backslashes * 2 {
+		b.WriteByte('\\')
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
+// escapeCommand is cross-spawn 7.1.2 lib/util/escape.js escapeCommand.
+func escapeCommand(command string) string {
+	return `"` + escapePercent(command) + `"`
+}
+
+// escapeArgument is cross-spawn 7.1.2 lib/util/escape.js escapeArgument (doubleEscape=false)
+// and escapeBatchArgument (doubleEscape=true).
+func escapeArgument(arg string, doubleEscape bool) string {
+	if doubleEscape {
+		return escapePercent(quoteArgument(arg, `""`))
+	}
+	arg = quoteArgument(arg, `\"`)
+	return escapePercent(metaChars.ReplaceAllString(arg, "^$1"))
 }

@@ -475,8 +475,12 @@ func TestSessionManager_Create_CreatesDir(t *testing.T) {
 	base := t.TempDir()
 	nestedDir := filepath.Join(base, "a", "b", "c")
 	sm := NewSessionManagerWithDir("/tmp/test", nestedDir)
-	if _, err := sm.Create("deep-1", ""); err != nil {
+	sess, err := sm.Create("deep-1", "")
+	if err != nil {
 		t.Fatalf("Create with nested dir: %v", err)
+	}
+	if _, err := sess.AppendMessage(mkUserMsg("hi")); err != nil {
+		t.Fatalf("AppendMessage with nested dir: %v", err)
 	}
 	info, err := os.Stat(nestedDir)
 	if err != nil {

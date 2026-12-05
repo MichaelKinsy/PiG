@@ -271046,9 +271046,9 @@
         "public-api:durable/storage/sqlite/migrations.go#CurrentSqliteSchemaVersion"
       ],
       "evidence": [
+        "test:durable/storage/sqlite/cloudflare/cloudflare_test.go#TestDurableObjectSqliteAdapter",
         "test:durable/storage/sqlite/node/upgrade_in_place_test.go#TestOpenNodeSqliteStorageUpgradesAVersionOneStoreInPlace",
-        "test:durable/storage/sqlite/sqlite_migrations_contract_test.go#TestSqliteMigrationEntryPointsApplyTheListTheyAreGiven",
-        "test:durable/storage/sqlite/sqlite_migrations_test.go#TestDurableSQLiteMigrations"
+        "test:durable/storage/sqlite/sqlite_migrations_contract_test.go#TestSqliteMigrationEntryPointsApplyTheListTheyAreGiven"
       ]
     },
     {

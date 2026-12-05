@@ -43,41 +43,37 @@ func TestUnreadableSessionFileStillFails(t *testing.T) {
 	}
 }
 
-// SessionManager.open creates the manager's session directory before it loads anything, so a switch to a path under a
-// missing directory creates it, and an uncreatable one fails with Node's mkdir error (session-manager.ts:1011-1013).
+// SessionManager.open defers creating the manager's session directory until the first session file is written (session-manager.ts:1015, Pi v1.8.0).
 func TestOpenCreatesTheSessionDirectoryLikePi(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "a", "b")
 	path := filepath.Join(dir, "s.jsonl")
-	if _, err := NewSessionManagerWithDir(t.TempDir(), dir).Open(path); err != nil {
+	sess, err := NewSessionManagerWithDir(t.TempDir(), dir).Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Fatalf("session directory was created eagerly before first write")
+	}
+	if _, err := sess.AppendMessage(mkUserMsg("hi")); err != nil {
 		t.Fatal(err)
 	}
 	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-		t.Fatalf("session directory was not created: %v", err)
-	}
-	if os.Geteuid() == 0 || os.PathSeparator == '\\' {
-		return
-	}
-	locked := filepath.Join(t.TempDir(), "locked")
-	if err := os.Mkdir(locked, 0o555); err != nil {
-		t.Fatal(err)
-	}
-	missing := filepath.Join(locked, "x")
-	_, err := NewSessionManagerWithDir(t.TempDir(), missing).Open(filepath.Join(missing, "s.jsonl"))
-	if want := "EACCES: permission denied, mkdir '" + missing + "'"; err == nil || err.Error() != want {
-		t.Fatalf("Open err = %v, want %q", err, want)
+		t.Fatalf("session directory was not created on first write: %v", err)
 	}
 }
 
-// existsSync is false for any stat failure, so a session directory under a regular file still reaches mkdirSync, which
-// fails with Node's ENOTDIR text (session-manager.ts:1011-1013).
+// A session directory under a regular file fails when the first message is persisted, not during Open (session-manager.ts:1015, Pi v1.8.0).
 func TestOpenUnderAFileFailsWithNodesMkdirError(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "f")
 	if err := os.WriteFile(file, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(file, "x", "y")
-	_, err := NewSessionManagerWithDir(t.TempDir(), dir).Open(filepath.Join(dir, "s.jsonl"))
-	if want := "ENOTDIR: not a directory, mkdir '" + dir + "'"; err == nil || err.Error() != want {
-		t.Fatalf("Open err = %v, want %q", err, want)
+	sess, err := NewSessionManagerWithDir(t.TempDir(), dir).Open(filepath.Join(dir, "s.jsonl"))
+	if err != nil {
+		t.Fatalf("Open err = %v, want nil (deferred dir creation)", err)
+	}
+	if _, err := sess.AppendMessage(mkUserMsg("hi")); err == nil {
+		t.Fatal("AppendMessage under a regular file succeeded, want mkdir error")
 	}
 }

@@ -1,5 +1,5 @@
 {
- "pin": "1.7.0",
+ "pin": "1.8.0",
  "constants": {
   "defaultRemoteMemoryLimitBytes": 33554432
  },
@@ -319,7 +319,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -341,7 +341,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -363,7 +363,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:62)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:48)\"}"
      }
     ]
    ]
@@ -384,7 +384,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -406,7 +406,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -428,7 +428,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:62)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:48)\"}"
      }
     ]
    ]
@@ -449,7 +449,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -471,7 +471,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:78)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:64)\"}"
      }
     ]
    ]
@@ -493,7 +493,7 @@
      {
       "type": "done",
       "ok": false,
-      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:62)\"}"
+      "error": "{\"name\":\"InternalError\",\"message\":\"out of memory\",\"stack\":\"InternalError: out of memory\\n    at <anonymous> (codemode.js:1:48)\"}"
      }
     ]
    ]
@@ -897,7 +897,7 @@
      "kind": "script",
      "name": "InternalError",
      "message": "out of memory",
-     "stack": "InternalError: out of memory\n    at <anonymous> (codemode.js:1:78)"
+     "stack": "InternalError: out of memory\n    at <anonymous> (codemode.js:1:64)"
     },
     "output": [],
     "calls": []
