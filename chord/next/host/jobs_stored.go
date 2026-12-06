@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
 )
 
 // Ports packages/chord/src/jobs/stored.ts

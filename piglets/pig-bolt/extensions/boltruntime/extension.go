@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 const usage = "Usage: /bolt-runtime [status|install|verify|remove|prune|budget [size]]"

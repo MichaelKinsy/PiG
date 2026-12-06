@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/stackprime"
+	"github.com/Pi-in-Go/PiG/internal/stackprime"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // Tool-call execution for one assistant message.

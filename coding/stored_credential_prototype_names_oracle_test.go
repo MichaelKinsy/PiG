@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the stored credential row. Pi's readStoredCredential returns `data[providerId]` of the plain object parsed from auth.json

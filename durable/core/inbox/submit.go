@@ -7,9 +7,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/durable/core/internal/delta"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/internal/delta"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 // Submission types and settlement statuses (src/harness/types.ts SubmissionDraft).

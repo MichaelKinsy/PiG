@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/jsparity"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/jsparity"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // maxStringifyDepth bounds the nesting appendEntryData follows; a deeper value goes to marshalGeneral, which reports it.

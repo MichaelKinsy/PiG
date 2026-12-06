@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's providers create the members of the finished assistant message in stream order (JSON.stringify writes creation order):

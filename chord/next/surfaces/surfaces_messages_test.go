@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // pi: packages/chord/test/surfaces/messages.test.ts

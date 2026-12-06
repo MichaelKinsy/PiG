@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Pi reads a frame as one macrotask: the microtasks it queued (an ending's chain, host/object.ts:1625-1633) run to their next

@@ -8,7 +8,7 @@ package codingagent
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // writePartialFullHighlightLines is WRITE_PARTIAL_FULL_HIGHLIGHT_LINES: the leading lines highlighted together after every update, so a construct that spans lines near the top is coloured as one block.

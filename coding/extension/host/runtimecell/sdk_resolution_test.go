@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 // testSDKHash is the fixed bundle hash this package registers, since it does not link the real pigsdk bundles.
@@ -35,7 +35,7 @@ func stageSDKMarker(t *testing.T, dir, marker string) {
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(full, []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\n"), 0o644); err != nil {
+	if err := os.WriteFile(full, []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

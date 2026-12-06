@@ -6,7 +6,7 @@ package session
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // interruption is what a commit that ended a task for crashes reports (task_interrupted, types.ts ReportInfo): the task failed

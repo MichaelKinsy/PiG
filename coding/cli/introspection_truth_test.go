@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // introspectionFixture is a user config root with one ambient skill and a project that holds an extension, a skill, a prompt, a

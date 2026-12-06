@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func dataOf(s string) *byte { return unsafe.StringData(s) } //nolint:gosec // G103: the test compares the addresses of two strings.

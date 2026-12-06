@@ -4,9 +4,9 @@ import (
 	"os"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func pigletBaseSettingsDefaults(p *piglet.Piglet) *codingagent.Settings {

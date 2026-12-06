@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 func TestAC58InstallValidationRefreshesSDKAndRejectsStaleSelectSignature(t *testing.T) {
@@ -39,7 +39,7 @@ func TestAC58InstallValidationRefreshesSDKAndRejectsStaleSelectSignature(t *test
 			if err := os.WriteFile(filepath.Join(staged, ".pig-sdk-version"), []byte("stale\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.WriteFile(filepath.Join(staged, "context.go"), []byte("package sdk\ntype Context struct{}\nfunc (Context) Select(string, []string) (string, bool) { return \"\", false }\n"), 0o644); err != nil {
@@ -50,11 +50,11 @@ func TestAC58InstallValidationRefreshesSDKAndRejectsStaleSelectSignature(t *test
 			if err := os.MkdirAll(root, 0o755); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/select-abi\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/select-abi\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			source := `package selectabi
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension {
   ext := sdk.New("select-abi")
   ext.Command("select", "select", func(ctx sdk.Context, _ string) error { ` + tc.assignment + ` })

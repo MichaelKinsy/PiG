@@ -13,8 +13,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // piOAuthURLs runs Pi's own packages/mcp OAuth source from the upstream mirror on the cases and returns, for each, the

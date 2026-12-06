@@ -3,8 +3,8 @@ package telemetryingest
 import (
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // The stored spans and metric rows a sender sends, as the JSON values of a batch (the inverse of decode.go).

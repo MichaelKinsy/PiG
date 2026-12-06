@@ -7,11 +7,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	envnode "github.com/MichaelKinsy/PiG/durable/env/node"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	envnode "github.com/Pi-in-Go/PiG/durable/env/node"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // Pi 1.2.0 test/harness-structured-output.test.ts:370 runs the real bash tool, so it lives in the external test package

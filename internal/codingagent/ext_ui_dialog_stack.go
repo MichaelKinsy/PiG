@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The extension dialog stack of upstream's InteractiveMode (packages/coding-agent/src/modes/interactive/interactive-mode.ts:

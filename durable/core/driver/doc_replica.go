@@ -8,8 +8,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // maxDocReplicas is how many document values a Client keeps; the least recently read goes first.

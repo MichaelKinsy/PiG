@@ -25,14 +25,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // reopeningStorage is a storage that closes and reopens its store file after every commit (Durable's reopen

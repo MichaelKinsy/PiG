@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // fakeGHStateEnv makes this test binary act as the GitHub CLI. The value is

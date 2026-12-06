@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // TranscriptItem is one row of a client's transcript: a TranscriptEntry, a TranscriptGap, or a TranscriptEarlier. Kind is the

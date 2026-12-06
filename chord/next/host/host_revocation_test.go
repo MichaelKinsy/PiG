@@ -13,13 +13,13 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Ports packages/chord/test/host/revocation.test.ts. The TestRevocationKeys... and TestRevokedBy... cases are own tests of

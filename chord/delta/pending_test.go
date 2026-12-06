@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // upstream: packages/chord/test/delta-pending.test.ts: folding is invisible to a replica, the cap, ownership of received ops, cost.

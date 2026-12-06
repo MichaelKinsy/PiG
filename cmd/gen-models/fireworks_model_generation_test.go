@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // reasoningOption is a ModelsDevReasoningOption of the upstream test: toggle, effort (values) or budget_tokens (min).

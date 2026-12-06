@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // The async contract rows (AGENTS.md "TypeScript async/Promise parity"): a member Pi declares `async` starts in call order and never holds a later call, and cancelling the ctx of a member with an abort in Pi runs that abort. child_abort_probe cancels an ExecuteBash that sleeps; child_order_probe starts one awaited member the test holds in the host and times an AbortBash sent from another goroutine behind it.

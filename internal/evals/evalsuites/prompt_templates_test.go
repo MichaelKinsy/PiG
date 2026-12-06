@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/evals"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/evals"
 )
 
 func writeTemplate(t *testing.T, directory string) {

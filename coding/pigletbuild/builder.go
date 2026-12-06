@@ -6,9 +6,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // BuilderReadiness is the side-effect-free probe result used by auto selection

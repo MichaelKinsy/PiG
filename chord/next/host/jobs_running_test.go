@@ -4,10 +4,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // Ports packages/chord/test/jobs/running.test.ts: `running`'s list: each change copies the list, keeps the other

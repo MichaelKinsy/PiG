@@ -7,10 +7,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/documents"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/documents"
 )
 
 // Ports the event helpers of packages/chord/test/support.ts (Pi 8d30e6306, decision "Events: fire-and-forget members"):

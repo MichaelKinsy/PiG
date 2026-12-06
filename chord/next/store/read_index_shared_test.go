@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // pi: packages/chord/src/store/read-index.ts

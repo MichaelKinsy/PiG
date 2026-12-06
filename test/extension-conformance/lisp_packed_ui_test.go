@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Lisp SDK's packed placement of the UI rows: the SDK harness fixture (testdata/lisp-sdk-fixture) beside a peer extension in one shared cell, as

@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // sdkFixtureFiles is a small SDK as a staged copy holds it: sources in the root and in packages below it, a file that is not a source, and the
 // marker file the host stages with it. Every one of them is covered by the tree hash.
 var sdkFixtureFiles = map[string]string{
-	"go.mod":                "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n",
+	"go.mod":                "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n",
 	"sdk.go":                "package sdk\n\nconst Protocol = 1\n",
 	"extension.go":          "package sdk\n\ntype Extension struct{}\n",
 	"json/encode.go":        "package json\n\nfunc Encode() {}\n",

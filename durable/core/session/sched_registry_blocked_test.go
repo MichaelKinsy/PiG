@@ -3,9 +3,9 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/sessiontest"
 )
 
 // harness-observers.test.ts "advance a graph observer with a blocked refresh, outside any commit": a registry change tells the graph

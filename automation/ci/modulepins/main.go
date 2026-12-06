@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	sdkPath  = "github.com/MichaelKinsy/PiG/extensions/sdk"
-	rootPath = "github.com/MichaelKinsy/PiG"
+	sdkPath  = "github.com/Pi-in-Go/PiG/extensions/sdk"
+	rootPath = "github.com/Pi-in-Go/PiG"
 )
 
 func main() {

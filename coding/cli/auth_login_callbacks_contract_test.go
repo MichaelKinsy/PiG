@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // callbackLoginProvider is an OAuth provider whose Login is the test's function, so a test decides which callbacks the flow calls and what it does with

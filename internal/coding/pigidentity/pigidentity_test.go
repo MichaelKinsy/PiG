@@ -13,7 +13,7 @@ import (
 func TestIdentityValuesAreThePiGBrand(t *testing.T) {
 	want := map[string]string{
 		"AttributionName":     "PiG",
-		"AttributionURL":      "https://github.com/MichaelKinsy/PiG",
+		"AttributionURL":      "https://github.com/Pi-in-Go/PiG",
 		"AttributionCategory": "cli-agent",
 		"CodexOriginator":     "pig",
 		"XAIReferrer":         "pig",

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Review GF03-REVIEW-002: Pi package-manager.ts:1446-1457,1473-1478 retains installed 1.0.0 for a matching comparator set. Offline mode proves source parsing cannot misclassify an installed package as missing and cannot invoke an installer.

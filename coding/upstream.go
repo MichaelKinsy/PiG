@@ -5,7 +5,7 @@
 // then the upgrade workflow in piglets/porter/skills/pig-porter/SKILL.md applies.
 package coding
 
-import "github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+import "github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 
 // PigVersion is PiG's release line. It advances independently of the upstream
 // Pi target.

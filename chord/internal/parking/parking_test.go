@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 type carrier struct {

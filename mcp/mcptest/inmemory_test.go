@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
-	"github.com/MichaelKinsy/PiG/mcp/mcptest"
+	"github.com/Pi-in-Go/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp/mcptest"
 )
 
 // PiG-only: packages/mcp/test has no test of InMemoryTransport itself; it is only the double under the client tests.

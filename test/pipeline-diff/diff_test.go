@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // outcome is the verdict of one case.

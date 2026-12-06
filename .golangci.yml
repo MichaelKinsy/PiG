@@ -168,7 +168,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/MichaelKinsy/PiG
+        - github.com/Pi-in-Go/PiG
 
 output:
   sort-order:

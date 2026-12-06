@@ -5,9 +5,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
-	"github.com/MichaelKinsy/PiG/durable/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable/session/sessiontest"
 )
 
 // DeferUntilPublished is called from any goroutine, not only from an observer on the publishing one: a Harness's wait for idleness

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // repaintRecorder records the repaint calls a deferred grammar load makes; any other Renderer call panics.

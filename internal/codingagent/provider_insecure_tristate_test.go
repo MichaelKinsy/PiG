@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // insecureRegistration decodes a registration the way the host decodes an SDK's raw config: an extension that never states insecure, one that

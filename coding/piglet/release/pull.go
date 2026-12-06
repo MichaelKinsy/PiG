@@ -20,8 +20,8 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 const (

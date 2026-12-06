@@ -54,12 +54,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/contentdirs"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/contentdirs"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
 )
 
 // markerFile records a staged SDK's content hash so warm starts skip work and

@@ -25,8 +25,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
-	"github.com/MichaelKinsy/PiG/internal/evals/evalsuites"
+	"github.com/Pi-in-Go/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals/evalsuites"
 )
 
 func main() {

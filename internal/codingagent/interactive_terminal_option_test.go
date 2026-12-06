@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // terminalMarker is an injected terminal that behaves as the process terminal; its identity is what the tests compare.

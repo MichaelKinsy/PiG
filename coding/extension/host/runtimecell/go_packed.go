@@ -21,17 +21,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/semver"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // GoExtension describes one factory-style Go SDK extension that can be packed
@@ -664,7 +664,7 @@ func findSDKRootWithPreferred(extensions []GoExtension, preferred string) (strin
 	if err == nil {
 		for dir := wd; ; dir = filepath.Dir(dir) {
 			data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-			if err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+			if err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 				if sdk := filepath.Join(dir, "extensions", "sdk"); accept(sdk, "working-directory PiG checkout") {
 					return sdk, nil
 				}
@@ -684,7 +684,7 @@ func findSDKRootWithPreferred(extensions []GoExtension, preferred string) (strin
 	if incompatiblePath != "" {
 		return "", fmt.Errorf("Go SDK at %s (from %s) is older than this pig binary (missing %s) and no compatible staged SDK was found; remove the stale SDK override or update the PiG checkout", incompatiblePath, incompatibleSource, strings.Join(incompatibleMissing, ", "))
 	}
-	return "", fmt.Errorf("cannot locate github.com/MichaelKinsy/PiG SDK; install pig (so ~/.pig/source exists), run inside the pig source tree, or set PIG_SDK_GO_ROOT")
+	return "", fmt.Errorf("cannot locate github.com/Pi-in-Go/PiG SDK; install pig (so ~/.pig/source exists), run inside the pig source tree, or set PIG_SDK_GO_ROOT")
 }
 
 // GoSDKPathOverride returns an extension module's explicit local SDK replace,
@@ -723,7 +723,7 @@ func goSDKPathOverrideRaw(root, stagedDir string) string {
 		return ""
 	}
 	for _, replacement := range file.Replace {
-		if replacement.Old.Path != "github.com/MichaelKinsy/PiG/extensions/sdk" || replacement.New.Version != "" {
+		if replacement.Old.Path != "github.com/Pi-in-Go/PiG/extensions/sdk" || replacement.New.Version != "" {
 			continue
 		}
 		candidate := replacement.New.Path
@@ -789,7 +789,7 @@ func installedPigSourceRoots() []string {
 func renderGoMod(extensions []GoExtension, sdkRoot string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "module pig.generated/packed-cell\n\ngo %s\n\n", goDirectiveFor(extensions))
-	fmt.Fprintf(&b, "require github.com/MichaelKinsy/PiG/extensions/sdk %s // indirect\n", sdkVersionFor(extensions))
+	fmt.Fprintf(&b, "require github.com/Pi-in-Go/PiG/extensions/sdk %s // indirect\n", sdkVersionFor(extensions))
 	legacySDK := requiresLegacyGoSDK(extensions)
 	if legacySDK {
 		fmt.Fprintf(&b, "require %s v0.0.0 // indirect\n", extsource.LegacyGoSDKModulePath)
@@ -840,7 +840,7 @@ func renderGoMod(extensions []GoExtension, sdkRoot string) string {
 		fmt.Fprintf(&b, "require %s %s // indirect\n", modulePath, extraVersions[modulePath])
 	}
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "replace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", modfile.AutoQuote(filepath.ToSlash(sdkRoot)))
+	fmt.Fprintf(&b, "replace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", modfile.AutoQuote(filepath.ToSlash(sdkRoot)))
 	// A legacy SDK import resolves to a build-local copy of the current SDK
 	// (see StageLegacyGoSDK). The extension's own legacy replace is dropped with
 	// its other SDK lines: it names the SDK staged by an older Pig, whose wire
@@ -919,7 +919,7 @@ func sdkVersionFor(extensions []GoExtension) string {
 			continue
 		}
 		for _, requirement := range file.Require {
-			if requirement.Mod.Path == "github.com/MichaelKinsy/PiG/extensions/sdk" && semver.Compare(requirement.Mod.Version, version) > 0 {
+			if requirement.Mod.Path == "github.com/Pi-in-Go/PiG/extensions/sdk" && semver.Compare(requirement.Mod.Version, version) > 0 {
 				version = requirement.Mod.Version
 			}
 		}

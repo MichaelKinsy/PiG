@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A Piglet that strips the changelog, at runtime or by compiling it out of its Binary, has no /changelog: the command

@@ -835,7 +835,7 @@
     },
     {
       "path": "pi-dist/pi-ai/utils/identity.js",
-      "sha256": "43c421e27a56974c8aa63017d558a6458e8284a0a5515fde8f84e08207f6922e"
+      "sha256": "22615c61754f067e62005033552091a59c647fb1461de6723e26090db008a7fc"
     },
     {
       "path": "pi-dist/pi-ai/utils/json-parse.js",

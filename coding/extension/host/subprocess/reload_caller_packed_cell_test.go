@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's old extension instance outlives the reload its command awaits: `await ctx.reload()` resolves in the handler that called it, and the handler goes on to its next
@@ -74,7 +74,7 @@ func TestPackedGoCommandGoesOnAfterAReloadThatRemovesAMemberOfItsCell(t *testing
 func writeReloadCallerModule(t testing.TB, modulePath, extName, marker string) string {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	src := fmt.Sprintf(`package ext
@@ -82,7 +82,7 @@ func writeReloadCallerModule(t testing.TB, modulePath, extName, marker string) s
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

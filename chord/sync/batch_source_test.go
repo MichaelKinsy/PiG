@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // Ports the pull-iterator contract of packages/chord/src/sync/batch.ts: the context of Next reaches the source's wait, a source's error

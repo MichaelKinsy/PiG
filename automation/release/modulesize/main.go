@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-// Modulesize gates the root module zip that `go install github.com/MichaelKinsy/PiG/cmd/pig@<version>` downloads.
+// Modulesize gates the root module zip that `go install github.com/Pi-in-Go/PiG/cmd/pig@<version>` downloads.
 //
 // It lists the tracked files with Go's module zip rules (golang.org/x/mod/zip, as automation/release/modulehash does), sums their uncompressed bytes, and fails above the committed budget with the largest files and directories. With -install it also builds the module zip, serves it through a file:// GOPROXY, and runs `go install ./cmd/pig` from that zip, so a missing go:embed target, a replace directive, or an oversized tree fails here and not after publication.
 package main
@@ -25,7 +25,7 @@ import (
 	"golang.org/x/mod/module"
 	modzip "golang.org/x/mod/zip"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
 )
 
 const defaultBudgetFile = "automation/release/module-size-budget.txt"
@@ -205,18 +205,6 @@ func proveInstall(root string, files []modzip.File) error {
 	}
 	// A fresh version per run keeps the module cache from serving stale source; removeCached deletes the run's entries.
 	version := "v0.0.0-modulesize-" + strconv.FormatInt(time.Now().UnixNano(), 36)
-	if err := writeZip(filepath.Join(versionDir, version+".zip"), module.Version{Path: modPath, Version: version}, files); err != nil {
-		return err
-	}
-	info, err := json.Marshal(struct{ Version, Time string }{version, time.Now().UTC().Format(time.RFC3339)})
-	if err != nil {
-		return err
-	}
-	for name, data := range map[string][]byte{version + ".mod": goMod, version + ".info": info} {
-		if err := os.WriteFile(filepath.Join(versionDir, name), data, 0o644); err != nil {
-			return err
-		}
-	}
 	upstreamProxy, err := goEnv(work, "GOPROXY")
 	if err != nil {
 		return err
@@ -228,6 +216,40 @@ func proveInstall(root string, files []modzip.File) error {
 	// Remove this run's cache entries so repeated runs do not fill the module cache with 300 MB trees.
 	defer removeCached(modCache, escaped, version)
 
+	// Also serve the local extensions/sdk module at the same synthetic version and point the synthetic root go.mod at it,
+	// so a module-path cutover or pre-tag SDK change passes before the new tag is live on proxy.golang.org or cached in GOMODCACHE.
+	proxyGoMod := goMod
+	if mf, err := modfile.Parse("go.mod", goMod, nil); err == nil {
+		sdkPath := modPath + "/extensions/sdk"
+		for _, req := range mf.Require {
+			if req.Mod.Path == sdkPath {
+				if err := serveLocalModule(filepath.Join(root, "extensions", "sdk"), sdkPath, version, filepath.Join(work, "proxy")); err != nil {
+					return fmt.Errorf("serve local %s@%s: %w", sdkPath, version, err)
+				}
+				if sdkEsc, err := module.EscapePath(sdkPath); err == nil {
+					defer removeCached(modCache, sdkEsc, version)
+				}
+				_ = mf.AddRequire(sdkPath, version)
+				if formatted, err := mf.Format(); err == nil {
+					proxyGoMod = formatted
+				}
+				break
+			}
+		}
+	}
+	if err := writeZip(filepath.Join(versionDir, version+".zip"), module.Version{Path: modPath, Version: version}, files); err != nil {
+		return err
+	}
+	info, err := json.Marshal(struct{ Version, Time string }{version, time.Now().UTC().Format(time.RFC3339)})
+	if err != nil {
+		return err
+	}
+	for name, data := range map[string][]byte{version + ".mod": proxyGoMod, version + ".info": info} {
+		if err := os.WriteFile(filepath.Join(versionDir, name), data, 0o644); err != nil {
+			return err
+		}
+	}
+
 	bin := filepath.Join(work, "bin")
 	scratch := filepath.Join(work, "scratch")
 	for _, dir := range []string{bin, scratch} {
@@ -236,10 +258,10 @@ func proveInstall(root string, files []modzip.File) error {
 		}
 	}
 	target := modPath + "/cmd/pig@" + version
-	// The file proxy serves only this module; every other module falls through to the configured proxy. GONOSUMDB applies to the module under test, which no checksum database lists.
+	// The file proxy serves this module (and local extensions/sdk); every other module falls through to the configured proxy. GONOSUMDB applies to the module tree under test.
 	env := append(os.Environ(),
 		"GOPROXY="+fileProxyURL(filepath.Join(work, "proxy"))+","+upstreamProxy,
-		"GONOSUMDB="+modPath,
+		"GONOSUMDB="+modPath+","+modPath+"/*",
 		"GOWORK=off",
 		"GOFLAGS=",
 		"GOBIN="+bin,
@@ -311,4 +333,40 @@ func removeCached(modCache, escapedPath, version string) {
 		_ = os.Remove(f)
 	}
 	_ = os.RemoveAll(filepath.Join(modCache, filepath.FromSlash(escapedPath)+"@"+version))
+}
+
+func serveLocalModule(dir, modPath, version, proxyRoot string) error {
+	goMod, err := os.ReadFile(filepath.Join(dir, "go.mod"))
+	if err != nil {
+		return err
+	}
+	escaped, err := module.EscapePath(modPath)
+	if err != nil {
+		return err
+	}
+	versionDir := filepath.Join(proxyRoot, filepath.FromSlash(escaped), "@v")
+	if err := os.MkdirAll(versionDir, 0o755); err != nil {
+		return err
+	}
+	zf, err := os.Create(filepath.Join(versionDir, version+".zip"))
+	if err != nil {
+		return err
+	}
+	if err := modzip.CreateFromDir(zf, module.Version{Path: modPath, Version: version}, dir); err != nil {
+		_ = zf.Close()
+		return err
+	}
+	if err := zf.Close(); err != nil {
+		return err
+	}
+	info, err := json.Marshal(struct{ Version, Time string }{version, time.Now().UTC().Format(time.RFC3339)})
+	if err != nil {
+		return err
+	}
+	for name, data := range map[string][]byte{version + ".mod": goMod, version + ".info": info} {
+		if err := os.WriteFile(filepath.Join(versionDir, name), data, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }

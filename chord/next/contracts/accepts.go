@@ -4,8 +4,8 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/accepts.ts (accepted versions: the older versions a provider still serves,

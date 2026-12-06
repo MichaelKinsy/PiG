@@ -13,9 +13,9 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/internal/bytesize"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/internal/bytesize"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 func TestExtensionsCacheStatsAndPruneUseManagedRootsOnly(t *testing.T) {

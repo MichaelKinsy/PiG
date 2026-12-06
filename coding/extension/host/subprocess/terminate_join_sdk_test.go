@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // terminateJoinSDKRows runs one SDK in both placements: isolated gives the extension its own process, shared-ok packs it into a cell process. The extension's factory writes one line to stderr and one to stdout as the SDK writes them natively, so the lines are in the host's copy of the process output when TerminateProcesses runs against a terminal that is stalled.
@@ -46,7 +46,7 @@ func TestTerminateProcessesDeliversTheOutputOfGoExtensions(t *testing.T) {
 	terminateJoinSDKRows(t, func(t *testing.T, name, isolation string) ExtConfig {
 		dir := t.TempDir()
 		modulePath := "example.com/terminatejoin/" + isolation
-		if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		source := `package ext
@@ -54,7 +54,7 @@ func TestTerminateProcessesDeliversTheOutputOfGoExtensions(t *testing.T) {
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

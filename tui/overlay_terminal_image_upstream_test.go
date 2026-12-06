@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
 )
 
 // Ports Pi 787005a40e (#12109, issue #11584) packages/tui/test/overlay-terminal-image.test.ts: an overlay left a hole where it

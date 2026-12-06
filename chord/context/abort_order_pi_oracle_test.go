@@ -11,7 +11,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Runs Pi's withCancel, withAbortSignal and abort listeners (context/index.ts:111-130, 138-153; testdata/abort_order_oracle.mjs, on

@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // Own test (Pi has one thread, so `assertOutside` can only run inside or outside a commit): in Go a caller's goroutine may

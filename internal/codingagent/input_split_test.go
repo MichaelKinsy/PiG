@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestStdinBufferDispatchChunks(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
 )
 
 // PendingVirtualModelRegistration retains a virtual model and its owning extension until the runner binds.

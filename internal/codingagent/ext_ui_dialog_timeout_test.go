@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // extension-selector.ts:56 and extension-input.ts:60 hand the dialog's timeout in

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // The Lisp resolvers are reached only through lisp, which EnableLisp fills, and only EnableLisp refers to them, so the linker drops them from a

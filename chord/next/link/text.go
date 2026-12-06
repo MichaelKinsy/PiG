@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // Ports packages/chord/src/link/text.ts. The text codec (2b): one JSON tuple per message, Delta style (a short kind

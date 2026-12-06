@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 func mustObj(t *testing.T, v any) *jv.Object {

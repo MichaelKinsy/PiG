@@ -9,7 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
 )
 
 // The screen writer (D624, internal/screenwriter) sits under ProcessTerminal.write: the renderers, the terminal's own control writes

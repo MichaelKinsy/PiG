@@ -2,8 +2,8 @@
 package main
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/internal/delta"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/internal/delta"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 func main() {

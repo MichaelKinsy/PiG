@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // Pi stores an entry as JSON.stringify text and reads it with JSON.parse: a lone UTF-16 surrogate ("\ud800", WTF-8 in a Go

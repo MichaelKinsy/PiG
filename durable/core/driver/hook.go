@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/payload"
-	"github.com/MichaelKinsy/PiG/durable/core/sqlhost"
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/payload"
+	"github.com/Pi-in-Go/PiG/durable/core/sqlhost"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // hookEffect is the payload of a hook effect (host/PROTOCOL.md): one handler of one hook, run once.

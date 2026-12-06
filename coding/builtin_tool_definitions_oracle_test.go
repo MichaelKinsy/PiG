@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // createXToolDefinition (core/tools/{read,bash,edit,write,grep,find,ls,powershell}.ts) returns the ToolDefinition of each built-in tool. The data members of

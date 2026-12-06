@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // pi: packages/ai/src/api/openai-responses-shared.ts createSlot, openai-completions.ts normalizeToolCallId, google-shared.ts convertMessages

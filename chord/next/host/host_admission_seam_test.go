@@ -3,7 +3,7 @@ package host
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/admitseam"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/admitseam"
 )
 
 // The test seam of an attempt's admission hop (internal/admitseam): unset, the hop is exactly a Queue call; held, it waits for

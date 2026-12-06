@@ -27,12 +27,12 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/durable"
-	dstorage "github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/durable"
+	dstorage "github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // outboxSeqs is the store's outbox commits, by seq.

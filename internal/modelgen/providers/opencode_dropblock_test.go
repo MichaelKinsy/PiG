@@ -6,7 +6,7 @@ package providers
 import (
 	"testing"
 
-	. "github.com/MichaelKinsy/PiG/internal/modelgen"
+	. "github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 // Pi 9ee7586a9 (#10954): finalizeOpencodeModel calls enableClaudeMidConvoEffort when supportsClaudeMidConvoEffort(model.id), so OpenCode

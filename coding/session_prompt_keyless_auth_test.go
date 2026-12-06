@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // keylessAuthFixture is a Session over a scratch agent directory whose models.json providers all point at one local listener, which counts the

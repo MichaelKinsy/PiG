@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // Go's unicode category predicates against the property escapes of Node's regular expressions (\p{L} and so on), over every code point. PiG's ports of

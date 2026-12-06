@@ -30,9 +30,9 @@ import (
 	"runtime/metrics"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/core"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/guard"
+	"github.com/Pi-in-Go/PiG/durable/core"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/guard"
 )
 
 type server struct {

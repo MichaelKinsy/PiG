@@ -18,13 +18,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/rpcclient"
-	"github.com/MichaelKinsy/PiG/internal/ecmascript"
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/rpcclient"
+	"github.com/Pi-in-Go/PiG/internal/ecmascript"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 const appName = "pig"

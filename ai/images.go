@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 const (

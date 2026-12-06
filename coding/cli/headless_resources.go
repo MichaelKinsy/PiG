@@ -1,9 +1,9 @@
 package cli
 
 import (
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Ports packages/coding-agent/src/core/resource-loader.ts (the getSkills, getAgentsFiles, getSystemPrompt and getAppendSystemPrompt state a Session reads).

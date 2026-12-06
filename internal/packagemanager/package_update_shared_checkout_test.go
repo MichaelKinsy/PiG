@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's package-manager.ts:1171-1181 updates every Git source as its own task (GIT_UPDATE_CONCURRENCY 4) and getGitInstallPath (:2160)

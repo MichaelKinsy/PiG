@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 func TestEncodeCwdForSessionDir_TableDriven(t *testing.T) {

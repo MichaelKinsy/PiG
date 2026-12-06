@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // declinedRegionScript builds a card whose MouseRegion closure declines every click (it returns undefined) and prints what Pi's dispatch answers for a click on the

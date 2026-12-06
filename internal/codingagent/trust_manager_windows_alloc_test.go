@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // The startup trust walk visits every ancestor of the working directory (the 32-level budget of cmd/pig's TestStartupAllocationPerDirectoryLevel).

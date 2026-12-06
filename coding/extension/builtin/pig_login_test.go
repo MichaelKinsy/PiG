@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/factoryload"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/factoryload"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin"
 )
 
 // pig-login is PiG's own built-in extension (D2, owner decision 2026-10-01): the `/sprite` command of the sprite login.

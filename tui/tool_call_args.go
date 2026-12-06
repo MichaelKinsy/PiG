@@ -8,9 +8,9 @@ import (
 	"encoding/json/jsontext"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // collapsedArgsChars is COLLAPSED_ARGS_CHARS (render-utils.ts:71), counted in UTF-16 units like String.length.

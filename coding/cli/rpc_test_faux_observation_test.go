@@ -12,7 +12,7 @@ import (
 	"github.com/hexops/gotextdiff/myers"
 	"github.com/hexops/gotextdiff/span"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 const testFauxRPCOraclePath = "../../coding/testdata/rpc33-observation/providers/test-faux/pi.json"

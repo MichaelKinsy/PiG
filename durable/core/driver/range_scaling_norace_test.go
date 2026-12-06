@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/history"
-	"github.com/MichaelKinsy/PiG/durable/core/sqlhost"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/sqlhost"
 )
 
 // growingRange is a host's range arrays for one conversation, extended in place as sqlhost.rangeContext extends them.

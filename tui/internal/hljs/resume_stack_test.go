@@ -11,7 +11,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // openDocuments are texts that one mode holds open from their first lines to their last, so a run passes no point between top-level nodes before their end: a JSON object, a JSON list, and a Go comment.

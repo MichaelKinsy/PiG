@@ -3,8 +3,8 @@ package coding
 import (
 	"testing"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // piEval runs body under Node with input as its JSON text and decodes the JSON.stringify of the answer into T with the SDK's string semantics, so a lone

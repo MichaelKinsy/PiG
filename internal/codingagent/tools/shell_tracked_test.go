@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // A bash call's shell runs in its own process group, so a hangup or crash of PiG does not reach it. shell.ts

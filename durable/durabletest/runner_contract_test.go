@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // capturingTB is a testing.TB whose Fatalf records the message and stops its caller, as a failing test stops.

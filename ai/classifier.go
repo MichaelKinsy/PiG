@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // ClassifierQuestion is the closed union of classifier questions: ClassifierChoiceQuestion, ClassifierScoreQuestion and

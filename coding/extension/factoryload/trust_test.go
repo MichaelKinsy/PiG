@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const modulePath = "github.com/MichaelKinsy/PiG/"
+const modulePath = "github.com/Pi-in-Go/PiG/"
 
 type listedPackage struct {
 	ImportPath string

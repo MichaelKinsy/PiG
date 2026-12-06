@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // A Git source checks out to <install root>/<host>/<repository path>; a

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Pi's base.test.ts:221 and :249 (`nodeBaseInputs` records the entry's own code with its bytes' hash; what cannot be scanned is no

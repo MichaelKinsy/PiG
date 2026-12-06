@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/preflight/reviewed"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/automation/ci/preflight/reviewed"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestIsGoldenFile(t *testing.T) {
@@ -208,7 +208,7 @@ func TestLostBlocksNeedsAnotherCoveringRun(t *testing.T) {
 }
 
 func TestBlockRangesMapsImportPathsToFiles(t *testing.T) {
-	r := blockRanges("github.com/MichaelKinsy/PiG/tui/a.go:10.2,12.5 3\nexample.com/other/b.go:1.1,2.2 1\n")
+	r := blockRanges("github.com/Pi-in-Go/PiG/tui/a.go:10.2,12.5 3\nexample.com/other/b.go:1.1,2.2 1\n")
 	if got := r["tui/a.go"]; len(got) != 1 || got[0] != (lineRange{10, 12}) {
 		t.Fatalf("ranges = %v", r)
 	}

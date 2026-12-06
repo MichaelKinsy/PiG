@@ -19,12 +19,12 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/profiling"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Issue #165: an interactive session "exited on its own while idle, a few minutes after a successful prompt round trip",

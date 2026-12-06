@@ -8,7 +8,7 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // CompactionModelOverride is one entry of modelOverrides: the exact "provider/modelId" and the fields it sets.

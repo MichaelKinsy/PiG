@@ -19,10 +19,10 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/payload"
-	"github.com/MichaelKinsy/PiG/durable/core/probe"
-	"github.com/MichaelKinsy/PiG/durable/core/sqlhost"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/payload"
+	"github.com/Pi-in-Go/PiG/durable/core/probe"
+	"github.com/Pi-in-Go/PiG/durable/core/sqlhost"
 )
 
 const openJSON = `{"settings":{},"agent":{"provider":"probe","modelId":"probe-1"},"models":[],"registry":[],"sidecar":"index","delta":false}`

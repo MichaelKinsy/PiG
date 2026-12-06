@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Pi's StdioTransport spawns the server with the env {...options.env} when

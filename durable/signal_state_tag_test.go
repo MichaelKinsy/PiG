@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Pi 32c71a6d4 tags SignalState with kind: "value" | "expired" while keeping stored signal memos unchanged.

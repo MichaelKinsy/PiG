@@ -16,11 +16,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/driver"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/driver"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // Ports packages/durable/test/harness-blocked.test.ts (Pi 482c1381a0) over both engines: the crash-loop guard, the blocked

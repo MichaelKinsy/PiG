@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
 )
 
 // Ports packages/chord/test/node/reload/rollout.test.ts (Pi main c23b9ec1), "a rollout across hosts" (design §21 "What a user sees

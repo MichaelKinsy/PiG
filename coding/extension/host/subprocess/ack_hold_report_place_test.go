@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
 )
 
 // A request with a state channel (withRequestSuspension or an inactivity lease) receives request_state frames on stateCh while readLoop continues reading later frames.

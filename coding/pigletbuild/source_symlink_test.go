@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // A Pig checkout reached through a symbolic link, such as one under /tmp or

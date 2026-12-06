@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/coding-agent/test/trust-manager.test.ts "ignores the user .agents/skills dir when HOME differs only by case on Windows" (Pi 1be312b4, #10488).

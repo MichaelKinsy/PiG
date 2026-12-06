@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
 )
 
 // Ports packages/coding-agent/test/mcp-command.test.ts (`pi mcp`), run against `mcpext.RunMcpCommand`.

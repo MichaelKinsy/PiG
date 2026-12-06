@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/managementhttp"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/managementhttp"
 )
 
 // DefaultCatalogBaseURL is the catalog endpoint of the built-in providers.

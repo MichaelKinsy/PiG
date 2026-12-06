@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/toolsearch"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/toolsearch"
 )
 
 // Scores and ties measured on Pi's own Bm25Ranker for the same documents; the upstream tests assert order only, so these pin the numbers, the schema walk and

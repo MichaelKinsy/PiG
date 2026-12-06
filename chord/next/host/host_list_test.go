@@ -10,16 +10,16 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/documents"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/documents"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // Ports packages/chord/test/host/list.test.ts (Pi 0db9861ec018, 473 lines; two pages cases added by Pi 36c709e720b6): 18

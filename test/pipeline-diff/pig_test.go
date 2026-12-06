@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // pigRun sends one case through PiG's production pipeline: the agent loop's ConvertToLLM(NormalizeMessages(...)), then the model's API implementation. Without normalize it skips NormalizeMessages, which Pi has no counterpart of, so only convertToLlm and the ai package's transformMessages and converters remain. It returns the contract violations the request checker recorded.

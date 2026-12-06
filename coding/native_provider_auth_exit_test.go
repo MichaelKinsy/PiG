@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // nativeAuthProvider is a subprocess extension's provider: its ResolveAuth is resolveProviderAuth over the store it is given, with the provider's own auth methods.

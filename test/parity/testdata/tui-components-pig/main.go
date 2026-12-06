@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 var ansiRE = regexp.MustCompile(`\x1b\[[0-9;]*m`)

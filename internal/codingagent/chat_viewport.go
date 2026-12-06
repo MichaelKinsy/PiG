@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // ChatViewportOptions mirrors upstream ChatViewportOptions (chat-viewport.ts).
 // WidgetsAbove and WidgetsBelow are optional (nil omits the dock slot);

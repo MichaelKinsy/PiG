@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports the `telemetryNow` describe of packages/telemetry/test/store.test.ts (Pi main 378d45a0).

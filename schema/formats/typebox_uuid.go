@@ -30,7 +30,7 @@ THE SOFTWARE.
 
 package formats
 
-import "github.com/MichaelKinsy/PiG/internal/lazyregexp"
+import "github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
 // The expression is Pi's literal with its i flag, which NewJSIgnoreCase keeps as JavaScript's non-unicode matching does.
 var uuidRE = lazyregexp.NewJSIgnoreCase(`^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$`)

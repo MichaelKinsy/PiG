@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/codemode/cloudflare"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode/cloudflare"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // objectRemote lets a RemoteSandbox use an object as its remote, as it would use a Durable Object stub.

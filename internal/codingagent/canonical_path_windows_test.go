@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi paths.ts:28-33 uses Node realpathSync, not realpathSync.native. libuv fs.c:284-303 rejects volume-GUID mount targets as symbolic links; Node therefore retains the mount's directory name instead of replacing it with a volume GUID.

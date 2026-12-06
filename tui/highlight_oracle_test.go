@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
 )
 
 // highlightOracle is testdata from automation/gen/generate-highlight-oracle.mjs: Pi's highlighting of the corpus, replayed in the same call order.

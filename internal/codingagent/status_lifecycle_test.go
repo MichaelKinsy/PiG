@@ -8,9 +8,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi handleEvent replaces the operation with RetryStatusIndicator, restores a

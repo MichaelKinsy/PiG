@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // withTempHome isolates PIG_HOME for a test so settings + auth lookups

@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Host packages the Go app offers to its plugins (docs/plan/chord-plugins-node-evaluator.md, 10.4). Pi's `HostPackages` are

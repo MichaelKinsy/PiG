@@ -4,8 +4,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // Ports packages/chord/src/contracts/host-kind.ts (host kinds and addresses (§3): a kind of addressable host with

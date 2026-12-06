@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	codingcompaction "github.com/MichaelKinsy/PiG/internal/codingagent/compaction"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	codingcompaction "github.com/Pi-in-Go/PiG/internal/codingagent/compaction"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // fakeProvider is a minimal ai.Provider for tests that don't actually

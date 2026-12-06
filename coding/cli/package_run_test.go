@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi b513b64d8ac8 (#11264): interactive mode installs and refreshes packages while the TUI draws, so main.ts captures git and npm output and

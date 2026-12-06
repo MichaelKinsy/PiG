@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 type extensionSourceResolution struct {

@@ -19,9 +19,9 @@
 package core
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 // telOp starts the JSON of one op in a notice buffer: {"op":op,"span":span (when not zero).

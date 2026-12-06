@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's interactive shutdown awaits runtimeHost.dispose(), which waits for a started OAuth refresh to be saved (Pi main b2cb62923): after /quit (a Close-based exit) and after SIGTERM (the termination hook settles before main cancels the root context that owns the extension processes). The refresh is an extension OAuth provider's, started at session start by a request nobody awaits, with a fake token endpoint (the fixture's refresh()); any other network request goes to a dead proxy. Red when the wait comes after the extensions are stopped: auth.json keeps "old-refresh".

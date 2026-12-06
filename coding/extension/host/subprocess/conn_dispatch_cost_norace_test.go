@@ -19,7 +19,7 @@ import (
 
 	xtrace "golang.org/x/exp/trace"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // readCountingConn counts the reads the host makes on its socket.

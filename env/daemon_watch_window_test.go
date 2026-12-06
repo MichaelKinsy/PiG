@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/env/daemon"
 )
 
 // TestWatchWindowHoldsTheSetOfPathsOfAChange: how a change's paths are split into events depends on where a poll falls among its

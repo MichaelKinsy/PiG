@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/src/surfaces/loaded.ts. A host's loaded plugins (slice 10 D11, slice 11 §2): the facet loaded for each

@@ -12,7 +12,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // TestCommittedStripIDsMatchRegistrations fails when a tool, slash command,

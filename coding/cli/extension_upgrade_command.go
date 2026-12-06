@@ -10,8 +10,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pig additive (D109): `pig extension upgrade` rewrites Go extensions written for an older SDK. Pi loads extension source in process and has no counterpart.

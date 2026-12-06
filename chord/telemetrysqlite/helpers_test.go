@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // spyDatabase is `vi.spyOn(db, "transaction")`: it counts Transaction calls and, when hook is set, runs it instead of

@@ -3,7 +3,7 @@ package mcp_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // packages/mcp/src/protocol/types.ts:15 `Implementation.title` and packages/mcp/src/client.ts:47 `McpClientOptions extends Implementation` carry the title into clientInfo.

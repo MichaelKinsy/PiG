@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // streamable-http.ts:221-223 setProtocolVersion stores the version and :313 sends it as the MCP-Protocol-Version header of every later request:

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // Complexity gates for the built-in tools. Child processes (rg, fd) are not in the measured allocations; the gates measure what PiG does with their output.

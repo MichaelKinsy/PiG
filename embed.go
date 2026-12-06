@@ -14,7 +14,7 @@ import (
 	"io"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // The binary carries the changelog as one zstd frame; CHANGELOG.md is the same text uncompressed, the file

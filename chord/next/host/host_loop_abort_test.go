@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/loopseam"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/loopseam"
 )
 
 // Go-only (no Pi case): onAbort is the abort listener of a waiter that enters the loop (host_loop_abort.go). Pi's listener runs

@@ -3,8 +3,8 @@ package link
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/link/errors.ts. Errors on the wire: a ChordError's JSON or a plugin's code, message

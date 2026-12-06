@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The stand-in programs print the ready line (or not), then become `sleep <mark>`. ignoreTermination makes the program survive the

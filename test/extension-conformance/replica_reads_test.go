@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // Pi's ctx.model is the live Session model and ctx.sessionManager.getSessionId() its id (runner.ts:906, agent-session.ts). The Node runtime answers both from the

@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // emptyContext is Pi's EmptyContext: a root with no values and no cancellation, printed as its name.

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The Radius MCP endpoint Pi 1.0.0 offers after a Radius sign-in:

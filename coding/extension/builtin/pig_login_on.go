@@ -3,8 +3,8 @@
 package builtin
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pigLoginEntries is the pig-login registry row (the `/sprite` command), absent while pig-login is stripped at runtime as in a

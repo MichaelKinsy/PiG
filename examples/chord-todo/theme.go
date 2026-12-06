@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	nextsurfaces "github.com/MichaelKinsy/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	nextsurfaces "github.com/Pi-in-Go/PiG/chord/next/surfaces"
 )
 
 // untilBaseWatched waits until app watches the files its bases were built from (Pi's `await app.baseWatched`). Pi 61-tutorial/main.ts

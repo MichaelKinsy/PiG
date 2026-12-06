@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	subprocess "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	subprocess "github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // TestHost_LoadErrors_RetainedForVisibility verifies the error-visibility

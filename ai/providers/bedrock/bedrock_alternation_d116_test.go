@@ -3,11 +3,11 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"testing"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // D116: Bedrock Converse requires the roles of a conversation to alternate (it rejects two consecutive user messages with a ValidationException). Pi 1.1.0 (bedrock-converse-stream.ts convertMessages) pushes every user message and every run of tool results as a message of its own, so a user prompt right after tool results (the usual shape after an abort) or after a dropped assistant turn gives two user messages. PiG merges adjacent messages of one role into one message with the blocks in order.

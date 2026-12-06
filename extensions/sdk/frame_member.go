@@ -1,6 +1,6 @@
 package sdk
 
-import "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+import "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 
 // unmarshalFrameMember is json.Unmarshal for a member of a frame the read loop took, such as a request's Args. json.UnmarshalFrame validated
 // the whole frame, and a member of a valid JSON document is valid JSON, so the member is decoded without a second validity pass. A fused

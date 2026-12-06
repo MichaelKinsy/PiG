@@ -20,10 +20,10 @@ func TestBuildGoPackedCellCachesCompileFailure(t *testing.T) {
 	}
 	t.Setenv("PIG_SDK_GO_ROOT", sdkRoot)
 	extensionRoot := t.TempDir()
-	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/broken\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/broken\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(extensionRoot, "extension.go"), []byte("package broken\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"broken\", \"extra\") }\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "extension.go"), []byte("package broken\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"broken\", \"extra\") }\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	extensions := []GoExtension{{
@@ -150,11 +150,11 @@ func TestBuildGoPackedCellRetriesTransientGoFailure(t *testing.T) {
 	}
 	t.Setenv("PIG_SDK_GO_ROOT", sdkRoot)
 	extensionRoot := t.TempDir()
-	goMod := "module example.com/transient\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	goMod := "module example.com/transient\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte(goMod), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	source := "package transient\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"transient\") }\n"
+	source := "package transient\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"transient\") }\n"
 	if err := os.WriteFile(filepath.Join(extensionRoot, "extension.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}

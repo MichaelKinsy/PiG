@@ -5,7 +5,7 @@ package plugins
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports evaluate.ts `pluginFile`: imported anywhere but a facet script it throws, naming the path it was given.

@@ -12,7 +12,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/cidag"
+	"github.com/Pi-in-Go/PiG/automation/ci/cidag"
 )
 
 func TestAuditRunCLIExitCodeAndBlindSpots(t *testing.T) {

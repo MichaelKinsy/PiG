@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // decodePrintableKey (keys.ts decodeKittyPrintable and decodeModifyOtherKeysPrintable) runs against the vendored Pi module over CSI-u and modifyOtherKeys sequences with plain, shifted, locked and oversized numbers.

@@ -30,7 +30,7 @@ THE SOFTWARE.
 
 package formats
 
-import "github.com/MichaelKinsy/PiG/schema/formats/internal/idna"
+import "github.com/Pi-in-Go/PiG/schema/formats/internal/idna"
 
 // IsIdnHostname returns true if the value is a valid internationalized (IDN) hostname.
 // Specifications: https://tools.ietf.org/html/rfc3490, https://tools.ietf.org/html/rfc5891, https://tools.ietf.org/html/rfc5892, https://tools.ietf.org/html/rfc5893.

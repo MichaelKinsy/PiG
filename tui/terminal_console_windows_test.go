@@ -19,7 +19,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 const consoleReadResultEnv = "PIG_TUI_CONSOLE_READ_RESULT"

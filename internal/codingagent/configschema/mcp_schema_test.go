@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/configschema"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/configschema"
 )
 
 // Ports packages/coding-agent/test/config-schemas.test.ts mcp.json tests (Pi 9171697c0d, #12706).

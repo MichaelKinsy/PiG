@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ownedModelRuntime is a ModelSelectorRuntime that owns the selector's refresh task, as the interactive mode does.

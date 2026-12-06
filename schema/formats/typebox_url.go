@@ -31,8 +31,8 @@ THE SOFTWARE.
 package formats
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // IsUrl returns true if the value is a valid Uniform Resource Locator, as Node's `URL.canParse` decides. canParse takes a USVString: a surrogate pair written as two WTF-8 halves is one code point and a lone surrogate is U+FFFD.

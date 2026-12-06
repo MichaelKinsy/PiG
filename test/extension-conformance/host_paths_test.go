@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // TestConformance_HostPathsAgreeAcrossSDKs: Pi exports getPackageDir() and getShellConfig(customShellPath) (coding-agent config.ts, utils/shell.ts). Every SDK answers

@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/arcade"
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/arcade"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 // scene holds the reusable buffers that draw one Angry Pigs view.

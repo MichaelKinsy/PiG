@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // TestFusedExtensionsOfConcurrentHostsSeeTheHostInfoEntry: a fused extension's factory runs in the host process, so its Host sets PIG_EXT_HOST_INFO in the process environment (D31). A --listen server loads one Host per session, concurrently, and every Host of one server records the same HostInfo, so each factory must read the one entry and the concurrent writes must not race (D232; run with -race).

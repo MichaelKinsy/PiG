@@ -15,9 +15,9 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // retirementExtName is the name every fixture of the rows registers under, and so the name its socket path derives from.
@@ -87,13 +87,13 @@ var retirementRows = []retirementRow{
 		source := strings.Replace(retirementFixtureSource(t, "go", "ext.go"), "package ext\n", "package main\n", 1) + "\nfunc main() {\n\tif err := Extension().Run(); err != nil {\n\t\tpanic(err)\n\t}\n}\n"
 		writeRetirementFile(t, dir, "main.go", source)
 		sdkRoot := filepath.Join(findModuleRoot(t), "extensions", "sdk")
-		writeRetirementFile(t, dir, "go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", module, modfile.AutoQuote(filepath.ToSlash(sdkRoot))))
+		writeRetirementFile(t, dir, "go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", module, modfile.AutoQuote(filepath.ToSlash(sdkRoot))))
 		return ExtConfig{Name: retirementExtName, Source: dir, Enabled: true, Isolation: "isolated", RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "standalone"}
 	}},
 	{"go/packed", CellStrategyPackedGo, func(t *testing.T) ExtConfig {
 		dir := t.TempDir()
 		const module = "example.com/retire/gopacked"
-		writeRetirementFile(t, dir, "go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", module))
+		writeRetirementFile(t, dir, "go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", module))
 		writeRetirementFile(t, dir, "ext.go", retirementFixtureSource(t, "go", "ext.go"))
 		return packedFactoryConfig(retirementExtName, dir, module, "retire-go")
 	}},

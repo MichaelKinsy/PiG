@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
 )
 
 func moveTestFiles(t *testing.T) (path, temp string) {

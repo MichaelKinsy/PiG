@@ -3,8 +3,8 @@ package session
 import (
 	"sort"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // Runtime is the facade a task phase handler uses, bound to one invocation

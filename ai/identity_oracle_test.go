@@ -6,7 +6,7 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // pi: packages/ai/src/utils/identity.ts getIdentityHeaders, applied by every packages/ai/src/api/*.ts createClient

@@ -22,10 +22,10 @@ import (
 
 	xtrace "golang.org/x/exp/trace"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // The delta pipeline of a large write: a provider streams one write tool call whose arguments arrive in 16-byte deltas, the Session runs it, and a second response ends the run with a short text. The mode drives the Session as -p text mode does (coding/cli/print_mode.go): no Session listener, and a consumer that drains Events and acknowledges delivery barriers. coding/cli's BenchmarkPrintPipelineDeltas runs JSON and RPC mode on the faux script.

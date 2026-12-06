@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi 42a3497d types.ts ToolExecutionApi.retainedOutput and harness/tool.ts: the output retained so far, as the model will see

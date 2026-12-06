@@ -15,8 +15,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Skill is the subset of a discovered skill that the prompt lists.
@@ -158,7 +158,7 @@ func BuildSystemPromptSections(o Options) ai.OrderedSections {
 }
 
 // PigExamplesLocation is PiG's examples directory. pig additive (D22): PiG's examples are published in its repository, not materialized beside the documentation bundle.
-const PigExamplesLocation = "https://github.com/MichaelKinsy/PiG/tree/main/examples"
+const PigExamplesLocation = "https://github.com/Pi-in-Go/PiG/tree/main/examples"
 
 // renderRules mirrors upstream buildRules.
 func renderRules(tools []string, toolGuidelines map[string][]string, promptGuidelines []string) string {

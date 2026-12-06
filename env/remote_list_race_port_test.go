@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/env/daemon"
 )
 
 // runVanishingEntryDaemon answers one directory listing whose entries are a file, one removed after the daemon enumerated it (ENOENT) and,

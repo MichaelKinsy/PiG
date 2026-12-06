@@ -3,13 +3,13 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"encoding/json"
 	"testing"
 	"time"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 func TestPortWave13BedrockThinkingPayload(t *testing.T) {

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func (m *InteractiveMode) providerAuth(id string) ai.ProviderAuth {

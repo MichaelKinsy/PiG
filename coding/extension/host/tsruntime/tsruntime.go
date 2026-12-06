@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // Node is the default runtime: the node executable on PATH.

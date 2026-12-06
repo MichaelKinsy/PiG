@@ -19,9 +19,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/childwait"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // BashOperationsExecOptions, BashOperationsResult and BashOperations are the

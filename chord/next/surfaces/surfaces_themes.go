@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
 )
 
 // Ports packages/chord/src/surfaces/themes.ts. Looks and themes (slice 11 §4b, decision "Looks and themes"): a theme is

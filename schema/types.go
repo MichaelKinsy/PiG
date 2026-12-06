@@ -2,7 +2,7 @@
 // builds a schema once into closures, and the builders return plain JSON Schema objects.
 package schema
 
-import "github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+import "github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 
 // Ports packages/schema/src/types.ts
 

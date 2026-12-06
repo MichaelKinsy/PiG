@@ -15,7 +15,7 @@ const configOAuthCancelNodeFixture = `export default pi => {
 
 const configOAuthCancelGoFixture = `package fixture
 
-import "github.com/MichaelKinsy/PiG/extensions/sdk"
+import "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	e := sdk.New("cfg-oauth")

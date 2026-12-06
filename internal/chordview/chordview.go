@@ -9,8 +9,8 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/app"
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/app"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // Plugin is the plugin name the surfaces are mounted under. pig additive (D614): the name is the host's; an extension of

@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -20,8 +20,8 @@ import (
 
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/logincreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/ssocreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/logincreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/ssocreds"
 )
 
 // Pi resolves the Bedrock proxy once, from model.baseUrl, and gives that handler to the runtime client and the default credential chain's clientConfig

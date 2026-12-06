@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 const mountListView = `{"root":{"kind":"vstack","children":[{"kind":"text","text":"Pick one"},` +

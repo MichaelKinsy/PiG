@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // pig divergence (D2): extensions add sprites to the catalogue (ctx.ui.registerSprite). They follow the built-in sprites in

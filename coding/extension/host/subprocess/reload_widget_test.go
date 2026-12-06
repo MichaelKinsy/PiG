@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestReloadDropsAWidgetTheReloadedExtensionDoesNotSetAgain: an extension sets a widget when its command runs. After a reload its factory

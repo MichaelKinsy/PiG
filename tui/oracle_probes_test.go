@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // oracleProcesses bounds the node processes one oracle comparison runs at once. oracleProbesPerProcess is the fewest probes worth a process of their own: a node process loads the pinned Pi before it renders anything.

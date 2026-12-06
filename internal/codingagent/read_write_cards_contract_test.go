@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pi: packages/coding-agent/src/core/tools/renderers/read.ts renderCall, renderResult; renderers/write.ts renderCall, renderResult

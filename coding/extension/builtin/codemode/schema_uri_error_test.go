@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi 6d3e342b2 (#11803): a `$ref` segment with malformed percent-encoding renders as `unknown`, so a codemode call with such a tool in reach runs

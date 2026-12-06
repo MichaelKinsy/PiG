@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // TestApplyLineResetsCached_MatchesPureAcrossFrames is the black-box oracle

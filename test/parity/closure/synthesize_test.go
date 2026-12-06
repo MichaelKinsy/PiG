@@ -63,7 +63,7 @@ func initializeSynthesizeRepository(t *testing.T, value int) string {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
-		"go.mod":                             "module github.com/MichaelKinsy/PiG\n\ngo 1.26\n",
+		"go.mod":                             "module github.com/Pi-in-Go/PiG\n\ngo 1.26\n",
 		"target.go":                          "package target\n\nfunc Value() int { return " + strconv.Itoa(value) + " }\n",
 		"target_test.go":                     "package target\n\nimport \"testing\"\n\nfunc TestValue(t *testing.T) {\n\tif got := Value(); got != 1 {\n\t\tt.Fatalf(\"Value() = %d, want 1\", got)\n\t}\n}\n",
 		"test/parity/closure/attestation.go": "package closure\n",

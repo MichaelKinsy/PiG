@@ -23,10 +23,10 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/chord/test/node/plugins/build.test.ts, which runs the real esbuild build, against BuildFacet on

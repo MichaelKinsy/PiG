@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestDriveConfigSelectorParksCursorAfterClose(t *testing.T) {
@@ -198,9 +198,9 @@ func TestProjectConfigPackageOverrideIsDeltaOverInheritedGlobalPackage(t *testin
 	for path, content := range map[string]string{
 		"package.json":                  `{"name":"pkg","pi":{"extensions":["extensions/*"],"prompts":["prompts/*.md"]}}`,
 		"extensions/alpha/go.mod":       "module example.com/alpha\n\ngo 1.26\n",
-		"extensions/alpha/extension.go": "package alpha\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
+		"extensions/alpha/extension.go": "package alpha\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
 		"extensions/beta/go.mod":        "module example.com/beta\n\ngo 1.26\n",
-		"extensions/beta/extension.go":  "package beta\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
+		"extensions/beta/extension.go":  "package beta\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
 		"prompts/review.md":             "review",
 	} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(packageRoot, path)), 0o755); err != nil {

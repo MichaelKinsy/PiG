@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func cacheStatsAssistant(input, read, write int, cost ai.UsageCost, model string, timestamp int64) *agent.AssistantMessage {

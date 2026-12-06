@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/test/bench/workers.ts as Go benchmarks, run by hand (`go test -run '^$' -bench . ./chord/nextnode/workers`;

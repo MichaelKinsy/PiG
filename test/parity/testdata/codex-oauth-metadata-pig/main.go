@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 type roundTrip func(*http.Request) (*http.Response, error)

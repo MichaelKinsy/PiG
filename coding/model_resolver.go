@@ -6,8 +6,8 @@ import (
 	"context"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // ModelScopeDiagnostic identifies a scope pattern that did not resolve cleanly (model-resolver.ts ResolveModelScopeResult.diagnostics).

@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // SetCommandLine gives cmd the Windows command line Node's spawn builds for

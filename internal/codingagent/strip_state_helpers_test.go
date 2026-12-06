@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // strippedFeatureCommand reports whether name is a built-in command that only shows a feature this build strips (/changelog in a build that

@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/driver"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/driver"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // Ports the handoff tests of packages/durable/test/harness-inbox.test.ts (Pi 38ff99177 "continue runs after tool handoffs") over

@@ -3,7 +3,7 @@ package tui
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 // pig additive (D91): the frontend session is the terminal the TUI is built

@@ -15,15 +15,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 var harnessImports = map[string]string{
 	"context": "context",
-	"d":       "github.com/MichaelKinsy/PiG/durable",
-	"h":       "github.com/MichaelKinsy/PiG/durable/harness",
+	"d":       "github.com/Pi-in-Go/PiG/durable",
+	"h":       "github.com/Pi-in-Go/PiG/durable/harness",
 }
 
 // stepper is the case's task: narrowed input, several phases and custom hooks.

@@ -3,8 +3,8 @@
 package pigsdk
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/gosdkbundle"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/gosdkbundle"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pig additive (D92): only a build that embeds the Go SDK registers its staged directory.

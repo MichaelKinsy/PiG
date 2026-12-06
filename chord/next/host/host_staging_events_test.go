@@ -3,8 +3,8 @@ package host
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports the event test of packages/chord/test/host/staging.test.ts (Pi 8d30e6306), and records the

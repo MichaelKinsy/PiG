@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 const fusedProcessHazardDiagnostic = "PIGLET_FUSED_PROCESS_HAZARD"
@@ -196,9 +196,9 @@ func fusedHazardSymbol(expression ast.Expr, aliases map[string]string, dotImport
 		{path: "fmt", names: []string{"Print", "Printf", "Println"}},
 		// A fused member keeps the wire contract: the compiled-in factory form belongs to the binary's own main package, never to a Piglet
 		// (docs/specs/extension-factory-trust.md, property 4).
-		{path: "github.com/MichaelKinsy/PiG/coding/extension", names: []string{"ExtensionFactory", "InlineExtension"}},
-		{path: "github.com/MichaelKinsy/PiG/coding/extension/factoryload", names: []string{"LoadExtensionFromFactory", "WithSourceInfo"}},
-		{path: "github.com/MichaelKinsy/PiG/coding/extension/builtin", names: []string{"All", "Resolve"}},
+		{path: "github.com/Pi-in-Go/PiG/coding/extension", names: []string{"ExtensionFactory", "InlineExtension"}},
+		{path: "github.com/Pi-in-Go/PiG/coding/extension/factoryload", names: []string{"LoadExtensionFromFactory", "WithSourceInfo"}},
+		{path: "github.com/Pi-in-Go/PiG/coding/extension/builtin", names: []string{"All", "Resolve"}},
 	} {
 		for _, name := range symbol.names {
 			selector, ok := expression.(*ast.SelectorExpr)

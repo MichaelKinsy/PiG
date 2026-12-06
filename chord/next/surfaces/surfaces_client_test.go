@@ -12,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	. "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	. "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	nodesurfaces "github.com/Pi-in-Go/PiG/chord/nextnode/surfaces"
 )
 
 // pi: packages/chord/test/surfaces/client.test.ts. Tests of a client host with its plugins (slice 11 §2, §4, decisions "Slice 11,

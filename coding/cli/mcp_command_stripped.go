@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // runMcpCommand reports that a build without built-in MCP has no `pig mcp` command, and returns -1 when args are not an `mcp`

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Ports packages/mcp/src/result-schema.ts (Pi 1acc72acd).

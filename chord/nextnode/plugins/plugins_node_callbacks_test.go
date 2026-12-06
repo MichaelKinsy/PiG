@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Not upstream's (docs/plan/chord-plugins-node-evaluator.md, 10.4 #4): Pi's `HostPackages` are module instances of the app's own process; here the

@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // A transcript keeps one component per message for the life of the session, so what a rendered message retains must be a

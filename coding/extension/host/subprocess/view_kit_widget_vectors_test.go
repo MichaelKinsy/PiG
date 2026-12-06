@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // widgetVectorExports are the Pi exports whose vectors are rendered kit views (automation/gen/sdk-vector-lib/kit-build.mjs):

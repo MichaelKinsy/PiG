@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // EvaluateOutcome runs every configured assertion against the pig and

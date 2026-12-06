@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // enterOwnerLoop records the calling goroutine as the owner loop and returns the function that restores the previous owner. Nested input loops run on the owner goroutine, so they leave the owner unchanged.

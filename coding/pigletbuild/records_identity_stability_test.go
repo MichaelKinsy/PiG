@@ -3,8 +3,8 @@ package pigletbuild
 import (
 	"testing"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // A Piglet build record stores a local source's identity. Pi 1be312b4 (#10488) folds the case of Windows path keys where package identities are compared, not where they are

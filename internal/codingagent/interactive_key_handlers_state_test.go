@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's onEscape (interactive-mode.ts:3050-3076) takes the first of five branches: a streaming run, a running `!` command, bash mode, a blank editor

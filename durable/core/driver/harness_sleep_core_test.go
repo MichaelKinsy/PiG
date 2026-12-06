@@ -15,11 +15,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/driver"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/driver"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // Ports packages/durable/test/harness-sleep.test.ts (Pi f75b3240ab) over both engines: every case runs on the reference Harness

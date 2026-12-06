@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // resolveCLIExtensionSource resolves one -e source to the root its extensions load from; packagemanager.ResolveTemporarySource owns the temporary install.

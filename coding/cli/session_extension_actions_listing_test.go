@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // Pi: packages/coding-agent/src/core/agent-session.ts:3361-3384 (_bindExtensionCore getCommands) binds the commands every extension reads through runtime.getCommands (runner.ts:433, types.ts:2170): the runner's extension commands under their invocation names, then the prompt templates, then the skills (named `skill:<name>`) of the Session's resource loader, each with the sourceInfo the resource carries.

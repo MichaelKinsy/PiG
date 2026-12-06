@@ -3,7 +3,7 @@ package sdk
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // A load-time OwnThinkingRuns(true) reaches the register payload as owns_thinking_runs; the last call wins, false or no call leaves the key out.

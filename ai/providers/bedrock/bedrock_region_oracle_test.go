@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // bedrockRegionProbes build base URLs around the standard Bedrock runtime host: regions and partitions, fips, mixed case, trailing dots, userinfo, ports, IDN and full-width letters

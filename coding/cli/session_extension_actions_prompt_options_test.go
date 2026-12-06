@@ -3,9 +3,9 @@ package cli
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // Pi agent-session.ts:3125 binds getSystemPromptOptions to _baseSystemPromptOptions for every runner in every mode. A native in-process command context in print, JSON or RPC must read the Session's options, not runner.ts:653-656's {cwd} fallback.

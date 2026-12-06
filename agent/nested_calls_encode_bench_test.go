@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // BenchmarkToolResultMessageStringify appends the JSON.stringify text of a tool result message, as the session writer does for every tool result: one

@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 // AssetName is the release asset file name of one target's Piglet Binary:

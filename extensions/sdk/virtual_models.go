@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Ports packages/coding-agent/src/core/virtual-models.ts (the routing types).

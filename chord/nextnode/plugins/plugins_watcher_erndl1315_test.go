@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports ERNDL-1315 watcher tests: PluginsState.Base names changed base files in sorted order, shares the slice across

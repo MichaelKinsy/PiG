@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi api/lazy.ts:83 (f3a64af07): a rejected setup ends as "aborted" when the request signal is aborted, whatever caused the rejection.

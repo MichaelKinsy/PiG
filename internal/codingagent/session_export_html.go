@@ -13,11 +13,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/export"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/export"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // ExportToolRenderers is upstream AgentSession's getToolRenderers for HTML

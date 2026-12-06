@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // The same hermetic npm child runs under both complete CLIs. It exercises inherited stdout/stderr, failures, update progress, alias routing, and persisted package arrays without network access.

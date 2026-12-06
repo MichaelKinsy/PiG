@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/interface-closure/autobind/rules"
+	"github.com/Pi-in-Go/PiG/test/parity/interface-closure/autobind/rules"
 )
 
 // tri is the outcome of a rule: the rules either establish a property, refute it, or cannot decide. Cannot decide is a gap.

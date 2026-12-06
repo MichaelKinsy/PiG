@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 // rule answers a request or declines it.

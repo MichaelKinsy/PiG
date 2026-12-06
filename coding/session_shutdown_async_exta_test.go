@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // runner.ts:265-274 emitSessionShutdownEvent: `if (hasHandlers("session_shutdown")) { await emit(event); return true }`. Session.EmitSessionShutdown

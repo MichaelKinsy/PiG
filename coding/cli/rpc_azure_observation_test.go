@@ -26,7 +26,7 @@ import (
 	"github.com/hexops/gotextdiff/myers"
 	"github.com/hexops/gotextdiff/span"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 var azureRPCRuns = flag.Int("rpc33-azure-runs", 200, "runs per Azure OpenAI Responses RPC observation case")

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // scheduler.ts:1188-1195 builds the runtime's snapshotAsOf (the DocumentReader of types.ts:886) through #read, which throws endedError once the invocation has

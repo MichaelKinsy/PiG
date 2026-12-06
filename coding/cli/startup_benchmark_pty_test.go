@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // upstream: packages/coding-agent/src/main.ts:964-978. PI_STARTUP_BENCHMARK runs interactiveMode.init(), waits 150 ms and

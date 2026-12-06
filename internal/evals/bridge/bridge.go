@@ -14,7 +14,7 @@ import (
 	"net"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // Environment names the variables the harness sets for the extension process.

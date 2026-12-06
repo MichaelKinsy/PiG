@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Pi packages/mcp/test/streamable-http.test.ts (4a8b60bc3, #11335): the three tests added for readBodyText. Inputs and expectations are Pi's.

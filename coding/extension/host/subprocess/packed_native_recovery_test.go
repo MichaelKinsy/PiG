@@ -15,7 +15,7 @@ func TestGoTraceCulpritNamesTheMemberWhoseCodeEndedTheProcess(t *testing.T) {
 		{name: "gamma1", language: "go", importPath: "example.test/shared/one", modulePath: "example.test/shared"},
 		{name: "gamma2", language: "go", importPath: "example.test/shared/two", modulePath: "example.test/shared"},
 	}
-	const sdkFrames = "github.com/MichaelKinsy/PiG/extensions/sdk.(*Extension).handle(0xc000010000)\n\t/sdk/extension.go:10 +0x1\n"
+	const sdkFrames = "github.com/Pi-in-Go/PiG/extensions/sdk.(*Extension).handle(0xc000010000)\n\t/sdk/extension.go:10 +0x1\n"
 	cases := map[string]struct{ trace, want string }{
 		"a goroutine the extension started": {
 			"panic: boom\n\ngoroutine 23 [running]:\nexample.test/alpha.Extension.func1.1()\n\texample.test/alpha/ext.go:9 +0x25\ncreated by example.test/alpha.Extension.func1 in goroutine 22\n\texample.test/alpha/ext.go:8 +0x1\n",
@@ -30,7 +30,7 @@ func TestGoTraceCulpritNamesTheMemberWhoseCodeEndedTheProcess(t *testing.T) {
 			"alpha",
 		},
 		"only the SDK's frames, created by the SDK": {
-			"panic: boom\n\ngoroutine 9 [running]:\n" + sdkFrames + "created by github.com/MichaelKinsy/PiG/extensions/sdk.(*Extension).installEditor in goroutine 1\n\t/sdk/editor.go:386 +0x1\n",
+			"panic: boom\n\ngoroutine 9 [running]:\n" + sdkFrames + "created by github.com/Pi-in-Go/PiG/extensions/sdk.(*Extension).installEditor in goroutine 1\n\t/sdk/editor.go:386 +0x1\n",
 			"",
 		},
 		"the runner's own frames": {

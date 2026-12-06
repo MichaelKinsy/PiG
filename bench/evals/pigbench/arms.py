@@ -93,7 +93,7 @@ def build_pig(out, pgo=None):
     """Build this checkout the way `make install` does: stripped, trimpath, CGO off. Profile-guided only when a profile is named; otherwise `-pgo=off`, so a stray default.pgo cannot change what is measured."""
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True, timeout=30).stdout.strip() or "dev"
     env = dict(os.environ, CGO_ENABLED="0")
-    lock.run(["go", "build", "-buildvcs=false", "-trimpath", f"-pgo={pgo or 'off'}", "-ldflags", f"-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build={sha}", "-o", out, "./cmd/pig"], cwd=REPO, timeout=3600, env=env)
+    lock.run(["go", "build", "-buildvcs=false", "-trimpath", f"-pgo={pgo or 'off'}", "-ldflags", f"-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build={sha}", "-o", out, "./cmd/pig"], cwd=REPO, timeout=3600, env=env)
     return out
 
 

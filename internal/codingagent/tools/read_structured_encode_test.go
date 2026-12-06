@@ -11,7 +11,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // encoderReadStructuredContent is readStructuredContent as it was before it wrote into one buffer of the exact size: a json.Encoder with

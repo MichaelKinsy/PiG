@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestHelperResolvingPiAiFromTheHarnessSeesPisExports: a detached helper process (pi-subagents' background runner) imports `@earendil-works/pi-ai/<subpath>` as plain Node resolves it from the package that process.argv[1] belongs to: Pi's install has the pinned pi-ai package next to pi-coding-agent, PiG's harness has its generated peer (internal/noderuntimepeers). Every `./api/*` subpath Pi's package.json exports must import in the helper with the same export names and kinds as under Pi, or fail as a missing subpath does.

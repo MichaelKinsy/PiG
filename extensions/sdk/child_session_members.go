@@ -3,7 +3,7 @@ package sdk
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // The members of Pi's AgentSession that an extension reaches over the wire, after the ones in child_session.go. Each one is the host's own AgentSession member (CallChildSessionOp): the value is read from, or the change made on, the session the host owns, so a call returns what the session holds now. A member Pi types `X | undefined` returns a nil pointer, map or an empty string for undefined, as noted on it.

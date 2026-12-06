@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Name is the extension's registered name.

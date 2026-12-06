@@ -248,7 +248,7 @@ func trustSeedCheckout(t *testing.T) (scenario, root string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module github.com/MichaelKinsy/PiG\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module github.com/Pi-in-Go/PiG\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	family := filepath.Join(root, "test/parity", "scenarios", "family")

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // Pi 0.87.1 agent-session.ts:1015-1028 publishes each durable recovery omission before continuing the retry.

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's handleFatalRuntimeError shows the error, stops the TUI and calls process.exit(1) (.upstream/current/packages/coding-agent/src/modes/interactive/interactive-mode.ts:2245-2258,

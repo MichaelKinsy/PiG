@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi-oracle comparison of how markdown.ts applies the default text style when the style's color function has state: it numbers its calls, so the rows record

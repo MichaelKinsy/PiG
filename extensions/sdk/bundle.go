@@ -12,7 +12,7 @@ import (
 // stage a buildable copy of the SDK to disk.
 //
 // A clean, binary-only host has no pig source checkout to point a `replace`
-// directive at, and this module (github.com/MichaelKinsy/PiG/extensions/sdk) is a
+// directive at, and this module (github.com/Pi-in-Go/PiG/extensions/sdk) is a
 // nested module that is not published to a public proxy. Without a local copy,
 // `go build` cannot resolve the SDK, so `pig install`/`-e` and packed runtime
 // cells fail to build any out-of-tree Go extension. Staging these embedded

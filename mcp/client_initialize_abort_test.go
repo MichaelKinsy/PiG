@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // client.ts:421-429 ("The spec forbids cancelling `initialize`"): aborting an in-flight initialize rejects it with an AbortError but sends no

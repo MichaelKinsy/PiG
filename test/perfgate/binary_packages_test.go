@@ -19,8 +19,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/internal/sizereport"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/sizereport"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // linkedPackagesPath is the policy file, relative to the module root.

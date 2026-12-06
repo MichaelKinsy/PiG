@@ -14,10 +14,10 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
 )
 
 // Ports the rollout tests of packages/chord/test/node/workers/workers.test.ts (the rollout step, §4, and the "fix round 1"

@@ -31,7 +31,7 @@ THE SOFTWARE.
 package formats
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 var dateDays = [...]int{0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}

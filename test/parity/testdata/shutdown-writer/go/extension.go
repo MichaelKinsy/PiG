@@ -2,7 +2,7 @@
 package shutdownwriter
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // never keeps the message from starting a turn, as the Node fixture's triggerTurn: false does.

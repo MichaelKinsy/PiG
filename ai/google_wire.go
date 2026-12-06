@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The @google/genai SDK does not send the params Pi's buildParams hands it: generateContentParametersToMldev and the converters it calls

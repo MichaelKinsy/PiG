@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // TUICrashLogName is the upstream crash-log filename for over-wide rows that reach the main-screen differential renderer.

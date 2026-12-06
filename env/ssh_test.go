@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // deployedName is what a daemon with this content is called on the remote machine.

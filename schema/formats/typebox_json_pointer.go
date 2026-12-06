@@ -30,7 +30,7 @@ THE SOFTWARE.
 
 package formats
 
-import "github.com/MichaelKinsy/PiG/internal/lazyregexp"
+import "github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
 var jsonPointerRE = lazyregexp.New(`^(?:\/(?:[^~/]|~0|~1)*)*$`)
 

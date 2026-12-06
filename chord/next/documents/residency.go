@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/documents/residency.ts

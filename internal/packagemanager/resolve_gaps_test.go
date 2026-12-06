@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func resolveFixtureWithHome(t *testing.T) (cwd, agentDir string, sm *codingagent.SettingsManager, pm *PackageManager) {

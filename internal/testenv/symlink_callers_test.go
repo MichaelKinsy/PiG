@@ -191,7 +191,7 @@ func TestSymlinkCallersAreFileOrUnresolvableLinks(t *testing.T) {
 			local = "."
 		}
 		for _, spec := range parsed.Imports {
-			if spec.Path.Value != `"github.com/MichaelKinsy/PiG/internal/testenv"` {
+			if spec.Path.Value != `"github.com/Pi-in-Go/PiG/internal/testenv"` {
 				continue
 			}
 			local = "testenv"

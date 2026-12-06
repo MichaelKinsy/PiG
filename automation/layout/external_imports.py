@@ -17,21 +17,21 @@ def check(root):
         consumer = Path(directory)
         (consumer / "go.mod").write_text(
             "module example.org/layout-consumer\n\ngo 1.26.0\n"
-            "require github.com/MichaelKinsy/PiG v0.0.0\n"
-            f"replace github.com/MichaelKinsy/PiG => {json.dumps(str(root))}\n"
-            f"replace github.com/MichaelKinsy/PiG/extensions/sdk => {json.dumps(str(root / 'extensions/sdk'))}\n"
+            "require github.com/Pi-in-Go/PiG v0.0.0\n"
+            f"replace github.com/Pi-in-Go/PiG => {json.dumps(str(root))}\n"
+            f"replace github.com/Pi-in-Go/PiG/extensions/sdk => {json.dumps(str(root / 'extensions/sdk'))}\n"
         )
         shutil.copyfile(root / "examples/sdk/main.go", consumer / "main.go")
         (consumer / "imports.go").write_text('''package main
 import (
-    "github.com/MichaelKinsy/PiG/agent"
-    "github.com/MichaelKinsy/PiG/ai"
-    "github.com/MichaelKinsy/PiG/coding"
-    "github.com/MichaelKinsy/PiG/coding/extension"
-    "github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-    "github.com/MichaelKinsy/PiG/coding/rpcclient"
-    "github.com/MichaelKinsy/PiG/tui"
-    "github.com/MichaelKinsy/PiG/tui/widthx"
+    "github.com/Pi-in-Go/PiG/agent"
+    "github.com/Pi-in-Go/PiG/ai"
+    "github.com/Pi-in-Go/PiG/coding"
+    "github.com/Pi-in-Go/PiG/coding/extension"
+    "github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+    "github.com/Pi-in-Go/PiG/coding/rpcclient"
+    "github.com/Pi-in-Go/PiG/tui"
+    "github.com/Pi-in-Go/PiG/tui/widthx"
 )
 var (
     _ agent.AgentTool

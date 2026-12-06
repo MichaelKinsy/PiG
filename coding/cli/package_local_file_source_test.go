@@ -4,10 +4,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // package-manager.ts resolveLocalExtensionSource (:1364-1393): a local package source that is a file is one extension (baseDir is its directory, no packageRoot); a directory is a package whose baseDir and packageRoot are the directory.

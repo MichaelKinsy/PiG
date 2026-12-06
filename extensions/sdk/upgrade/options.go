@@ -8,7 +8,7 @@ import (
 	"go/types"
 	"strings"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // planOptionalBools wraps a bool the compiler rejects for an optional *bool

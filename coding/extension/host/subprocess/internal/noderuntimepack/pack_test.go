@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // libraryEncode writes a block with the library's best level: these tests compare no committed bytes, so they need no zstd command.

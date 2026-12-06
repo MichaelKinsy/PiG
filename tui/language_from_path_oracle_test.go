@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // getLanguageFromPath (theme.ts) against pinned Pi over every extension in Pig's table (plus its case variants and the ones Pi might map but Pig does not) and seeded paths: extensions after the last dot of the whole path, mixed case, no dot, a trailing dot, dotfiles, directories with dots, wide and special-casing characters (U+0130, U+212A).

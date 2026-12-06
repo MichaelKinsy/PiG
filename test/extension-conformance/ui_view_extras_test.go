@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // extrasClientAbilities is a client that states claims (and one that differs for the panel slot), draws scenes of at

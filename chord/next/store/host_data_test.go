@@ -11,13 +11,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/hostdata"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/hostdata"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // Ports packages/chord/test/store/host-data.test.ts: tests of a host's data in a store (decision "Documents and table

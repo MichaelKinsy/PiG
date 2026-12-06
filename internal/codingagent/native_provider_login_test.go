@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The provider objects below are Pi's registerNativeProvider objects (models.ts Provider), written once per SDK so the
@@ -56,7 +56,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func object(id, name string, auth sdk.ProviderAuth) *sdk.Provider {
@@ -180,7 +180,7 @@ func goFactoryFixtureConfig(t *testing.T, dir, name, module, source string) subp
 	if err != nil {
 		t.Fatal(err)
 	}
-	goMod := strings.Replace(string(manifest), "module github.com/MichaelKinsy/PiG/extensions/sdk", "module "+module, 1) + "\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	goMod := strings.Replace(string(manifest), "module github.com/Pi-in-Go/PiG/extensions/sdk", "module "+module, 1) + "\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +188,7 @@ func goFactoryFixtureConfig(t *testing.T, dir, name, module, source string) subp
 		t.Fatal(err)
 	}
 	return subprocess.ExtConfig{Name: name, Enabled: true, Source: dir, RuntimeKind: "subprocess", RuntimeLanguage: "go",
-		SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", Isolation: "isolated", EntrypointKind: "factory",
+		SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", Isolation: "isolated", EntrypointKind: "factory",
 		ModulePath: module, Package: module, Factory: "Extension", ContentHash: name}
 }
 

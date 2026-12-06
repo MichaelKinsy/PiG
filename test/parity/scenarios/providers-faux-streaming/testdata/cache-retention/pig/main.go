@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 type cacheCase struct {

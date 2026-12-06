@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // hotkeysMarkdown is the /hotkeys tables (interactive-mode.ts:6809-6919). shortcuts are the extension-registered shortcuts, listed in

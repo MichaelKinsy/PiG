@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/internal/lockseam"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/workers"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/internal/lockseam"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/workers"
 )
 
 // seamLockDir is a test-only env var that tells the test child (runSeamChild) to activate lockseam.ForceSocketFile

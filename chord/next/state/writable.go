@@ -3,7 +3,7 @@ package state
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // Ports packages/chord/src/state/writable.ts (Writable, WritableOwner, WritableSource). Writables (slice 8 §2, design

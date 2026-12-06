@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestBuilderBuildContextCancelsAndDrainsNodeRuntimePreflight(t *testing.T) {

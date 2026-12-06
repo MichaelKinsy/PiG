@@ -3,8 +3,8 @@ package workers
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports packages/chord/src/node/workers/runs.ts (ERNDL-1309). What a worker runs compared with a rollout's set: a

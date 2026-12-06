@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // lastAssistantTextCase is one history of testdata/last_assistant_text_cases.json: the messages as a session holds them and what Pi's

@@ -3,8 +3,8 @@ package ai
 import (
 	"encoding/json/jsontext"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // The MarshalJSONTo methods below are MarshalJSON written straight into the encoder of the encoding/json that is marshaling the value, from the

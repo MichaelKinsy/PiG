@@ -33,8 +33,8 @@ package formats
 import (
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // Pi's literal has the i and u flags and a lookbehind (?<!-) that RE2 lacks. A label is a letter or digit, then up to 62 letters, digits or hyphens, and does not end in a hyphen: [\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?. The u flag makes JavaScript fold case by Unicode simple case folding, as RE2's (?i) does, and `.` excludes the four line terminators.

@@ -13,10 +13,10 @@ import (
 	"strings"
 	"syscall"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
 )
 
 // pig divergence (D96): the Go daemon takes its target system from the build instead of Rust's cfg!.

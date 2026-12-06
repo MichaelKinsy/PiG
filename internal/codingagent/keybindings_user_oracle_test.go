@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi's KeybindingsManager keeps each user key id as written: tui keybindings.ts normalizeKeys only drops duplicates, so "CTRL+L" is shown

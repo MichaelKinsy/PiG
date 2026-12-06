@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // pi: packages/ai/src/utils/text.ts getSystemMessageText and renderSystemMessageUpdate against pinned Pi over random system messages decoded from JSON: text or block content, sections named with integer-like, duplicate, empty and unicode keys, null and empty values.

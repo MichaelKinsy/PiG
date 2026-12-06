@@ -1,6 +1,6 @@
 package runtimecell
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // StrippedSDKError reports the error for a language ("go", "rust" or
 // "python") whose embedded extension SDK this process runs without, or nil.

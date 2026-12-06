@@ -17,13 +17,13 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // Pi's loader awaits factories without a deadline. PiG's subprocess load must
@@ -1306,7 +1306,7 @@ func packedFactoryConfig(name, root, modulePath, hash string) ExtConfig {
 		Source:          root,
 		RuntimeKind:     "subprocess",
 		RuntimeLanguage: "go",
-		SDKName:         "github.com/MichaelKinsy/PiG/extensions/sdk",
+		SDKName:         "github.com/Pi-in-Go/PiG/extensions/sdk",
 		Isolation:       "shared-ok",
 		EntrypointKind:  "factory",
 		ModulePath:      modulePath,
@@ -1572,7 +1572,7 @@ pub fn new_extension() -> Extension {
 func writePackedFactoryModule(t testing.TB, modulePath, extName, toolName string, includeModelRuntime ...bool) string {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	src := fmt.Sprintf(`package ext
@@ -1584,7 +1584,7 @@ import (
     "strings"
     "sync"
     "time"
-    "github.com/MichaelKinsy/PiG/extensions/sdk"
+    "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 type focused struct { selected int }

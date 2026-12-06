@@ -13,8 +13,8 @@ import (
 	"testing"
 	"testing/synctest"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/sqlitetest"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/sqlitetest"
 )
 
 // future is a call started without waiting for it, the counterpart of an unawaited Promise.

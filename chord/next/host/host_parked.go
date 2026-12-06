@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/host/parked.ts. Parked calls (§3, §7): calls made on a loading reference, queued in the

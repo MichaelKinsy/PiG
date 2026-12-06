@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+import "github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 
 // FlushStartupFramesForTest paints, now, the frame a request still holds back: the renderer's HoldRenders keeps back every frame that is requested or scheduled
 // meanwhile, and FlushRequestedRender writes the one pending request. After it the renderer has nothing left to write on its own, so a test that reads the terminal

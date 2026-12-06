@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // OAuthCallbackServerOptions configures the loopback redirect handler shared by the browser sign-in flows.

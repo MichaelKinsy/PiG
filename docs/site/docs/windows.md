@@ -7,13 +7,13 @@ PiG supports source builds on Windows. Do not treat Windows as release-supported
 Install Git and Go 1.27.4. Then run:
 
 ```powershell
-git clone git@github.com:MichaelKinsy/PiG.git
+git clone git@github.com:Pi-in-Go/PiG.git
 Set-Location PiG
 go build -o bin\pig.exe .\cmd\pig
 .\bin\pig.exe --version
 ```
 
-Windows support is a preview. Instead of building from source, install with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). The `install.sh` installer supports macOS and Linux only.
+Windows support is a preview. Instead of building from source, install with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). The `install.sh` installer supports macOS and Linux only.
 
 ## Configuration paths
 

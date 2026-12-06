@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 // These tests hold TuiSurface.Wheel on an extension's view (D91) to Pi's

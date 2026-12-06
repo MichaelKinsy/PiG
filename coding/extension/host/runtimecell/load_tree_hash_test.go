@@ -14,7 +14,7 @@ func writeSDKTreeFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
 	for name, content := range map[string]string{
-		"go.mod":         "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n",
+		"go.mod":         "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n",
 		"sdk.go":         "package sdk\n",
 		"json/encode.go": "package json\n",
 		"README.md":      "the SDK\n",

@@ -3,7 +3,7 @@ package frontendpack
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 type member struct{ id int }

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 // Runs the vendored coding-agent modules that make Pi-owned requests (version

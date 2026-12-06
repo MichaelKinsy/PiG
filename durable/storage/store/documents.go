@@ -12,11 +12,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // ScopeNamespaces are the namespaces a storage claims under its owner: Durable's scopes (Chord's namespaces never

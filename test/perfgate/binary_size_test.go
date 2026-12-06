@@ -16,10 +16,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
-	"github.com/MichaelKinsy/PiG/internal/sizereport"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/sizereport"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // releasePlatforms are the stripped release builds whose size is gated; release-candidate.yml builds them with CGO_ENABLED=0, -trimpath and -ldflags "-s -w".
@@ -162,7 +162,7 @@ func binaryLE(b []byte) uint64 { return binary.LittleEndian.Uint64(b) }
 // what is linked and should not be, with its bytes.
 func TestHeadlessEmbedLinksNoMountImage(t *testing.T) {
 	root := testenv.ModuleRoot(t)
-	const host = "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess."
+	const host = "github.com/Pi-in-Go/PiG/coding/extension/host/subprocess."
 	decoders := []string{"image/jpeg", "image/gif", "compress/lzw"}
 	drawing := []string{"halfBlockRows", "halfBlockPixels", "writeKittyVirtualImage", "kittyPlaceholderRows", "kittyDiacritics", "(*mountImage).Render", "(*MountImages).prepare"}
 	for _, variant := range headlessVariants() {

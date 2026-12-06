@@ -5,8 +5,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // pig additive (D107): a rejected extension view is reported through the runner's error listeners in every runner state, not Pi's runtime.reportError (Pi

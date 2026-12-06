@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // Ports packages/mcp/src/transports/stdio.ts (killProcessTree: taskkill /T /F; no process groups on win32)

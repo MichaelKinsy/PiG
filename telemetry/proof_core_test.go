@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // A TelemetrySchemaDefinition keeps its Metrics through DefineTelemetrySchema and a JSON round trip (Pi's schema is plain data whose

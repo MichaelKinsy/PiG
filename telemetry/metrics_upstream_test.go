@@ -14,7 +14,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 func metricAttribute(attributeType telemetry.TelemetryAttributeType, description string, required bool, values ...string) telemetry.TelemetryMetricAttributeDefinition {

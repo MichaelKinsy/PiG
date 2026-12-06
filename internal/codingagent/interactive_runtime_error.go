@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // runtimeErrorPath is the ExtensionError path upstream uses for a failure of the runtime's own bound actions (agent-session.ts:3556-3572).
 const runtimeErrorPath = "<runtime>"

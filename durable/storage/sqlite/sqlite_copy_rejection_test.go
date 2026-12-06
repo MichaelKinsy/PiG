@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // Pi sqlite/storage.ts: a document.copy whose source is changed in the same commit is an Error

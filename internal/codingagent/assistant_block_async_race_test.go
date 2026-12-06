@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pig additive (D19): an extension's markdown transform runs on a worker, where Pi's runs inline on its one event loop. The worker's completion may only ask for a paint. The assistant block was handed Invalidate, which rebuilds its content container from the block's segments, spacers and scratch child list, while the owner loop streamed the next delta into the same block: two goroutines in updateContent, and a nil child in the container ("Container.renderChildLocked({0x0, 0x0})"). Run under -race.

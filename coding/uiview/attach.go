@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // pig additive (D614): attachments. Every client that draws mounts holds one attachment. The registry resolves each

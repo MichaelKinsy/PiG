@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/turn"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/turn"
 )
 
 // Pi v1.6.0 bumped pi.generation to v3 (afterTools, yield) and pi.tool to v4 (parked). This core accepts v3/v4 records

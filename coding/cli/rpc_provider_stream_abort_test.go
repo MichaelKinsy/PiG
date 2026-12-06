@@ -104,9 +104,9 @@ const providerStreamAbortGoModule = `module provider-abort-go
 
 go 1.26
 
-require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0
+require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0
 
-replace github.com/MichaelKinsy/PiG/extensions/sdk => %s
+replace github.com/Pi-in-Go/PiG/extensions/sdk => %s
 `
 
 // providerStreamAbortGoExtension is providerStreamAbortExtension written with the Go extension SDK: the same provider, models and texts. A Go author's stream has Push and
@@ -120,7 +120,7 @@ import (
 	"strings"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

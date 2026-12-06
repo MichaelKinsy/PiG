@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Own test of `attempt.activate` (attempt.ts:818, `await awaitWithContext(ending, this.#opening)`) at the host's boundary: an

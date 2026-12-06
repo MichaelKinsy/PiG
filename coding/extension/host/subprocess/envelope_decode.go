@@ -3,9 +3,9 @@ package subprocess
 import (
 	jsonv2 "encoding/json/v2"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // decodeEnvelope decodes one protocol frame into env, which is empty. encoding/json/v2 reads the frame under the JSON.parse options in one pass; the

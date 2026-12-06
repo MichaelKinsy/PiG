@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // New returns extension bench-ext-<nn> with tool bench_tool_<nn>, command bench-<nn> and handlers for session_start, before_agent_start, tool_call and

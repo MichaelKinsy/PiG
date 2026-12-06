@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // TestRenderToolPathHonorsPiGeneratedExpectations pins renderToolPath, shortenPath and linkPath (render-utils.ts:10-23, 102-112). The

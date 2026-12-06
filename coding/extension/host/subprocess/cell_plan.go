@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 // CellStrategy describes how a group of extension configs should be started.

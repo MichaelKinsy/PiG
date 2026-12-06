@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/benchalloc"
-	"github.com/MichaelKinsy/PiG/internal/catalogfixture"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/benchalloc"
+	"github.com/Pi-in-Go/PiG/internal/catalogfixture"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi model-registry.ts:66-103 resolves a catalog model through the same auth facade, retaining compatibility headers when credentials are absent.

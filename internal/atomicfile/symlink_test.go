@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 func isSymlink(t *testing.T, path string) bool {

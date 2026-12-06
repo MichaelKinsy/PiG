@@ -15,7 +15,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // pi-ai sends JSON.stringify(params) for the whole conversation (openai-completions.ts streamCompletions via the SDK). The cached splice must produce the bytes marshalRequestBody (JSON.stringify) produces for the same request.

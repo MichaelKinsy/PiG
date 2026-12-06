@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 const abortProbeNode = `import { appendFileSync } from "node:fs";
@@ -55,7 +55,7 @@ import (
 	"os"
 	"sync/atomic"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 var fired, again atomic.Bool
@@ -309,7 +309,7 @@ func writeAbortProbe(t *testing.T, layout string) string {
 	case "go isolated":
 		return buildGoSDKFixture(t, "ctx-abort-go")
 	case "go packed":
-		write(map[string]string{"abortprobe/go.mod": "module example.test/abortprobe\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", "abortprobe/extension.go": abortProbeGo})
+		write(map[string]string{"abortprobe/go.mod": "module example.test/abortprobe\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", "abortprobe/extension.go": abortProbeGo})
 		return filepath.Join(dir, "abortprobe")
 	case "python packed":
 		write(map[string]string{"abortprobe.py": abortProbePython})

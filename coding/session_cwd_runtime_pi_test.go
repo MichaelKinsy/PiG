@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pi: packages/coding-agent/src/core/session-cwd.ts

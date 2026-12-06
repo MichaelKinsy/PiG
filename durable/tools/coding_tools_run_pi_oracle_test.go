@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Runs the write, edit, bash and read tools of Pi's createCodingTools (packages/durable/src/tools/index.ts, Node, types stripped)

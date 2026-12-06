@@ -1,6 +1,6 @@
 # Install and troubleshoot PiG
 
-PiG publishes release archives on [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). The archive names on this page are the ones the release workflow produces. To build `pig` from source instead, follow the [Quickstart](/docs/latest/quickstart).
+PiG publishes release archives on [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). The archive names on this page are the ones the release workflow produces. To build `pig` from source instead, follow the [Quickstart](/docs/latest/quickstart).
 
 ## pig: command not found
 

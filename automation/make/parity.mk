@@ -210,7 +210,7 @@ parity-bin: parity-deps node-runtime
 	@mkdir -p $(dir $(PARITY_PIG_BIN))
 	@# Scenario scripts run `go test` for packages whose test-only modules `go build` never fetches. Fetch them now so a cold module cache cannot print "go: downloading" into a compared stream.
 	@go list -deps -test ./... >/dev/null
-	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o $(PARITY_PIG_BIN) ./cmd/pig
+	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o $(PARITY_PIG_BIN) ./cmd/pig
 	@[ "$$(uname -s)" = "Darwin" ] && command -v codesign >/dev/null 2>&1 && codesign --force --sign - $(PARITY_PIG_BIN) >/dev/null 2>&1 || true
 	@echo "parity pig: $$($(PARITY_PIG_BIN) version | sed -n 1p) → $(PARITY_PIG_BIN)"
 

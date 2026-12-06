@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/entered"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/entered"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // quiescenceTimeout bounds the wait for quiescence: a goroutine that never parks fails the test instead of hanging it.

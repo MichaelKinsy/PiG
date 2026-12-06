@@ -4,7 +4,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
 )
 
 // pig divergence (D87): where Pi's logo plays its sliding puzzle, the spinning head gives way to a side-view pig in the

@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi package-manager.ts:1281-1296 getLocalGitUpdateTarget runs `git remote set-head origin -a` with `.catch(() => {})`: a remote that

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 var updateTranscripts = flag.Bool("update-transcripts", false, "rewrite testdata/transcripts from what the carrier writes")

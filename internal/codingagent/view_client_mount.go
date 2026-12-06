@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/uiview"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // viewMount is one plugin mount as the terminal draws it: a component of a widget container or, in a float slot, of a

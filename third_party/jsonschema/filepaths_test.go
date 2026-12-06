@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/third_party/jsonschema"
+	"github.com/Pi-in-Go/PiG/third_party/jsonschema"
 )
 
 func TestPath_Absolute(t *testing.T) {

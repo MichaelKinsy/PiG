@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The guards in this file take their denominator from the tree (go list, the go.mod files on disk), never from a hand list: a package or module that a new directory adds is checked the moment it exists.

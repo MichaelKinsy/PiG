@@ -6,7 +6,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 type authFileReload struct {

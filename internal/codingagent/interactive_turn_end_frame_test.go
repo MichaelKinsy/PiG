@@ -7,8 +7,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi's stream ends with the frame that agent_end requested: interactive-mode.ts:3778 clears the working indicator and calls requestRender

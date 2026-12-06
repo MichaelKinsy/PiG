@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry/telemetrytest"
+	"github.com/Pi-in-Go/PiG/telemetry/telemetrytest"
 )
 
 type factoryContextKey struct{}

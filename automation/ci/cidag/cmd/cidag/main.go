@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/cidag"
+	"github.com/Pi-in-Go/PiG/automation/ci/cidag"
 )
 
 func main() {

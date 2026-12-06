@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // session-manager.ts findMostRecentSession lists the session directory with readdirSync and stable-sorts it by mtime, and findById takes

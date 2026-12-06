@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
 )
 
 // piSchemaNames are the names the Cloudflare Agents SDK's PiHarness (agents 0.28.0, harness/pi) renames: durable_schema

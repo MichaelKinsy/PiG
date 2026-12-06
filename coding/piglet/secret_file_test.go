@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // writeOwnerOnlySecret writes data to the new file path, readable by its owner

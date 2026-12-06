@@ -24,7 +24,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 const (

@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable/internal/ordered"
-	"github.com/MichaelKinsy/PiG/durable/internal/strictjson"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable/internal/ordered"
+	"github.com/Pi-in-Go/PiG/durable/internal/strictjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // ToJsonValue returns a detached strict JSON copy of value: nil, bool, float64, string, []any, or *delta.JsonObject. It

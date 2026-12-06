@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestListPreservesSameNameCrossScopeAndMatchesRecordByDigest(t *testing.T) {

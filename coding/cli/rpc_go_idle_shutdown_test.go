@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // idleShutdownFactory is a conventional Go factory (a packed runtime cell member, D20). The primary member requests shutdown from a goroutine while the session is idle; every member logs its session_shutdown.
@@ -20,7 +20,7 @@ import (
 	"os"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func logLine(s string) {
@@ -67,7 +67,7 @@ func writeIdleShutdownFactory(t *testing.T, name string, requests bool) string {
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mod := "module example.test/" + name + "\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	mod := "module example.test/" + name + "\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}

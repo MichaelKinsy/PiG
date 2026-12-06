@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // resolveSchemaRefJSONByParsing is the reference: it parses each level with orderedjson, the way ResolveSchemaRefJSON did before it read root once.

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Negative test of docs/specs/extension-factory-trust.md (test 5), scoped to the routes a file extension has through the real subprocess host:

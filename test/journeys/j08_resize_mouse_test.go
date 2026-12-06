@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 func init() {

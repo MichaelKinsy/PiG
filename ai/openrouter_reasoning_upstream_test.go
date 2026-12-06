@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 func TestOpenRouterReasoningPayloadsUpstream(t *testing.T) {

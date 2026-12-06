@@ -3,7 +3,7 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/test/store/store.test.ts, "settled" (Pi main f57cd9484): `settled()` resolves once every commit queued

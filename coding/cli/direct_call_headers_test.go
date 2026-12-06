@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 // D74: a direct pi-ai call carries only the identity's User-Agent and no attribution headers, as under Pi's pi-ai without an `identity` option (the bridge forwards no `identity`). headerSetServer records every request's header names and answers in the shape of api.

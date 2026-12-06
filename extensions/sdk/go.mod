@@ -1,3 +1,3 @@
-module github.com/MichaelKinsy/PiG/extensions/sdk
+module github.com/Pi-in-Go/PiG/extensions/sdk
 
 go 1.26

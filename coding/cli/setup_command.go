@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	_ "github.com/MichaelKinsy/PiG/internal/tlsdistrust" // hardens http.DefaultTransport, which pig setup downloads use (pig additive (D191))
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	_ "github.com/Pi-in-Go/PiG/internal/tlsdistrust" // hardens http.DefaultTransport, which pig setup downloads use (pig additive (D191))
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 const setupUsage = `Usage: pig setup [status|go|container]

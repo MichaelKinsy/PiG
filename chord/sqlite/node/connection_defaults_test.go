@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports "configures connection defaults and accepts explicit settings" of packages/chord/test/sqlite/node.test.ts.

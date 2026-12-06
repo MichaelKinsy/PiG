@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
 )
 
 // Ports packages/chord/src/node/http/router.ts. The router (slice 10 §2, D1, D2, D8): the registry `Http` that plugins

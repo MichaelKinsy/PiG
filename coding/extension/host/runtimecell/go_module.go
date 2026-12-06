@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // GoBuildModule is the generated module a build of one Go extension compiles,

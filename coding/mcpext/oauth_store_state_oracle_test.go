@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // A tokensExpireAt of 1e999 or null is left out: JSON.stringify writes null for Infinity, and PiG's typed state reads null as 0 and cannot decode 1e999.

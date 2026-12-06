@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
 )
 
 // DefaultID is the sprite used until one is selected.

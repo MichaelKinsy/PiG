@@ -3,8 +3,8 @@ package codingagent
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring/localecompare"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/jsstring/localecompare"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // withNativeAPIKeyProviders adds the providers an extension registered with an API-key auth method (a registered native provider such

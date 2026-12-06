@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi package-manager.ts:1271-1294 skips a source whenever offline installation would be required, including a stale or malformed cache, while retaining compatible cached Packages.

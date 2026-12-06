@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
 )
 
 // linkCount is the number of directory entries that name the open file (NumberOfLinks of GetFileInformationByHandle); 1 where it cannot be read.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // BenchmarkReadResultEncodings is what one 20 KB file's read result costs in escaping: the tool's structured content, then the session entry

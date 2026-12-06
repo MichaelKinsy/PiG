@@ -12,12 +12,12 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/cli"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/childsession"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/cli"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/childsession"
 )
 
 // Pi core/sdk.ts createAgentSession as a Go extension calls it: a child session over the host's model runtime, prompted, observed through subscribe, served a custom tool by the extension, aborted and disposed. The sentinel provider answers from the transcript, so only a session that really ran the extension's tool and returned its result reaches the final text.
@@ -135,7 +135,7 @@ func TestChildAgentSessionGoPlacements(t *testing.T) {
 			cfg := subprocess.ExtConfig{
 				Name: childsession.Name, Source: filepath.Join(root, "test/extension-conformance/testdata/child-session-go"), Enabled: true, Isolation: isolation,
 				RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "factory", Factory: "Extension",
-				SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
+				SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
 			}
 			configs := []subprocess.ExtConfig{cfg}
 			if isolation == "shared-ok" {

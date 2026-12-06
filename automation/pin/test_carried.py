@@ -403,7 +403,7 @@ class CarriedOracleTests(unittest.TestCase):
             (removed("durable/interop/carried_oracle_test.go"), r"durable/interop/carried_oracle_test\.go: nothing to retire \(the skip skipWithoutSuspendableWork is not there\)"),
             (removed("durable/harness/suspendable_oracle_test.go"), r"durable/harness/suspendable_oracle_test\.go: nothing to retire \(the skip of suspendableOraclePackages is not there\)"),
             (without("durable/codemode/describe_pi_oracle_test.go", "// namespaceOracleSkip skips ", "// namespaceOracleSkip passes "), r"durable/codemode/describe_pi_oracle_test\.go: nothing to retire \(the skip namespaceOracleSkip is not there\)"),
-            (without("durable/harness/wake_memos_pi_oracle_test.go", '"github.com/MichaelKinsy/PiG/internal/pioracle"', '"example.com/other"'), r"durable/harness/wake_memos_pi_oracle_test\.go: cannot retire the skip of suspendableOraclePackages: the file does not import internal/pioracle"),
+            (without("durable/harness/wake_memos_pi_oracle_test.go", '"github.com/Pi-in-Go/PiG/internal/pioracle"', '"example.com/other"'), r"durable/harness/wake_memos_pi_oracle_test\.go: cannot retire the skip of suspendableOraclePackages: the file does not import internal/pioracle"),
             (without("internal/pioracle/source.go", "make test-carried-oracles sets it", "A run sets it"), r"internal/pioracle/source\.go: nothing to retire \(the mention of make test-carried-oracles is not there\)"),
             (without("docs/parity/upstream-pin.md", "- The carried run at this pin: ", "- A carried run: "), r"docs/parity/upstream-pin\.md: nothing to retire \(the paragraph 'The carried run at this pin' is not there\)"),
             (removed(f"automation/pin/frozen/{ref}.closure.json.gz"), None),

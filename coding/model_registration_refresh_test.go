@@ -11,8 +11,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi model-runtime.ts:744-797: registerNativeProvider, registerProvider and unregisterProvider finish synchronously (updateModelSnapshot, 277-284; provisional auth, 768-787) and then start an unawaited `void this.refresh({ allowNetwork: false })` (750, 788, 796). That refresh is a continuation on the single JavaScript thread: it cannot pass its first await (ModelConfig.load, 702) before the registering caller yields, and it never runs concurrently with provider callbacks. PiG runs it inside the first awaited model-runtime call (Refresh, GetAvailable, CheckAuth, Login, Logout), or when an extension host registration returns (cmd/pig), and never on a free goroutine started by the registration itself or in a provider request.

@@ -7,9 +7,9 @@ package angrypigs
 import (
 	"fmt"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/termgame"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/termgame"
 )
 
 func Extension() *sdk.Extension {

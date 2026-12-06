@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Pi's withSession callback runs in the extension that requested the replacement, with a context of the replacement Session (agent-session-runtime.ts:187-194, agent-session.ts:4325-4333). Here that extension is a process of the outgoing Session's host. The host sends it a with_session request on the connection that made the call and serves the calls of that request from the replacement: the extension's member in the replacement Session's host answers context calls, and the replacement context's awaited sendMessage and sendUserMessage run on the replacement Session.

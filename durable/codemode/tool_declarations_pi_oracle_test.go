@@ -9,9 +9,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/toolsearch"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/toolsearch"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestToolDeclarationsMatchPi runs Pi's code mode tool, tool_search tool and model tools (built with pi-schema's builders

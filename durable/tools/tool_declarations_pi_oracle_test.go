@@ -10,8 +10,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestBuiltInToolDeclarationsMatchPi runs Pi's built-in tools (read, write, edit, bash, powershell, built with

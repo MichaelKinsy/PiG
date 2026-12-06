@@ -219,7 +219,7 @@
           "linux-arm64": "pig-{version}-linux-arm64.tar.gz",
           "windows-amd64": "pig-{version}-windows-amd64.zip"
         },
-        "base": "https://github.com/MichaelKinsy/PiG/releases/download/v{version}/",
+        "base": "https://github.com/Pi-in-Go/PiG/releases/download/v{version}/",
         "member": "pig",
         "sums": "SHA256SUMS"
       },

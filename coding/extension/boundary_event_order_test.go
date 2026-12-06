@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // extensions/runner.ts emitBoundary hands a handler `{...baseEvent, entries, continue, context}`: turn_end's base event is {type, turnIndex, message, toolResults, messageEntryId, toolResultEntryIds, outcome} (agent-session.ts:867-875) and agent_before_settle's is {type, outcome} (agent-session.ts:1984). A TS extension that stringifies or iterates the event saw those members in that order under real Pi; PiG wrote the boundary members first.

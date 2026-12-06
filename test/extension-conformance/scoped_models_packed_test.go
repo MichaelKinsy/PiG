@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 func makePackedScopeHarness(t *testing.T, language string) *harness {
@@ -49,7 +49,7 @@ func packedScopeFactory(t *testing.T, root, language, name, command string) subp
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		code = fmt.Sprintf(`package flags
-import ("encoding/json"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("encoding/json"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension {
  e:=sdk.New(%q)
  e.Command(%q,"",func(ctx sdk.Context,_ string)error{models,err:=ctx.ScopedModels();if err!=nil{return err};data,err:=json.Marshal(models);if err!=nil{return err};ctx.Notify(string(data),"info");return nil})

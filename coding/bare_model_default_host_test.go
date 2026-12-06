@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A model PiG used to build for an id its registry does not list had no api and no base URL, and a request of it went to the default OpenAI host as chat completions with the provider key. Pi

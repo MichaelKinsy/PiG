@@ -22,7 +22,7 @@ package providers
 import (
 	"testing"
 
-	. "github.com/MichaelKinsy/PiG/internal/modelgen"
+	. "github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 const (

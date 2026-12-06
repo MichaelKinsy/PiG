@@ -11,10 +11,10 @@ import (
 	"context"
 	"fmt"
 
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 const migrationCandidatesSQL = `SELECT id, kind, key, meta FROM chord_documents WHERE id IN (

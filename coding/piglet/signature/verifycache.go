@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 // pig additive (D18): a signed Piglet Binary remembers a passing startup check so an unchanged Binary does not re-hash its executable bytes at every start.

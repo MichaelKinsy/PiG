@@ -5,9 +5,9 @@ import (
 	"os"
 	"path/filepath"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/nodesemver"
-	"github.com/MichaelKinsy/PiG/internal/text"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/nodesemver"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 // Ports packages/coding-agent/src/core/package-manager.ts (getNpmVersionRange, installedNpmMatchesConfiguredVersion, getInstalledNpmVersion).

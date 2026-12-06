@@ -12,8 +12,8 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi binds handleStartupSubmit from mounting the UI (interactive-mode.ts:944-947) until setupEditorSubmitHandler (1027-1028): an Enter in that window keeps the typed text in the editor and reports that startup is still in progress (3072-3075). This is the window's first edge, startup theme detection.

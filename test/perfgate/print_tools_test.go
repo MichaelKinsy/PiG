@@ -21,10 +21,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
-	"github.com/MichaelKinsy/PiG/internal/profiling"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/test/longsession"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/test/longsession"
 )
 
 // readToolFiles are Pi-Bolt's benchmark fixtures (bench/fixtures at bolt-v0.8.5) by path and size: the headless scenario's fake model reads them in this order.

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
 )
 
 // pig additive (D627): a process that runs the pig command samples no heap allocations unless it asked for a heap profile. The cli package

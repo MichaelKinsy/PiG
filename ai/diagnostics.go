@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // DiagnosticCoder is implemented by an error that carries a JavaScript-style `error.code`: a string or a number.

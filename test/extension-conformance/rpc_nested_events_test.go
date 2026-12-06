@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi runs an event's handlers inside the extension API call that emits it: pi.sendMessage with triggerTurn calls
@@ -372,8 +372,8 @@ const nestedEventsGoBody = `	ext.OnEvent("before_agent_start", func(ctx sdk.Cont
 func nestedEventsGoFactory(t *testing.T, write func(string, string, os.FileMode) string, dir, name, body string) string {
 	t.Helper()
 	module := "example.com/" + strings.ReplaceAll(name, "-", "")
-	write(filepath.Join(dir, "go.mod"), "module "+module+"\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n", 0o600)
-	write(filepath.Join(dir, "extension.go"), fmt.Sprintf("package %s\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(%q)\n%s\treturn ext\n}\n", strings.ReplaceAll(name, "-", ""), name, body), 0o600)
+	write(filepath.Join(dir, "go.mod"), "module "+module+"\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n", 0o600)
+	write(filepath.Join(dir, "extension.go"), fmt.Sprintf("package %s\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(%q)\n%s\treturn ext\n}\n", strings.ReplaceAll(name, "-", ""), name, body), 0o600)
 	return dir
 }
 

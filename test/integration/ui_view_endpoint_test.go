@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // pig additive (D614): the view endpoint of a real interactive session. The Piglet testdata/ui-view/shared.yaml selects

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi main.ts:251-281 returns one not_found result for an unmatched ID/prefix; both session and fork print the same diagnostic at lines 385 and 409.

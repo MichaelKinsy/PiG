@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
 )
 
 // Ports packages/coding-agent/src/core/mcp-servers.ts createToolNameMatcher and the `_isAllowedTool` and `_isActivatable`

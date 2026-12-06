@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 )
 
 // The timer that replaces a code nobody used does not keep the process alive (it is not among the resources Node counts as active).

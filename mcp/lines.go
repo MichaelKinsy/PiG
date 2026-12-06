@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/mcp/src/transports/lines.ts (JsonRpcLineReader), shared by the stdio and pipe transports (Pi c158fa2ee, f6278a472).

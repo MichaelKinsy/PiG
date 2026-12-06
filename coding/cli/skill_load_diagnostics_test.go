@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // skills.ts loadSkills returns [...allDiagnostics, ...collisionDiagnostics]: each path's load and validation warnings, then the name collisions. Interactive mode lists them under [Skill warnings]; no mode writes them to stderr (Pi 1.1.0 print mode with --skill on a misnamed skill prints only the answer).

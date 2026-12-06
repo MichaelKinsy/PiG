@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // registerMembers is the child_members scenario: the AgentSession members an extension reaches beyond prompt/steer/abort (C2Sessions), each read or changed on the host's session and observed back. Every value is one the sentinel session produces and a fallback (zero value, an SDK that never calls the host) does not: a mode set to a non-default, a name only this scenario chose, the sentinel model's echo of a prompt, a bash command's output.

@@ -3,12 +3,12 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"encoding/json"
 	"testing"
 
-	bdoc "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/document"
+	bdoc "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/document"
 )
 
 func TestProviderSurrogateSanitizationPreservesValidScalars(t *testing.T) {

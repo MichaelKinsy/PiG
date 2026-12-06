@@ -160,7 +160,7 @@ module-size: ## Fail when the root module zip exceeds the committed byte budget;
 
 pig: node-runtime ## Build bin/pig from this checkout, with symbols for profiling
 	@mkdir -p bin
-	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-X github.com/MichaelKinsy/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o bin/pig ./cmd/pig
+	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-X github.com/Pi-in-Go/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o bin/pig ./cmd/pig
 
 clean: ## Remove bin/ and tmp/ (builds, eval results, profiles, benchmarks)
 	rm -rf bin tmp
@@ -184,7 +184,7 @@ build: node-runtime ## Compile every package (go build ./...)
 # with embedded git sha + macOS ad-hoc codesign.
 install: node-runtime ## Install a stripped pig to PIG_BIN (default ~/.local/bin/pig)
 	@mkdir -p $(dir $(PIG_BIN))
-	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o $(PIG_BIN) ./cmd/pig
+	CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build=$$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o $(PIG_BIN) ./cmd/pig
 	@[ "$$(uname -s)" = "Darwin" ] && command -v codesign >/dev/null 2>&1 && codesign --force --sign - $(PIG_BIN) >/dev/null 2>&1 || true
 	@echo "installed: $$($(PIG_BIN) version | sed -n 1p) → $(PIG_BIN)"
 
@@ -197,7 +197,7 @@ build-env-daemons: ## Cross-build the pi-env daemon for every remote system SshC
 	@set -eu; for target in $(ENV_DAEMON_TARGETS); do \
 		goos=$${target%%/*}; rest=$${target#*/}; goarch=$${rest%%/*}; name=$${rest#*/}; \
 		exe=pi-env; [ "$$goos" = windows ] && exe=pi-env.exe; \
-		target_os=""; case "$$name" in android-*) target_os="-X github.com/MichaelKinsy/PiG/env/daemon.targetOS=android";; esac; \
+		target_os=""; case "$$name" in android-*) target_os="-X github.com/Pi-in-Go/PiG/env/daemon.targetOS=android";; esac; \
 		mkdir -p "$(ENV_DAEMON_DIR)/pi-env-$$name"; \
 		echo "pi-env-$$name"; \
 		CGO_ENABLED=0 GOOS=$$goos GOARCH=$$goarch go build -buildvcs=false -trimpath -ldflags "-s -w $$target_os" -o "$(ENV_DAEMON_DIR)/pi-env-$$name/$$exe" ./env/cmd/pi-env; \

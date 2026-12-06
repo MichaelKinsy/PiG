@@ -7,8 +7,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // D270: the hold stops what only asks for a frame; a paint that names a render (showStatus, showError, the managed-tool status: tuiInst.Render()) still paints, with the prompt gone, as Pi's does (interactive-mode.ts showStatus requests the render at once). The test posts such a paint to the main loop while the navigation waits.

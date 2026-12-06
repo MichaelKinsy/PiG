@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip/leakgate"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip/leakgate"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // keepModePiglet keeps four built-in tools and no built-in extension: the

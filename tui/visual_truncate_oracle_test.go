@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // visual-truncate.ts truncateToVisualLines and VisualLinePreview.render (hint placement and its truncation to the width) against pinned Pi: wrapped, multi-line, empty and styled text, both ends, paddings and

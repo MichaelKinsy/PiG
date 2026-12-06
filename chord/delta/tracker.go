@@ -8,7 +8,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // maxDeltaOperations is tracker.ts MAX_DELTA_OPERATIONS: a larger batch folds

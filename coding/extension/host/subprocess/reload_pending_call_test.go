@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // TestReloadLeavesPendingCustomCallPending pins what a reload does to the command that awaits a ui.custom overlay of an extension it replaces or removes. Pi's reload

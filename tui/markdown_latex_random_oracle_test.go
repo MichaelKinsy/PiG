@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // Random paragraphs over the characters the `$`, `\(` and `\[` rules read (the digit, space, backtick, identifier and escape

@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // providerHookScenario is a set of handlers each subscribed to before_provider_request (payload) and before_provider_headers (headers) in this order, and what

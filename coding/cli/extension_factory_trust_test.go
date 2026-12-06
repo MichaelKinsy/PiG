@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestReloadRunsBuiltInFactoriesAgainAndRetiresTheEarlierAPI is spec test 4 through the production extension set: a reload runs the

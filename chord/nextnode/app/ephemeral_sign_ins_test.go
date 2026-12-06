@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/test/node/app/ephemeral-sign-ins.test.ts (Pi main c23b9ec1; the names of Pi ff7414d51): at most max, the oldest ending past it; each

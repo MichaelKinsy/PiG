@@ -7,8 +7,8 @@ package codingagent
 // (ai/overflow.go, ai/assistant_retry.go), as upstream agent-session.ts does.
 
 import (
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // IsContextOverflow reports whether an assistant message represents a context

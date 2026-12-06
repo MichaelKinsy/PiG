@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // The result members of the reply wrappers (see [EventResponsePayload] and [ToolResultResponsePayload]); each equals the member's json tag.

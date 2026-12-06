@@ -32,7 +32,7 @@ import {
   uuidv7,
   validateToolArguments,
   validateToolCall
-} from "./chunk-PWJAB4F4.js";
+} from "./chunk-LMKQJNUV.js";
 import {
   StreamingJsonParser,
   ToolCallArgumentsStream,
@@ -64,11 +64,11 @@ import {
   openAICodexResponsesApi,
   openAIResponsesApi,
   piMessagesApi
-} from "./chunk-RANL6OBO.js";
+} from "./chunk-FJL3SI6U.js";
 import {
   anthropicMessagesApi,
   openAICompletionsApi
-} from "./chunk-JOFJBGVY.js";
+} from "./chunk-AM663ZAG.js";
 import {
   envApiKeyAuth,
   lazyOAuth
@@ -104,7 +104,7 @@ import {
   resolveTranscriptTools,
   toToolDeclaration,
   withoutInitialSystemMessage
-} from "./chunk-NQ7EYY2E.js";
+} from "./chunk-M6LQW4CC.js";
 import {
   PI_AI_VERSION,
   PI_ATTRIBUTION,
@@ -122,7 +122,7 @@ import {
   mergeClientIdentity,
   renderSystemMessageUpdate,
   withClientIdentity
-} from "./chunk-IEGGHQOK.js";
+} from "./chunk-3FI7MYRB.js";
 import {
   __name
 } from "./chunk-SHUYVCID.js";
@@ -196,7 +196,7 @@ function createLazyLoadErrorImages(model, error) {
 }
 __name(createLazyLoadErrorImages, "createLazyLoadErrorImages");
 function loadOpenRouterChatImagesProviderModule() {
-  openRouterChatImagesProviderModulePromise ||= import("./chunk-KX2SZXLN.js").then((module) => module);
+  openRouterChatImagesProviderModulePromise ||= import("./chunk-EFIZY4LE.js").then((module) => module);
   return openRouterChatImagesProviderModulePromise;
 }
 __name(loadOpenRouterChatImagesProviderModule, "loadOpenRouterChatImagesProviderModule");

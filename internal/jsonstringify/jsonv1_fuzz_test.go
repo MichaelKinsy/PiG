@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 // FuzzObjectMatchesV1: object (the JSON.parse then JSON.stringify rewrite of one object) writes the same bytes as the encoding/json v1

@@ -9,7 +9,7 @@ import {
   openAICompletionsApi,
   openrouterProvider,
   typesafeSystemOneApi
-} from "./chunk-JOFJBGVY.js";
+} from "./chunk-AM663ZAG.js";
 import {
   envApiKeyAuth,
   lazyOAuth
@@ -18,7 +18,7 @@ import {
   createModels,
   createProvider,
   isModelType
-} from "./chunk-NQ7EYY2E.js";
+} from "./chunk-M6LQW4CC.js";
 import {
   __name
 } from "./chunk-SHUYVCID.js";
@@ -1081,7 +1081,7 @@ __name(cloudflareAIGatewayProvider, "cloudflareAIGatewayProvider");
 
 // pi-dist/pi-ai/api/cloudflare-workers-ai-system-one.lazy.js
 var cloudflareWorkersAISystemOneApi = /* @__PURE__ */ __name(() => ({
-  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-SFGD7EE3.js")).classify(model, context, options), "classify")
+  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-5LKFP6YR.js")).classify(model, context, options), "classify")
 }), "cloudflareWorkersAISystemOneApi");
 
 // pi-dist/pi-ai/providers/cloudflare-workers-ai.js
@@ -1136,7 +1136,7 @@ __name(fireworksProvider, "fireworksProvider");
 
 // pi-dist/pi-ai/api/openai-decisions.lazy.js
 var openAIDecisionsApi = /* @__PURE__ */ __name(() => ({
-  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-IE6NBQUU.js")).classify(model, context, options), "classify")
+  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-B7ZPZLNH.js")).classify(model, context, options), "classify")
 }), "openAIDecisionsApi");
 
 // pi-dist/pi-ai/providers/github-copilot.js
@@ -1640,17 +1640,17 @@ __name(qwenTokenPlanIndividualCnProvider, "qwenTokenPlanIndividualCnProvider");
 
 // pi-dist/pi-ai/api/pi-decision.lazy.js
 var piDecisionApi = /* @__PURE__ */ __name(() => ({
-  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-PPFUAIOM.js")).classify(model, context, options), "classify")
+  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-P3PG3PXT.js")).classify(model, context, options), "classify")
 }), "piDecisionApi");
 
 // pi-dist/pi-ai/api/pi-image.lazy.js
 var piImageApi = /* @__PURE__ */ __name(() => ({
-  generateImages: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-ISMB4KLD.js")).generateImages(model, context, options), "generateImages")
+  generateImages: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-KA6ZGYZN.js")).generateImages(model, context, options), "generateImages")
 }), "piImageApi");
 
 // pi-dist/pi-ai/api/pi-messages.lazy.js
 import { lazyApi as lazyApi7 } from "../api/lazy.js";
-var piMessagesApi = /* @__PURE__ */ __name(() => lazyApi7(() => import("./chunk-FN2JPYCP.js")), "piMessagesApi");
+var piMessagesApi = /* @__PURE__ */ __name(() => lazyApi7(() => import("./chunk-IH7N73VS.js")), "piMessagesApi");
 
 // pi-dist/pi-ai/providers/radius.js
 import { loadRadiusOAuth } from "../auth/oauth/load.js";

@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/MichaelKinsy/PiG/internal/jsstring"
+import "github.com/Pi-in-Go/PiG/internal/jsstring"
 
 // jsUpperFirstUnit is `s.charAt(0).toUpperCase() + s.slice(1)`: the first UTF-16 unit of s uppercased. A character beyond the BMP starts with a
 // lone high surrogate, which toUpperCase leaves alone, so s is unchanged.

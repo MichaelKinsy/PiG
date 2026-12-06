@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Terminal.app sends Option+Up as plain Up (ESC [ A) in its default profile, so the Alt+Up dequeue key of Pi's

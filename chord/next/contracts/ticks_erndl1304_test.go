@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/test/contracts/ticks.test.ts and packages/chord/test/contracts/images.test.ts (ERNDL-1304, D149/D153).

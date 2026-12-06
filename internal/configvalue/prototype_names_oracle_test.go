@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/configvalue"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/configvalue"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the config value row. Pi's resolveEnvConfigValue reads `process.env[name]` (packages/coding-agent/src/core/resolve-config-value.ts:89), and

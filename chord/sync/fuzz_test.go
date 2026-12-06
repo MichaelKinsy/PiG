@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // logLineSeeds are lines of the shapes the decoder tells apart: valid, and each way a line stops being one.

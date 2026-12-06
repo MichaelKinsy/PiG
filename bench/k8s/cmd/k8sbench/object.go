@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // object is a JSON object that keeps its key order, so a workload's result line passes through with its fields in

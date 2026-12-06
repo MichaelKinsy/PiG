@@ -16,13 +16,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	"github.com/MichaelKinsy/PiG/durable/images/fit"
-	"github.com/MichaelKinsy/PiG/durable/images/node"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/images/fit"
+	"github.com/Pi-in-Go/PiG/durable/images/node"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 var background = context.Background()

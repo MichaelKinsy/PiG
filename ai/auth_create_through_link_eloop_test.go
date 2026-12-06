@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's ensureFileExists is existsSync(path) then writeFileSync(path, "{}", {mode: 0o600}) (auth-storage.ts:75-79): open(O_WRONLY|O_CREAT|O_TRUNC), where the kernel follows the whole link chain. A chain within the kernel's limit creates its target; a longer chain, a cycle, or a loop through a directory link throws `ELOOP: too many symbolic links encountered, open '<path>'` and creates nothing. Red without the kernel's verdict: a chain past the limit had its target created (the walk followed it) and a loop through a directory link reported a synthesized `sub/sub/…` path.

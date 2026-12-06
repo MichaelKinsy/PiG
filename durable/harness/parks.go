@@ -9,7 +9,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // isPark reports whether Execute returned a park rather than a result (parks.ts isPark). Upstream's park is its own

@@ -10,14 +10,14 @@ import (
 	"strings"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	next "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	next "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Tests of packages/chord/src/node/surfaces/published.ts (PublishedScripts). Pi has no test file of its own for it: its

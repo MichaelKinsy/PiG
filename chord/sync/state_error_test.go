@@ -10,7 +10,7 @@ import (
 	stdsync "sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports the contract of packages/chord/src/sync/state.ts: each file operation of set is awaited in turn, so a failing step (here the

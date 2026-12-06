@@ -11,8 +11,8 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // sentinel colors make the exact ANSI structure assertable without depending on
@@ -113,7 +113,7 @@ func TestNewVersionNotificationWithoutNote(t *testing.T) {
 // note block.
 func TestBinaryUpdateChangelogURLComesFromTheManifestNote(t *testing.T) {
 	for _, tc := range []struct{ notes, url, note string }{
-		{"https://github.com/MichaelKinsy/PiG/releases/tag/v1.2.3", "https://github.com/MichaelKinsy/PiG/releases/tag/v1.2.3", ""},
+		{"https://github.com/Pi-in-Go/PiG/releases/tag/v1.2.3", "https://github.com/Pi-in-Go/PiG/releases/tag/v1.2.3", ""},
 		{"  https://updates.example/notes  ", "https://updates.example/notes", ""},
 		{"Fixes the npm update path.", "", "Fixes the npm update path."},
 		{"See https://example.test/x for details", "", "See https://example.test/x for details"},
@@ -166,7 +166,7 @@ func TestCheckForBinaryUpdateCarriesTheManifestNote(t *testing.T) {
 		notes string
 		want  *string
 	}{
-		{" https://github.com/MichaelKinsy/PiG/releases/tag/v9.9.9 ", new("https://github.com/MichaelKinsy/PiG/releases/tag/v9.9.9")},
+		{" https://github.com/Pi-in-Go/PiG/releases/tag/v9.9.9 ", new("https://github.com/Pi-in-Go/PiG/releases/tag/v9.9.9")},
 		{"Plain release note.", new("Plain release note.")},
 		{"  ", nil},
 	} {

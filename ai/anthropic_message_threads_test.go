@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // Ports packages/ai/test/anthropic-message-threads.test.ts (Anthropic message threads, Pi #11545).

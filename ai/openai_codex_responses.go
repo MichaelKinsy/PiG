@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 const defaultCodexBaseURL = "https://chatgpt.com/backend-api"

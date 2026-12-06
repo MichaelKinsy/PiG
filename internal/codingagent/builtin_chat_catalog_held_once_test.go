@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // D199: a routing variant of a bundled OpenRouter model is held once: the entry of the list the registry reads is the entry ai's lookups

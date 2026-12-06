@@ -5,10 +5,10 @@ package harness
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // HookApi is what a hook may use: committed reads and the asking task's memos, which hooks and the task share. Hooks

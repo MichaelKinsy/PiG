@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi awaits every tool_call handler with no race against the run's abort (agent-loop.ts:738 awaits beforeToolCall = agent-session.ts:719-729 = runner.ts:1256-1274 emitToolCall): the abort reaches the handler as its signal and the handler's result is kept, so the run goes on with it. The probe (tool_call_abort_probe) opens a dialog and answers from the dialog's answer:

@@ -6,9 +6,9 @@ package driver
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // decodeContextView decodes the core's ContextView JSON (core/context.go contextJSON). Its contributions and messages are

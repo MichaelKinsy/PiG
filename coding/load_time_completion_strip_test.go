@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A Piglet that Stock PiG runs strips its APIs when the process starts (strip.apis). The completions an extension asks for while its

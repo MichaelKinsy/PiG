@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // Ports packages/coding-agent/src/modes/interactive/interactive-mode.ts (handleArminSaysHi and handleDementedDelves).
 func (m *InteractiveMode) handleArminSaysHi() {

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // piPayloadWithD115 rewrites Pi's Google payload into the shape D115 specifies: within a run of function-response turns and Gemini 2.x image turns ("Tool result image:"), every function response joins the run's first turn and the image turns follow it in order. Pi's order is google-shared.ts convertMessages; the payload oracles compare PiG with this rewrite. The rewrite moves turns and parts as the text Pi wrote: every member of the payload stays in Pi's order, so the comparison is one of bytes.

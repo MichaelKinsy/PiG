@@ -3,7 +3,7 @@ package tools
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // NodeErrorCode returns the Node error code (error.code) for a file system or spawn error, or "" when it has none.

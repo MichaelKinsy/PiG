@@ -20,7 +20,7 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 const (

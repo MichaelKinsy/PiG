@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/execfile"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/execfile"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // harnessChildAlive reports whether pid is a live process; a zombie awaiting an init that does not reap is dead.

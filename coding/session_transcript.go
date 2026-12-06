@@ -6,11 +6,11 @@ import (
 	"slices"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	codingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/compaction"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	codingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/compaction"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
 )
 
 // restoreAgentMessages retains the current instruction baseline when a session branch or compaction context contains only conversation entries.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsjson"
+	"github.com/Pi-in-Go/PiG/internal/jsjson"
 )
 
 func chunkSeeds() []string {

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // eventArgsMemo decodes an event payload once for the fused extensions of one process and hands every handler its own copy. Fused extensions (D31) run in the pig process and receive the same payload bytes, so without it K handlers of one turn_end each decoded the same args. The decoded master is never handed out: each caller gets cloneStreamValue(master), so a handler may change or keep its value and no other handler, extension or later event sees it (D20, D31).

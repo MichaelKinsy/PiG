@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A frame holds the frame lock while it waits for the extension's answer to a callback, and disposing a screen (a shutdown or reload) takes that lock. An

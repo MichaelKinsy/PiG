@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
+	nodesurfaces "github.com/Pi-in-Go/PiG/chord/nextnode/surfaces"
 )
 
 // The tests of app_bases_test.go that hold a base build on a named pipe (Pi's mkfifo, Linux only).

@@ -10,8 +10,8 @@ import (
 	"reflect"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Runs Pi's withCancel, withAbortSignal, withoutAbortSignal and abort listeners (context/index.ts:111-130, 138-153;

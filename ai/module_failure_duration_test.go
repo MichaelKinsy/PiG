@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // moduleFailureProvider is a provider whose Stream returns an error before any stream exists, so that apiModuleFailure builds the failed message of its API module.

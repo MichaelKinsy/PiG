@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/test/parity/upstreampackages"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/test/parity/upstreampackages"
 )
 
 func TestDiscoverAsyncSources(t *testing.T) {
@@ -150,7 +150,7 @@ var evidenceFixtureFiles = map[string]string{
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestAwaited(t *testing.T) {

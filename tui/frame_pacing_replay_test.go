@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // The adaptive policy (D625) while it is active, which it never is inside a multiplexer: the scenarios of the terminal-engine corpus are replayed as streams through a fullscreen renderer on a ProcessTerminal over a real pseudo-terminal, with the screen writer on, a terminal of the list declared in the environment, the gate open, the scheduler on the real clock and a loop that owns the frame deadline as interactive mode's does (SetRenderDeadline, RunDueRender). Each step of a scenario changes the screen's content and requests a frame, pacedStepGap after the step before it, so the scheduler decides which states get a frame. Every pacedSettleEvery steps, and at the end, the stream pauses until a frame has drawn the newest state and the terminal's output has ended, and what the master end read so far is shown on gridterm's screens. A scenario is replayed once with Pi's interval and once with the policy: the settled screens must be the same, and the same as the screens of the scenario drawn frame by frame, which are the terminal-engine corpus.

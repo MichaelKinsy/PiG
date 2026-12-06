@@ -10,7 +10,7 @@ package cloudflare
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // DefaultRemoteMemoryLimitBytes is the default VM memory limit of SandboxDurableObject. Isolates have 128 MB in total.

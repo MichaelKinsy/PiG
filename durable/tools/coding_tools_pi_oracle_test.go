@@ -9,9 +9,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Runs Pi's createCodingTools and createReadTool (packages/durable/src/tools/{index,read}.ts, Node, types stripped) and PiG's

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 )
 
 var pigBinary struct {
@@ -43,7 +43,7 @@ func buildPig(t *testing.T) string {
 			return
 		}
 		pigBinary.path = filepath.Join(dir, "pig")
-		cmd := exec.Command("go", "build", "-o", pigBinary.path, "github.com/MichaelKinsy/PiG/cmd/pig")
+		cmd := exec.Command("go", "build", "-o", pigBinary.path, "github.com/Pi-in-Go/PiG/cmd/pig")
 		cmd.Dir = filepath.Join("..", "..")
 		if out, err := cmd.CombinedOutput(); err != nil {
 			pigBinary.err = fmt.Errorf("go build ./cmd/pig: %w\n%s", err, out)

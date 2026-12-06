@@ -4,8 +4,8 @@
 package cloudflare
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/images"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // CreateCloudflarePhotonImages is images.CreatePhotonImages for Cloudflare Workers and Durable Objects. The Go processor

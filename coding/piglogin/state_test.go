@@ -6,11 +6,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
 )
 
 // The catalogue and the persisted selection are PiG Standard's piglogin (extension_test.go and login_art_test.go at
-// MichaelKinsy/PiG d86eb93), which the Pigpen games read: the IDs and the state file location are a contract with them.
+// Pi-in-Go/PiG d86eb93), which the Pigpen games read: the IDs and the state file location are a contract with them.
 // The character sprites of the owner's earlier PiG piglogin follow the color sprites, with the sheriff, in that
 // piglogin's order (owner decision 2026-10-01: the default first, then the colors, then the characters).
 

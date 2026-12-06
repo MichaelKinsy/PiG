@@ -8,7 +8,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 func ParseJSONV1(data []byte) (any, error) {

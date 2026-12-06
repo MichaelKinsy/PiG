@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 func TestWHATWGRequestTargetSurvivesGoHTTPSerialization(t *testing.T) {

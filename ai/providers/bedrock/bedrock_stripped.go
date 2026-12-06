@@ -3,8 +3,8 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // This build has no bedrock-converse-stream provider: the AWS SDK and smithy are not linked, and the API stays unregistered.

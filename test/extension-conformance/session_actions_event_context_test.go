@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // TestConformance_CommandOnlySessionActionsRefusedFromEventContext pins Pi v1.5.2's runner.ts:1004-1038: waitForIdle, newSession, fork, navigateTree, switchSession and

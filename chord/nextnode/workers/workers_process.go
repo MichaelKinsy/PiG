@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
 )
 
 // Ports packages/chord/src/node/workers/process.ts. A worker process as the server sees it (slice 10 §3, Chord v1's

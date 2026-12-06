@@ -3,8 +3,8 @@ package host
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/remote/path.ts. Paths (§3 recovery): where this host's upstream holds go, the parent

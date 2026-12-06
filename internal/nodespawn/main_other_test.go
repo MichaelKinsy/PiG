@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 const imageHelper = "PIG_NODESPAWN_IMAGE_HELPER"

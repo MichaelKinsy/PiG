@@ -16,7 +16,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // Mode is the permission of every output file. Output can carry private data,

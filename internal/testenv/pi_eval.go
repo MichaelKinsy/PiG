@@ -3,7 +3,7 @@ package testenv
 import (
 	"testing"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // PiEvalJSON is NodeJSON for callers that hold Go values: it writes input as the JSON text JSON.parse reads, runs body under the qualified Node and

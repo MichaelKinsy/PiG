@@ -8,7 +8,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // socket is a WebSocket a client host's link runs over: a page has the browser's, a Go client this one, over gorilla/websocket. Frames

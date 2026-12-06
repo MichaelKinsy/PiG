@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Issue #260. Pi's listModels (cli/list-models.ts) prints exactly modelRuntime.getAvailable(). An OpenRouter key's saved personalized

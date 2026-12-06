@@ -23,10 +23,10 @@ package tools
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/sharedtext"
-	"github.com/MichaelKinsy/PiG/internal/truncate"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/sharedtext"
+	"github.com/Pi-in-Go/PiG/internal/truncate"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Mirrors upstream defaults exactly.

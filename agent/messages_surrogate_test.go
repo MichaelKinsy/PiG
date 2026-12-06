@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // pi: coding-agent core/messages.ts convertToLlm sends the content array of a custom message as the array it is, so a text block with a lone

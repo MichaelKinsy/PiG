@@ -24,7 +24,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/bench/sessionscale"
+	"github.com/Pi-in-Go/PiG/bench/sessionscale"
 )
 
 // point is one measurement of a running arm.

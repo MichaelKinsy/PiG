@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // childModeEnv makes the test binary act as a scripted RPC child process.
@@ -74,7 +74,7 @@ func TestMain(m *testing.M) {
 	if runtime.GOOS == "windows" {
 		pigBinary += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", pigBinary, "github.com/MichaelKinsy/PiG/cmd/pig")
+	build := exec.Command("go", "build", "-o", pigBinary, "github.com/Pi-in-Go/PiG/cmd/pig")
 	if out, err := build.CombinedOutput(); err != nil {
 		fmt.Fprintf(os.Stderr, "build pig: %v\n%s", err, out)
 		_ = os.RemoveAll(dir)

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // The entries message_end persisted are named to a Node runtime, with the sequence the message_end request carried, in the state push that follows: once each, whether or not the runtime holds the log, and a session change sends what the new session holds from its start. A runtime of another SDK holds no object to give an entry, so it is sent none.

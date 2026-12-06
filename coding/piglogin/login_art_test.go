@@ -1,6 +1,6 @@
 package piglogin
 
-// The art tests of PiG Standard's piglogin (extension_test.go and login_art_test.go at MichaelKinsy/PiG d86eb93, carried by
+// The art tests of PiG Standard's piglogin (extension_test.go and login_art_test.go at Pi-in-Go/PiG d86eb93, carried by
 // Pigpen's pig-login and pig-play/libraries/sprite). Renamed identifiers only: the default sprite is pig-default (was
 // hpe-agentic), loadVariant/saveVariant/variantByID/defaultVariant/defaultVariantID are LoadVariant/SaveVariant/ByID/
 // Default/DefaultID, ActiveVariant(root) is LoadVariant(root), and the goldens are testdata/login-pig-default-*.golden,

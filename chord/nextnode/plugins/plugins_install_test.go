@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/chord/test/node/plugins/install.test.ts. Tests of installing (slice 7c §5, slice 12 §2, §5): the npm

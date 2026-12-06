@@ -46,7 +46,7 @@ on:
         description: Repository that holds the PiG source
         required: false
         type: string
-        default: MichaelKinsy/PiG
+        default: Pi-in-Go/PiG
       targets:
         description: JSON list of build targets, each with goos, goarch, and a native runner label
         required: false

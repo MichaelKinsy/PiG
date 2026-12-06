@@ -9,7 +9,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // canonValue renders a parsed value the way the JavaScript side of the oracle does, so -0, NaN and Infinity survive JSON. A collection that contains itself renders as ["cycle", depth of the enclosing occurrence].

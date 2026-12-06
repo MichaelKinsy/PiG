@@ -26,8 +26,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/test/parity/upstreampackages"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/test/parity/upstreampackages"
 )
 
 type inventory struct {
@@ -327,7 +327,7 @@ func coveredFiles(path string) (map[string]bool, error) {
 	return covered, nil
 }
 
-const modulePrefix = "github.com/MichaelKinsy/PiG/"
+const modulePrefix = "github.com/Pi-in-Go/PiG/"
 
 func splitTargets(target string) []string {
 	fields := strings.FieldsFunc(target, func(r rune) bool { return r == '+' || r == ',' })

@@ -17,7 +17,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/test/parity/internal/gotests"
+	"github.com/Pi-in-Go/PiG/test/parity/internal/gotests"
 )
 
 // The classes of an evidence entry that does not resolve. An entry is kind:path[#name]; what each kind must name is in

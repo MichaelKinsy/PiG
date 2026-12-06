@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // providers/anthropic.ts:47-69 (0.99.2): `pi --list-models` with only the workload identity federation variables lists the

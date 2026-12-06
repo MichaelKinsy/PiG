@@ -15,7 +15,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
 )
 
 const (

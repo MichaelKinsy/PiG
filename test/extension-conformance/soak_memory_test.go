@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/sdkscenarios"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/sdkscenarios"
 )
 
 // soakSampleInterval is how often a soak run samples the extension process.

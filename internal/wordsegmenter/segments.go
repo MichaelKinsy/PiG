@@ -13,7 +13,7 @@ import (
 
 	"github.com/clipperhouse/uax29/v2/words"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // SegmentData mirrors the word-granularity fields of Intl.SegmentData. Index counts UTF-16 units.

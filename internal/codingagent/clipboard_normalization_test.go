@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodebase64"
-	"github.com/MichaelKinsy/PiG/internal/photonimage"
+	"github.com/Pi-in-Go/PiG/internal/nodebase64"
+	"github.com/Pi-in-Go/PiG/internal/photonimage"
 
 	"golang.org/x/image/bmp"
 )

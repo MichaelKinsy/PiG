@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // clipboard-image.ts:96 and :180 decode the type listing with Buffer.toString("utf-8"), which replaces each invalid UTF-8 sequence with U+FFFD, and the

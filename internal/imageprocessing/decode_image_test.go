@@ -13,8 +13,8 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // bitfieldBMP builds a BMP file around a DIB with the given header size. A BITMAPINFOHEADER with BI_BITFIELDS carries its three masks after the header; larger headers carry them inside.

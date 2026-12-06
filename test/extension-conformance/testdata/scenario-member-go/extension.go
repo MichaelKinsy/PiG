@@ -2,7 +2,7 @@
 // both are members of one cell (one process). It registers one command and reads no Spec.
 package member
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 // Extension is the conventional Go factory the host builds and runs.
 func Extension() *sdk.Extension {

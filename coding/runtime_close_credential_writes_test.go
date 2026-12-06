@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // rotatingOAuthRuntime builds the process's Runtime over services holding an expired OAuth credential of the extension provider "rotating-oauth", whose token endpoint (RefreshToken) has already spent "old-refresh" when its request is in flight. refreshStarted closes when that request is in flight; closing respond lets it answer with the new token.

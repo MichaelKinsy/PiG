@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports the "removes SSE retry backoff abort listeners after the retry succeeds" case of packages/ai/test/openai-codex-stream.test.ts (Pi #11725, a

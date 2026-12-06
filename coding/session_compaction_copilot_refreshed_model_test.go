@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // copilotFableRecord is the github-copilot zz-fixture-claude-fable-6 row of a refreshed models-store.json. The generated catalog and Pi's pin carry no such row, so

@@ -3,7 +3,7 @@ package plugins
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // No Pi file: the control requests with which the app reaches the host data operations of the subprocess's host (D462).

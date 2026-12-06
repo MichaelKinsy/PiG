@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestNodeLoadTimeActionsMatchPiLoader runs one factory that calls every action method of the pinned Pi's ExtensionAPI while it loads

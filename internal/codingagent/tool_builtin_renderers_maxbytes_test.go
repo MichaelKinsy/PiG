@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // A stored maxBytes between 2^53 and MaxInt is a valid whole byte count; Pi formats it with formatSize

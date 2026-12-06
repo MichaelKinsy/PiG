@@ -1,6 +1,6 @@
 # Quickstart
 
-PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). Windows support is a preview. To build from source instead, follow the steps below. Pi 1.8.0 documents its own install routes in [Pi's quickstart](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/quickstart.md).
+PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). Windows support is a preview. To build from source instead, follow the steps below. Pi 1.8.0 documents its own install routes in [Pi's quickstart](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/quickstart.md).
 
 If you have not used a terminal before, start with [Your first ten minutes](/docs/latest/first-run). It explains each step.
 
@@ -36,7 +36,7 @@ You do not need every verification tool to run a previously built executable.
 Clone the repository and build PiG:
 
 ```bash
-git clone https://github.com/MichaelKinsy/PiG.git
+git clone https://github.com/Pi-in-Go/PiG.git
 cd PiG
 go build -o bin/pig ./cmd/pig
 ./bin/pig --version
@@ -72,13 +72,13 @@ with `npm uninstall -g @pi-in-go/pig`.
 Go 1.27 or newer installs the command without cloning the repository (an older Go, 1.21 or newer, downloads the toolchain `go.mod` names unless `GOTOOLCHAIN=local`). Go downloads PiG's source and its dependencies and compiles them on your computer, which can take several minutes the first time:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@latest
+go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 ```
 
 Use an exact version for a reproducible installation:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@v0.9.5
+go install github.com/Pi-in-Go/PiG/cmd/pig@v0.9.5
 ```
 
 Go writes the `pig` executable to `GOBIN`. When `GOBIN` is empty, Go uses the
@@ -107,8 +107,8 @@ Each release tags the root module (`v0.8.0`) and the nested Go extension SDK mod
 The flake builds PiG from source in the Nix sandbox, with every input pinned by `flake.lock`:
 
 ```bash
-nix run github:MichaelKinsy/PiG -- --version
-nix profile add github:MichaelKinsy/PiG
+nix run github:Pi-in-Go/PiG -- --version
+nix profile add github:Pi-in-Go/PiG
 ```
 
 Nix before 2.30 and Lix spell the second command `nix profile install`.

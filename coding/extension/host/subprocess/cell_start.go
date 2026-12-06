@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 type startTurnKey struct{}

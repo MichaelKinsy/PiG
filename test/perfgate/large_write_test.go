@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // writeSource is n bytes of TypeScript, the file a large write tool call carries.

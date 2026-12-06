@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the system prompt row. Pi's buildSystemPrompt reads `toolSnippets[name]` and `toolGuidelines[name] ?? []` on plain objects

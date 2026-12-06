@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust/tlsdistrusttest"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust/tlsdistrusttest"
 )
 
 // The update transport CA sidecar adds a trust anchor for a private update server. Pointing it at a compromised eMudhra intermediate (or a

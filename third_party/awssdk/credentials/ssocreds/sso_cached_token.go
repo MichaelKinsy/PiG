@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/sdk"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/shareddefaults"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/sdk"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/shareddefaults"
 )
 
 var osUserHomeDur = shareddefaults.UserHomeDir

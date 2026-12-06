@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Pi's skip.test.ts tests the skip rule through OpenQuery, ReadRefresh and TableChanges.changes (the oracle with its

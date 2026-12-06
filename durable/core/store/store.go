@@ -23,9 +23,9 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/history"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/rec"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/rec"
 )
 
 // ErrPending means the store emitted reads the caller's operation depends on. Read-only.

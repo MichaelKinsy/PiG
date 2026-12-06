@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/profiling"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // runRPCTurns starts the built binary in RPC mode against the faux provider, sends turns prompts one at a time (each waits for agent_settled), closes stdin and returns the process's runtime/metrics at exit.

@@ -30,8 +30,8 @@ const PLATFORM_PACKAGES = {
 const OTHER_METHODS =
   "Other ways to install PiG:\n" +
   "  curl -fsSL https://pi-in-go.dev/install.sh | sh\n" +
-  "  go install github.com/MichaelKinsy/PiG/cmd/pig@latest\n" +
-  "  https://github.com/MichaelKinsy/PiG/releases";
+  "  go install github.com/Pi-in-Go/PiG/cmd/pig@latest\n" +
+  "  https://github.com/Pi-in-Go/PiG/releases";
 
 const REMOTE_HINT =
   "To use PiG from this device, connect to a computer that has PiG installed, then run pig there:\n" +

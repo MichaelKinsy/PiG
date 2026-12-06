@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // writeLegacySDKFactory writes a factory module shaped like a Pig 0.84

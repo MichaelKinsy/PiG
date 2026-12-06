@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // referenceParseRPCCommand is parseRPCCommand as it was before the members were read by encoding/json/v2: the sdk decoder validates the line and

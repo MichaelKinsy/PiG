@@ -4,8 +4,8 @@ package weburl
 // Ports packages/coding-agent/src/utils/web-url.ts
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // WebURL is web-url.ts webUrl: the normalized href of the http: or https: URL value names, and false for anything else. The shared launcher also opens

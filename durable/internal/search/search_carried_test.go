@@ -9,9 +9,9 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/internal/searchtext"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/searchtext"
 )
 
 // goldens reads a golden file of testdata, a data-only module that go:embed cannot reach.

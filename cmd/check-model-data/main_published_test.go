@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/modelgen/modeldata"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/modeldata"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestPublishedModelDataValidates runs the validator over the real published data: the mirror's generated aggregator

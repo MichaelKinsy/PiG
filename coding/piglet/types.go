@@ -20,13 +20,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	agenttools "github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	agenttools "github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 
 	"go.yaml.in/yaml/v3"
 )

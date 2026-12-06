@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // sessionVariables are the variables upstream's bash tool controls.

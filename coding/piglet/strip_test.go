@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // TestStripRejectsUnknownIDsByName pins that every strip list rejects an ID

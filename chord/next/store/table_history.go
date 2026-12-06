@@ -3,7 +3,7 @@ package store
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/store/table-history.ts

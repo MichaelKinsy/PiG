@@ -3,7 +3,7 @@ package contracts_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 func TestRemoteAndLocalEvents(t *testing.T) {

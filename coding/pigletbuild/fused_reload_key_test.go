@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // stockFuseRegistry is the registry a build generated for one fused member before `build.fusedReload` existed.

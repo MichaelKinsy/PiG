@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsdiff"
+	"github.com/Pi-in-Go/PiG/internal/jsdiff"
 )
 
 // DiffStringResult is upstream's `{ diff: string; firstChangedLine: number | undefined }`.

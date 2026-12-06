@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // recordUserContent records one sendUserMessage the host received. expand is Pi's expandPromptTemplates option: nil (not sent) records nothing, so a row that must see the option cannot pass on an SDK that never sends it.

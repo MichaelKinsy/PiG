@@ -1,6 +1,6 @@
 package subprocess
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // pig additive (D19): only the subprocess boundary projects native model pointers into JSON metadata; the Session and native Context retain the original scope identities.
 type scopedModelSnapshot struct {

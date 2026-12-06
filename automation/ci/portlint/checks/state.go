@@ -15,7 +15,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 var portsRe = regexp.MustCompile(`packages/[A-Za-z0-9_./-]+\.ts`)

@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // syncLoadoutOptions is what a fixture of TestPrepareLoadoutAnswersWhileTheExtensionWaitsOnASynchronousCallAcrossSDKs does.
@@ -242,7 +242,7 @@ func syncLoadoutFactory(t *testing.T, root, language, name, mode string, opts sy
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		var body strings.Builder
-		body.WriteString("package flags\nimport(\"strings\";\"sync\";sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\")\nfunc Extension()*sdk.Extension{\ne:=sdk.New(\"" + name + "\")\nvar mu sync.Mutex\nseen:=\"" + syncLoadoutNothingSeen + "\"\n_=seen\nsee:=func(v string){mu.Lock();seen=v;mu.Unlock()}\n_=see\n_=strings.Join\nschema:=sdk.Schema{\"type\":\"object\"}\n_=schema\n")
+		body.WriteString("package flags\nimport(\"strings\";\"sync\";sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\")\nfunc Extension()*sdk.Extension{\ne:=sdk.New(\"" + name + "\")\nvar mu sync.Mutex\nseen:=\"" + syncLoadoutNothingSeen + "\"\n_=seen\nsee:=func(v string){mu.Lock();seen=v;mu.Unlock()}\n_=see\n_=strings.Join\nschema:=sdk.Schema{\"type\":\"object\"}\n_=schema\n")
 		if opts.hook {
 			body.WriteString(`e.RegisterTool(sdk.ToolDefinition{Name:"hooked",Label:"hooked",Description:"Hooked.",Parameters:schema,
 PrepareLoadout:func(sdk.ToolLoadout)*sdk.ToolLoadoutChanges{mu.Lock();defer mu.Unlock();return &sdk.ToolLoadoutChanges{Descriptions:map[string]string{"hooked":"Hook saw "+seen}}},

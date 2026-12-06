@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // markBeingRemoved puts dir in the state another process's RemoveDirectoryW holds it in between marking it for deletion and closing its handle: the name is delete-pending, and opening or creating it fails with ERROR_ACCESS_DENIED (STATUS_DELETE_PENDING). The returned func closes the handle, which completes the removal.

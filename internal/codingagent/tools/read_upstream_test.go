@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 func readFileTool(t *testing.T, name string, data []byte, params map[string]any) agent.AgentToolResult {

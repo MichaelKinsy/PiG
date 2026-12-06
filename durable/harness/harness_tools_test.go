@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	envnode "github.com/MichaelKinsy/PiG/durable/env/node"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	envnode "github.com/Pi-in-Go/PiG/durable/env/node"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 var echoParameters = map[string]any{"type": "object", "properties": map[string]any{"text": map[string]any{"type": "string"}}}

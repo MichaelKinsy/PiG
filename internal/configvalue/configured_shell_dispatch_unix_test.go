@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // Supplemental guard for the win32 dispatch rule in resolve-config-value.ts:153-205, run on Unix through the same production dispatcher. An executed command that fails is final (:174-175, :203); only a shell that could not start (ENOENT, :167-169) or a throwing getShellConfig (:180-181) falls back to the default shell.

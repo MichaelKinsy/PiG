@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // Pi has ONE withFileMutationQueue (core/tools/file-mutation-queue.ts: a module-level map) that the built-in edit and write tools and every extension share. PiG's

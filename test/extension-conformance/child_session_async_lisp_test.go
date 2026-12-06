@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/childsession"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/childsession"
 )
 
 // The async contract of the AgentSession members for the Lisp SDK: the child_abort_probe and child_order_probe tools of the Go fixture (testfixture/childsession/async_probes.go) as a Lisp extension (testdata/child-session-lisp). A member Pi declares `async` rides childSession.opAsync and never holds a later call; the abort of a running execute-bash is abort-bash from another thread or a cancelled :ctx.

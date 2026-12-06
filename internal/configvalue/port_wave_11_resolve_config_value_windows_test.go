@@ -5,7 +5,7 @@ package configvalue
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 func TestPortWave11ResolveConfigValueWindows(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	pig "github.com/MichaelKinsy/PiG"
+	pig "github.com/Pi-in-Go/PiG"
 )
 
 func readChangelogSource(bin BinaryRef, env []string) (string, error) {

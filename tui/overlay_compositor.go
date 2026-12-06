@@ -3,7 +3,7 @@ package tui
 import (
 	"math"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // overlaySize is an internal absolute-cell or terminal-percentage value.

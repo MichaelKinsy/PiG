@@ -8,7 +8,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // Ports packages/mcp/src/protocol/jsonrpc.ts.

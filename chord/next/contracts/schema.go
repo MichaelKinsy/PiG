@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/schema.ts (Chord's short constructors over pi-schema's builders: plain JSON

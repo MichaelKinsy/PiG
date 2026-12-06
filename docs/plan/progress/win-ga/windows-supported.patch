@@ -19,8 +19,8 @@ index 173ba4a82..b51f16bef 100644
  
  PiG is a faithful Go implementation of [Pi](https://github.com/earendil-works/pi), the reference terminal coding agent. PiG follows observable Pi behavior unless a documented divergence explains a necessary difference.
  
--PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). Windows support is a preview.
-+PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases).
+-PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). Windows support is a preview.
++PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases).
  
  ## Start here
  
@@ -31,8 +31,8 @@ index d1e71c4f6..ec2eb60cf 100644
 @@ -1,6 +1,6 @@
  # Quickstart
  
--PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). Windows support is a preview. To build from source instead, follow the steps below.
-+PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). To build from source instead, follow the steps below.
+-PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). Windows support is a preview. To build from source instead, follow the steps below.
++PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). To build from source instead, follow the steps below.
  
  ## Requirements
  
@@ -65,10 +65,10 @@ index 1e371ab4d..625cbe11a 100644
 +With Go:
 +
 +```powershell
-+go install github.com/MichaelKinsy/PiG/cmd/pig@latest
++go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 +```
 +
-+You can also download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). The `install.sh` installer supports macOS and Linux only. If SmartScreen or `PATH` gets in the way, see [install troubleshooting](/docs/latest/install-troubleshooting).
++You can also download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). The `install.sh` installer supports macOS and Linux only. If SmartScreen or `PATH` gets in the way, see [install troubleshooting](/docs/latest/install-troubleshooting).
  
  ## Build from source
  
@@ -76,7 +76,7 @@ index 1e371ab4d..625cbe11a 100644
  .\bin\pig.exe --version
  ```
  
--Windows support is a preview. Instead of building from source, install with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). The `install.sh` installer supports macOS and Linux only.
+-Windows support is a preview. Instead of building from source, install with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download the `windows-amd64` or `windows-arm64` zip from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). The `install.sh` installer supports macOS and Linux only.
 -
  ## Configuration paths
  

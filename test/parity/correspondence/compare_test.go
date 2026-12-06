@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/test/parity/knowngaps"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/test/parity/knowngaps"
 )
 
 func TestCompactionSettingsCorrespondenceCurrentPin(t *testing.T) {

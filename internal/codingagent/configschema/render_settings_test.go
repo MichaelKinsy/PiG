@@ -5,7 +5,7 @@ package configschema_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/upstreammirror"
+	"github.com/Pi-in-Go/PiG/internal/upstreammirror"
 )
 
 // Pi's settings-schema.ts builds the settings.json schema; scripts/generate-schemas.ts renders it to schemas/settings.schema.json. This

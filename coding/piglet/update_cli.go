@@ -6,7 +6,7 @@ import (
 	"io"
 	"slices"
 
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
 )
 
 const updateUsage = "Usage: pig piglet update <name> [--version version] [--target os/arch] [--accept-signer key-id] [--json] [--no-input]"

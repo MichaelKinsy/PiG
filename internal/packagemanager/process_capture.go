@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/childwait"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // capturedOutputTailChars is the end of a captured command's output kept for its error message (package-manager.ts CAPTURED_OUTPUT_TAIL_CHARS).

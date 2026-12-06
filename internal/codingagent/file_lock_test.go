@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // isProperLockfileContention reports err as Pi's stores rethrow proper-lockfile's ELOCKED error: unwrapped, with its own message.

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // The prompt the extension host reads before each event is the run's prompt as Session builds it now: every input the memo keys on changes it, and one of them restored gives the earlier prompt back.

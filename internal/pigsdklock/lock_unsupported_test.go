@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/filelock"
+	"github.com/Pi-in-Go/PiG/internal/filelock"
 )
 
 // noLock is the lock of a file system that refuses file locks: an NFS mount without a lock manager answers every flock with ENOLCK.

@@ -16,7 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
 )
 
 const pathSeparator = "/"

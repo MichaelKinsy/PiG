@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Upstream transaction.ts createTask calls definition.initial(input) inside the Tx operation, so a throwing initial

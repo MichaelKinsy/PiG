@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/internal/gosdkbundle"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/gosdkbundle"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 func TestSDKStagingWaitsForBuildLock(t *testing.T) {
@@ -244,14 +244,14 @@ func TestStagedSDKBuildsOffline(t *testing.T) {
 
 	extDir := t.TempDir()
 	goMod := "module example.com/interview-ext\n\ngo 1.26\n\n" +
-		"require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\n" +
-		"replace github.com/MichaelKinsy/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(staged)) + "\n"
+		"require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\n" +
+		"replace github.com/Pi-in-Go/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(staged)) + "\n"
 	if err := os.WriteFile(filepath.Join(extDir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatalf("write go.mod: %v", err)
 	}
 	main := `package main
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	e := sdk.New("interview-ext")

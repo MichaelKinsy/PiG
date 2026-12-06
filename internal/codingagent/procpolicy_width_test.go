@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // Each test here runs itself again as a child test binary without GOMAXPROCS in its environment, so procpolicy.Apply caps GOMAXPROCS as

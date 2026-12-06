@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // Ports packages/durable/test/spec-usage.test.ts (Pi 473515f9c), the §5.7 example of a task that asks a person: it sleeps

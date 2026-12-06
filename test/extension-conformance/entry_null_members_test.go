@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // wantEntryNullMemberCalls are the session file's lines for the four calls every SDK's entry_null_members command makes, with identities and times replaced,

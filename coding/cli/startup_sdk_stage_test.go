@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/pigsdk"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/coding/extension/pigsdk"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 // These two tests need an extension SDK to stage: a Binary built with all four of the Go, Python, Rust and Lisp SDKs stripped has none, so no SDK is

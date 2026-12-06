@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // systemPromptOptionsWatch numbers the contents of the Session's base system prompt options. GetSystemPromptOptions hands the live object to in-process extensions, as Pi's getSystemPromptOptions returns the live _baseSystemPromptOptions, and its type is the mutable shape Pi exposes to extensions (system-prompt.ts normalizeBuildSystemPromptOptions): an extension may edit the options in place, and the next reader sees the edit. What the host derives from the options (the encoding of a state push, the run's prompt) is current only for the version it was derived from.

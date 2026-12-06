@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/env/daemon/agent"
+	"github.com/Pi-in-Go/PiG/env/daemon/agent"
 )
 
 func TestServeForwardsFeatureAndOps(t *testing.T) {

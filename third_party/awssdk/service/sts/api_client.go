@@ -6,12 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	internalauth "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/auth"
-	internalauthsmithy "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/auth/smithy"
-	internalConfig "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/configsources"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/v4a"
-	acceptencodingcust "github.com/MichaelKinsy/PiG/third_party/awssdk/service/internal/accept-encoding"
-	presignedurlcust "github.com/MichaelKinsy/PiG/third_party/awssdk/service/internal/presigned-url"
+	internalauth "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/auth"
+	internalauthsmithy "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/auth/smithy"
+	internalConfig "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/configsources"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/v4a"
+	acceptencodingcust "github.com/Pi-in-Go/PiG/third_party/awssdk/service/internal/accept-encoding"
+	presignedurlcust "github.com/Pi-in-Go/PiG/third_party/awssdk/service/internal/presigned-url"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/defaults"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
@@ -124,7 +124,7 @@ func withOperationMetrics(parent context.Context, mp metrics.MeterProvider) (con
 		return parent, nil
 	}
 
-	meter := mp.Meter("github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts")
+	meter := mp.Meter("github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts")
 	om := &operationMetrics{}
 
 	var err error
@@ -178,7 +178,7 @@ func getOperationMetrics(ctx context.Context) *operationMetrics {
 }
 
 func operationTracer(p tracing.TracerProvider) tracing.Tracer {
-	return p.Tracer("github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts")
+	return p.Tracer("github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts")
 }
 
 // Client provides the API client to make operations call for AWS Security Token
@@ -299,7 +299,7 @@ func (c *Client) invokeOperation(
 	defer span.End()
 
 	handler := smithyhttp.NewClientHandlerWithOptions(options.HTTPClient, func(o *smithyhttp.ClientHandler) {
-		o.Meter = options.MeterProvider.Meter("github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts")
+		o.Meter = options.MeterProvider.Meter("github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts")
 	})
 	decorated := middleware.DecorateHandler(handler, stack)
 	result, metadata, err = decorated.Handle(ctx, params)
@@ -724,7 +724,7 @@ func addIsPaginatorUserAgent(o *Options) {
 func addRetry(stack *middleware.Stack, o Options, c *Client) error {
 	attempt := retry.NewAttemptMiddleware(o.Retryer, smithyhttp.RequestCloner, func(m *retry.Attempt) {
 		m.LogAttempts = o.ClientLogMode.IsRetries()
-		m.OperationMeter = o.MeterProvider.Meter("github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts")
+		m.OperationMeter = o.MeterProvider.Meter("github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts")
 		m.ClientSkew = c.timeOffset
 	})
 	if err := stack.Finalize.Insert(attempt, "ResolveAuthScheme", middleware.Before); err != nil {

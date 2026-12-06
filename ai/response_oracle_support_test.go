@@ -18,11 +18,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook/readbarrier"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook/readbarrier"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // responseProbe is one scripted provider response: the SSE body a model of the given provider is answered with, and the stream options.

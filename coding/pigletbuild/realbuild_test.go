@@ -14,9 +14,9 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // componentMarker is a string compiled into the small Piglet's fused
@@ -31,9 +31,9 @@ func writeSmallPiglet(t *testing.T, root string) string {
 	if err := os.MkdirAll(extension, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	source := "package hello\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(\"hello\")\n\text.Command(\"marker\", \"" + componentMarker + "\", func(sdk.Context, string) error { return nil })\n\treturn ext\n}\n"
+	source := "package hello\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(\"hello\")\n\text.Command(\"marker\", \"" + componentMarker + "\", func(sdk.Context, string) error { return nil })\n\treturn ext\n}\n"
 	files := map[string]string{
-		filepath.Join(extension, "go.mod"):       "module example.com/pigletsmall/hello\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
+		filepath.Join(extension, "go.mod"):       "module example.com/pigletsmall/hello\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
 		filepath.Join(extension, "extension.go"): source,
 		filepath.Join(root, "small.yaml"):        "name: small\nextensions:\n  - name: hello\n    origins: [local:./hello]\n",
 	}

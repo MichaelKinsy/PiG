@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // A host process that is about to exit calls TerminateProcesses and then exits without Shutdown (RPC mode ends with os.Exit, as Pi's process.exit does, so its deferred Runtime.Close never runs). TerminateProcesses therefore removes the Host's private runtime directory itself: nothing is left in the socket directory after a normal exit. The directory belongs to the Host and not to a cell, so this holds for every placement of an extension.

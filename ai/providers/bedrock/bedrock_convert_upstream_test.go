@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"encoding/json"
 	"errors"
@@ -12,8 +12,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // This test value represents upstream's untyped {type:unknown,data:foo}; it is not a production union member. It embeds a TextContent only to satisfy the unexported marker methods of the content unions; no switch of the provider matches it.

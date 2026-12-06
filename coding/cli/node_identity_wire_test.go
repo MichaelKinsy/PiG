@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 // piIdentity matches values Pi sends to identify itself: pi.dev, a bare "pi"

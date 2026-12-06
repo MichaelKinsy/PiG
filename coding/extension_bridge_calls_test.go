@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi packages/coding-agent/src/core/extensions/wrapper.ts wrapRegisteredTool and tool-definition-wrapper.ts wrapToolDefinition: the wrapped tool declares the schema the

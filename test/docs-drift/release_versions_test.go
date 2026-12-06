@@ -21,12 +21,12 @@ import (
 
 var (
 	// Matches runnable install/get/tag-pinning references to PiG's own module or installer:
-	//   go install github.com/MichaelKinsy/PiG/...@vX.Y.Z
-	//   go get github.com/MichaelKinsy/PiG/...@vX.Y.Z
+	//   go install github.com/Pi-in-Go/PiG/...@vX.Y.Z
+	//   go get github.com/Pi-in-Go/PiG/...@vX.Y.Z
 	//   @pi-in-go/pig@X.Y.Z or @pi-in-go/pig@vX.Y.Z
 	//   @vX.Y.Z when pinned as an exact PiG release (e.g. "such as `@v0.8.0`")
 	//   PIG_VERSION=X.Y.Z or PIG_VERSION=vX.Y.Z
-	goInstallPiGVersion = regexp.MustCompile(`github\.com/MichaelKinsy/PiG[^\s` + "`" + `"'()]*@(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`)
+	goInstallPiGVersion = regexp.MustCompile(`github\.com/Pi-in-Go/PiG[^\s` + "`" + `"'()]*@(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`)
 	npmPiGVersion       = regexp.MustCompile(`@pi-in-go/pig[^\s` + "`" + `"'()]*@(v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`)
 	pigVersionEnv       = regexp.MustCompile(`\bPIG_VERSION=(v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`)
 	bareAtPiGVersion    = regexp.MustCompile(`@(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`)
@@ -181,7 +181,7 @@ func TestReleaseVersionGuardCatchesRetractedAndStaleExamples(t *testing.T) {
 		{
 			name:     "retracted go install v0.5.0",
 			rel:      "docs/site/docs/quickstart.md",
-			body:     "```bash\ngo install github.com/MichaelKinsy/PiG/cmd/pig@v0.5.0\n```\n",
+			body:     "```bash\ngo install github.com/Pi-in-Go/PiG/cmd/pig@v0.5.0\n```\n",
 			wantFail: true,
 			wantSub:  "retracted version v0.5.0",
 		},
@@ -209,13 +209,13 @@ func TestReleaseVersionGuardCatchesRetractedAndStaleExamples(t *testing.T) {
 		{
 			name:     "current v0.8.0 passes",
 			rel:      "docs/site/docs/quickstart.md",
-			body:     "```bash\ngo install github.com/MichaelKinsy/PiG/cmd/pig@v0.8.0\n```\nUse an exact release such as `@v0.8.0`.\n`PIG_VERSION=0.8.0 sh`\n",
+			body:     "```bash\ngo install github.com/Pi-in-Go/PiG/cmd/pig@v0.8.0\n```\nUse an exact release such as `@v0.8.0`.\n`PIG_VERSION=0.8.0 sh`\n",
 			wantFail: false,
 		},
 		{
 			name:     "bug-ledger is exempt",
 			rel:      "docs/site/docs/bug-ledger.md",
-			body:     "go install github.com/MichaelKinsy/PiG/cmd/pig@v0.5.0\n",
+			body:     "go install github.com/Pi-in-Go/PiG/cmd/pig@v0.5.0\n",
 			wantFail: false,
 		},
 		{
@@ -227,13 +227,13 @@ func TestReleaseVersionGuardCatchesRetractedAndStaleExamples(t *testing.T) {
 		{
 			name:     "mixed PiG current and third-party older version on same shell line passes",
 			rel:      "docs/site/docs/quickstart.md",
-			body:     "```bash\ngo install github.com/MichaelKinsy/PiG/cmd/pig@v0.8.0; go get github.com/Microsoft/go-winio@v0.6.4\n```\n",
+			body:     "```bash\ngo install github.com/Pi-in-Go/PiG/cmd/pig@v0.8.0; go get github.com/Microsoft/go-winio@v0.6.4\n```\n",
 			wantFail: false,
 		},
 		{
 			name:     "mixed PiG stale and third-party version on same shell line still fails",
 			rel:      "docs/site/docs/quickstart.md",
-			body:     "```bash\ngo install github.com/MichaelKinsy/PiG/cmd/pig@v0.7.0; go get github.com/Microsoft/go-winio@v0.6.4\n```\n",
+			body:     "```bash\ngo install github.com/Pi-in-Go/PiG/cmd/pig@v0.7.0; go get github.com/Microsoft/go-winio@v0.6.4\n```\n",
 			wantFail: true,
 			wantSub:  "older PiG release v0.7.0",
 		},

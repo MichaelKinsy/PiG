@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
 )
 
 // Pi storage/jsonl/storage.ts:277-380 (commit, conversation, scanConversations, entry, findLatestHeadMarker, scanEntries, task,

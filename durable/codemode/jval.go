@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"encoding/json/jsontext"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // jval is a script value as JSON text: empty is JavaScript's undefined, and an object keeps its keys in the order the script

@@ -16,10 +16,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
-const modulePath = "github.com/MichaelKinsy/PiG"
+const modulePath = "github.com/Pi-in-Go/PiG"
 
 // windowsOnlyTestPackages walks the root module for test files that a Windows
 // build selects and a Linux build does not: a _windows_test.go name, or a build

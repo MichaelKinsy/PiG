@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // upstream: packages/coding-agent/test/tool-system-prompt-contributions.test.ts:26-34 (keeps the bash tool definition aligned with its contribution)

@@ -11,10 +11,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/sdkscenarios"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/sdkscenarios"
 )
 
 // scenarioRig is the real production host a scenario's driver loads into: the
@@ -80,7 +80,7 @@ func scenarioDriverConfig(t *testing.T, root string, sdk sdkscenarios.SDK, name,
 	case sdkscenarios.Go:
 		config.Source = filepath.Join(base, "scenario-driver-go")
 		config.Factory = "Extension"
-		config.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		config.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		config.ModulePath = "example.com/scenario-driver-go"
 		config.Package = config.ModulePath
 	case sdkscenarios.Python:
@@ -239,7 +239,7 @@ func scenarioMemberConfig(t *testing.T, root string, sdk sdkscenarios.SDK, isola
 	case sdkscenarios.Go:
 		config.Source = filepath.Join(base, "scenario-member-go")
 		config.Factory = "Extension"
-		config.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		config.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		config.ModulePath = "example.com/scenario-member-go"
 		config.Package = config.ModulePath
 	case sdkscenarios.Python:

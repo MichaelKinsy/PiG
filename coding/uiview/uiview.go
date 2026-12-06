@@ -19,7 +19,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // Slot names where a client draws a mount. The set is closed.

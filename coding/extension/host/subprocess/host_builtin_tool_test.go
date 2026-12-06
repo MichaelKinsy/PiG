@@ -5,8 +5,8 @@ import (
 	stdjson "encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 func builtinDefinition(t *testing.T, args string) BuiltinToolDefinitionResult {

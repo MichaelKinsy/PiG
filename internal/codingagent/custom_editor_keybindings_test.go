@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // packages/coding-agent/test/custom-editor-keybindings.test.ts "CustomEditor prompt history keybindings" "gives an explicit history binding

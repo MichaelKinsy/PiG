@@ -12,11 +12,11 @@ import (
 	"testing/synctest"
 	"time"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // upstream: packages/agent/src/agent-loop.ts:416; packages/coding-agent/src/core/agent-session.ts:916-919. Shutdown must release a reserved Session continuation that the worker never claimed.

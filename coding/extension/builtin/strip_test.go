@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
-const pigModule = "github.com/MichaelKinsy/PiG"
+const pigModule = "github.com/Pi-in-Go/PiG"
 
 // goListDeps runs `go list [-tags tags] -deps pkg` and returns the listed packages.
 func goListDeps(t *testing.T, tags, pkg string) []string {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // edit.ts renderCall resolves its path through renderToolPath, which throws for a file: URL that names a host or holds an encoded slash when the

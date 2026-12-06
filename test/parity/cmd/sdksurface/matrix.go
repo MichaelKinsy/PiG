@@ -11,7 +11,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 const (
@@ -228,14 +228,14 @@ func loadSymbols(root string, probe *probeResult) (*sdkSymbols, error) {
 	if err != nil {
 		return nil, fmt.Errorf("coding/extension: %w", err)
 	}
-	if err := ext.resolveAliases(root, "github.com/MichaelKinsy/PiG"); err != nil {
+	if err := ext.resolveAliases(root, "github.com/Pi-in-Go/PiG"); err != nil {
 		return nil, fmt.Errorf("coding/extension: %w", err)
 	}
 	host, err := parseGoPackage(filepath.Join(root, "coding/extension/host/subprocess"))
 	if err != nil {
 		return nil, fmt.Errorf("subprocess host: %w", err)
 	}
-	if err := host.resolveAliases(root, "github.com/MichaelKinsy/PiG"); err != nil {
+	if err := host.resolveAliases(root, "github.com/Pi-in-Go/PiG"); err != nil {
 		return nil, fmt.Errorf("subprocess host: %w", err)
 	}
 	var consumers []*goPackage

@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	_ "github.com/MichaelKinsy/PiG/piglets/standard/internal/tlsdistrust" // hardens http.DefaultClient, the installer's download client (pig additive (D191))
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	_ "github.com/Pi-in-Go/PiG/piglets/standard/internal/tlsdistrust" // hardens http.DefaultClient, the installer's download client (pig additive (D191))
 )
 
 const usage = "Usage: /bun-runtime [status|install|verify|remove]"

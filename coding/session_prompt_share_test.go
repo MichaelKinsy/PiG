@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The CLI renders the system prompt before it starts the Session. A Session whose own rendering of its sections is the same text keeps the caller's string: the prompt holds the project's context files, so a second copy of it was 65 KB of the live heap at an interactive start's first frame in this repository.

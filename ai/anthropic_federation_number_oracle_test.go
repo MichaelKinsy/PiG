@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // The federation token response reads expires_in with Number(data.expires_in) (the Anthropic SDK oidc-federation.ts:125). jsnumber.FromJSON must give Number(JSON.parse(text)) for every JSON value, including strings that Number reads as hexadecimal, octal or binary integers and strings Go's ParseFloat reads differently ("0x1p3", "1_0").

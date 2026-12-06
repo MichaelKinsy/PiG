@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // getContextUsage (agent-session.ts getContextUsage) is a function of the context window and the current branch. The Session reuses its estimate while neither changes, because an extension reads it through the ctx.getContextUsage() host call, and recomputes it after every change of the log, the leaf or the window.

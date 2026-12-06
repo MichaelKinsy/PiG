@@ -11,13 +11,13 @@ import (
 	"math"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/payload"
-	"github.com/MichaelKinsy/PiG/durable/core/history"
-	"github.com/MichaelKinsy/PiG/durable/core/sqlhost"
-	"github.com/MichaelKinsy/PiG/internal/streamattachhook"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/payload"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/sqlhost"
+	"github.com/Pi-in-Go/PiG/internal/streamattachhook"
 )
 
 // maxKeptLists and maxKeptMessages bound the message lists kept for the delta form of model_context. A list is the whole

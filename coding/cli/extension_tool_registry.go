@@ -3,7 +3,7 @@ package cli
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // toolRegistryFilters returns the allowlist and denylist that bound the tool

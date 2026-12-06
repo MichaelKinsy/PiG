@@ -129,7 +129,7 @@ func releaseNotes(root, since, target string) (string, error) {
 		}
 	}
 	slices.Sort(upgrading)
-	fmt.Fprintf(&b, "- %d additions, %d changes and %d recorded fixes since PiG %s. For earlier releases, read the [notes of each release](https://github.com/MichaelKinsy/PiG/releases).\n", len(bySection["Added"]), len(bySection["Changed"]), len(bySection["Fixed"]), since)
+	fmt.Fprintf(&b, "- %d additions, %d changes and %d recorded fixes since PiG %s. For earlier releases, read the [notes of each release](https://github.com/Pi-in-Go/PiG/releases).\n", len(bySection["Added"]), len(bySection["Changed"]), len(bySection["Fixed"]), since)
 	fmt.Fprintf(&b, "- The bug fix ledger lists %d bugs: %d PiG defects, %d Pi defects PiG fixed first, %d Pi fixes ported.\n", len(ledger.Entries), counts[ClassOwn], counts[ClassAheadOfPi], counts[ClassPiPort])
 	if pin, err := os.ReadFile(filepath.Join(root, "internal", "coding", "pigversion", "pigversion.go")); err == nil {
 		if m := pinConstRE.FindStringSubmatch(string(pin)); m != nil {

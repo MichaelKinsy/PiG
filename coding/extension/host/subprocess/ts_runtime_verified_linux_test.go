@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
 )
 
 // envSelfDigest makes a copy of this test binary print what it is, instead of running tests, so a test can see which file a start ran.

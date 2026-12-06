@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	_ "github.com/MichaelKinsy/PiG/ai/providers/bedrock"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	_ "github.com/Pi-in-Go/PiG/ai/providers/bedrock"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // wireParameters is a tool's parameters as an extension's JSON carries them: properties not in byte order, and integer-like keys, which a JavaScript object enumerates first.

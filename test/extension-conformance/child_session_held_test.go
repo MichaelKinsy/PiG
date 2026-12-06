@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // heldProbe is the host side of the held-member order probes of the four SDKs (Go, Python, Rust and Lisp): a child session whose host holds one

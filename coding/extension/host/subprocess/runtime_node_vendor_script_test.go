@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The installed oracle carries the post-release backports (automation/pin/oracle.py), so vendoring from it must verify them, never

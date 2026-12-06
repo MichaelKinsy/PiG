@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
 )
 
 type codexMappedEvent struct {

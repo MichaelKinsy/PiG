@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's RPC mode writes one extension_ui_request per ctx.ui.setWidget call, in call order among the other UI calls of the handler, and

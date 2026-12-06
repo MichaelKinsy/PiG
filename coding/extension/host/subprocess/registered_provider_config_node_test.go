@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestNodeRegisteredProviderConfigMatchesPi runs one scenario against Pi 0.87.1's ModelRegistry and the Node runtime's same-process ModelRegistry and compares every observation: root identity, author aliases, getter evaluation, reader writes, validation before merge, rejected re-registration and unregister.

@@ -9,11 +9,11 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // upstream: agent-session.ts _handleAgentEvent and _replaceMessageInPlace; agent-loop.js message_start, message_end, turn_end and agent_end hand the transcript's own message objects to the extensions, and appendMessage(event.message) stores that object.

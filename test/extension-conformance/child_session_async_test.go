@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/childsession"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/childsession"
 )
 
 // The async contract of the AgentSession members (docs/extension-api-parity.md, AGENTS.md "TypeScript async/Promise parity"): a member Pi declares `async` rides childSession.opAsync, starts in call order and never holds a later call; cancelling the ctx of a member that has an abort in Pi runs it. Three plumbing breaks fail these rows and no value row: opAsync dropped from startsAsync, no CallInitiated for opAsync, and an awaited member sent over the synchronous childSession.op.
@@ -28,7 +28,7 @@ func loadChildProbeHost(t *testing.T, placement string, wrap func(subprocess.Chi
 	cfg := subprocess.ExtConfig{
 		Name: childsession.Name, Source: filepath.Join(root, "test/extension-conformance/testdata/child-session-go"), Enabled: true, Isolation: "strict",
 		RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "factory", Factory: "Extension",
-		SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
+		SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
 	}
 	loaded, failures := host.LoadAll(t.Context(), []subprocess.ExtConfig{cfg})
 	if len(failures) != 0 || len(loaded) != 1 {

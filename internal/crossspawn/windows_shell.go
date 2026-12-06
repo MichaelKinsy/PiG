@@ -1,7 +1,7 @@
 package crossspawn
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 var cmdShell = lazyregexp.New(`(?i)^(?:.*\\)?cmd(?:\.exe)?$`)

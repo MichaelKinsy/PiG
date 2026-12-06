@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // sentinelScope is the scopedModels of the child_events scenario: two models with thinking levels no default produces.

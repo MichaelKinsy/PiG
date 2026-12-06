@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // The address of the bridge is good for one load. It holds a one-time code in its fragment; the page posts the code to

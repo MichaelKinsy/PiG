@@ -60,9 +60,6 @@ skip:docs/architecture/*
 skip:docs/guides/*
 skip:docs/design/*
 skip:docs/release/*
-skip:plans/*
-skip:handoffs/*
-skip:research/*
 skip:.github/AGENTS.md
 skip:.github/CONTRIBUTING.md
 skip:.github/CODE_OF_CONDUCT.md

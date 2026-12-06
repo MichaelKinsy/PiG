@@ -7,7 +7,7 @@ package mermaid
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // `erDiagram`: entities with attribute compartments and crow's-foot

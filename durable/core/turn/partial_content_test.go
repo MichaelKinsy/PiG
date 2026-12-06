@@ -3,7 +3,7 @@ package turn
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // A partial message shows nothing until it has content (generation.ts streams only partials with content). hasContent reads that

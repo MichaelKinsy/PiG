@@ -9,9 +9,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Ports .upstream/v0.99.1/packages/coding-agent/test/resource-loader.test.ts:1126-1147 ("should disable built-in extensions with

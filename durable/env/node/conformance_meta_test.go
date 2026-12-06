@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // lostWrites reports success for every write and stores nothing, so the first conformance case that reads a file back must fail.

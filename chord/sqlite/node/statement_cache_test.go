@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 func TestNodeSqliteStatementCache(t *testing.T) {

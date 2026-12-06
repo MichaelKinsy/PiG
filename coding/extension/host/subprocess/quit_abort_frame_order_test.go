@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestNodeHandlerWaitingForTheRunsAbortIsNotReportedDrainedWhenTheCancelPrecedesTheRunSignal: the run's abort reaches a tool_call handler as two frames, the run_signal

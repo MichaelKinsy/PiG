@@ -5,7 +5,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ported from tui-cell-size-input.test.ts "consumes cell size responses and

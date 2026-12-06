@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // rpcHost.bind calls bound once the runner is filled and before the session_start handlers run (rpcShutdown.bound). Called earlier, a dispose that the signal started runs session_shutdown against a runner BindCore is still filling (race.208653); called after the handlers, a handler that never returns holds the shutdown, which Pi's shutdown() does not wait for. The Session's runner starts with a sentinel getCommands, and a session_start handler that blocks until the test releases it marks where the handlers run; bound reports whether the sentinel is gone and whether the handler had started, so the test needs no sleep.

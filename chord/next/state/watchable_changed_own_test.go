@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // Pi's `Source.changed()` reads `this.watched`, a getter a subclass may override (the host's member source does: it is

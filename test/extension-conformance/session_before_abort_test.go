@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // readMarker is a file the extension wrote from its handler, "" until it exists. The handlers report through files: once the signal aborted, a host call of the handler is cancelled with its request, so a notification would hide exactly the delivery the test looks for.

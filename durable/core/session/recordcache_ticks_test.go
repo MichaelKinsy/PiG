@@ -6,9 +6,9 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
-	"github.com/MichaelKinsy/PiG/durable/core/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session/sessiontest"
 )
 
 // A Transaction read of a record the Session's cache holds costs a cached answer's ticks (hopcost.HitTicks), one it must read from Storage the

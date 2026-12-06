@@ -13,7 +13,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 func main() {

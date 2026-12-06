@@ -5,12 +5,12 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/host/adapted.ts. Adapted members (Q10, §22, slice 7b §7; decision "References are the only

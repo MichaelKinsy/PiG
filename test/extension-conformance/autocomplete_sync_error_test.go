@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's setupAutocompleteProvider ends with `this.editor.setAutocompleteProvider?.(provider)` (interactive-mode.ts:848-850), so an extension's installed

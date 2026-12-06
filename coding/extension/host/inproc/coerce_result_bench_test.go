@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // BenchmarkCoerceBeforeAgentStartResult decodes the result one subprocess before_agent_start handler returned: a system prompt with no lone surrogate.

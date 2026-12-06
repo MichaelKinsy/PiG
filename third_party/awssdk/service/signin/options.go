@@ -4,7 +4,7 @@ package signin
 
 import (
 	"context"
-	internalauthsmithy "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/auth/smithy"
+	internalauthsmithy "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/auth/smithy"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
 	smithyauth "github.com/aws/smithy-go/auth"

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // The tests of the worker base's build that hold it on a named pipe (Pi's mkfifo, Linux only). Pi holds the bundle's build with a

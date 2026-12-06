@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsmath"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/searchtext"
+	"github.com/Pi-in-Go/PiG/internal/jsmath"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/searchtext"
 )
 
 // Document is a tool as the ranker sees it: its name, its text and the text of its namespace.

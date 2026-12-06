@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // diagnosticDetailsKeys returns the member order of the marshalled details of diagnostics[index], and of the object at member nested when nested is set.

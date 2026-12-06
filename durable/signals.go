@@ -11,9 +11,9 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // SignalKey is the key of one wait for a signal: JSON, used in sleeps and parks. TypeScript's phantom `~value` member

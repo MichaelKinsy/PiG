@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BOT = "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 IMAGES = {"go": "ci-go", "parity": "ci-parity"}
-REF = re.compile(r"^ghcr\.io/michaelkinsy/pig-ci-[a-z]+@sha256:[0-9a-f]{64}$")
+REF = re.compile(r"^ghcr\.io/(?:michaelkinsy|pi-in-go)/pig-ci-[a-z]+@sha256:[0-9a-f]{64}$")
 
 
 class ProposalError(Exception):
@@ -109,7 +109,7 @@ def cmd_pin(args: argparse.Namespace, repo: str, base_sha: str, run_id: str) -> 
             continue
         ref = record.read_text(encoding="utf-8").strip()
         if not REF.fullmatch(ref):
-            raise ProposalError(f"{record}: {ref!r} is not a digest-pinned ghcr.io/michaelkinsy/pig-ci-* reference")
+            raise ProposalError(f"{record}: {ref!r} is not a digest-pinned ghcr.io/pi-in-go/pig-ci-* reference")
         inputs = subprocess.run([str(ROOT / "automation/ci/ci-image-inputs.sh"), image], capture_output=True, text=True, check=True).stdout.strip()
         # REUSE-IgnoreStart
         files[f"automation/images/{directory}/published.env"] = (

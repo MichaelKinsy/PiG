@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // An extension whose .asd depends on a Quicklisp system builds into an image with that system's source fetched from the (fake) pinned dist.

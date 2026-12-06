@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
 )
 
 // buildLine is the one live status line a load pass shows while it compiles

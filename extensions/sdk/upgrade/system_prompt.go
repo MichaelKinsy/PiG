@@ -7,7 +7,7 @@ import (
 	"go/constant"
 	"go/types"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // beforeAgentStartData returns the data parameter of each before_agent_start

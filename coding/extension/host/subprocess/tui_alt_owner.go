@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi runs everything of a TuiAltScreen on its one event loop: the input handler (tui.ts:995-997 hands the terminal's data to handleTerminalInput), the throttled

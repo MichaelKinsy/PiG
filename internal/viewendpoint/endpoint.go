@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/viewcarrier"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/viewcarrier"
 )
 
 // pig additive (D614): the bounds of the endpoint. Each is a multiple of a bound the registry or the carrier already

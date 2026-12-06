@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/images/piimages"
-	piimagesnode "github.com/MichaelKinsy/PiG/durable/images/piimages/node"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images/piimages"
+	piimagesnode "github.com/Pi-in-Go/PiG/durable/images/piimages/node"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 func tinyPNG(t *testing.T) []byte {

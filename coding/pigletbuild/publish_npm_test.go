@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish/npmtest"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish/npmtest"
 )
 
 const reviewPackageJSON = `{"name":"@acme/review","version":"1.2.0","pi":{"extensions":["extensions/*"]}}`

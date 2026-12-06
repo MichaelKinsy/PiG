@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // requireSDKFixtureToolchain fails, not skips, when the interpreter an SDK's fixture runs on is missing: a skipped Lisp row would let a broken

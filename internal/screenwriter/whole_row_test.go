@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // The tests of this file are of one rule: a row as wide as the screen of which the write in place would send every cell is written

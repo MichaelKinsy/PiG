@@ -3,7 +3,7 @@ package oauth
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // responseFromRedirectUrl (packages/mcp/src/oauth/loopback.ts) is exported by Pi's package, but its oracle here, so the oracle body transcribes it and runs it on Node's own URL implementation: the pasted URL is parsed, compared with the sign-in's redirect URL by origin and pathname, and read through URLSearchParams.

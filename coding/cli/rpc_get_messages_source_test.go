@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // get_messages writes session.messages with JSON.stringify (rpc-mode.ts get_messages), and Pi holds each message as JSON.parse returned it from the session line, so a message Pi did not write keeps its member order and the members PiG does not model. Each line is its own JSON.stringify(JSON.parse(line)).

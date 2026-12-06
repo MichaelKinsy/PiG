@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // resolvePath expands "~", "~/" (and "~\" on Windows), and file:// URLs, then

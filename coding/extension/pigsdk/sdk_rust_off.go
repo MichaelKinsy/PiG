@@ -2,7 +2,7 @@
 
 package pigsdk
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // pig additive (D92): this Piglet Binary compiled out the embedded Rust SDK, so it stages none and a Rust build that needs it reports the strip.
 func init() { pigstrip.Strip(pigstrip.ListFeatures, pigstrip.ExtensionSDKRust) }

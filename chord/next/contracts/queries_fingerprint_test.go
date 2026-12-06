@@ -3,7 +3,7 @@ package contracts_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Interop of the fingerprint of a `queries` member (Pi 92e1db6ca, contracts/fingerprint.ts variantNormal; slice 14 §3.1) with Pi:

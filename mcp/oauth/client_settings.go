@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Ports packages/mcp/src/oauth/client-settings.ts (Pi bb266bf35).

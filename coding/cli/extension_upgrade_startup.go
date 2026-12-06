@@ -9,8 +9,8 @@ import (
 	"os/exec"
 	"strings"
 
-	upgradeplan "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/plan"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	upgradeplan "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/plan"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pig additive (D109): see extension_upgrade_command.go.

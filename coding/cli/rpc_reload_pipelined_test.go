@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's RPC mode dispatches every stdin line as it is read and awaits none of them (rpc-mode.ts:832-834 `void handleInputLine(line)`, :415 `void session.prompt(...)`). What orders a record written behind a command that calls ctx.reload() is Pi's one event loop: session.reload() (agent-session.ts:3815-3861) awaits session_shutdown, the loaders, session_start and resources_discover in one chain, and the command that awaited it answers in the microtasks of its end, so no stdin chunk is read inside the chain unless a handler of it waits on a timer or I/O.
@@ -51,7 +51,7 @@ func reloadFixture(t *testing.T, sdk string) string {
 		if err := os.MkdirAll(fixture, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		mod := fmt.Sprintf("module example.com/rlfix\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.3.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk"))
+		mod := fmt.Sprintf("module example.com/rlfix\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.3.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk"))
 		for name, content := range map[string][]byte{"go.mod": []byte(mod), "extension.go": source} {
 			if err := os.WriteFile(filepath.Join(fixture, name), content, 0o600); err != nil {
 				t.Fatal(err)

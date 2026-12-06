@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 const toolRendererExtension = `export default function (pi) {
@@ -267,12 +267,12 @@ func toolRendererFactory(t *testing.T, language, name string) ExtConfig {
 			t.Fatal("SDK go.mod has no language floor")
 		}
 		floor, _, _ := strings.Cut(directive, "\n")
-		write("go.mod", "module "+module+"\n\ngo "+floor+"\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+		write("go.mod", "module "+module+"\n\ngo "+floor+"\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 		write("ext.go", fmt.Sprintf(`package ext
 import (
     "errors"
     "fmt"
-    "github.com/MichaelKinsy/PiG/extensions/sdk"
+    "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 func Extension() *sdk.Extension {
     ext := sdk.New(%q)

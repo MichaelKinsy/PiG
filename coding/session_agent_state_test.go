@@ -3,7 +3,7 @@ package coding
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: agent-session.ts:1426 `get state(): AgentState { return this.agent.state; }`: the session's state is its agent's, including later writes.

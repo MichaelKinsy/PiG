@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 type vmMessageKind string

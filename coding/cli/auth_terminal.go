@@ -10,9 +10,9 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/terminalquestion"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/terminalquestion"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // AuthOutput is the output shared by the terminal authentication commands.

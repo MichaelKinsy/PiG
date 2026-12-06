@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // resumeToolsActive is the command every realization registers: it fails unless the extension's getActiveTools, sorted, is the comma-separated list in its arguments.
@@ -170,7 +170,7 @@ pi.registerCommand("active",{handler:async(args)=>{const got=pi.getActiveTools()
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		code = fmt.Sprintf(`package flags
-import("fmt";"sort";"strings";sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import("fmt";"sort";"strings";sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension{
 e:=sdk.New(%q)
 inactive:=false

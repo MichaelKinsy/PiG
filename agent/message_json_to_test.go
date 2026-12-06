@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // viaMarshalJSON hides MarshalJSONTo, so encoding/json marshals the message through MarshalJSON as it did before MarshalJSONTo existed.

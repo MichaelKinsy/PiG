@@ -39,7 +39,7 @@ Extensions run with your full system permissions and can execute arbitrary code.
 
 ## Available Imports
 
-A Node extension imports Pi's API from `@earendil-works/pi-coding-agent`, and PiG maps those imports to compatible runtime modules when it starts the extension subprocess. The declaration-only `extensions/sdk-ts` package pins the Pi version and declares the PiG-only calls ([SDKs](#sdks)). Go extensions import `github.com/MichaelKinsy/PiG/extensions/sdk`, and Rust and Python use `extensions/sdk-rs` and `extensions/sdk-py`. The runtime that runs TypeScript is chosen as described in [TypeScript extension runtimes](/docs/latest/typescript-runtimes).
+A Node extension imports Pi's API from `@earendil-works/pi-coding-agent`, and PiG maps those imports to compatible runtime modules when it starts the extension subprocess. The declaration-only `extensions/sdk-ts` package pins the Pi version and declares the PiG-only calls ([SDKs](#sdks)). Go extensions import `github.com/Pi-in-Go/PiG/extensions/sdk`, and Rust and Python use `extensions/sdk-rs` and `extensions/sdk-py`. The runtime that runs TypeScript is chosen as described in [TypeScript extension runtimes](/docs/latest/typescript-runtimes).
 
 ## Writing an Extension
 
@@ -572,7 +572,7 @@ Terminal listeners receive JavaScript UTF-16 strings. A printable character outs
 
 PiG's interactive driver owns terminal input. It runs the host's color and cell-size replies, the overlay fix-up and the host listener chain for each input chunk first, in Pi's order. An extension's terminal-input listener runs after them, asynchronously, and PiG keeps each chunk's place in the input order. In Pi the listener runs synchronously inside `TUI.start()`'s input handler (D105).
 
-Go SDK strings use the native editor's WTF-8 convention for unmatched units. Use `github.com/MichaelKinsy/PiG/extensions/sdk/json` instead of `encoding/json` when serializing callback text yourself. Node and Python strings retain these units naturally. Rust terminal and focused-component input callbacks receive `&JsString`, verdict `data` is `Option<JsString>`, and `get_editor_text` returns `JsString`. Use `as_units()` for lossless access, `from_units(...)` to construct a string, and `to_string_lossy()` only for display. Rust editor setters accept ordinary strings or `JsString`.
+Go SDK strings use the native editor's WTF-8 convention for unmatched units. Use `github.com/Pi-in-Go/PiG/extensions/sdk/json` instead of `encoding/json` when serializing callback text yourself. Node and Python strings retain these units naturally. Rust terminal and focused-component input callbacks receive `&JsString`, verdict `data` is `Option<JsString>`, and `get_editor_text` returns `JsString`. Use `as_units()` for lossless access, `from_units(...)` to construct a string, and `to_string_lossy()` only for display. Rust editor setters accept ordinary strings or `JsString`.
 
 ## Registration inputs
 
@@ -750,7 +750,7 @@ Pi's exec and dialog `timeout` is a number, so fractional and very large values 
 
 `getSystemPromptOptions` returns Pi's collection-complete shape: `selectedTools`, `toolSnippets`, `toolGuidelines`, `promptGuidelines`, `appendSystemPrompt`, `sections`, `contextFiles` and `skills` are always present, empty when unset. Go `SystemPromptOptions` gains `ToolGuidelines`.
 
-Legacy `github.com/mainstai/pig/extensions/sdk` imports remain buildable in factories and exact standalones. PiG creates a private alias of the current SDK, including its subpackages and self-imports, without editing authored files (D19). Use the current `github.com/MichaelKinsy/PiG/extensions/sdk` path for new or fused extensions.
+Legacy `github.com/mainstai/pig/extensions/sdk` imports remain buildable in factories and exact standalones. PiG creates a private alias of the current SDK, including its subpackages and self-imports, without editing authored files (D19). Use the current `github.com/Pi-in-Go/PiG/extensions/sdk` path for new or fused extensions.
 
 ## Replace the editor
 

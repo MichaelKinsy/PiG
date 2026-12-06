@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // pig additive (D18): Remote Piglet origins bind installed source bytes to

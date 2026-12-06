@@ -9,8 +9,8 @@ package schema_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/schema"
-	"github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 func TestCoerceTypeBoxUpstream(t *testing.T) {

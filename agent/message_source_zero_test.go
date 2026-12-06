@@ -3,8 +3,8 @@ package agent
 import (
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 // A member Pi wrote with a value PiG's field omits (an empty optional string, redacted: false, an empty text signature) is part of the object

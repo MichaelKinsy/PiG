@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Proof of WorkerMain (main.ts workerMain) through the real process: the fleet forks the fixture worker (this test binary, whose

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // A faux tool call streams its arguments in chunks, and each chunk publishes the call's partial arguments, so what a chunk costs must not grow with the arguments it extends. The text holds characters of every UTF-8 length, so chunks that end inside a character (as byte offsets do) would show a broken string that no later copy may share, and every such chunk would copy and check the whole text again: allocations quadratic in the text. The race detector inflates allocations, so the measurement runs without it.

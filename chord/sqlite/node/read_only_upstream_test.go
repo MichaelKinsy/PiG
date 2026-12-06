@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 func TestReadOnlyConnectionsReadAFileAnotherConnectionWritesAndNeverWriteIt(t *testing.T) {

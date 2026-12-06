@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // writeThrowingGlobPackage writes a Package whose prompts entry "prompts/[[:alpha:]]*,md" makes Node's globSync throw: the POSIX class gives minimatch's RegExp the u flag, which rejects the escaped ",". Skills come before prompts in Pi's RESOURCE_TYPES and themes after.

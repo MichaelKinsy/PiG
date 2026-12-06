@@ -12,7 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // EventBusHandler receives one payload of a channel. It mirrors the handler of upstream's `pi.events.on(channel, handler)`: it runs as one unit of work, its error is reported and reaches neither the emitter nor the listeners after it, and a panic is treated as an error.

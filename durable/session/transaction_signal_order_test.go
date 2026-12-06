@@ -5,13 +5,13 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
-	"github.com/MichaelKinsy/PiG/durable/session/sessiontest"
-	"github.com/MichaelKinsy/PiG/internal/entered"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/internal/entered"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // Pi 473515f9c, packages/durable/src/session/transaction.ts signal(): a delivery awaits the read of the task and then decides

@@ -3,7 +3,7 @@ package sdk
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Pi's assistant message carries its tool calls as ToolCall blocks whose arguments are an object (packages/ai/src/types.ts:423-431). Decoding that into a

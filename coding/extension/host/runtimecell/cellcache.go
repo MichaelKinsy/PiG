@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/execfile"
-	"github.com/MichaelKinsy/PiG/internal/filelock"
+	"github.com/Pi-in-Go/PiG/internal/execfile"
+	"github.com/Pi-in-Go/PiG/internal/filelock"
 )
 
 // cellReadyFile is the readiness marker written last into a published cache

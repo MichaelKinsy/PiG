@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // The ledger status is derived: a row that is not a gap is `ported`, a row that is a gap is `pending`. Only numbered divergences and

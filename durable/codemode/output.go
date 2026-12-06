@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	cm "github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/durable/tools"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	cm "github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // outputFile writes a file of the result under a fixed name; its path, or why it could not be written.

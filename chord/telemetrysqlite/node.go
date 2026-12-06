@@ -4,9 +4,9 @@ package telemetrysqlite
 // a store file that recorders of other processes write, opened for its reads (`TelemetryStore`) only.
 
 import (
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
-	sqlitenode "github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
+	sqlitenode "github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // SqliteTelemetryStore is a telemetry store opened for reads: the store's reads, and the close of its file.

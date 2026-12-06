@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Pi ReadOnlyAuthStorage.read retains every field in the validated credential, not a projection that deletes provider-owned fields.

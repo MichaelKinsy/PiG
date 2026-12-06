@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#11588) session-selector.ts getSessionPathKey: the session tree finds a parent whose path differs from the child's parentSessionPath in casing only,

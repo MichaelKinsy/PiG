@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // Pi names the documentation of its installed package (system-prompt.ts:162-169), which exists wherever Pi runs. PiG writes its bundle under the config root before anything other than PiG reads it (D22), so a config root this user cannot write and that holds no current bundle has no documentation to name. The system prompt then has no docs section, as a docs-stripped Piglet's has none, and startup prints nothing: Pi needs no write to start, and what PiG could not write is reported by `pig diagnose`. A bundle written earlier, before the root became read-only, is still named. A writable root's bundle is named and written before its first reader (here `pig docs path`). The agent dir stays writable in every case: Pi refuses to start without that (auth.json), and so does PiG.

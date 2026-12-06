@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // Pi package-manager.ts:1532-1565,1630-1656 resolves only origin branches and never prompts during remote checks.

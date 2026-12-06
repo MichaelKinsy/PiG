@@ -15,8 +15,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // pi: packages/ai/src/api/openai-codex-responses.ts closeOpenAICodexWebSocketSessions / resetOpenAICodexWebSocketDebugStats / getOpenAICodexWebSocketDebugStats

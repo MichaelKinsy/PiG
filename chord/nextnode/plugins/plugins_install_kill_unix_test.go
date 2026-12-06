@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // pig divergence (D267), not Pi's: the WaitDelay of the shared `run` also counts from an abort. The context ends, the command is sent SIGTERM, and a command that

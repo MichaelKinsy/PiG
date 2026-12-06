@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // A registry value's watch ends from the goroutine of its context's listener; its unfollow must run as a section of the

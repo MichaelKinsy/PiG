@@ -14,7 +14,7 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
 )
 
 const (

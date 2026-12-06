@@ -3,7 +3,7 @@ package compaction
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // messages.ts:105-136 (createCompactionSummaryMessage, createBranchSummaryMessage, createCustomMessage) read an entry's timestamp with `new Date(timestamp).getTime()`:

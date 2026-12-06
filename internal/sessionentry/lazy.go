@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // This file is the funnel through which code reads what a session entry is: every assertion of MessageEntry, RawEntry or LazyEntry on a

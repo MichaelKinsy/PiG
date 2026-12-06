@@ -17,7 +17,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // ErrTruncated reports an archive whose block lengths run past its end.

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // GitPackageSource is the host, repository path and ref of a Git package source.

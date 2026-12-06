@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Deferred commits (durable.CommitPersistence, spec section 4.1): a commit whose writes are cheap to lose is adopted in

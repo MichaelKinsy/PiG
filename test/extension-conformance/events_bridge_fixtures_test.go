@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The pi.events bridge fixtures. Every language runs one interpreter over the same configuration, so a scenario states its expectation once and every realm kind must produce it: node is the control that runs upstream's own bus semantics (packages/coding-agent/src/core/event-bus.ts:12-33), a native realm must produce the same lines.
@@ -125,7 +125,7 @@ import (
 	"sync"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // The configuration is read at start-up from the extension's working directory, which is its Host's own directory, so every rig of the same fixture name runs one compiled program.

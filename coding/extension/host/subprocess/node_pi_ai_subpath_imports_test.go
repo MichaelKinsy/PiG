@@ -17,7 +17,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // piAiSubpathSpecifiers lists every specifier the pinned @earendil-works/pi-ai package.json "exports" names, a pattern expanded over the files of the pinned package's dist directory, for each of the two package scopes Pi's extension loader aliases.

@@ -3,7 +3,7 @@ package codingagent
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // StartupKeybindHints renders the compact keybinding hint line shown under the

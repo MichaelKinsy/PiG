@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // BenchmarkFusedToolCall is a tool call of a fused extension: the round trip every call of an extension makes through the host's per-call readers of its

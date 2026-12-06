@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // Ports packages/coding-agent/test/shell-path-exists.test.ts: the shell checks use access(F_OK), which accepts a runnable

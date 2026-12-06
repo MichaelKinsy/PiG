@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestGoSDKPathOverrideIgnoresMissingReplace guards the field bug where a packed
@@ -19,7 +19,7 @@ import (
 func TestGoSDKPathOverrideIgnoresMissingReplace(t *testing.T) {
 	root := t.TempDir()
 	missing := filepath.Join(root, "does", "not", "exist")
-	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(missing)+"\n")
+	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(missing)+"\n")
 
 	if got := GoSDKPathOverride(root); got != "" {
 		t.Fatalf("override for a non-existent replace path should be ignored, got %q", got)
@@ -35,8 +35,8 @@ func TestGoSDKPathOverrideResolvesRealReplace(t *testing.T) {
 	if err := os.MkdirAll(sdk, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeGoMod(t, sdk, "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n")
-	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => ./vendor-sdk\n")
+	writeGoMod(t, sdk, "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n")
+	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => ./vendor-sdk\n")
 
 	got := GoSDKPathOverride(root)
 	want := filepath.Clean(sdk)
@@ -48,7 +48,7 @@ func TestGoSDKPathOverrideResolvesRealReplace(t *testing.T) {
 // TestGoSDKPathOverrideNoReplace returns empty when no SDK replace is declared.
 func TestGoSDKPathOverrideNoReplace(t *testing.T) {
 	root := t.TempDir()
-	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+	writeGoMod(t, root, "module example.com/ext\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 
 	if got := GoSDKPathOverride(root); got != "" {
 		t.Fatalf("override with no SDK replace should be empty, got %q", got)
@@ -85,7 +85,7 @@ func retiredStagedSDKFixture(t *testing.T, lang, base, marker string) (configRoo
 // back to the SDK staged now instead of compiling against the old copy.
 func TestGoSDKPathOverrideIgnoresRetiredStagedSDK(t *testing.T) {
 	configRoot, staged, extension := retiredStagedSDKFixture(t, "go", "sdk", "go.mod")
-	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => ../.sdk\n")
+	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => ../.sdk\n")
 
 	if got := GoSDKPathOverride(extension); got != "" {
 		t.Fatalf("override through a link to a retired staged SDK should be ignored, got %q", got)
@@ -104,7 +104,7 @@ func TestGoSDKPathOverrideIgnoresRetiredStagedSDK(t *testing.T) {
 	t.Setenv("PIG_HOME", configRoot)
 
 	direct := filepath.Join(configRoot, "state", "pigsdk", "sdk")
-	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(direct)+"\n")
+	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(direct)+"\n")
 	if got := GoSDKPathOverride(extension); got != "" {
 		t.Fatalf("override naming a retired staged SDK directly should be ignored, got %q", got)
 	}
@@ -114,7 +114,7 @@ func TestGoSDKPathOverrideIgnoresRetiredStagedSDK(t *testing.T) {
 // staged now still resolves as the author's override.
 func TestGoSDKPathOverrideKeepsCurrentStagedSDK(t *testing.T) {
 	_, staged, extension := retiredStagedSDKFixture(t, "go", "sdk", "go.mod")
-	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(staged)+"\n")
+	writeGoMod(t, extension, "module example.com/ext\n\ngo 1.26\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(staged)+"\n")
 	if got := GoSDKPathOverride(extension); got != staged {
 		t.Fatalf("override naming the current staged SDK = %q, want %q", got, staged)
 	}

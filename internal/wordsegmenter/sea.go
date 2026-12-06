@@ -12,7 +12,7 @@ package wordsegmenter
 import (
 	_ "embed"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 //go:embed thai_dictionary.bin

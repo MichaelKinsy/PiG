@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Upstream main.ts reportDiagnostics wraps each diagnostic in chalk.red, chalk.yellow or chalk.dim. chalk keeps an empty string empty, re-opens its color after

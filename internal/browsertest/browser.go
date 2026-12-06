@@ -21,7 +21,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 // Binary is the Chromium binary, or "" when there is none: `CHROMIUM_BIN`, else `chromium-docker` on the PATH, whichever answers

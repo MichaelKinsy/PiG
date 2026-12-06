@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // model-runtime.ts:580-597 enqueueCredentialOperation chains every credential operation of one provider (login, logout, setRuntimeApiKey, removeRuntimeApiKey) on one FIFO tail whose predecessor failure is swallowed, races an abort against the start only, and keeps other providers' chains apart.

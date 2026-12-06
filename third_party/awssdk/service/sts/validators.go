@@ -5,7 +5,7 @@ package sts
 import (
 	"context"
 	"fmt"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts/types"
 	smithy "github.com/aws/smithy-go"
 	"github.com/aws/smithy-go/middleware"
 )

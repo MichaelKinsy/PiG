@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // Ports packages/durable/test/harness-restart-failure.test.ts (Pi b3a29f11) over both engines: what a crash (a host that dies, is

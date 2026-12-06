@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Option+Up on each terminal and setting reaches the key decoder as these bytes (the wire column), which Pi's stdin buffer frames and the

@@ -10,8 +10,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi's ls (core/tools/ls.ts) reads names with fs.readdir, which decodes them as UTF-8 and writes U+FFFD for each ill-formed subpart; the stat on the decoded name then fails with ENOENT and the entry is skipped like a broken link. Pig must list the same names, not the raw bytes.

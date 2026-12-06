@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // OAuthClientInformationFull is OAuthClientInformation & OAuthClientMetadata (packages/mcp/src/oauth/types.ts:72); parseClientInformation

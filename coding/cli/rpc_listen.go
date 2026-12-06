@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // pig additive (D232): connectionFlushTimeout bounds how long a connection's exit waits for its pending records to reach a peer that may have stopped reading.

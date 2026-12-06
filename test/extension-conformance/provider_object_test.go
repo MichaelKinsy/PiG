@@ -11,13 +11,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/providerobject"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/providerobject"
 )
 
 // Pi model-registry.ts:101-103,165-167 returns the original Provider object, including callback-bearing auth and refresh methods.
@@ -80,7 +80,7 @@ func startProviderObjectPair(t *testing.T, root, role, language, placement, call
 	switch language {
 	case "go":
 		native.Factory = "Extension"
-		native.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		native.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		native.ModulePath = "example.com/provider-object-go"
 		native.Package = native.ModulePath
 	case "python":
@@ -429,8 +429,8 @@ func providerPeer(t *testing.T, root string, native subprocess.ExtConfig) subpro
 		if err != nil {
 			t.Fatal(err)
 		}
-		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26.0\nrequire github.com/MichaelKinsy/PiG/extensions/sdk %s\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", peer.ModulePath, sdkVersion, filepath.ToSlash(filepath.Join(root, "extensions/sdk"))))
-		write("extension.go", "package peer\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension()*sdk.Extension{return sdk.New(\"provider-peer\")}\n")
+		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26.0\nrequire github.com/Pi-in-Go/PiG/extensions/sdk %s\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", peer.ModulePath, sdkVersion, filepath.ToSlash(filepath.Join(root, "extensions/sdk"))))
+		write("extension.go", "package peer\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension()*sdk.Extension{return sdk.New(\"provider-peer\")}\n")
 	case "python":
 		peer.Package = "provider_peer"
 		write("provider_peer.py", "import pig_sdk\ndef new_extension():\n    return pig_sdk.Extension('provider-peer')\n")

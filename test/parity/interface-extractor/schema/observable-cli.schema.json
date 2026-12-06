@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/MichaelKinsy/PiG/main/test/parity/interface-extractor/schema/observable-cli.schema.json",
+  "$id": "https://raw.githubusercontent.com/Pi-in-Go/PiG/main/test/parity/interface-extractor/schema/observable-cli.schema.json",
   "title": "Pig upstream observable CLI interface inventory",
   "type": "object",
   "additionalProperties": false,

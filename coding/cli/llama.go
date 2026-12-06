@@ -3,9 +3,9 @@
 package cli
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/llama"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/llama"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // llamaInlineExtensions is the built-in llama.cpp extension's entry of nativeBuiltInExtensions.

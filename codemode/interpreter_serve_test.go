@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // pig additive (D263): ServeOptions.Interpreter reaches the runtime a served execution uses. The compiler writes its machine

@@ -16,9 +16,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
-	"github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 // equalJSON is vitest's toEqual for JSON values: member order is ignored, +0 and -0 differ, NaN equals NaN.

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/src/surfaces/messages.ts. A plugin defines its texts once, per namespace: DefineMessages takes

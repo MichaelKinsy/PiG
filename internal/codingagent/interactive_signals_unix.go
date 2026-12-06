@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // installResizeHandler drives onTerminalResize from SIGWINCH. Returns a stop

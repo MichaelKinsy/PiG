@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // DateParseIn reads an ASCII string of up to dateParseStackUnits bytes from a stack buffer; it answers as it does for the UTF-16 conversion.

@@ -19,9 +19,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 // pigletReleaseServer serves a GitHub-shaped release tree for acme/porter: the

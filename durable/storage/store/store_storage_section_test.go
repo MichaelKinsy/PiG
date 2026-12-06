@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // A commit's writer calls from a goroutine of its own (the Session's), while the host's loop runs its own commits on the

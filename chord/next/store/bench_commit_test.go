@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // BenchmarkCommit is the commit step: one document created per commit, on `:memory:` and on a file, one committer at a

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/clihook"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/clihook"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // D654: a print run whose retries a fused member decides retries per the decider and, with Silent, writes no retry line of PiG's own.

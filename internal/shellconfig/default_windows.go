@@ -7,8 +7,8 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // Default resolves bash on Windows, mirroring upstream getShellConfig's win32

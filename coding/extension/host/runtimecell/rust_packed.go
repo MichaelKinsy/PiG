@@ -14,9 +14,9 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 // RustExtension describes one factory-style Rust SDK extension that can be
@@ -269,7 +269,7 @@ func findRustSDKRoot(extensions []RustExtension) (string, error) {
 	}
 	for dir := wd; ; dir = filepath.Dir(dir) {
 		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-		if err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+		if err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 			if cand := filepath.Join(dir, "extensions", "sdk-rs"); statHasFile(cand, "Cargo.toml") {
 				return cand, nil
 			}
@@ -289,7 +289,7 @@ func findRustSDKRoot(extensions []RustExtension) (string, error) {
 			return cand, nil
 		}
 	}
-	return "", fmt.Errorf("cannot locate github.com/MichaelKinsy/PiG checkout for Rust SDK; set PIG_SDK_RS_ROOT")
+	return "", fmt.Errorf("cannot locate github.com/Pi-in-Go/PiG checkout for Rust SDK; set PIG_SDK_RS_ROOT")
 }
 
 // RustSDKPathOverride returns an extension crate's explicit local SDK path,

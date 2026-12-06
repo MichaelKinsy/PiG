@@ -7,7 +7,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // requestUserBashExec (host→ext) runs the exec of the BashOperations a user_bash reply named; notifyBashOperationsRelease (host→ext) drops that object.

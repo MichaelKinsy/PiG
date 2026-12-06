@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session/sessiontest"
 )
 
 // session.ts observeCommits adds the observer to the session's set and returns an observation whose detach removes exactly that observer: disposing one

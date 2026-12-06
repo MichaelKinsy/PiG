@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // Pi 0.87.1 auth-storage.ts:76,128 takes proper-lockfile's directory lock,

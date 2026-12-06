@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
 )
 
 // windowsRelativize is the relativize of a Windows find call: find.ts's relativizeFindResultPath with path.win32.

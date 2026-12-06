@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/typebox/engine"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/typebox/engine"
 )
 
 // The Go SDK's Value.Check and Value.Errors through the fused path (the SDK calls the host's engine in process). The isolated path is the conformance row

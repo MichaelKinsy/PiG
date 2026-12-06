@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi awaits runner.emit({ type: "session_compact" }) after the compaction entry is saved (agent-session.ts:3016-3024 manual, 3342-3350 auto, Pi 1.5.0+c23b9ec1), and emit() takes no signal and has no abort check (runner.ts:1103-1133): every extension receives the event, in order, even when abortCompaction() is called while an earlier handler runs, and the compaction still completes.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // Ports packages/chord/test/delta.test.ts. The two cases that install an inherited JavaScript setter are equivalence ports: a Go map has no prototype chain, so they assert the invariant the setter guards (reserved and inherited names are stored as own data, byte-identical to Pi's output, with no side effect on other values) on the same inputs.

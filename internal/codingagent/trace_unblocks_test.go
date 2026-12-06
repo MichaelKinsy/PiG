@@ -14,7 +14,7 @@ import (
 )
 
 // pigFramePrefix starts the function name of every frame this module owns.
-const pigFramePrefix = "github.com/MichaelKinsy/PiG/"
+const pigFramePrefix = "github.com/Pi-in-Go/PiG/"
 
 // traceHops runs fn under runtime/trace and counts what the code under test does while it runs: the scheduler hand-offs
 // it makes and the goroutines it starts. A hand-off is a goroutine blocked in this module's code (a channel, a mutex, a

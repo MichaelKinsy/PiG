@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // Pi reads HarnessSettings at every use and resolves them afresh (packages/durable/src/harness/harness.ts:236 `settings = () => resolveSettings(hostSettings())`),

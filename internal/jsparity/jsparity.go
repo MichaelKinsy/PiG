@@ -9,7 +9,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // AppendString appends JSON.stringify(s) (ECMA-262 QuoteJSONString): the quote, the backslash and C0 controls are escaped (\b \f \n \r \t, other

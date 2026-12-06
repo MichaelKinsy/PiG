@@ -15,8 +15,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 type fetchTransport struct{ client *http.Client }

@@ -12,8 +12,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 func bigint(n int64) *big.Int { return big.NewInt(n) }

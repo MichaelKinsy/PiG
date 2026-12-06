@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // .upstream/v0.87.1/packages/coding-agent/test/suite/regressions/7829-invalid-settings-warning.test.ts:15

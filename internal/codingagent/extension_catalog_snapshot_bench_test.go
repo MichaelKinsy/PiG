@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/catalogfixture"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/catalogfixture"
 )
 
 func TestCloneCatalogInputDoesNotAllocateInlineStructs(t *testing.T) {

@@ -4,8 +4,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // bashUpdateThrottle is the minimum time between streaming updates.

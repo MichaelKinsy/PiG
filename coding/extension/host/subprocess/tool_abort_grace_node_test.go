@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // pig divergence (D111): an aborted extension tool call waits ToolAbortGrace for the tool to settle. A tool that honours its

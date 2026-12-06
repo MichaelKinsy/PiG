@@ -1,7 +1,7 @@
 package subprocess
 
 import (
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Child agent sessions: Pi's `createAgentSession` (core/sdk.ts) as an extension calls it. The Node runtime serves Pi's own implementation in the extension process (runtime-node/shims/independent-session.mjs); the Go, Python and Rust SDKs reach the host, which owns each session for the extension's connection and tears it down with the connection. The shapes follow the conventions of protocol.go: one current wire, no version field, every SDK speaks them.

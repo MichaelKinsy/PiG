@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestMain makes the test binary a pi-env daemon when it is started as `<binary> serve --token <hex>`, so the tests

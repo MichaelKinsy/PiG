@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // rpc-mode.ts rebindSession subscribes the stdout writer before `await session.bindExtensions()` (Pi beffcde92dea, #12230, #10470), so the entry_appended and

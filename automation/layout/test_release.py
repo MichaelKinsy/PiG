@@ -22,7 +22,7 @@ class ReleaseTest(unittest.TestCase):
             'parity/interfaces/upstream-v1.json': '{"path":"tests/example"}\n',
             'automation/make/check.mk': 'run:\n\tgo test ./parity/...\n',
             'automation/ci/check.py': 'args = ["go", "run", "./parity/cmd/coverage"]\n',
-            'tests/integration/example.go': 'package integration\nimport _ "github.com/MichaelKinsy/PiG/parity/runner"\nvar fixture = "../../parity/testdata/probe.mjs"\n',
+            'tests/integration/example.go': 'package integration\nimport _ "github.com/Pi-in-Go/PiG/parity/runner"\nvar fixture = "../../parity/testdata/probe.mjs"\n',
             'evals/README.md': 'evals/README.md\n',
             'media/demo.svg': '<svg/>\n',
             'extensions/sdk/go.mod': 'module example.org/sdk\n',
@@ -103,8 +103,8 @@ class ReleaseTest(unittest.TestCase):
 
     def test_explicit_checkout_variables_and_current_urls(self):
         rewriter = release.Rewriter(Path('.'), [], False)
-        source = '$(CURDIR)/evals $root/parity ./tests https://github.com/MichaelKinsy/PiG/blob/main/media/demo.svg'
-        expected = '$(CURDIR)/test/evals $root/test/parity ./test https://github.com/MichaelKinsy/PiG/blob/main/docs/media/demo.svg'
+        source = '$(CURDIR)/evals $root/parity ./tests https://github.com/Pi-in-Go/PiG/blob/main/media/demo.svg'
+        expected = '$(CURDIR)/test/evals $root/test/parity ./test https://github.com/Pi-in-Go/PiG/blob/main/docs/media/demo.svg'
         self.assertEqual(rewriter.references(source), expected)
         self.assertEqual(rewriter.references(expected), expected)
 

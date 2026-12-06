@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
-	"github.com/MichaelKinsy/PiG/internal/fspublish"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
+	"github.com/Pi-in-Go/PiG/internal/fspublish"
 )
 
 func TestNodeRuntimeMaterializesOncePerContentHash(t *testing.T) {

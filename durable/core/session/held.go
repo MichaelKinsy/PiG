@@ -3,8 +3,8 @@ package session
 import (
 	"math"
 
-	"github.com/MichaelKinsy/PiG/durable/core/internal/delta"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/internal/delta"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // Deferred commits (durable CommitPersistence, spec section 4.1): a commit whose writes are cheap to lose is adopted in memory

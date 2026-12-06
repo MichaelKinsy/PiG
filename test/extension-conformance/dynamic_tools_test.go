@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // sessionAPI is the Go reference for the tool members of extension.API: the production Session behind getActiveTools, getAllTools
@@ -266,7 +266,7 @@ pi.registerCommand("burst",{handler:async()=>{const names=["stable","late","shou
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		code = fmt.Sprintf(`package flags
-import("fmt";"slices";sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import("fmt";"slices";sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension{
 e:=sdk.New(%q)
 e.Tool("stable","stable",sdk.Schema{},func(sdk.Context,map[string]any)(any,error){return "stable",nil})

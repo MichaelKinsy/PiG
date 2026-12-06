@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // The site and the agent bundle once disagreed on six facts. Each test pins one fact in both trees, against the code or the pinned Pi.

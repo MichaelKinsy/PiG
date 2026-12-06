@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // providerOperationRig runs one in-process Go extension that registers the provider "dyn" with a refreshModels and an oauth.modifyModels, and hands back the callbacks the host wired for it.

@@ -6,8 +6,8 @@ package turn
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 // ToolDef is the pi.tool task definition (tool.ts ToolTask, version 4): input {kind: "model", assistant, callId, unoffered?}, first

@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // StatusIndicator renders a loader either standalone or inside an editor border.

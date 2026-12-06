@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestRPCAbortedExtensionProviderTurnWhoseAuthorNeverReacts: an author that never reacts to the abort of its request (it neither pushes nor ends its stream) holds the

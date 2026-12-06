@@ -5,8 +5,8 @@ package history_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest"
-	"github.com/MichaelKinsy/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
 )
 
 func canon(in []byte) ([]byte, error) { return history.Canonical(nil, in) }

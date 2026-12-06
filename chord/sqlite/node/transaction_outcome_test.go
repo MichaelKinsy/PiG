@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // faultyConnection is node.test.ts `faulty`: a native connection whose next failing statement throws, and whose failing ROLLBACK still rolls back.

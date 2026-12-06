@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // A prompt-time or background refresh started before the run ended is saved before print mode returns, in text and JSON mode. The fake token endpoint (the extension provider's RefreshToken) has already spent "old-refresh" when its request is in flight; red without the wait: print mode returns at once and auth.json keeps the spent token.

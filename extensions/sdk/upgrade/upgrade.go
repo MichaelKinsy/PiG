@@ -17,7 +17,7 @@
 // this package when it must not link go/types.
 package upgrade
 
-import impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+import impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 
 // SDKModulePath is the import path of the SDK, and LegacySDKModulePath the
 // path it carried in earlier releases. An extension may import either.

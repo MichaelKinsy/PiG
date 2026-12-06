@@ -5,8 +5,8 @@ package host
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // demandOwner is the object whose demand MemberDemand counts.

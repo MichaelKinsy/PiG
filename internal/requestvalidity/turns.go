@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // Turn is one entry of a request's message list, reduced to what a provider's tool contract constrains.

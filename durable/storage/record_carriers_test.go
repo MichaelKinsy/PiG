@@ -5,7 +5,7 @@ package storage_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
 )
 
 // Stored telemetry carriers and creation-time links persist as plain record members on every backend, with no migration.

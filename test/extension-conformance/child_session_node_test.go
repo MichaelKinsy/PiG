@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Node row: a Node extension calls Pi's own createAgentSession (served by the runtime's independent-session shim) with the sentinel scenarios of the other SDKs' fixtures, and must produce the golden those rows assert. The Node child builds its model runtime itself, as a Node extension does in Pi; the host's does not matter to it.

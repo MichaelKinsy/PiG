@@ -21,11 +21,11 @@ func goExtensionFixture(t *testing.T, name string, body string) GoExtension {
 	}
 	t.Setenv("PIG_SDK_GO_ROOT", sdkRoot)
 	root := t.TempDir()
-	goMod := "module example.com/" + name + "\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	goMod := "module example.com/" + name + "\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	source := "package " + name + "\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return " + body + " }\n"
+	source := "package " + name + "\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return " + body + " }\n"
 	if err := os.WriteFile(filepath.Join(root, "extension.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}

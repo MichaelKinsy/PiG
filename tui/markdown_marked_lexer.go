@@ -11,9 +11,9 @@ import (
 
 	"github.com/dlclark/regexp2"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // The block rules marked builds with edit() that markdown_marked_block.go does not hold (rules.ts:60-110, 164-176).

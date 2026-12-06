@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Benchmark of the HTTP component (slice 10 §7): a route's overhead per request against a plain net/http handler (keep-alive

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports the case of packages/coding-agent/test/llama-extension.test.ts "sends images to decision models that advertise image input as data URLs"

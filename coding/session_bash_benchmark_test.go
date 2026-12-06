@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Each sample owns a fresh Session, an operations-backed bash call, output-event delivery, and joined shutdown. It does not measure shell startup or growing-history append cost.

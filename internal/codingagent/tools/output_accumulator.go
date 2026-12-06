@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/outputfiles"
-	"github.com/MichaelKinsy/PiG/internal/truncate"
-	"github.com/MichaelKinsy/PiG/internal/utf8stream"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/outputfiles"
+	"github.com/Pi-in-Go/PiG/internal/truncate"
+	"github.com/Pi-in-Go/PiG/internal/utf8stream"
 )
 
 // OutputSnapshot mirrors upstream OutputSnapshot.

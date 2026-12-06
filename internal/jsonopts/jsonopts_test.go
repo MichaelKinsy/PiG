@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // nodeResult is what the Node that runs the pinned Pi gives for one document: Buffer.toString("utf8") of the bytes (Pi reads files and

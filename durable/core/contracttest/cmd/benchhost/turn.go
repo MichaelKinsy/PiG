@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest"
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/storehost"
-	"github.com/MichaelKinsy/PiG/durable/core/history"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/rec"
-	"github.com/MichaelKinsy/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/storehost"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/rec"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
 )
 
 const (

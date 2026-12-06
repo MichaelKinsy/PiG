@@ -11,8 +11,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry/telemetrytest"
+	"github.com/Pi-in-Go/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry/telemetrytest"
 )
 
 // caseNamed finds one conformance case by its group and name, the identity a runner sees.

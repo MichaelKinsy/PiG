@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // typedAutocompleteProvider is the provider testdata/editor_typed_autocomplete.mjs defines for Pi: command names after "/", the argument completions of "/load-skills ", and the tokens that follow an @, # or $ (a trigger character) at a token boundary.

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
 )
 
 // What a link end keeps of its queue. Pi has no test of it: `this.#queued.splice(0)` empties the queue at the hand-over

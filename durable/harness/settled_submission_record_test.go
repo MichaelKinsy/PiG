@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi packages/durable/src/harness/types.ts:74-76 SettledSubmissionRecord = SubmissionRecord & { status: "done" | "unanswered" }, returned by

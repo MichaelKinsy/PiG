@@ -26,10 +26,10 @@ import (
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
 
-	"github.com/MichaelKinsy/PiG/durable/core"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/abitest"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/spec"
+	"github.com/Pi-in-Go/PiG/durable/core"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/abitest"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/spec"
 )
 
 // fixedUUID is the uuidv7 every binding run uses, so steps are comparable.

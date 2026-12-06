@@ -5,7 +5,7 @@ package codemode
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // SETTINGS_DEFAULTS.codemode is what the codemode extension uses when no setting is given: mode `on` (index.ts readMode, tool.ts getMode ?? default) and the

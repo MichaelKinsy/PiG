@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // utils/json.ts stripJsonComments is two regex passes: string literals and `//` comments (`"(?:\\.|[^"\\])*"|\/\/[^\n]*`), then string literals and trailing commas (`,(\s*[}\]])`) over the first pass's output. A backslash before a

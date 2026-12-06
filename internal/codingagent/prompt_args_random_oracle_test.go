@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestPromptArgumentHandlingMatchesPiOnRandomInputs compares parseCommandArgs, substituteArgs and expandPromptTemplate of Pi with Pig over argument strings, templates and command lines built from random token sequences: quotes, backslashes, JavaScript and Unicode whitespace, `$` forms with digits, `@`, `ARGUMENTS`, `${…:-…}` defaults and `${@:n:m}` slices, newlines and non-BMP text.

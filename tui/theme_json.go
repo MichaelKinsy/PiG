@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // themeJSONMaxErrors is TypeBox's default maxErrors setting.

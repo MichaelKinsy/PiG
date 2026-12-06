@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 const outputName = "custom-factory-call-surface-draft-v" + coding.UpstreamVersion + ".json"

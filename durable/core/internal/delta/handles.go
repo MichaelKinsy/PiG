@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // Obj is a draft handle of a JSON object. It is usable only while its change

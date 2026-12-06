@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/frontmatter"
-	"github.com/MichaelKinsy/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/frontmatter"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 // Ports Pi test/suite/regressions/8337-utf8-bom-parsing.test.ts "loads frontmatter and settings with a leading BOM": splitBom, the

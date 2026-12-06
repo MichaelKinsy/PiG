@@ -5,8 +5,8 @@ edition = "2024"
 description = "Rust SDK for building pig subprocess extensions"
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/MichaelKinsy/PiG"
-homepage = "https://github.com/MichaelKinsy/PiG"
+repository = "https://github.com/Pi-in-Go/PiG"
+homepage = "https://github.com/Pi-in-Go/PiG"
 keywords = ["pig", "extensions", "sdk", "subprocess"]
 categories = ["development-tools"]
 

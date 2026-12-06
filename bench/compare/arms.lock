@@ -26,9 +26,9 @@ exe = "bun-linux-x64/bun"
 label = "PiG 0.4.1 (release)"
 kind = "tar"
 adapter = "pig"
-url = "https://github.com/MichaelKinsy/PiG/releases/download/v0.4.1/pig-0.4.1-linux-amd64.tar.gz"
+url = "https://github.com/Pi-in-Go/PiG/releases/download/v0.4.1/pig-0.4.1-linux-amd64.tar.gz"
 sha256 = "3b4de3587cbfb617def483ec62dddcf35827acc3436b1454cc5694c22dcdaf3f" # == release SHA256SUMS
-checksums = "https://github.com/MichaelKinsy/PiG/releases/download/v0.4.1/SHA256SUMS"
+checksums = "https://github.com/Pi-in-Go/PiG/releases/download/v0.4.1/SHA256SUMS"
 exe = "pig-0.4.1-linux-amd64/pig"
 version = "0.4.1+1.0.3"
 

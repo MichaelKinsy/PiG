@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // pi: packages/coding-agent/src/extensions/mcp/config.ts loadMcpConfig and core/mcp-servers.ts validateMcpServerConfig. Random global and project mcp.json files (valid servers, overrides, every validation failure, bad JSON) load the same servers, scopes, sources, errors and autoEnableCodemode.

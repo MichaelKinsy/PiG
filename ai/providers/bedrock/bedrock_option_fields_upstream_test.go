@@ -5,7 +5,7 @@ package bedrock
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: bedrock-converse-stream.ts:1266 display = options.thinkingDisplay ?? "summarized", omitted on GovCloud.

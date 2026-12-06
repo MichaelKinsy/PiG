@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/schema/internal/ecmaregex"
+	"github.com/Pi-in-Go/PiG/schema/internal/ecmaregex"
 )
 
 func always(any) bool { return true }

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi gives an extension `ctx.signal` as runner.getSignalFn() (runner.ts:917-920), bound to `() => this.agent.signal` (agent-session.ts:3368): the signal of the run in progress (agent.ts:336-338), undefined while no run is active.

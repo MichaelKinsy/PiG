@@ -13,11 +13,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func TestStockPigDependencyGraphExcludesProductResources(t *testing.T) {
@@ -29,8 +29,8 @@ func TestStockPigDependencyGraphExcludesProductResources(t *testing.T) {
 		t.Fatalf("list Stock Pig dependencies: %v\n%s", err, output)
 	}
 	for _, forbidden := range []string{
-		"github.com/MichaelKinsy/PiG/piglets/standard",
-		"github.com/MichaelKinsy/PiG/easter-eggs",
+		"github.com/Pi-in-Go/PiG/piglets/standard",
+		"github.com/Pi-in-Go/PiG/easter-eggs",
 	} {
 		if strings.Contains(string(output), forbidden) {
 			t.Fatalf("Stock Pig dependency graph contains product package %q", forbidden)

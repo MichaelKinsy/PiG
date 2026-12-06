@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
 )
 
 // heldResumeStates is a copy of the resume states.

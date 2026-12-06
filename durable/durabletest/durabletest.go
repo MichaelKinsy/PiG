@@ -15,9 +15,9 @@ import (
 	"strings"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // StorageConformanceAssertions are the checks a conformance case makes. A failing check ends the case.

@@ -3,9 +3,9 @@
 package pigsdk
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 
-	lispsdk "github.com/MichaelKinsy/PiG/extensions/sdk-lisp"
+	lispsdk "github.com/Pi-in-Go/PiG/extensions/sdk-lisp"
 )
 
 // pig additive (D92): only a build that embeds the Lisp SDK registers its staged directory.

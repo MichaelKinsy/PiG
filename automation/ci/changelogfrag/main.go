@@ -30,7 +30,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 //go:embed legacy.txt

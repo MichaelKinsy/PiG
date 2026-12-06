@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts/types"
 	"github.com/aws/aws-sdk-go-v2/aws/protocol/query"
 	smithy "github.com/aws/smithy-go"
 	"github.com/aws/smithy-go/encoding/httpbinding"

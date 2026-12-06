@@ -16,7 +16,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 var digestPinned = regexp.MustCompile(`@sha256:[0-9a-f]{64}$`)
@@ -242,7 +242,7 @@ func proposalRun(t *testing.T, failPR bool, args ...string) (string, string, err
 		fail = "1"
 	}
 	cmd.Env = append(os.Environ(), "PATH="+dir+string(os.PathListSeparator)+os.Getenv("PATH"), "GH_LOG="+log, "FAKE_PR_FAILS="+fail,
-		"REPO=MichaelKinsy/PiG", "BASE_SHA="+strings.Repeat("b", 40), "RUN_ID=77")
+		"REPO=Pi-in-Go/PiG", "BASE_SHA="+strings.Repeat("b", 40), "RUN_ID=77")
 	output, err := cmd.CombinedOutput()
 	logged, _ := os.ReadFile(log)
 	return string(output), string(logged), err
@@ -268,7 +268,7 @@ func TestLockProposalIsOneSignedCommitOnANewBranch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s\n%s", err, output, log)
 	}
-	if !strings.Contains(log, "ARGS:api repos/MichaelKinsy/PiG/git/refs -f ref=refs/heads/ci-images/lock-") || !strings.Contains(log, "sha="+strings.Repeat("b", 40)) {
+	if !strings.Contains(log, "ARGS:api repos/Pi-in-Go/PiG/git/refs -f ref=refs/heads/ci-images/lock-") || !strings.Contains(log, "sha="+strings.Repeat("b", 40)) {
 		t.Errorf("the branch was not created from the base commit:\n%s", log)
 	}
 	_, body, _ := strings.Cut(log, "ARGS:api graphql --input -\n")
@@ -327,7 +327,7 @@ func TestProposalsRefuseMalformedInput(t *testing.T) {
 		t.Errorf("a malformed lock was proposed: %v\n%s", err, log)
 	}
 	publication := t.TempDir()
-	writeCIFixture(t, publication, "pig-ci-go-publication/image-ref.txt", "ghcr.io/michaelkinsy/pig-ci-go:go1.27.3-tools1-abc\n")
+	writeCIFixture(t, publication, "pig-ci-go-publication/image-ref.txt", "ghcr.io/pi-in-go/pig-ci-go:go1.27.3-tools1-abc\n")
 	if _, log, err := proposalRun(t, false, "pin", "--publication", publication); err == nil || log != "" {
 		t.Errorf("a pin without a digest was proposed: %v\n%s", err, log)
 	}
@@ -336,7 +336,7 @@ func TestProposalsRefuseMalformedInput(t *testing.T) {
 func TestPinProposalRecordsDigestAndInputs(t *testing.T) {
 	requireShebangRunner(t)
 	publication := t.TempDir()
-	ref := "ghcr.io/michaelkinsy/pig-ci-go@sha256:" + strings.Repeat("d", 64)
+	ref := "ghcr.io/pi-in-go/pig-ci-go@sha256:" + strings.Repeat("d", 64)
 	writeCIFixture(t, publication, "pig-ci-go-publication/image-ref.txt", ref+"\n")
 	output, log, err := proposalRun(t, false, "pin", "--publication", publication)
 	if err != nil {

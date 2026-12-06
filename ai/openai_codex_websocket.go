@@ -19,10 +19,10 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/codexwsobserve"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/codexwsobserve"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 const (

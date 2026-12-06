@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 type wrapCase struct {

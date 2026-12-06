@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // PiG-only: packages/mcp/test/oauth.test.ts drives McpOAuthProvider through the flow and tests its failure

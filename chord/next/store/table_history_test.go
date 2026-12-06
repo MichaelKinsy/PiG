@@ -3,7 +3,7 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // pi: packages/chord/src/store/table-history.ts

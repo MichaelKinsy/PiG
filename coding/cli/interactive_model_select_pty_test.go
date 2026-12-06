@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's AgentSession emits model_select once per changed selection: setModel with source "set" (agent-session.ts:2411) and cycleModel with source "cycle" (agent-session.ts:2480, 2512), each with the full model and previousModel (agent-session.ts:2372-2384). Interactive /model and the cycle key only call them. Pig's interactive mode emitted a second event of its own for each, with a model that had no provider (`undefined/undefined` to a Node extension), and the cycle's Session event said source "set". The lane review found the /model duplicate with this fixture; the cycle followed the same code.

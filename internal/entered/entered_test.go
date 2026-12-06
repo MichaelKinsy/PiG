@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // spinSink keeps what the spinning goroutines allocate reachable, so the allocations are not removed.

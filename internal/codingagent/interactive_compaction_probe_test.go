@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestCompactionBillingRenderProbe(t *testing.T) {

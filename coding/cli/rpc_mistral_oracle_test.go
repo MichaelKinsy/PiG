@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The mistral-conversations row of the D82 multi-provider oracle. coding/testdata/rpc33-observation/providers/mistral-conversations/pi.json is the raw

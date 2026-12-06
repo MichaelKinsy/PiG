@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi 32c71a6d4 renames Conversation.submit(tx, draft) and ConversationHandle.submit(tx, draft) to admit(tx, draft).

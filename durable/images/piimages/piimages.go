@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/images"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // DefaultIdleMs is how long an idle lifetime keeps an instance after the last image unless told otherwise (1 s).

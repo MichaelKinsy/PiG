@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // Ports packages/coding-agent/test/windows-shell-config.test.ts env-transport execution tests (Pi 4b9d057f0, #12369).

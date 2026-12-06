@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Expected values were measured with Node v24 (Number.prototype.toFixed and toPrecision).

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // compareJSONResultsOrdered is json_output_ordered_equal: compareJSONResults first (the same aliases, the same number, string and presence rules, the same raw-output

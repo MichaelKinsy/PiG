@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/sdk"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/sdk"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/smithy-go/middleware"

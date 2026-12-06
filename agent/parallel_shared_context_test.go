@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi hands one live context to every call of a parallel batch (agent-loop.ts executeToolCallsParallel: currentContext goes to

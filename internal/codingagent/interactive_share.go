@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // upstream: tui/src/components/loader.ts:DEFAULT_INTERVAL_MS

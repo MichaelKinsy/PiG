@@ -8,7 +8,7 @@ import (
 	"context"
 	"maps"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // parked reports whether a live task holds no invocation while it waits: sleeping, waiting, or holding its outcome.

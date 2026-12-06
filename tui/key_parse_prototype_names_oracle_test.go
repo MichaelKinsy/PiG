@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the key id row. Pi's parseKey looks the whole input chunk up in the plain object LEGACY_SEQUENCE_KEY_IDS (packages/tui/src/keys.ts:1376), so a

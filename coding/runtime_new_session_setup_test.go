@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // agent-session-runtime.ts:254-257: newSession runs setup with the replacement Session's SessionManager before withSession, and the

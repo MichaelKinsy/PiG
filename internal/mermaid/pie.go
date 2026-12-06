@@ -8,8 +8,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // `pie`: proportions as a labelled bar list. Ported from lovely-mermaid

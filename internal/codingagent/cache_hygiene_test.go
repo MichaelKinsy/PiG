@@ -171,14 +171,14 @@ func moduleRoot(t *testing.T) string {
 	}
 	for {
 		if data, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil {
-			if strings.Contains(string(data), "module github.com/MichaelKinsy/PiG\n") ||
-				strings.HasPrefix(string(data), "module github.com/MichaelKinsy/PiG\n") {
+			if strings.Contains(string(data), "module github.com/Pi-in-Go/PiG\n") ||
+				strings.HasPrefix(string(data), "module github.com/Pi-in-Go/PiG\n") {
 				return dir
 			}
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			t.Fatal("could not find repo root (go.mod for github.com/MichaelKinsy/PiG)")
+			t.Fatal("could not find repo root (go.mod for github.com/Pi-in-Go/PiG)")
 		}
 		dir = parent
 	}

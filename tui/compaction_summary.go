@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+	"github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 )
 
 // customMsgLabelFg is the foreground color for the [compaction] label.

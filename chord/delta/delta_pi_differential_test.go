@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // piDifferentialOutcome is one apply result: the JSON value, or the error class name and message Pi throws.

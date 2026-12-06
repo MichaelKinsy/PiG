@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // A Task is a goroutine a loop started for work that blocks (the host's awaitTask: Pi's `await work()`) and counts while it

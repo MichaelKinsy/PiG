@@ -12,8 +12,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 // createTemp creates the temporary file beside the target. The temporary file of an existing file is private (0600, as os.CreateTemp creates it) and

@@ -1,9 +1,9 @@
 package harness
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Document drafts are Chord overlay handles (packages/chord/src/delta/tracker.ts), so the operations a commit emits

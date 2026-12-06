@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 // Pi has no per-child render cache: Container.render calls child.render(width) for every child on every frame (packages/tui/src/tui.ts Container.render),

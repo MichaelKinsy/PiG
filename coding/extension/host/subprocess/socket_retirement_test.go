@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // socketFiles lists the socket files in the Host's private socket directory, which also holds the files a runtime writes there (harness-argv.json).

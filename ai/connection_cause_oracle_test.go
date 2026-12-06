@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // error-body.test.ts "surfaces the reason from a real openai SDK connection failure" against the pinned pi-ai, then the same local server

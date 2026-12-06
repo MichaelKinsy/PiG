@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi loader.ts:202-217 retains registrations before bindCore supplies a registry. The Go Host must not discard a factory registration merely because its registry callback binds after load.

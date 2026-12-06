@@ -9,12 +9,12 @@ import (
 	"sync"
 	"time"
 
-	sandbox "github.com/MichaelKinsy/PiG/codemode"
+	sandbox "github.com/Pi-in-Go/PiG/codemode"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
-	"github.com/MichaelKinsy/PiG/internal/usagetotals"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/usagetotals"
 )
 
 // maxConcurrentModelCalls is how many `models.classify()` and `models.generateImages()` calls one script may have in

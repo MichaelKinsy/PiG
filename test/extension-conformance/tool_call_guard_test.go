@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestConformance_ToolCallGuardAgreesAcrossSDKs: Pi's isToolCallEventType(name, event) (types.ts) is `event.toolName === name` for built-in and custom tools alike. The

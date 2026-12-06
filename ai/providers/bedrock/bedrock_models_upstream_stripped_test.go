@@ -5,7 +5,7 @@ package bedrock
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A build that strips bedrock-converse-stream offers no Bedrock model and does not build the provider.

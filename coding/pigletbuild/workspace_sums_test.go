@@ -17,10 +17,10 @@ import (
 	"golang.org/x/mod/sumdb/dirhash"
 	modzip "golang.org/x/mod/zip"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // keptWorkSumLine is a go.work.sum line no build of the fixture needs. Go drops
@@ -105,12 +105,12 @@ func newAmbiguousImportWorkspace(t *testing.T) ambiguousImportWorkspace {
 
 	sdk := modfile.AutoQuote(filepath.ToSlash(sdkRoot))
 	root := physicalTempDir(t)
-	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/pig\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+sdk+"\n")
+	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/pig\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+sdk+"\n")
 	writeFixtureFile(t, filepath.Join(root, "go.sum"), "")
 	writeFixtureFile(t, filepath.Join(root, "cmd", "pig", "main.go"), "package main\n\nimport _ \"example.com/pig/coding/extension/host/fusepack\"\n\nfunc main() {}\n")
 	fuseDir := filepath.Join(root, "coding", "extension", "host", "fusepack")
 	writeFixtureFile(t, filepath.Join(fuseDir, "base.go"), `package fusepack
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 var factories = map[string]func() *sdk.Extension{}
 func registerFactory(name string, factory func() *sdk.Extension) { factories[name] = factory }
 `)
@@ -122,11 +122,11 @@ func registerFactory(name string, factory func() *sdk.Extension) { factories[nam
 	writeFixtureFile(t, filepath.Join(root, "go.work.sum"), keptWorkSumLine+"\n")
 
 	member := physicalTempDir(t)
-	writeFixtureFile(t, filepath.Join(member, "go.mod"), "module example.com/review\n\ngo 1.26\n\nrequire (\n\tgithub.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\texample.com/amb/v2 v2.0.0\n)\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+sdk+"\n")
+	writeFixtureFile(t, filepath.Join(member, "go.mod"), "module example.com/review\n\ngo 1.26\n\nrequire (\n\tgithub.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\texample.com/amb/v2 v2.0.0\n)\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+sdk+"\n")
 	writeFixtureFile(t, filepath.Join(member, "go.sum"), v2Zip+v2Mod)
 	writeFixtureFile(t, filepath.Join(member, "extension.go"), `package review
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 	"example.com/amb/v2/pkg"
 )
 func Extension() *sdk.Extension { return sdk.New("review-" + pkg.V) }

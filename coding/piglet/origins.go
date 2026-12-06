@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 type packageResolution struct {

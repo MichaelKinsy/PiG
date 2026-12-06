@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/pigsdk"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/pigsdk"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 type extensionInitOptions struct {
@@ -303,7 +303,7 @@ func goModTemplate(name string) string {
 go 1.26
 
 // Pig resolves this requirement to the version-matched staged SDK at build time.
-require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0
+require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0
 `, name)
 }
 
@@ -315,7 +315,7 @@ func goExtensionTemplate(name string) string {
 	return fmt.Sprintf(`package %[2]s
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -345,7 +345,7 @@ func Extension() *sdk.Extension {
 func goStandaloneTemplate(name string) string {
 	return fmt.Sprintf(`package main
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func main() {
 	ext := sdk.New(%[1]q)
@@ -393,7 +393,7 @@ func goLoginExtensionTemplate(name string) string {
 	return fmt.Sprintf(`package %[2]s
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

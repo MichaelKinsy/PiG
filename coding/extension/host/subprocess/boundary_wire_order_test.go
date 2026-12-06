@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/boundarywire"
+	"github.com/Pi-in-Go/PiG/internal/boundarywire"
 )
 
 // A TS extension reads the event object runner.ts emitBoundary builds as {...baseEvent, entries, continue, context}: turn_end's base is

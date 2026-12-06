@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // stepAtOnce is the TUI of a Loader that asks for the frame of an animation step at once, as Pi's loader.ts does: it has no RequestRenderWithin, so the Loader's step goes through RequestRender.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
 )
 
 // copySDKTree copies the repository's Go SDK, a stand-in for a checkout an author points PIG_SDK_GO_ROOT at and keeps editing.

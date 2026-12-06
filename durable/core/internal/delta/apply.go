@@ -3,7 +3,7 @@ package delta
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // Apply applies one batch without mutating target. The result shares

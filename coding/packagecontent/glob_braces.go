@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // braceExpansionMax is brace-expansion's EXPANSION_MAX, the most expansions one brace set gives.

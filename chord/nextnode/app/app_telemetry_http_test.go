@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/chord/telemetrysqlite"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/telemetrysqlite"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Pi's `startServer` gives the app's `telemetry` to `createHttp`, so each routed request is a `chord.http` span of the server in the

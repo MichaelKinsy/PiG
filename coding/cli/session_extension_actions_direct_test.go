@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // Pi: packages/coding-agent/src/core/extensions/types.ts:2152 (ExtensionActions.getSessionName); packages/coding-agent/src/core/extensions/types.ts:2156 (ExtensionActions.getSettings); packages/coding-agent/src/core/extensions/types.ts:2151 (ExtensionActions.setSessionName).

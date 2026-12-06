@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 // writeLegacySDKAskModule writes a factory shaped like the owner's Pig 0.84

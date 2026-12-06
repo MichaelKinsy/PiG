@@ -1,6 +1,6 @@
 package session
 
-import "github.com/MichaelKinsy/PiG/durable/core/internal/delta"
+import "github.com/Pi-in-Go/PiG/durable/core/internal/delta"
 
 // DocRevision names one value of a cached document incarnation: the incarnation (Epoch, never 0) and the number of changes adopted
 // to it so far (Adopted). A host that kept the value of a revision asks for what changed since instead of the whole document.

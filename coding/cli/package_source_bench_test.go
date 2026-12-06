@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 func BenchmarkPackageSourceBoundaries(b *testing.B) {

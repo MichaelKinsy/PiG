@@ -5,9 +5,9 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session/sessiontest"
 )
 
 // BenchmarkSignalDelivery is the cost of one signal delivery to a committed task in a commit of its own: the read of the task,

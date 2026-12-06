@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/childwait"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // execStallChildEnv carries the scenario that TestExecStallChild runs.

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // checkHandleReads compares the lazy whole-history reads of s with its decoded ones: the same entries in the same order, the same base

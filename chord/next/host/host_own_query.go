@@ -5,8 +5,8 @@ package host
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // ownLiveQuery is one own live query of an attempt (`self.query`): its source and what it reads.

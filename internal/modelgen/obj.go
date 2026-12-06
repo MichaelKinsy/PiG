@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // Obj is a JavaScript plain object: string keys in insertion order. Values are nil (JSON null), string, bool, float64,

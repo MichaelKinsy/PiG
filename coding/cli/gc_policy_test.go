@@ -5,7 +5,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/gcpolicy"
+	"github.com/Pi-in-Go/PiG/internal/gcpolicy"
 )
 
 // D175, D621, D232: print, json and rpc runs take the batch GC policy, an interactive run the interactive one, and a --listen server of any

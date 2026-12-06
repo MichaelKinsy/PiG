@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/earlydispatch"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/earlydispatch"
 )
 
 // A host can dispatch to a listener of an extension that is still loading: after the register frame and before ready. Every SDK answers each such events.dispatch

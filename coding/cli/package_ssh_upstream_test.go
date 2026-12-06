@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // .upstream/v0.87.1/packages/coding-agent/test/package-manager-ssh.test.ts:75

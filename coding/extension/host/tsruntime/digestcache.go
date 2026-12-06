@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 // The digest cache lets a start whose slot executable is unchanged skip hashing it again, across processes.

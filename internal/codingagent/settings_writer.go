@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // settingsWrite is one queued write of a settings scope. done is closed once it has been performed, and err is then its failure.

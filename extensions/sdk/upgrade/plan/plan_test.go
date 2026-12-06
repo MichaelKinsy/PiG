@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/plan"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/plan"
 )
 
 // Every type of package plan is the type of that name in package upgrade: a value passes between the two unconverted.

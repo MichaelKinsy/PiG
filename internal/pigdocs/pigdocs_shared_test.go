@@ -12,7 +12,7 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/MichaelKinsy/PiG/internal/contentdirs"
+	"github.com/Pi-in-Go/PiG/internal/contentdirs"
 )
 
 // writeBundle creates parent/name with one README and a marker, used age ago.

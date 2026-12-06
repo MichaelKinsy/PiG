@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // pi: packages/durable/src/storage/memory.ts (findLatestHeadMarker, visibleEntries and visibleEntriesAscending read `.parent` of a conversation that is not stored and throw that TypeError; the walks stop earlier when they find their answer first)

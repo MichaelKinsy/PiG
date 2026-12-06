@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A stripped API reports the strip before any credential check: with a key and without one, the plain stream and the simple stream of each strippable API, and StreamSimple, end with the strip message. Strips are PiG's own (D92), so Pi has no order of these two errors to match; without a strip the missing key is reported as in Pi (TestCompatAPIStreamsMatchPi, the "without credentials" subtests). The APIs a pig_strip tag leaves in the build are stripped at run time, as Stock PiG strips them for a Piglet file.

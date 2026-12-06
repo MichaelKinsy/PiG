@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepeers"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepeers"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 func main() {

@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/env/daemon"
 )
 
 // wireDaemon is one daemon process driven frame by frame.

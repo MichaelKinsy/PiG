@@ -5,7 +5,7 @@ package prompts
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // RenderSharingSections returns the text ai.GetCurrentSystemPrompt renders for sections (the non-empty section values joined by a blank line) and

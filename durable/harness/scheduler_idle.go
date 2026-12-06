@@ -8,8 +8,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
 )
 
 // addScopesAboveLocked adds the conversations above record to scopes: those whose idleness a change of it can change. It

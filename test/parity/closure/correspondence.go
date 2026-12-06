@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
 )
 
 // AddCorrespondenceDenominator compiles the normalized Pi/Pig correspondence

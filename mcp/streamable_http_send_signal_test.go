@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // gatedRefreshAuth is the authProvider of Pi's "does not retry requests that were cancelled while authorization was

@@ -5,7 +5,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // rpcTransport is where an RPC session reads its commands, writes its records and ends. The process transport is stdin, the raw stdout writer and os.Exit; a --listen connection's is the connection. pig additive (D232).

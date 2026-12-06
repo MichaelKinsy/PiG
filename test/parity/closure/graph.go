@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
 )
 
 type Graph struct {

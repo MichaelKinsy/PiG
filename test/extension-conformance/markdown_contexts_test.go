@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // packages/coding-agent/src/core/extensions/types.ts:1679 (ExtensionAPI.registerMarkdownTransformer).

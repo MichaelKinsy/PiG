@@ -7,9 +7,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // encodeProviderOptions is the wire form of the options a provider's stream receives. It carries the caller's API key; the extension receives it as `apiKey`.

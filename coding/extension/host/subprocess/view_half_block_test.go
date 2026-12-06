@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // halfBlockCell is one drawn cell as a terminal reads it: the SGR colour parameters in force for the foreground (the upper pixel) and the background (the lower pixel), "2;r;g;b" or "5;n", empty after a reset.

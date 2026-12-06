@@ -4,8 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // finalSetOrigin is the key LoadFinalExtensionSet matches a preloaded and a final config by: the config's origin made absolute against cwd.

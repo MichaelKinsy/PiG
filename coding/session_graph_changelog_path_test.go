@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // package-manager.ts PathMetadata.changelogPath (b4b72a35) crosses the session graph wire both ways: a resolved resource carries it to the SDK, and

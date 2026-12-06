@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/factoryload"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/factoryload"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // Ports packages/coding-agent/test/suite/regressions/11264-pi-events-handler-errors.test.ts (Pi 18e99051be24): the event bus printed a throwing

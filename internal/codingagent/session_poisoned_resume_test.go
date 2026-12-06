@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // A session file Pi wrote holds lone UTF-16 surrogates as the escape `\ud800` in every kind of entry. Resuming it must read each unit, and the

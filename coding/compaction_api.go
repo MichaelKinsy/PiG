@@ -1,9 +1,9 @@
 package coding
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/compaction"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/compaction"
 )
 
 // CompactionSettings is upstream CompactionSettings (compaction.ts:115), exported with the compaction helpers upstream's index.ts exports.

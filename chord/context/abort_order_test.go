@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // AbortOrder tells which of two contexts was aborted first, whatever order the goroutines of their listeners run in: the

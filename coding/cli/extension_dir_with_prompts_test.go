@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // extensionDirKinds writes the sources of one extension directory in each SDK language PiG loads. Pi has only the Node
@@ -18,7 +18,7 @@ var extensionDirKinds = []struct {
 	files map[string]string
 }{
 	{"node", map[string]string{"index.ts": "export default function (pi) {}\n", "package.json": `{"name":"x","type":"module"}`}},
-	{"go factory", map[string]string{"go.mod": "module example.com/x\n\ngo 1.26\n", "extension.go": "package x\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n"}},
+	{"go factory", map[string]string{"go.mod": "module example.com/x\n\ngo 1.26\n", "extension.go": "package x\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n"}},
 	{"go standalone", map[string]string{"go.mod": "module example.com/x\n\ngo 1.26\n", "main.go": "package main\nfunc main() {}\n"}},
 	{"rust factory", map[string]string{"Cargo.toml": "[package]\nname = \"x\"\nversion = \"0.1.0\"\n", "src/lib.rs": "pub fn new_extension() -> pig_sdk::Extension { todo!() }\n"}},
 	{"python factory", map[string]string{"x.py": "def new_extension() -> Extension:\n    pass\n"}},

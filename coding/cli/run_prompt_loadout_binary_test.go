@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // runPromptFixture is the home, the project with its AGENTS.md, the user skill, the scripted OpenAI-compatible model and the Node extension that one comparison of the real binary with the pinned Pi runs on. Each implementation gets its own fixture.

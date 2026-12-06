@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // agent-session.ts:894-919 awaits _emitExtensionEvent, and runner.ts:emit awaits every handler while the provider keeps running. The context an extension handler receives must therefore carry the event's stream scope, so a handler (or the subprocess bridge acting for it) can wait without freezing the provider. The observation the subscriber sees afterwards includes the provider's progress during that wait.

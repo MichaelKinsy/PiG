@@ -15,7 +15,7 @@
 // check is the program upgrade/driver, which pig builds from the staged SDK.
 package plan
 
-import impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+import impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 
 // Change is one breaking change to a public SDK symbol.
 type Change = impl.Change

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Each packed member owns its OAuth metadata even when the process is shared.
@@ -90,10 +90,10 @@ func writeSubscriptionFactory(t *testing.T, root, language, name string, subscri
 	switch language {
 	case "go":
 		module := "example.com/" + name
-		manifest := strings.Replace(sdkManifest("sdk", "go.mod"), "module github.com/MichaelKinsy/PiG/extensions/sdk", "module "+module, 1)
-		write("go.mod", manifest+"\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+		manifest := strings.Replace(sdkManifest("sdk", "go.mod"), "module github.com/Pi-in-Go/PiG/extensions/sdk", "module "+module, 1)
+		write("go.mod", manifest+"\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 		write("extension.go", fmt.Sprintf(`package fixture
-import "github.com/MichaelKinsy/PiG/extensions/sdk"
+import "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension {
  e := sdk.New(%q)
  e.RegisterProvider(%q, sdk.ProviderConfig{"oauth": &sdk.OAuthProvider{IsSubscription: %t, Login: func(*sdk.OAuthLoginCallbacks) (sdk.OAuthCredentials, error) { return sdk.OAuthCredentials{AccountID:%q, Scope:%q}, nil }, RefreshToken: func(c sdk.OAuthCredentials) (sdk.OAuthCredentials,error) { return c,nil }}})

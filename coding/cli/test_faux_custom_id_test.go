@@ -3,9 +3,9 @@ package cli
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // TestStartupTestFauxUnknownIDResolvesLikeAnyProvider pins `--model test-faux/<id the faux provider does not list>`. Pi has no built-in faux

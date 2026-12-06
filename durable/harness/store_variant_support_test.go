@@ -23,12 +23,12 @@ import (
 	"strings"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/durable"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
-	"github.com/MichaelKinsy/PiG/durable/storage/store"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable/storage/store"
 )
 
 // storeStorageEnv selects the storage the harness tests open over a SQLite file: `store` is StoreStorage.

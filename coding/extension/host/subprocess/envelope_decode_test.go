@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 func envelopeFrames() []string {

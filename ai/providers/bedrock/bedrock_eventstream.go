@@ -14,12 +14,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/smithy-go"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/document"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/document"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 
-	"github.com/MichaelKinsy/PiG/internal/jsjson"
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsjson"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // This file translates the pure, synchronous parts of @smithy/core 3.35.1 event streams (their modules are unchanged from 3.33.3) that Pi's Bedrock provider reads through the AWS SDK: getChunkedStream's framing (eventstream-serde-universal/getChunkedStream.js), EventStreamCodec.decode (eventstream-codec/EventStreamCodec.js, splitMessage.js, HeaderMarshaller.js parse) and the message unmarshaller (eventstream-serde-universal/getUnmarshalledStream.js getMessageUnmarshaller, EventStreamSerde.js deserializeEventStream). The awaits between these steps are modeled by bedrock_stream_pipeline.go.

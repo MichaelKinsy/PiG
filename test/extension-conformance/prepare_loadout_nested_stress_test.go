@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Node runtime starts a tool_prepare_loadout request nested inside the synchronous call its extension waits on (#516). The rows here put that path under what an extension does inside it: a hook that registers another tool or calls a synchronous API itself, a hook that throws, and a reload or an abort that arrives while the hook runs and the call is still open. Each one finishes, or the load / prompt bound fails it.

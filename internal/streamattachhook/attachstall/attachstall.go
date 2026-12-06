@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/streamattachhook"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/streamattachhook"
 )
 
 // Install stalls every consumer that calls streamattachhook.Attach until the provider has finished its whole response, the longest stall a descheduled goroutine can suffer, and the order in which a consumer outside a stream continuation reads a start event holding the finished message.

@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/MichaelKinsy/PiG/internal/nativeplatform"
+import "github.com/Pi-in-Go/PiG/internal/nativeplatform"
 
 // ModifierKey mirrors upstream native-platform.ts ModifierKey.
 type ModifierKey string

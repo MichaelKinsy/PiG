@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 // ResolveExtConfig resolves one authorized path into one conventional factory

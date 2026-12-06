@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen/modeldata"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/modeldata"
 )
 
 // idOrderCatalog is an opencode catalog whose ids sort differently under integer-key enumeration and localeCompare.

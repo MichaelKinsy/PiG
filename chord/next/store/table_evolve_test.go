@@ -3,8 +3,8 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/test/store/table-evolve.test.ts: `evolveTable` (slice 6a §9): versions appended and

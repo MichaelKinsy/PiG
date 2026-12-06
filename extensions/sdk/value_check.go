@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strconv"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // valueNamespace is TypeBox's `Value` of `typebox/value`: the members of it that run a schema's refinements.

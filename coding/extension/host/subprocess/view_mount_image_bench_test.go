@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/photonimage"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/photonimage"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The cost of a photograph in a mount (D614) in a terminal that draws Kitty Unicode placeholders, with the photograph

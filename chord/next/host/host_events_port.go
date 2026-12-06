@@ -6,9 +6,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/hostevents"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/internal/hostevents"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // No Pi file corresponds to this one (see chord/internal/hostevents): it is the provider side of a link

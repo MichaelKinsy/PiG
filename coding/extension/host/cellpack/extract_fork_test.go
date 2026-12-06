@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The extracted cell binary is executed as soon as the Piglet Binary starts its extension. A fork while the staged copy is open leaves a child that holds the copy's write descriptor until it calls exec, and the host's exec of the cell then fails with "text file busy".

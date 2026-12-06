@@ -3,7 +3,7 @@ package subprocess
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ── Built-in tool delegation ─────────────────────────────────────────────────

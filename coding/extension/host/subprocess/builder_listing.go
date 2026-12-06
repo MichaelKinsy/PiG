@@ -4,8 +4,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // GoListing is how to read the packages of a standalone Go source extension

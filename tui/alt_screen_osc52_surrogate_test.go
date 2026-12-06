@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The alt screen's own OSC 52 copy (no CopySelection installed) sends Buffer.from(text).toString("base64") in Pi: the UTF-8 of the selected text, where a lone

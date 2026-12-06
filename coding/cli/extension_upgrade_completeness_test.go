@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The four extension shapes of one real failure: an SDK that changed Context.ConfigHome and SendMessageOptions.TriggerTurn under extensions that call them in
@@ -24,7 +24,7 @@ import (
 var oldShapeExtensions = map[string]string{
 	"ask": `package ask
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func agents(home string) string { return home + "/agents" }
 
@@ -41,7 +41,7 @@ func Extension() *sdk.Extension {
 `,
 	"web-search": `package websearch
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	ext := sdk.New("web-search")
@@ -57,7 +57,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func overlayPath(ctx sdk.Context) string { return filepath.Join(ctx.ConfigHome(), "prompt-overlays.json") }
@@ -84,7 +84,7 @@ func Extension() *sdk.Extension {
 `,
 	"subagent": `package subagent
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 type dispatch struct{ ParentSessionID string }
 
@@ -121,7 +121,7 @@ func writeOldShapeExtensions(t *testing.T, dir string) []string {
 	for _, name := range []string{"ask", "context-info", "subagent", "web-search"} {
 		extension := filepath.Join(dir, name)
 		writeStartupFixtureFile(t, filepath.Join(extension, "extension.go"), oldShapeExtensions[name])
-		writeStartupFixtureFile(t, filepath.Join(extension, "go.mod"), "module example.com/"+name+"\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+		writeStartupFixtureFile(t, filepath.Join(extension, "go.mod"), "module example.com/"+name+"\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 		dirs = append(dirs, extension)
 	}
 	return dirs
@@ -156,8 +156,8 @@ func TestSDKDriftOfOffersEveryExtensionTheUpgradeWouldTouch(t *testing.T) {
 	root := t.TempDir()
 	dirs := writeOldShapeExtensions(t, root)
 	own := filepath.Join(root, "own-errors")
-	writeStartupFixtureFile(t, filepath.Join(own, "extension.go"), "package own\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"own\") }\n\nvar _ int = \"not an int\"\n")
-	writeStartupFixtureFile(t, filepath.Join(own, "go.mod"), "module example.com/own\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(own, "extension.go"), "package own\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"own\") }\n\nvar _ int = \"not an int\"\n")
+	writeStartupFixtureFile(t, filepath.Join(own, "go.mod"), "module example.com/own\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 	dirs = append(dirs, own)
 	var configs []subprocess.ExtConfig
 	var errs []error
@@ -248,7 +248,7 @@ func TestDryRunReportsWhatTheRewrittenTreeDoes(t *testing.T) {
 	configRoot := useRepositorySDK(t)
 	dir := filepath.Join(t.TempDir(), "broken")
 	writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), oldExtensionSource+"\nvar _ int = \"not an int\"\n")
-	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 	configs := pathToExtConfigs(dir)
 	var out bytes.Buffer
 	status := upgradeExtensions(t.Context(), &out, newExtensionUpgrader(configRoot), configs, true, false)
@@ -324,7 +324,7 @@ func TestExtensionUpgradeCommandAppliesWhatItCanAndListsTheRest(t *testing.T) {
 	agentDir := filepath.Join(home, "agent")
 	dir := filepath.Join(home, "partial")
 	writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), strings.Replace(oldExtensionSource, "id := ctx.GetSessionID()\n\t\treturn ctx.SendMessage(\"id\", id, true, sdk.SendMessageOptions{TriggerTurn: true})", "id := ctx.GetSessionID()\n\t\t_ = id\n\t\treturn ctx.SetEditorComponent(42)", 1))
-	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 	root, _ := filepath.Abs(filepath.Join("..", "..", "extensions", "sdk"))
 	cmd := exec.Command(binary, "extension", "upgrade", dir)
 	cmd.Dir = home

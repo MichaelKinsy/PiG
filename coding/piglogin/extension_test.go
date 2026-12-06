@@ -8,15 +8,15 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/factoryload"
+	"github.com/Pi-in-Go/PiG/coding/extension/factoryload"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
-// The `/sprite` command is PiG Standard's piglogin command (extension.go at MichaelKinsy/PiG d86eb93): its subcommands,
+// The `/sprite` command is PiG Standard's piglogin command (extension.go at Pi-in-Go/PiG d86eb93): its subcommands,
 // messages and usage text carry over; only the dialog title no longer says "Standard".
 
 type note struct{ message, kind string }

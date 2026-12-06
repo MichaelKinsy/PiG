@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 DIRS = {'tests': 'test', 'parity': 'test/parity', 'evals': 'test/evals', 'media': 'docs/media'}
 FILES = {name: 'docs/parity/' + name for name in ('DIVERGENCES.md', 'PORT_MAP.md', 'DIVERGENCE-IDS.txt')}
 MOVES = DIRS | FILES
-MODULE = 'github.com/MichaelKinsy/PiG/'
+MODULE = 'github.com/Pi-in-Go/PiG/'
 ROOT_ENTRIES = {
     'README.md', 'LICENSE', 'LICENSES', 'NOTICE', 'THIRD_PARTY_NOTICES.md',
     'REUSE.toml', 'CITATION.cff', 'CHANGELOG.md', 'AGENTS.md', 'Makefile',
@@ -91,7 +91,7 @@ class Rewriter:
 
     def references(self, text):
         text = IMPORT.sub(lambda m: MODULE + moved(m[1]), text)
-        text = re.sub(r'(https://(?:github\.com/MichaelKinsy/PiG/(?:blob|tree)|raw\.githubusercontent\.com/MichaelKinsy/PiG)/(?:main|master|HEAD)/)([^\s\"\'`<>#)]+)', lambda m:m[1]+moved(m[2]), text)
+        text = re.sub(r'(https://(?:github\.com/Pi-in-Go/PiG/(?:blob|tree)|raw\.githubusercontent\.com/Pi-in-Go/PiG)/(?:main|master|HEAD)/)([^\s\"\'`<>#)]+)', lambda m:m[1]+moved(m[2]), text)
         return TOKEN.sub(lambda m: (m['prefix'] or '') + moved(m['path']), text)
 
     def text(self, text, source):

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // pig additive (D19): the runtime that runs the TypeScript extension host is Node unless the process requests a runtime from the

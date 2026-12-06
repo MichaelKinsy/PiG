@@ -15,8 +15,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest"
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/storehost"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/storehost"
 )
 
 func main() {

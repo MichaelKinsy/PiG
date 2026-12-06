@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/fusepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/typebox/engine"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/fusepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/typebox/engine"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture"
 )
 
 type livenessRecording struct {

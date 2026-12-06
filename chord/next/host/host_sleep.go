@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // Ports packages/chord/src/host/sleep.ts. Waiting helpers for routines, jobs and handlers (§14): `sleep(ms, ctx)` and

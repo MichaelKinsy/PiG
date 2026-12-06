@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // Review CLIEXT-016: Pi package-manager.ts:2036-2050 keeps one global npm root per package manager, keyed by the npmCommand argv joined with NUL. An unchanged command reuses the root, a changed command runs `root -g` again, and a command change back to an earlier argv runs it once more because only the latest key is kept.

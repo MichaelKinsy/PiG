@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Ports packages/mcp/src/oauth/auth-provider.ts (Pi bb266bf35).

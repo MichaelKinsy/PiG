@@ -3,7 +3,7 @@ package session
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // Cancel is a cancellation signal: the AbortSignal of an invocation or of a

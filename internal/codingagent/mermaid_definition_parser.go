@@ -7,11 +7,11 @@ package codingagent
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/ast"
-	gmparser "github.com/MichaelKinsy/PiG/third_party/goldmark/parser"
-	gmtext "github.com/MichaelKinsy/PiG/third_party/goldmark/text"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/ast"
+	gmparser "github.com/Pi-in-Go/PiG/third_party/goldmark/parser"
+	gmtext "github.com/Pi-in-Go/PiG/third_party/goldmark/text"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // A Marked definition owns its entire multiline title before contained HTML or fences are parsed. Post-parse masking cannot recover the blocks those contained openers would otherwise swallow.

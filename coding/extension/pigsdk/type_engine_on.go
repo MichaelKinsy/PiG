@@ -3,8 +3,8 @@
 package pigsdk
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/typebox/engine"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/typebox/engine"
 )
 
 // pig additive (D92): the Go, Rust and Python SDKs run TypeBox's type engine in the host (the type.engine call); the Node SDK runs TypeBox itself. A build that embeds

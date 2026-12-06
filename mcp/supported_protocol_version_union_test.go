@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // packages/mcp/src/protocol/types.ts SupportedProtocolVersion = (typeof SUPPORTED_PROTOCOL_VERSIONS)[number]: the client accepts a server that selects any member of

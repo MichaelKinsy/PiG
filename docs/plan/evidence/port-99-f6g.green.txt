@@ -88,10 +88,10 @@
     --- PASS: TestTruncateMiddle/counts_lines_of_the_whole_content (0.00s)
     --- PASS: TestTruncateMiddle/does_not_split_a_four-byte_character (0.00s)
     --- PASS: TestTruncateMiddle/cuts_multi-byte_text_only_at_character_boundaries (0.00s)
-ok  	github.com/MichaelKinsy/PiG/internal/codingagent/tools	1.431s
-ok  	github.com/MichaelKinsy/PiG/internal/codingagent/tools	5.210s
+ok  	github.com/Pi-in-Go/PiG/internal/codingagent/tools	1.431s
+ok  	github.com/Pi-in-Go/PiG/internal/codingagent/tools	5.210s
 --- PASS: TestReadHeadersTreatNullRangeAsOmitted (0.00s)
-ok  	github.com/MichaelKinsy/PiG/tui	0.041s
+ok  	github.com/Pi-in-Go/PiG/tui	0.041s
 
 ## Existing tests changed in the green commit (not ported tests)
 - failure_details_test.go TestBuiltinFailureDetails/bash/failure and shell_tool_unix_test.go TestShellToolSignalExitCode asserted 0.87.1's `details: {}` for a non-zero exit. Upstream 0.99.1 returns that case as an error result with details undefined (bash.ts:401-407), verified against the real 0.99.1 package (oracle below). They now assert no details and, for the first, structuredContent.

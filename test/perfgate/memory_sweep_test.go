@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/test/longsession"
+	"github.com/Pi-in-Go/PiG/test/longsession"
 )
 
 // The memory half of the per-TEST-TIP scaling sweep: the M6 rows at three history sizes, 0, 1x and 10x, so bench/memsweep/memsweep.py can

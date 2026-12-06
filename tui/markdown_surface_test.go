@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+	"github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 )
 
 // Pi eebd5d90 collapsible-message-components.test.ts "Markdown transformers": an expanded summary or skill block runs the transformers on its content

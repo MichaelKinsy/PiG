@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // The rule, once: a wait listens with chordctx.OnAbort, which runs inside the cancel that aborts its context, so for a chord

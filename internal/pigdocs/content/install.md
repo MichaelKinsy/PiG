@@ -8,7 +8,7 @@ Use this page to get from a fresh binary to a working session. Return to the
 On macOS, Linux or Android with Termux (arm64 only), install the latest release with
 `curl -fsSL https://pi-in-go.dev/install.sh | sh`; in Termux it installs the
 `android-arm64` release into `$PREFIX/bin`. Or download an archive from
-[GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). Windows
+[GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). Windows
 support is a preview. From a source checkout, build it with Go 1.27.4. Go 1.27 release binaries for macOS require macOS 13 or later:
 
 ```bash
@@ -42,13 +42,13 @@ when the global install is writable), and uninstall with
 Install the command with Go 1.27 or newer, without a source checkout (an older Go, 1.21 or newer, downloads the toolchain `go.mod` names unless `GOTOOLCHAIN=local`):
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@latest
+go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 ```
 
 Use an exact version for a reproducible installation:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@v0.9.5
+go install github.com/Pi-in-Go/PiG/cmd/pig@v0.9.5
 ```
 
 Go writes the `pig` executable to `GOBIN`, or to the `bin` directory below the
@@ -66,8 +66,8 @@ module (`extensions/sdk/v0.8.0`) on the same commit; `go install` needs both.
 Install or run the command with Nix:
 
 ```bash
-nix run github:MichaelKinsy/PiG -- --version
-nix profile add github:MichaelKinsy/PiG
+nix run github:Pi-in-Go/PiG -- --version
+nix profile add github:Pi-in-Go/PiG
 ```
 
 Nix before 2.30 and Lix spell the second command `nix profile install`.

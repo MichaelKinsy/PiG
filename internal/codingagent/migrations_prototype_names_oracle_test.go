@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the legacy API key row. Pi's migrateAuthToAuthJson moves the keys of settings.json `apiKeys` to auth.json unless `migrated[provider]` is set

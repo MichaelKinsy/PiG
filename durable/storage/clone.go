@@ -3,10 +3,10 @@ package storage
 import (
 	"maps"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/internal/detach"
-	"github.com/MichaelKinsy/PiG/durable/storage/internal/writes"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/internal/detach"
+	"github.com/Pi-in-Go/PiG/durable/storage/internal/writes"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Storage keeps values detached from callers: every write is copied before it is retained and every read returns a

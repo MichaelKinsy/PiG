@@ -3,7 +3,7 @@ package codingagent
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // Ports packages/coding-agent/src/core/settings-manager.ts

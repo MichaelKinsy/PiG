@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // Pi's ShellTimeoutError.shellExit (bash.ts:100-105) crosses the wire as ErrorInfo.shellExit: the host's error reply of builtinTool.localExec carries it, and the error

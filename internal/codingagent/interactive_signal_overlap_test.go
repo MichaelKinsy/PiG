@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // heldDisposeRuntime is coding.Runtime's quit dispose with the extensions' session_shutdown handlers held: the first caller emits and waits for release,

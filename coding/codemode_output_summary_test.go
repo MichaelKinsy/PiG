@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi f6ee9ce9 (#11501): packages/coding-agent/test/suite/agent-session-codemode.test.ts "summarizes union and multi-line output types instead of inlining them".

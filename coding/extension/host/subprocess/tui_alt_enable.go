@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // tuiAltServer is what serves the `tui.alt` calls once EnableTuiAltScreens ran. The bridge reaches the renderer (tui.TuiAltScreen, its input

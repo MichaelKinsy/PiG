@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/hostevents"
+	"github.com/Pi-in-Go/PiG/chord/internal/hostevents"
 )
 
 // Not upstream's: the Go side of the wire of the events that cross the plugins bridge (plugins_node_events.go): the

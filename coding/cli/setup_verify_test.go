@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 func TestSetupStatusNamesTheSetupCommandForMissingGo(t *testing.T) {
@@ -169,7 +169,7 @@ func TestVerifyProvenanceWithoutGhNamesTheExactCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out, _ := runVerify(t, "--provenance", artifact)
-	if code != 0 || !strings.Contains(out, "n/a  provenance") || !strings.Contains(out, "gh attestation verify "+artifact+" --repo MichaelKinsy/PiG --signer-workflow MichaelKinsy/PiG/.github/workflows/release-candidate.yml") {
+	if code != 0 || !strings.Contains(out, "n/a  provenance") || !strings.Contains(out, "gh attestation verify "+artifact+" --repo Pi-in-Go/PiG --signer-workflow Pi-in-Go/PiG/.github/workflows/release-candidate.yml") {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 	if code, _, _ := runVerify(t, "--repo"); code != 2 {

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Message is the closed provider-facing transcript union.

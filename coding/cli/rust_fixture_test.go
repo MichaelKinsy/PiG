@@ -13,8 +13,8 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/MichaelKinsy/PiG/internal/execfile"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/execfile"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // sharedRustFixtures builds each standalone testdata/<name> Rust SDK fixture once per test process under

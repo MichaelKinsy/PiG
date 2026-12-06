@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // catalogChangeRig is a bridge over a registry state the test rewrites and the replicas named: each connection's queue holds the catalog frames

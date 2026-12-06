@@ -12,7 +12,7 @@ PiG is not an official Pi project. Michael Kinsy created PiG, which was original
 - The modes follow Pi: interactive, print (`-p`), JSON ([JSON event stream](/docs/latest/json)) and RPC ([RPC protocol](/docs/latest/rpc)).
 - The extension API and events follow Pi 1.8.0. TypeScript and JavaScript extensions run on Node with Pi's own runtime code (D73).
 
-Every difference that a user or an extension can observe has a numbered record in the [divergence ledger](https://github.com/MichaelKinsy/PiG/blob/main/docs/parity/DIVERGENCES.md). A difference that the ledger does not name is a defect. [Report it](https://github.com/MichaelKinsy/PiG/issues).
+Every difference that a user or an extension can observe has a numbered record in the [divergence ledger](https://github.com/Pi-in-Go/PiG/blob/main/docs/parity/DIVERGENCES.md). A difference that the ledger does not name is a defect. [Report it](https://github.com/Pi-in-Go/PiG/issues).
 
 ## What is different
 
@@ -126,6 +126,6 @@ A Package that hard-codes `~/.pi/agent` in its own code keeps writing there. Use
 
 ## Where Pi and PiG meet
 
-PiG tracks one pinned Pi release. The pin and the way it moves are in [the upstream pin record](https://github.com/MichaelKinsy/PiG/blob/main/docs/parity/upstream-pin.md). A change that Pi makes after the pin is not in PiG until the pin moves, unless a divergence record names it.
+PiG tracks one pinned Pi release. The pin and the way it moves are in [the upstream pin record](https://github.com/Pi-in-Go/PiG/blob/main/docs/parity/upstream-pin.md). A change that Pi makes after the pin is not in PiG until the pin moves, unless a divergence record names it.
 
 If you find a difference from Pi that no record names, open an issue with the Pi command and the PiG command that disagree.

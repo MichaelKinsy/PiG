@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Red test from the 0.99.1 -> 0.99.2 packages/ai audit (audit-992-ai finding F6).

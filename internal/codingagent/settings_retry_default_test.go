@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // With no setter called, a session's retry settings are upstream's defaults: 3 retries (settings-manager.ts:21), 2000 ms base (:22) and the 60000 ms cap, as literals here so a changed built-in cannot pass by comparing with itself.

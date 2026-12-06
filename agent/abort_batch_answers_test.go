@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // An aborted tool batch answers every call of the batch (Pi 4438c58ba220, #9986): executeToolCallsSequential and

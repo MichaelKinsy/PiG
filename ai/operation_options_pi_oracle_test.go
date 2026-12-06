@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Runs Pi's Models auth operations and InMemoryModelsStore (models.ts checkAuth/getAvailable/getAvailableOfType/getAllAvailable/

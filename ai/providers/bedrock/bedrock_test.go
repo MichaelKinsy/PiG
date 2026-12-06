@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"encoding/json"
 	"errors"
@@ -13,8 +13,8 @@ import (
 
 	"github.com/aws/smithy-go"
 
-	bdoc "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/document"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	bdoc "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/document"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 func TestBedrockResolveRegion(t *testing.T) {

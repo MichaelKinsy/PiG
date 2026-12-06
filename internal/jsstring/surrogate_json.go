@@ -5,7 +5,7 @@ import (
 	stdjson "encoding/json"
 	"strings"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // A Go string holds a lone UTF-16 surrogate, a unit Pi's strings can hold, as three WTF-8 bytes. encoding/json writes those

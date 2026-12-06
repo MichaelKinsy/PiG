@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The quit of the interactive mode while a turn of a built-in provider API streams, for each of the provider API shapes a models.json provider can name: the dispose settles the

@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // customEditorProbe is a CustomEditor over a plain editor; superKeys records the keys that fall through to the editor's own handling.

@@ -31,8 +31,8 @@ THE SOFTWARE.
 package formats
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // hasInvalidIriReferenceChars is /[\x00-\x20\x7F\\]|%(?![0-9a-fA-F]{2})/: an unencoded space (0x20), backslash, control character (0x00-0x1F, 0x7F), or malformed percent-encoding.

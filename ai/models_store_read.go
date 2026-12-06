@@ -6,7 +6,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
 )
 
 type modelsFileReload struct {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // pi: packages/chord/src/delta/tracker.ts

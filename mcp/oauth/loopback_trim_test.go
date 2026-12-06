@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // loopback.ts waitForLoopbackSignIn: `if (!input?.trim()) throw new McpSignInCancelledError()`. String.prototype.trim removes U+FEFF and keeps U+0085.

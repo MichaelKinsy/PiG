@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The parts of a JSON or RPC run that differ between two runs of the same command: the session's id, alone and in its file's name, and the times:
@@ -24,7 +24,7 @@ import (
 var screenWriterRunVarying = regexp.MustCompile(`[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d{4}-\d{2}-\d{2}T\d{2}[:-]\d{2}[:-]\d{2}[.-]\d{3}Z|"timestamp":\d+|"durationMs":\d+`)
 
 // A function of the screen writer in an allocation profile's string table: one of internal/screenwriter, or one of the tui's named for it.
-var screenWriterFunction = regexp.MustCompile(`github\.com/MichaelKinsy/PiG/(?:internal/screenwriter\.[\w.()*]+|[\w/]+\.[\w.()*]*ScreenWriter[\w.()*]*)`)
+var screenWriterFunction = regexp.MustCompile(`github\.com/Pi-in-Go/PiG/(?:internal/screenwriter\.[\w.()*]+|[\w/]+\.[\w.()*]*ScreenWriter[\w.()*]*)`)
 
 // Two runs of one command differ in their times and in nothing else that screenWriterRunVarying has to cover. The two lines are an RPC
 // run's end of the assistant's message as two runs of the same command wrote it while the machine was busy: the first run's turn took

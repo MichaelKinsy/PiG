@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/ast"
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/text"
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/util"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/ast"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/text"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/util"
 )
 
 var linkLabelStateKey = NewContextKey()

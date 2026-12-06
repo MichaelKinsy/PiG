@@ -20,10 +20,10 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 	// The pure-Go SQLite driver. The connection is opened through its driver.Connector and driven directly: one
 	// dedicated connection needs none of database/sql's pooling, argument conversion or row scanning.
-	"github.com/MichaelKinsy/PiG/third_party/sqlite"
+	"github.com/Pi-in-Go/PiG/third_party/sqlite"
 )
 
 // DatabaseSyncOptions configures one native SQLite connection.

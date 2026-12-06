@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
 )
 
 func TestExtensionRegistersRunnerCommandsOnly(t *testing.T) {

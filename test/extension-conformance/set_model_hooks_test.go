@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // modelSpec is the `provider/id` name of a model object, or its id alone when it names no provider.

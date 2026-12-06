@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/bytesize"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/bytesize"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // defaultPruneKeep is how many built Piglet Binaries of each Piglet and target

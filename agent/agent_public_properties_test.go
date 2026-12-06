@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // packages/agent/src/agent.ts:155-191 declares convertToLlm, onResponse, onProviderStreamEvent, sessionId, thinkingBudgets, transport,

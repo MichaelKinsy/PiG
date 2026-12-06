@@ -5,8 +5,8 @@ package coding
 import (
 	"fmt"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // ─── Session-management methods ──────────────────────────────────────────────

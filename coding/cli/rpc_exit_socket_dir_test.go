@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // RPC mode ends with os.Exit, as Pi's process.exit does, after it killed the extension processes; Runtime.Close and Host.Shutdown, which remove the Host's private socket directory, never run on that path. A pig that ends normally, on the end of its stdin or on SIGTERM, leaves nothing in the socket directory.

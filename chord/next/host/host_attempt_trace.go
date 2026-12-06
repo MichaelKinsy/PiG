@@ -3,9 +3,9 @@ package host
 import (
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports the telemetry of packages/chord/src/host/attempt.ts: an attempt's `chord.activate` span, its park and its outcome.

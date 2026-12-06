@@ -14,9 +14,9 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // A Session constructed without a supplied ResourceLoader builds its own DefaultResourceLoader and starts an Extension Host for discovered extensions (D19).

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // seqAcks numbers the frames of one kind that the host sends on one connection and records which of them the runtime acknowledged: NotifyTimerDefer (NotifyTimerDeferAck), and a NotifyInvalidate that asks for its acknowledgement (NotifyInvalidateAck).

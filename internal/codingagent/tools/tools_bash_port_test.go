@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 type portBashOperations func(context.Context, string, string, BashOperationsExecOptions) (BashOperationsResult, error)

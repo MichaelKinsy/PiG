@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestConformance_InPlaceProviderHookEditsReachTheRequest pins what Pi does with an edit a before_provider_request or before_provider_headers handler makes in

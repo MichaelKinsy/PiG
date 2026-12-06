@@ -3,8 +3,8 @@ package ai
 // Ports packages/ai/src/utils/string-enum.ts.
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // StringEnumOptions are the optional description and default of StringEnum.

@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // Regexp is a lazily compiled *regexp.Regexp.

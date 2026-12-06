@@ -1,7 +1,7 @@
 {
   "@context": {
     "@vocab": "https://schema.org/",
-    "pig": "https://github.com/MichaelKinsy/PiG/terms#",
+    "pig": "https://github.com/Pi-in-Go/PiG/terms#",
     "relations": "pig:relation"
   },
   "@graph": [

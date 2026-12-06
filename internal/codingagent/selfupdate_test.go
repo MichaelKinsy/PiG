@@ -28,7 +28,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func allowLoopbackUpdateHTTP(t *testing.T) {
@@ -1112,5 +1112,100 @@ func TestReleaseSignatureVerificationSurvivesKeyRotation(t *testing.T) {
 	stranger := base64.StdEncoding.EncodeToString(ed25519.Sign(strangerPrivate, body))
 	if verifyReleaseSignature(body, stranger, both) {
 		t.Fatal("a signature from an untrusted key was accepted")
+	}
+}
+
+// Org-transfer zero-downtime proof: existing binaries pointing at the old
+// MichaelKinsy/PiG release URL follow HTTP 301 redirects for update.json,
+// update.json.sig, and the platform binary, verify the Ed25519 signature and
+// SHA-256 checksum, and atomically replace the executable.
+func TestSelfUpdateFollowsOrgTransferHTTP301Redirect(t *testing.T) {
+	requireStandaloneSelfUpdateTier(t)
+	allowLoopbackUpdateHTTP(t)
+
+	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := x509.MarshalPKIXPublicKey(publicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trustPath := filepath.Join(t.TempDir(), "trust.pem")
+	if err := os.WriteFile(trustPath, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: encoded}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PIG_UPDATE_TRUST_ROOT", trustPath)
+
+	payload := []byte("#!/bin/sh\necho pig-0.9.5-pi-in-go\n")
+	sum := sha256.Sum256(payload)
+	shaHex := hex.EncodeToString(sum[:])
+
+	var srv *httptest.Server
+	var manifestBytes []byte
+	var sigHeader string
+	var redirects int
+
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/MichaelKinsy/PiG/releases/latest/download/update.json":
+			redirects++
+			http.Redirect(w, r, "/Pi-in-Go/PiG/releases/latest/download/update.json", http.StatusMovedPermanently)
+		case "/MichaelKinsy/PiG/releases/latest/download/update.json.sig":
+			redirects++
+			http.Redirect(w, r, "/Pi-in-Go/PiG/releases/latest/download/update.json.sig", http.StatusMovedPermanently)
+		case "/MichaelKinsy/PiG/releases/download/v0.9.5/pig-bin":
+			redirects++
+			http.Redirect(w, r, "/Pi-in-Go/PiG/releases/download/v0.9.5/pig-bin", http.StatusMovedPermanently)
+		case "/Pi-in-Go/PiG/releases/latest/download/update.json":
+			_, _ = w.Write(manifestBytes)
+		case "/Pi-in-Go/PiG/releases/latest/download/update.json.sig":
+			_, _ = w.Write([]byte(sigHeader))
+		case "/Pi-in-Go/PiG/releases/download/v0.9.5/pig-bin":
+			_, _ = w.Write(payload)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	key := runtime.GOOS + "_" + runtime.GOARCH
+	manifestObj := UpdateManifest{
+		Version:     "0.9.5",
+		PackageName: "@pi-in-go/pig",
+		Binaries: map[string]UpdateBinary{
+			key: {
+				URL:    srv.URL + "/MichaelKinsy/PiG/releases/download/v0.9.5/pig-bin",
+				SHA256: shaHex,
+			},
+		},
+	}
+	manifestBytes, err = json.Marshal(manifestObj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sigHeader = base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, manifestBytes))
+
+	manifest, err := FetchUpdateManifest(context.Background(), srv.Client(), srv.URL+"/MichaelKinsy/PiG/releases/latest/download/update.json")
+	if err != nil {
+		t.Fatalf("FetchUpdateManifest through 301 redirect: %v", err)
+	}
+	if manifest.Version != "0.9.5" {
+		t.Fatalf("version = %q, want 0.9.5", manifest.Version)
+	}
+
+	exe := filepath.Join(t.TempDir(), "pig")
+	if err := os.WriteFile(exe, []byte("old-0.9.0"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := SelfReplaceAt(context.Background(), srv.Client(), manifest.Binaries[key], exe); err != nil {
+		t.Fatalf("SelfReplaceAt through 301 redirect: %v", err)
+	}
+	got, err := os.ReadFile(exe)
+	if err != nil || !bytes.Equal(got, payload) {
+		t.Fatalf("replaced binary = %q (err=%v), want %q", got, err, payload)
+	}
+	if redirects < 3 {
+		t.Fatalf("expected at least 3 HTTP 301 redirects (manifest, sig, binary), got %d", redirects)
 	}
 }

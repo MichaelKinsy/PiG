@@ -5,9 +5,9 @@ package tools
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/text"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // GetTextOutput is a tool result's text for a renderer: its text blocks with ANSI sequences and binary control

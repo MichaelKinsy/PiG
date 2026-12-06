@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // find.ts trims each fd line with JavaScript's trim(): a name ending in U+FEFF loses it and a name ending in U+0085 (NEL, which Go's

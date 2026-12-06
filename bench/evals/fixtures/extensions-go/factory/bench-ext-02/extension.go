@@ -4,7 +4,7 @@
 package benchext02
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 	"example.com/benchext10/benchext"
 )

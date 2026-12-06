@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/ai"
+import "github.com/Pi-in-Go/PiG/ai"
 
 // RuntimeModels returns composed selection metadata without resolving request authentication or copying unused request capabilities.
 func (r *ModelRegistry) RuntimeModels() []RuntimeModel {

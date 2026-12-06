@@ -6,7 +6,7 @@ import (
 	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // MarshalJSONTo is MarshalJSON written straight into the request encoder under the caller's options. encoding/json prefers it to MarshalJSON, which would encode each message into its own buffer and then validate and copy that buffer into the request. Without the json/v2 experiment encoding/json calls MarshalJSON.

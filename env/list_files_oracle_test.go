@@ -17,7 +17,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // ignorePatterns are gitignore lines of every syntax the crate's glob parser distinguishes.

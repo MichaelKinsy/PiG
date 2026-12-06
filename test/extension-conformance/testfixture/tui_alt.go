@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // tuiAltTerminal is the recording terminal of tui-alt-screen-probe: 20 columns by 6 rows, no Kitty protocol.

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/coding-agent/test/config.test.ts:442. Pi checks package-directory and parent writability, not only the executable's immediate directory.

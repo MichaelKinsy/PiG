@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // legacyProviderModelData is GetProviderModelData as it was before the Radius branch moved first: the bundled catalog (and a remote overlay) is built for every provider, and a Radius provider's models then replace it.

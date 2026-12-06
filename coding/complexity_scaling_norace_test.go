@@ -7,10 +7,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // Complexity gates for the per-turn and per-event Session paths.

@@ -7,8 +7,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/internal/entryscan"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/internal/entryscan"
 )
 
 // failureLatch is the Session's failure state, which the guard reads and sets.

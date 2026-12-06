@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi builds the autocomplete provider on this.sessionManager.getCwd() (interactive-mode.ts:820), so after resuming a

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // ParseStreamingJson incrementally reconstructs a streamed tool-argument object.

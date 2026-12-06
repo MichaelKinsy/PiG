@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
 )
 
 // The Windows branch of Pi 282b01c80 (#12116), run with the platform injected: the matcher of a relative path pattern matches the path relative

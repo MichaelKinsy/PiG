@@ -501,7 +501,7 @@ def main() -> int:
     parser.add_argument("--version", required=True, help="Release version, e.g. 0.10.0")
     parser.add_argument("--handles", help="Comma-separated GitHub handles (with or without @)")
     parser.add_argument("--since", help="Previous release tag to discover active contributors from GitHub, e.g. v0.9.0")
-    parser.add_argument("--repos", default="MichaelKinsy/PiG,MichaelKinsy/pigpen", help="Comma-separated repos to scan when --since is used")
+    parser.add_argument("--repos", default="Pi-in-Go/PiG,MichaelKinsy/pigpen", help="Comma-separated repos to scan when --since is used")
     parser.add_argument("--maintainer", default="@MichaelKinsy", help="Maintainer handle placed at front right beside the leader")
     parser.add_argument("--out-dir", default=".", help="Output directory for PNG, JPG, and herd-layout.json")
     parser.add_argument("--seed", type=int, default=90, help="Deterministic grass-tuft RNG seed")

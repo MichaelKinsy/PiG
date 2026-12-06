@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Complete path: Session -> Agent listener -> extension runner -> subprocess bridge -> a real Node handler that awaits a timer. Pi's in-process handler awaits while the provider keeps running, so the first subscriber to see message_start afterwards observes the content the provider streamed during the wait, with the stop reason pinned at the Agent's copy (agent-loop.ts:408-433).

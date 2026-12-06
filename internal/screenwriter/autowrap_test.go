@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // What a write leaves known of autowrap.

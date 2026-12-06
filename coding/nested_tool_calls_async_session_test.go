@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // failingRunHost is a nestedTestHost whose RunToolCall fails for a tool named "boom" after it was asked to run.

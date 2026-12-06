@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // terminal.ts ProcessTerminal.columns/rows are `process.stdout.columns || Number(process.env.COLUMNS) || 80` (LINES, 24) when stdout has no size. Number() trims JS whitespace and reads 0x/0o/0b, exponents and fractions, and

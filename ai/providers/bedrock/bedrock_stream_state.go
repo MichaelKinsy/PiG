@@ -3,14 +3,14 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"context"
 	"errors"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // bedrockStreamState is the loop state of bedrock-converse-stream.ts's `for await (const item of response.stream!)` body and the statements after it. handle is one iteration; finish is the code after the loop.

@@ -9,7 +9,7 @@ import (
 	"image/png"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/photonimage"
+	"github.com/Pi-in-Go/PiG/internal/photonimage"
 )
 
 // The upstream image-processing.test.ts fixtures exercise Photon decoding and

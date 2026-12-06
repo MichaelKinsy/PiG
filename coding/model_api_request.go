@@ -4,8 +4,8 @@ import (
 	"context"
 	"maps"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // prepareAPIRequest runs an already-resolved Pi API leaf. The independent Node

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The module/factory cache belongs to the Node loader; exercise its shipped SDK graph through an actual source extension, not a second Go implementation of module evaluation.

@@ -3,8 +3,8 @@ package pigletbuild
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
 )
 
 func buildPigletComponentPlan(cells []subprocess.CellSpec, delivery Plan, inputs []buildInput) (pigletartifact.Plan, error) {

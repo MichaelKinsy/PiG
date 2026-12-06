@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi/spec"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/spec"
 )
 
 func main() {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // retainedBusMembers is the size of the reporter's reproduction (issue 486): enough members that the runner's goroutines are
@@ -30,7 +30,7 @@ import (
 	"os"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 const generation = GENERATION
@@ -71,7 +71,7 @@ type retainedBusProbe struct {
 func writeRetainedBusMember(t *testing.T, name, dir string, generation int) ExtConfig {
 	t.Helper()
 	modulePath := "example.com/retainedbus/" + name
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	source := strings.NewReplacer("EXTENSION_NAME", fmt.Sprintf("%q", name), "GENERATION", fmt.Sprint(generation)).Replace(retainedBusSource)

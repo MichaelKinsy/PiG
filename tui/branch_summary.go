@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+import "github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 
 // BranchSummaryMessageComponent renders a branch-summary boundary marker in the chat transcript. Like upstream's
 // `extends Box`, it embeds the Box (padding 1, 1 and the customMessageBg background), so the Box members are inherited;

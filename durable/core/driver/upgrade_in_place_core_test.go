@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	chordnode "github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/durable/core/driver"
-	"github.com/MichaelKinsy/PiG/durable/core/store"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	durablesqlite "github.com/MichaelKinsy/PiG/durable/storage/sqlite"
+	"github.com/Pi-in-Go/PiG/ai"
+	chordnode "github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable/core/driver"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	durablesqlite "github.com/Pi-in-Go/PiG/durable/storage/sqlite"
 )
 
 // The core upgrades a version 1 store (pi-durable 1.3.0) in place, as Pi does, and writes no other file beside it.

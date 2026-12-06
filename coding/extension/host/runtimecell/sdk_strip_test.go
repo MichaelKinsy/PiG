@@ -3,7 +3,7 @@ package runtimecell
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // D92: a packed Python, Rust or Go cell whose SDK the active Piglet strips

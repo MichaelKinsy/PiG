@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestOAuthFlowLoadersMatchPi runs every loader of Pi's auth/oauth/load.ts (loadAnthropicOAuth ... loadRadiusOAuth) and checks that the flow it returns has a Go counterpart registered under the same provider id, with the same display name and subscription flag. load.ts is a loader table: each entry returns the OAuthAuth of one flow module. The set of OAuth providers Go registers is exactly the set of Pi's built-in providers that carry auth.oauth (the flows lazy-oauth.ts registerLazyOAuthFlows registers and providers/*.ts load through lazyOAuth), read from Pi's providers/all.ts builtinProviders(), so a flow Pi adds or removes fails this test.

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // normalizeModelInputLimitsJSON validates the upstream schema while accepting

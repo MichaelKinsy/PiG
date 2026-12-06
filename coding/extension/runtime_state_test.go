@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: loader.ts:163-200 assertActive throws the stale message after invalidate; only the first invalidate sets it and an omitted message selects the default.

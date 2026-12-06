@@ -3,7 +3,7 @@
 
 package session
 
-import "github.com/MichaelKinsy/PiG/durable/core/internal/delta"
+import "github.com/Pi-in-Go/PiG/durable/core/internal/delta"
 
 // HostDocValue is what HostDoc gives a host: the document's present content, or the operations since the revision the host
 // holds, and for a stored document (Loaded) the number of deltas after its base (Pi's CheckpointInfo).

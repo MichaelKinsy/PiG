@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/compaction"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/compaction"
 )
 
 // SummarizeForBugReport asks the session model for a bug report summary of the

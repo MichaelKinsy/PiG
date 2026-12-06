@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/app"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/app"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/node/tui/credentials.ts. The launcher's credentials (slice 11 §4, decision "The app kit, point 3"

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // The system prompt tells the model which documentation to read for each topic. A citation of a page that the

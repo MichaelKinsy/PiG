@@ -3,7 +3,7 @@ package sdk
 import (
 	"testing"
 
-	jsjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	jsjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // JavaScript's Number::toString: the cases ECMA-262 7.1.12.1 and V8 print.

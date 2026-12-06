@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/ai"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // rpcObject carries source insertion order and UTF-16 string content for JSON/RPC objects. Nested wire values remain raw JSON when read so removing a field does not reorder its siblings or descendants.

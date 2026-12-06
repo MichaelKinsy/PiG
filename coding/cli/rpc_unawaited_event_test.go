@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // unawaitedPeer is the TCP peer of the session_info_changed and thinking_level_select handlers of testdata/rpc-settle-wait (RPC_NAME_ADDR): a

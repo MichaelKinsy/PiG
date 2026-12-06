@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 var promptChainNames = []string{"chain-a", "chain-b", "chain-c", "chain-d"}
@@ -168,7 +168,7 @@ func promptChainFactory(t *testing.T, root, language, name string) subprocess.Ex
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		source = fmt.Sprintf(`package chain
-import ("strconv"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("strconv"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension {
  e:=sdk.New(%q)
  e.OnEvent("before_agent_start",func(_ sdk.Context,data map[string]any)(any,error){

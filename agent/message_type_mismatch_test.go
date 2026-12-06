@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 // JSON.parse keeps a member of any type, so Pi keeps a session message whose member has another type than the one Pi writes and writes it unchanged (session-manager.ts parseSessionEntryLine, buildSessionContext). Each line of the fixture holds such members at the top level or in a nested block or record.

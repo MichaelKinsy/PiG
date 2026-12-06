@@ -14,7 +14,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // pig divergence (D272): this program is the upgrade type check, built and run by the pig command from the staged SDK so that the pig binary does not link go/types.

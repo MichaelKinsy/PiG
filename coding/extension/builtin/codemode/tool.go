@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	sandbox "github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	sandbox "github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // Options configures the extension.
@@ -34,7 +34,7 @@ type Options struct {
 	// Interpreter runs the sandbox on wazero's interpreter instead of its compiler. Set it only in a
 	// host that cannot run generated machine code, such as a macOS app signed with the Hardened Runtime and without the
 	// com.apple.security.cs.allow-unsigned-executable-memory entitlement; scripts then run about 50 times slower and unbounded recursion is not a catchable RangeError. See
-	// [github.com/MichaelKinsy/PiG/codemode.SandboxOptions].
+	// [github.com/Pi-in-Go/PiG/codemode.SandboxOptions].
 	Interpreter bool
 	// Models declares and serves the `models` namespace of the tool [Definition] (createCodemodeToolDefinition's
 	// `models`, false by default). The [Extension] sets it unless DisableModels is set.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The program of the issue (a host that refuses pi.appendEntry), through the real Host and Node runtime, with the host's other appends around it. Each read is a host-synced tool call after the append; every one must report exactly the host's session.

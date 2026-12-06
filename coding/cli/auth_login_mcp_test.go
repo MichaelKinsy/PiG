@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A sign-in to Radius adds the Radius MCP server to mcp.json; a build without the MCP extension offers no such server.

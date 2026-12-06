@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/internal/detach"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/internal/detach"
 )
 
 // assistantCallCacheSize is how many assistant entries' tool calls the scheduler keeps: the rounds in flight.

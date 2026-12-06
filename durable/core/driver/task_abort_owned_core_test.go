@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // TaskRuntime.AbortOwned over the real core: it aborts a task the running task owns and returns once it is terminal, returns for

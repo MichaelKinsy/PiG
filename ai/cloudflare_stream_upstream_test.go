@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // Go's Provider.Stream is the shared implementation of native stream and streamSimple; coding.TestCloudflareModelRuntimeRequestEnvironment exercises both runtime entrypoints.

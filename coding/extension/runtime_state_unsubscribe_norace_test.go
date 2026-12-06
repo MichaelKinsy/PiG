@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Unsubscribing one tracked event-bus subscription is O(1), as deleting a closure from Pi's Set is (upstream: loader.ts:201-210 trackEventBusSubscription). The cost is a count of list nodes moved, not an allocation, so the gate measures wall time: the best of several runs at 10000 subscriptions stays within 5 ms, and a tenfold size step stays far from the 100x of a quadratic path. The race detector inflates the times, so the measurement runs without it.

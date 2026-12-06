@@ -13,7 +13,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A caller that cancels its context once the stream has ended (the ordinary `defer cancel()` of a request) must not close the connection the provider keeps for the session: the next stream of the

@@ -42,7 +42,7 @@ var registry []Check
 func All() []Check { return registry }
 
 // modulePath is the import path of the module the checks guard.
-const modulePath = "github.com/MichaelKinsy/PiG"
+const modulePath = "github.com/Pi-in-Go/PiG"
 
 // toolingDirs hold harnesses, build automation and examples. They never feed
 // Pi-facing wire output, so the porting checks skip them. The test-hygiene

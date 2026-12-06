@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/test/parity/closure"
-	"github.com/MichaelKinsy/PiG/test/parity/porter"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/test/parity/closure"
+	"github.com/Pi-in-Go/PiG/test/parity/porter"
 )
 
 func TestExtensionIdentityMatchesPigletSelection(t *testing.T) {

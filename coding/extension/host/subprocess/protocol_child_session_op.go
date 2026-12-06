@@ -1,7 +1,7 @@
 package subprocess
 
 import (
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // CallChildSessionOp runs one member of Pi's AgentSession on a session, for the members that have no call of their own above. Args is a ChildSessionOp and the result is the member's value in Pi's JSON shape (ChildSessionOp.Op lists them). It is for the Go, Python and Rust SDKs; Node runs Pi's own AgentSession.

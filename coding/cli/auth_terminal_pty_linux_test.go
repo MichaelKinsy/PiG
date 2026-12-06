@@ -17,8 +17,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/terminalquestion"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/terminalquestion"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 const secretPrompt = "Secret: "

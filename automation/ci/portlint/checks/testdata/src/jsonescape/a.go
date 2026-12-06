@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 type T struct{ A string }

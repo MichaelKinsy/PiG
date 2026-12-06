@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // registerKittyImageMetadata, getKittyImageMetadata, getKittyImagePlacementRows, getKittyImagePlacement (chunked transmissions, malformed lines, non-ASCII text around

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/third_party/jsonschema/kind"
+	"github.com/Pi-in-Go/PiG/third_party/jsonschema/kind"
 	"golang.org/x/text/message"
 )
 

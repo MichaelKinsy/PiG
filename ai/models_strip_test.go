@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // strippedAPICatalogCases are the strippable APIs with one catalog model each: bedrock-converse-stream (amazon-bedrock),

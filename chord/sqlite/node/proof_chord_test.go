@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Proof of NodeSqliteDatabase (node.ts): a transaction commits what its callback wrote and rolls back when it fails.

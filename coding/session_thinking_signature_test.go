@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi anthropic-messages.ts:641-648 preserves an explicit empty signature, and :1333-1347 replays it as thinking for allowEmptySignature models. Exercise the Session write/reopen boundary rather than synthesizing a retained Go block.

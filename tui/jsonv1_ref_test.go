@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 func extractColorKeyOrderV1(data []byte) []string {

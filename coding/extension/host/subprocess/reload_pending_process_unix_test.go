@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // TestRetiredGenerationsWithPendingCallsEndWithTheSession pins the lifetime of a generation a reload retired while its command awaits a ui.custom overlay: Pi's old

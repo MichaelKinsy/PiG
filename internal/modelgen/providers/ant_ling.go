@@ -2,7 +2,7 @@ package providers
 
 // Ports packages/ai/catalog/providers/ant-ling.ts
 
-import . "github.com/MichaelKinsy/PiG/internal/modelgen" //nolint:staticcheck // ST1001: provider files mirror packages/ai/catalog/providers; the dot import keeps the definition helpers (O, Spread, MergeCompat, ...) as unqualified as the TypeScript imports of ../define.ts
+import . "github.com/Pi-in-Go/PiG/internal/modelgen" //nolint:staticcheck // ST1001: provider files mirror packages/ai/catalog/providers; the dot import keeps the definition helpers (O, Spread, MergeCompat, ...) as unqualified as the TypeScript imports of ../define.ts
 
 // Ant Ling (listed as "bailing" on models.dev). Ling models think by default and
 // only `thinking: { type: "disabled" }` turns it off; `reasoning_effort` and

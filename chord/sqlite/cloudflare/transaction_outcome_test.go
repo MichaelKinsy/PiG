@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/cloudflare"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/cloudflare"
 )
 
 // failingCommitStorage is cloudflare.test.ts `failingCommit`: the storage whose transaction fails after the closure resolved, as a failed commit does, when asked.

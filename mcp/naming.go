@@ -1,6 +1,6 @@
 package mcp
 
-import "github.com/MichaelKinsy/PiG/internal/mcpshared"
+import "github.com/Pi-in-Go/PiG/internal/mcpshared"
 
 // Ports packages/mcp/src/naming.ts (Pi 76c040a2a; McpServerSummary, Pi 3567987250). The implementation lives in internal/mcpshared (see config.go).
 

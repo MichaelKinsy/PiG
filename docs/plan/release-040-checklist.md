@@ -25,7 +25,7 @@ Do not start section B until each line is closed or has a written owner decision
 9. Owner confirms, before the workflow runs:
    - the `release` GitHub environment exists with required reviewers and allows the release branch;
    - `PIG_UPDATE_SIGNING_KEY` is set on it and its public key is in `automation/release/update-trust.pem` (if unsure, run the sign rehearsal in the dry-run report; the workflow fails before it tags anything when the key is wrong);
-   - all seven npm packages list `MichaelKinsy/PiG` and `npm-publish.yml` as a trusted publisher (they published 0.3.0 this way);
+   - all seven npm packages list `Pi-in-Go/PiG` and `npm-publish.yml` as a trusted publisher (they published 0.3.0 this way);
    - the private hosting repository serves `install.sh`, `install.ps1` and `/api/installer/releases`, and its mirror job can run after publication.
 10. Native verification plan: macOS arm64 and Windows amd64 are covered by the workflow's `native-smoke`; decide what to say about linux/arm64, darwin/amd64 and windows/arm64, which are built and published without a native smoke (`RELEASING.md` forbids listing an unverified target as supported).
 11. Full gates on the release commit: `make check-core`, `make check-contracts`, `make parity-fast`, `make parity`, `make parity-perf`, `make release-check`. `make check` is red on `module-publication` until section D creates the nested tag; that is expected.
@@ -63,8 +63,8 @@ Lesson from 0.3.1: `main` accepts squash merges only, and two gates pin the orde
 1a. **Publish the 0.99.2 CI parity image** (Lead or Owner, whoever can dispatch workflows). `ci-images.yml` publishes only from `main`, so this step comes after the content of step 1 is on `main` and before the release branch is dispatched in section C:
 
    ```bash
-   gh workflow run ci-images.yml --repo MichaelKinsy/PiG --ref main -f publish=true
-   gh run watch --repo MichaelKinsy/PiG            # pick the ci-images run; every job must succeed
+   gh workflow run ci-images.yml --repo Pi-in-Go/PiG --ref main -f publish=true
+   gh run watch --repo Pi-in-Go/PiG            # pick the ci-images run; every job must succeed
    grep IMAGE_TAG automation/images/ci-parity/metadata.env   # the tag must name upstream 0.99.2
    ```
 
@@ -96,8 +96,8 @@ Copy the final notes (HTML comments and pending blocks removed) to `release-note
 Dispatch on the release branch, never on `main`:
 
 ```bash
-gh workflow run release-candidate.yml --repo MichaelKinsy/PiG --ref release/v0.4.0 -f version=0.4.0
-gh run watch --repo MichaelKinsy/PiG            # pick the release-candidate run
+gh workflow run release-candidate.yml --repo Pi-in-Go/PiG --ref release/v0.4.0 -f version=0.4.0
+gh run watch --repo Pi-in-Go/PiG            # pick the release-candidate run
 ```
 
 Jobs: `source`, then `binary` for six targets, `native-smoke` for linux/amd64, darwin/arm64 and windows/amd64, then `publish`. `source` refuses a stale version, a `replace` or `exclude` in `go.mod`, a nested requirement at another version, or a non-empty `set-version --release-modules --dry-run`. A failure before `publish` is safe to fix: rebuild the branch from `main` (step B2) and rerun.
@@ -110,11 +110,11 @@ Jobs: `source`, then `binary` for six targets, `native-smoke` for linux/amd64, d
 4. Verify the draft:
 
    ```bash
-   gh release view v0.4.0 --repo MichaelKinsy/PiG --json isDraft,targetCommitish,assets --jq '.isDraft,.targetCommitish,(.assets|length)'
-   d=$(mktemp -d) && gh release download v0.4.0 --repo MichaelKinsy/PiG --dir "$d" && cd "$d"
+   gh release view v0.4.0 --repo Pi-in-Go/PiG --json isDraft,targetCommitish,assets --jq '.isDraft,.targetCommitish,(.assets|length)'
+   d=$(mktemp -d) && gh release download v0.4.0 --repo Pi-in-Go/PiG --dir "$d" && cd "$d"
    sha256sum -c SHA256SUMS && sha256sum -c EVIDENCE-SHA256SUMS
    ls pig-0.4.0-*.sigstore.json
-   gh attestation verify pig-0.4.0-linux-amd64.tar.gz --repo MichaelKinsy/PiG --bundle pig-0.4.0-linux-amd64.tar.gz.sigstore.json
+   gh attestation verify pig-0.4.0-linux-amd64.tar.gz --repo Pi-in-Go/PiG --bundle pig-0.4.0-linux-amd64.tar.gz.sigstore.json
    python3 - <<'PY'
    import base64, json
    m = json.load(open("update.json")); print(m["version"], m["packageName"], sorted(m["binaries"]))
@@ -125,9 +125,9 @@ Jobs: `source`, then `binary` for six targets, `native-smoke` for linux/amd64, d
    ```
 
    Expect: `version 0.4.0`, `packageName @pi-in-go/pig`, four binaries (darwin and linux, amd64 and arm64), seven archives in `SHA256SUMS`, every `sha256sum -c` line `OK`.
-5. Replace the draft body (the workflow used `--generate-notes`): `gh release edit v0.4.0 --repo MichaelKinsy/PiG --notes-file release-notes-0.4.0.md`.
-6. Publish: `gh release edit v0.4.0 --repo MichaelKinsy/PiG --draft=false --latest` (or the UI's Publish button). This creates tag `v0.4.0` on the release commit and starts `npm-publish.yml`.
-7. Watch `npm-publish.yml`: it resolves the tag, refuses a draft, verifies the archives, packs, and publishes the six platform packages then the launcher with provenance. A partial failure is finished by `gh workflow run npm-publish.yml --repo MichaelKinsy/PiG -f tag=v0.4.0` (versions already on npm are skipped). Confirm:
+5. Replace the draft body (the workflow used `--generate-notes`): `gh release edit v0.4.0 --repo Pi-in-Go/PiG --notes-file release-notes-0.4.0.md`.
+6. Publish: `gh release edit v0.4.0 --repo Pi-in-Go/PiG --draft=false --latest` (or the UI's Publish button). This creates tag `v0.4.0` on the release commit and starts `npm-publish.yml`.
+7. Watch `npm-publish.yml`: it resolves the tag, refuses a draft, verifies the archives, packs, and publishes the six platform packages then the launcher with provenance. A partial failure is finished by `gh workflow run npm-publish.yml --repo Pi-in-Go/PiG -f tag=v0.4.0` (versions already on npm are skipped). Confirm:
 
    ```bash
    npm view @pi-in-go/pig@0.4.0 version dist-tags
@@ -135,20 +135,20 @@ Jobs: `source`, then `binary` for six targets, `native-smoke` for linux/amd64, d
    ```
 8. **Only now open and squash-merge the pin pull request** (`release/v0.4.0` into `main`). `main` then carries the version, the heading and the SDK pin at the published `v0.4.0`, so `check-module-publication` passes there. The tags `v0.4.0` and `extensions/sdk/v0.4.0` name the branch commit, which is not on `main`'s history (squash); that is expected and matches 0.3.1.
 
-If a step fails after D2: do not delete or move `extensions/sdk/v0.4.0`. Fix forward as 0.4.1. A draft that is wrong before D6 can be deleted with `gh release delete v0.4.0 --repo MichaelKinsy/PiG` and recreated by re-running the workflow on the same commit; npm versions cannot be replaced, only deprecated.
+If a step fails after D2: do not delete or move `extensions/sdk/v0.4.0`. Fix forward as 0.4.1. A draft that is wrong before D6 can be deleted with `gh release delete v0.4.0 --repo Pi-in-Go/PiG` and recreated by re-running the workflow on the same commit; npm versions cannot be replaced, only deprecated.
 
 ## E. Post-release verification (Owner, Lead)
 
 1. External Go install with empty caches (RELEASING.md):
 
    ```bash
-   GOBIN="$(mktemp -d)" GOMODCACHE="$(mktemp -d)" GOFLAGS= GOWORK=off go install github.com/MichaelKinsy/PiG/cmd/pig@v0.4.0
+   GOBIN="$(mktemp -d)" GOMODCACHE="$(mktemp -d)" GOFLAGS= GOWORK=off go install github.com/Pi-in-Go/PiG/cmd/pig@v0.4.0
    go version -m "$GOBIN/pig" | head -5 && "$GOBIN/pig" version
-   GOFLAGS= GOWORK=off go list -m github.com/MichaelKinsy/PiG@v0.4.0
-   GOFLAGS= GOWORK=off go list -m github.com/MichaelKinsy/PiG/extensions/sdk@v0.4.0
-   curl -fsS https://pkg.go.dev/github.com/MichaelKinsy/PiG@v0.4.0 -o /dev/null   # request the page; repeat for .../extensions/sdk
+   GOFLAGS= GOWORK=off go list -m github.com/Pi-in-Go/PiG@v0.4.0
+   GOFLAGS= GOWORK=off go list -m github.com/Pi-in-Go/PiG/extensions/sdk@v0.4.0
+   curl -fsS https://pkg.go.dev/github.com/Pi-in-Go/PiG@v0.4.0 -o /dev/null   # request the page; repeat for .../extensions/sdk
    ```
-2. Latest-release plumbing: `curl -fsSL https://github.com/MichaelKinsy/PiG/releases/latest/download/update.json | python3 -m json.tool | head`; `curl -fsS https://pi-in-go.dev/api/installer/releases | head -c 400`.
+2. Latest-release plumbing: `curl -fsSL https://github.com/Pi-in-Go/PiG/releases/latest/download/update.json | python3 -m json.tool | head`; `curl -fsS https://pi-in-go.dev/api/installer/releases | head -c 400`.
 3. Fresh installs on each supported platform, in a temporary install directory:
    - macOS and Linux: `curl -fsSL https://pi-in-go.dev/install.sh | PIG_INSTALL_DIR="$(mktemp -d)" PIG_HOME="$(mktemp -d)" sh`, then `"$PIG_INSTALL_DIR/pig" --version` prints `0.4.0+X`.
    - Windows (PowerShell): `irm https://pi-in-go.dev/install.ps1 | iex`, then `pig --version`.

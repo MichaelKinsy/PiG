@@ -15,9 +15,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish"
 )
 
 // packageKeyword is the npm keyword that lists a package as a PiG Package. Pi's gallery finds Pi packages by `pi-package`.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/internal/kitwire"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/internal/kitwire"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // pig additive (D614): plugin UI mounts. An extension mounts a [kit.View] in a slot the attached client draws, updates it,

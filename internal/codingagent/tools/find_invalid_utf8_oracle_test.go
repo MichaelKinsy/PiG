@@ -10,8 +10,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // fd prints a path as its bytes and Pi's find (core/tools/find.ts) decodes each line as UTF-8, so a name that is not valid UTF-8 appears with U+FFFD for each ill-formed subpart. Pig must print the same rows. Single-file directories keep fd's order.

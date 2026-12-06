@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // BenchmarkProviderRequestLongHistory sends a request carrying a 40-turn history of 50 KB tool results through each provider.

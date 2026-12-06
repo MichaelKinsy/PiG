@@ -10,9 +10,9 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
 )
 
 const (
@@ -28,7 +28,7 @@ const (
 func writeVetScopeModule(t *testing.T, source string, requires ...string) string {
 	t.Helper()
 	root := writeFusedVetModule(t, source)
-	mod := "module example.com/hazard\n\ngo 1.26.0\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	mod := "module example.com/hazard\n\ngo 1.26.0\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	for _, requirement := range requires {
 		mod += "\nrequire " + requirement + "\n"
 	}
@@ -87,7 +87,7 @@ func TestMergeFusedModulesNamesUnvettedModulesAtTheSelectedVersion(t *testing.T)
 	parent := t.TempDir()
 	alpha, beta, ws := filepath.Join(parent, "a-member"), filepath.Join(parent, "b-member"), filepath.Join(parent, "ws")
 	// alpha sorts first and requires the higher example.com/dep.
-	writeFixtureFile(t, filepath.Join(alpha, "go.mod"), "module example.com/alpha\n\ngo 1.26\n\nrequire (\n\tgithub.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\texample.com/pig v0.9.0\n\texample.com/dep v1.1.0\n\texample.com/forked v1.0.0\n\texample.com/pigdep v1.2.0\n\t"+vetScopeShlex+" // indirect\n)\n\nreplace example.com/forked => example.com/fork v1.0.1\n")
+	writeFixtureFile(t, filepath.Join(alpha, "go.mod"), "module example.com/alpha\n\ngo 1.26\n\nrequire (\n\tgithub.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\texample.com/pig v0.9.0\n\texample.com/dep v1.1.0\n\texample.com/forked v1.0.0\n\texample.com/pigdep v1.2.0\n\t"+vetScopeShlex+" // indirect\n)\n\nreplace example.com/forked => example.com/fork v1.0.1\n")
 	writeFixtureFile(t, filepath.Join(beta, "go.mod"), "module example.com/beta\n\ngo 1.26\n\nrequire (\n\texample.com/alpha v0.0.0\n\texample.com/dep v1.0.0\n\texample.com/vendored v0.1.0\n)\n\nreplace example.com/vendored => ./third_party/vendored\n")
 	writeFixtureFile(t, filepath.Join(ws, "go.mod"), "module example.com/ws\n\ngo 1.26\n\nrequire (\n\texample.com/alpha v0.0.0\n\texample.com/ws/dep v0.1.0\n)\n")
 	entries := []fusedEntry{

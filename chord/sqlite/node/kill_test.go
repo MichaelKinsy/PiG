@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 const killChildEnv = "PIG_SQLITE_KILL_CHILD"

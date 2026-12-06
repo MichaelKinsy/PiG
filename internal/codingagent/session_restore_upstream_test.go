@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 func restoredEntry(t *testing.T, raw string) json.RawMessage {

@@ -3,7 +3,7 @@ package tui
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Ports pi-tui's stack.ts, h-stack.ts, and v-stack.ts: flexbox-style horizontal

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // cliModeDriver runs `<bin> [base args] [cli.args...]` and captures combined output + exit code through a regular file. Used for flag-only invocations like --list-models, --version, --diagnose, etc. that exit immediately.

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // disposeHookRuntime is a runtime host with coding.Runtime's quit semantics for the beforeSessionInvalidate hook: the quit's dispose runs it.

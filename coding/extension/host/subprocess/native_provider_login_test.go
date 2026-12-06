@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // auth/types.ts: AuthPrompt and AuthEvent are closed unions discriminated by type. Each variant decodes to its Go

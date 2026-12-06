@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // optionalAPI describes a built-in API whose provider lives in a package under ai/providers instead of in ai, so a program that does not import that package does not link the provider's dependencies (the AWS SDK for bedrock-converse-stream).
@@ -19,7 +19,7 @@ type optionalAPI struct {
 
 // optionalAPIs lists the built-in APIs implemented outside ai. Importing the package of an entry (ai/all imports them all) registers the entry's provider from init.
 var optionalAPIs = map[API]*optionalAPI{
-	APIBedrockConverseStream: {provider: "amazon-bedrock", importPath: "github.com/MichaelKinsy/PiG/ai/providers/bedrock"},
+	APIBedrockConverseStream: {provider: "amazon-bedrock", importPath: "github.com/Pi-in-Go/PiG/ai/providers/bedrock"},
 }
 
 // responseErrorStatuses holds the status extractors the registered providers contributed, in registration order.

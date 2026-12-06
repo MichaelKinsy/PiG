@@ -3,7 +3,7 @@ package rpcclient
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // rpc-client.ts parses each response line with JSON.parse, which keeps a lone UTF-16 surrogate in the text a caller reads.

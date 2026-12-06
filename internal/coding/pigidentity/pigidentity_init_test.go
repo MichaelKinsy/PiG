@@ -22,7 +22,7 @@ func TestPackageInitDoesNoWork(t *testing.T) {
 	if !strings.Contains(stderr.String(), "\ninit ") && !strings.HasPrefix(stderr.String(), "init ") {
 		t.Fatalf("GODEBUG=inittrace=1 reported no initializer:\n%s", stderr.String())
 	}
-	if line := regexp.MustCompile(`(?m)^init github\.com/MichaelKinsy/PiG/internal/coding/pigidentity .*$`).FindString(stderr.String()); line != "" {
+	if line := regexp.MustCompile(`(?m)^init github\.com/Pi-in-Go/PiG/internal/coding/pigidentity .*$`).FindString(stderr.String()); line != "" {
 		t.Fatalf("pigidentity runs an initializer at process start: %s", line)
 	}
 }

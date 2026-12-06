@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // handlerCtx is the ctx of a method handler as the host builds it: a context that answers the call's parking signal.

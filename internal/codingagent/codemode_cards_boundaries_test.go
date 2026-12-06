@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // appendCodemodeBoundaryProbes adds the codemode card's boundary inputs to the Pi corpus: the cost formatting threshold, zero and negative

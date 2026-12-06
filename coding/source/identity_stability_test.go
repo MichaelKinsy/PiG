@@ -3,7 +3,7 @@ package source
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488) keys a local package identity by getPathComparisonKey. Ref.Identity feeds Piglet build records, so it keeps the resolved spelling on every platform;

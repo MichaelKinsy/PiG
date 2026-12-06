@@ -28,7 +28,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/counts"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/counts"
 )
 
 func main() {

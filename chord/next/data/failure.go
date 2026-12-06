@@ -3,7 +3,7 @@ package data
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/data/failure.ts: failure causes. Transient (the object's own effect failed: retry

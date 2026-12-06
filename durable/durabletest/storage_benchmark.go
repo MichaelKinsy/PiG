@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // StorageBenchmarkScale is the size of a seeded benchmark dataset.

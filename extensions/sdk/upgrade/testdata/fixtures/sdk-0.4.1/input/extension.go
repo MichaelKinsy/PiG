@@ -1,7 +1,7 @@
 package editor
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // Extension is written for SDK 0.4.1: getters return errors, usage is nullable,

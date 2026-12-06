@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Markdown renders themed text with terminal-cell wrapping, padding and cached display transforms.

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // A TuiAltScreen's owner sends a component's callback and waits for it, holding the frame lock when it is a render; the calls the extension's code makes to the

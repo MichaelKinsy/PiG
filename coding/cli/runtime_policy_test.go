@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // runtimePolicyChildEnv makes the test binary run the command line as a child: "1" runs Main(--version) and prints, as it exits, the

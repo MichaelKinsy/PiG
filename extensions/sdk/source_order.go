@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // A Go handler holds the objects of an event as map[string]any, which has no member order, and the SDK writes a map in byte order. Pi hands its handlers the

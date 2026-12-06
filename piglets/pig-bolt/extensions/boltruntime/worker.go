@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	_ "github.com/MichaelKinsy/PiG/piglets/pig-bolt/internal/tlsdistrust" // hardens http.DefaultClient, the installer's download client (pig additive (D191))
+	_ "github.com/Pi-in-Go/PiG/piglets/pig-bolt/internal/tlsdistrust" // hardens http.DefaultClient, the installer's download client (pig additive (D191))
 )
 
 // pollInterval is how often the worker looks for build requests.

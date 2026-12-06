@@ -3,7 +3,7 @@
 package endpoints
 
 import (
-	endpoints "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/endpoints/v2"
+	endpoints "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/endpoints/v2"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/smithy-go/logging"
 )

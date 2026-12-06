@@ -9,9 +9,9 @@ import (
 
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // orderedSet is a JavaScript Set: insertion order, with an O(1) add, delete, and membership test. Deleting and adding a

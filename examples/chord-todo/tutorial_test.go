@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/tui"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/tui"
 )
 
 // The tutorial's checks (docs/chord/tutorial.md), as Pi's tutorial.test.ts has them: every Go, TypeScript, JSON and CSS block of

@@ -3,8 +3,8 @@ package surfaces
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/surfaces/registered.ts. Plugin scripts that register themselves (slice 11 §1, §2, decision "Slice

@@ -3,8 +3,8 @@ package coding
 // Ports packages/coding-agent/src/core/agent-session.ts (state accessors).
 
 import (
-	"github.com/MichaelKinsy/PiG/agent"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // SteeringMode reports how the Agent drains queued steering messages (agent-session.ts get steeringMode).

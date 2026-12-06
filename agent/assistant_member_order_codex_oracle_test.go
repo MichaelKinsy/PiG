@@ -12,8 +12,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Codex is the one Pi provider that creates endTurn, and it creates it before rawStopReason: mapCodexEvents sets output.endTurn on the

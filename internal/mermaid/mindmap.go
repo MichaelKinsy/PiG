@@ -7,7 +7,7 @@ package mermaid
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // `mindmap`: an indentation tree, drawn the way every TUI draws trees

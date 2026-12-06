@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // A load is registered while its loader runs, and the calls that arrive meanwhile wait for it. Upstream's loader runs inside

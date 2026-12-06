@@ -9,7 +9,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // pigletSchemaJSON is the published closed Piglet JSON Schema v1. It mirrors

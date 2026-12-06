@@ -7,7 +7,7 @@ import (
 	"io"
 	"net"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // transportCause is a Go transport failure described the way Node reports error.cause: a name, the Go message and a Node-style code.

@@ -12,7 +12,7 @@ import (
 	xcollate "golang.org/x/text/collate"
 	"golang.org/x/text/language"
 
-	"github.com/MichaelKinsy/PiG/third_party/collate/tablegen"
+	"github.com/Pi-in-Go/PiG/third_party/collate/tablegen"
 )
 
 // reference is golang.org/x/text/collate for the root locale: the collator this package replaces. Every test below holds the fork to its result.

@@ -30,7 +30,7 @@ class DocsTests(unittest.TestCase):
             "PORT_MAP.md": "| `packages/ai/src/types.ts` | `ai/types.go` | 🟡 |\n",
             "DIVERGENCES.md": "Call-site markers: `tui/editor.go`: D27. `agent/src/harness/runtime` is Pi.\n",
             "CHANGELOG.md": "## [Unreleased]\n\n### Fixed\n\n- Current fix.\n\n## [0.2.1] - date\n\n### Fixed\n\n- Existing fix.\n\n## [0.2.0]\n",
-            "go.mod": "module github.com/MichaelKinsy/PiG\n",
+            "go.mod": "module github.com/Pi-in-Go/PiG\n",
             "CODE_OF_CONDUCT.md": "# Conduct\n",
             "CONTRIBUTING.md": "[Rules](AGENTS.md) [Quality](docs/project/quality.md) [Conduct](CODE_OF_CONDUCT.md)\n",
             "SECURITY.md": "# Security\n",
@@ -46,7 +46,7 @@ class DocsTests(unittest.TestCase):
             "coding/extension/host/subprocess/protocol.go": "package subprocess\n",
             "tui/editor.go": "package tui\n",
             "agent/agent.go": "package agent\n",
-            "internal/pigdocs/content/links.md": "[Main](https://github.com/MichaelKinsy/PiG/blob/main/ai/types.go#L1)\n[Historical](https://github.com/MichaelKinsy/PiG/blob/abc123/ai/types.go)\n[Pi](https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts)\n",
+            "internal/pigdocs/content/links.md": "[Main](https://github.com/Pi-in-Go/PiG/blob/main/ai/types.go#L1)\n[Historical](https://github.com/Pi-in-Go/PiG/blob/abc123/ai/types.go)\n[Pi](https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts)\n",
             "parity/scenarios/family/case.toml": 'covers = ["packages/ai/src/types.ts"]\n# go test ./ai -run TestWire\n[assert]\noutput_equal = true\nruns = 3\n',
             "parity/unit-evidence/family.json": '{"package":"./ai","source":"packages/ai/test/types.test.ts","test":"ai/types_test.go#TestWire"}\n',
             "parity/interface-extractor/test/inventory.test.mjs": 'const pin = new URL("../../../coding/pigversion/pigversion.go", import.meta.url);\n',
@@ -170,8 +170,8 @@ class DocsTests(unittest.TestCase):
 
     def test_references_are_boundary_aware(self):
         rewriter = docs.Rewriter(self.root, self.files)
-        before = '`ai/types.go` ./tui/... ./ai:TestWire packages/ai/src/types.ts agent/src/harness/runtime internal/ai/types.go aicoding/file.go @earendil-works/pi-ai/compat github.com/MichaelKinsy/PiG/coding\n'
-        after = '`internal/ai/types.go` ./internal/tui/... ./internal/ai:TestWire packages/ai/src/types.ts agent/src/harness/runtime internal/ai/types.go aicoding/file.go @earendil-works/pi-ai/compat github.com/MichaelKinsy/PiG/internal/coding\n'
+        before = '`ai/types.go` ./tui/... ./ai:TestWire packages/ai/src/types.ts agent/src/harness/runtime internal/ai/types.go aicoding/file.go @earendil-works/pi-ai/compat github.com/Pi-in-Go/PiG/coding\n'
+        after = '`internal/ai/types.go` ./internal/tui/... ./internal/ai:TestWire packages/ai/src/types.ts agent/src/harness/runtime internal/ai/types.go aicoding/file.go @earendil-works/pi-ai/compat github.com/Pi-in-Go/PiG/internal/coding\n'
         self.assertEqual(rewriter.text(before, "README.md"), after)
         self.assertEqual(rewriter.text(after, "README.md"), after)
 
@@ -240,8 +240,8 @@ class ProseTests(unittest.TestCase):
                 self.assertEqual(docs_prose.rewrite_prose(result, name), result)
                 if name.endswith("/sdk.md"):
                     self.assertIn("not a public embedding SDK", result)
-                    self.assertNotIn("https://pkg.go.dev/github.com/MichaelKinsy/PiG/coding", result)
-                    self.assertIn('"github.com/MichaelKinsy/PiG/internal/coding"', result)
+                    self.assertNotIn("https://pkg.go.dev/github.com/Pi-in-Go/PiG/coding", result)
+                    self.assertIn('"github.com/Pi-in-Go/PiG/internal/coding"', result)
 
     def test_unknown_prose_is_a_review_error(self):
         with self.assertRaisesRegex(ValueError, "prose contract changed"):

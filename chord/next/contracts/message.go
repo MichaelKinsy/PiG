@@ -3,7 +3,7 @@ package contracts
 import (
 	"math"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/message.ts (a message as data: its namespace, key and parameters, which each

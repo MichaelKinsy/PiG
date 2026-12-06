@@ -2,7 +2,7 @@
   "mechanisms": [
     {
       "source": "test/parity/runner/asserts.go",
-      "sha256": "9b0c997501114dbc7f6ab9cd27ffbd00fd8205cccaceb521d639933f612ce5c5",
+      "sha256": "c98af9046c4bf6bfed895c53137dd1b3665a5a5eb2d65a2a65c614fe91f83609",
       "reason": "Normalized/layout comparators are explicit plain-terminal contracts: ANSI, CR, trailing spaces and outer blank rows are not compared. They are not full wire proof. Exact comparators apply only scenario-declared, justified replacements."
     },
     {
@@ -12,12 +12,12 @@
     },
     {
       "source": "test/parity/runner/changelog_assert.go",
-      "sha256": "616bfcede15420081ca71ac5229e0a3930fe71f752f0893348c5dc2fd9cb3610",
+      "sha256": "2366ac6641fd120a007141eb6ecb20492765e9689bc7906ad84cb3dcbc3a4633",
       "reason": "D22: the products ship different changelog documents. Compare every rendered release header, in order, against that binary's independent source document; this does not claim cross-product equality of body text or styling."
     },
     {
       "source": "test/parity/runner/default_cwd.go",
-      "sha256": "1d4a37c55271b632bbde9cc75d90b451b6dc2ea760d760c73f68cbe2e0ceba97",
+      "sha256": "02efe60b47488f581ce44fdfa66b2fec678bf8f20161bbb6da5315516136fd98",
       "reason": "D2/D22 fixture control balances prompt paths. Only terminal captures use length-preserving cwd digit substitution; process records retain raw paths unless an explicit JSON alias selects them."
     },
     {
@@ -37,17 +37,17 @@
     },
     {
       "source": "test/parity/runner/footer_crop.go",
-      "sha256": "d93dfd659682dd610f76a69e524ff8e9dfe342974c19c032bdc981cb38a8e03f",
+      "sha256": "dc9d54e19b36301e150970c87d1893ad80339781352100cf3a7546b7d0077692",
       "reason": "Footer scenarios compare the complete owned footer rows rather than unrelated transcript rows; crop configuration is inventoried per scenario."
     },
     {
       "source": "test/parity/runner/json_compare.go",
-      "sha256": "d6ebcaab4002f0a3d5566994de93850cf77dd5e0e1d026d4c28b7ec5e2752464",
+      "sha256": "f2b2564b5965715ae49ee42045869bd0055ed3d045c6c6aa4c4dd24cdd013469",
       "reason": "Parsed full records ignore object-member order and equivalent JSON number spelling only; json_output_ordered_equal compares the same records with object-member order significant at every depth (json_order.go reads the members in wire order, applies the same aliases, and reports the path and whether the difference is order or value). Explicit scalar aliases preserve field presence, types, ordered arrays and bijective ID references; no ignored-field list exists."
     },
     {
       "source": "test/parity/runner/json_order.go",
-      "sha256": "b678c254381d72b13af273f38469c7de8b8461abd4c84d571640528189409509",
+      "sha256": "23f20ccbfa1b87889877b24f6a371cf489adb3a6b9d0fa50c010fa3618475777",
       "reason": "json_output_ordered_equal reads each object's members in the order the program wrote them and requires the members both sides write to follow one order at every depth, after the value comparison has accepted the records. It adds a constraint to json_output_equal and removes none: no member, value or alias is excused."
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "source": "test/parity/testdata/provider-wire-pig/main.go",
-      "sha256": "c10bb060b61b5d5faa070e617b38b697227401221c97cbd21cbebe101a3c3514",
+      "sha256": "f69c19b2d26478b3e6eba5011eb312320af5b269b8fdc14caed1ddaa8615f628",
       "reason": "Legacy role/key/auth summaries are diagnostic only: wireBody now compares the entire captured HTTP request body alongside them. Aggregated provider response summaries do not prove mode events; real-provider RPC/JSON scenarios compare those separately."
     },
     {

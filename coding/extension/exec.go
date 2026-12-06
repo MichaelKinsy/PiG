@@ -21,9 +21,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/childwait"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
-	"github.com/MichaelKinsy/PiG/internal/utf8stream"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/utf8stream"
 )
 
 // execForceKillDelay is exec.ts FORCE_KILL_DELAY_MS: SIGKILL follows SIGTERM this long after, if the child has not exited.

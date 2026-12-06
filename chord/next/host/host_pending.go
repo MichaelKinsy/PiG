@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Go-only additions (no Pi file; D430): the two halves of Reference.Call (Start, Wait), AwaitingCtx and Resume.

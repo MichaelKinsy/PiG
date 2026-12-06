@@ -4,10 +4,10 @@ import (
 	"encoding/base64"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/nodebase64"
+	"github.com/Pi-in-Go/PiG/internal/nodebase64"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/imageprocessing"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/imageprocessing"
 )
 
 // NormalizePromptContent applies the given model's profile once, before new

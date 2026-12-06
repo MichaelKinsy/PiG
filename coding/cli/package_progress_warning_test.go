@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // Pi 0d23d534 package-manager-cli.ts: the progress callback prints start events dim and progress events (the stale-registry

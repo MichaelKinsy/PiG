@@ -17,12 +17,12 @@ import (
 	"sync"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite"
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 var testContext = context.Background()

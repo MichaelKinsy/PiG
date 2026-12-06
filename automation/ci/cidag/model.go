@@ -13,7 +13,7 @@ import (
 const DefaultMaxFiles = 300
 
 // DefaultModule is the root Go module path for PiG.
-const DefaultModule = "github.com/MichaelKinsy/PiG"
+const DefaultModule = "github.com/Pi-in-Go/PiG"
 
 // DefaultBuildTags matches the build tags used by changed-packages.py and CI.
 const DefaultBuildTags = "integration,live,parity"

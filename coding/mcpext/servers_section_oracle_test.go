@@ -3,9 +3,9 @@ package mcpext_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // The mcp_servers section of the vendored coding agent (extensions/mcp/index.js renderServersSection) against RenderServersSection, with

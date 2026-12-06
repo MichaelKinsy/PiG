@@ -11,9 +11,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
 )
 
 // ToolDefinitionFromAgentTool is upstream's createToolDefinitionFromAgentTool: the ToolDefinition that runs tool. It carries the

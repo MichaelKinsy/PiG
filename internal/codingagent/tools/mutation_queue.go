@@ -8,8 +8,8 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
 )
 
 // FileMutationQueue serialises concurrent mutations of one file, in the order

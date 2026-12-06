@@ -8,9 +8,9 @@ import (
 	"math"
 	"slices"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/env/node"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/env/node"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // listKinds are the kind bytes of `listFiles` records: `f`, `d`, `l`.

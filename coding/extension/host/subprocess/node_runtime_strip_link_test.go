@@ -44,7 +44,7 @@ func TestStripNodeExtensionsBuildOmitsRuntimeAndZstd(t *testing.T) {
 	const runtimeTag = "pig_strip_node_extensions"
 	const tag = runtimeTag + ",pig_strip_syntax_highlight"
 	const zstd = "github.com/klauspost/compress/zstd"
-	const pkg = "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	const pkg = "github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 	if stock := stripGoList(t, "", "-deps", pkg); !slices.Contains(stock, zstd) {
 		t.Errorf("the stock subprocess package does not link %s", zstd)
 	}
@@ -70,7 +70,7 @@ func TestFullStripBuildOfCmdPigLinksNoZstd(t *testing.T) {
 		t.Skip("go run and go list of cmd/pig in -short mode")
 	}
 	const zstd = "github.com/klauspost/compress/zstd"
-	out, err := exec.Command("go", "run", "github.com/MichaelKinsy/PiG/coding/piglet/internal/genstripids", "-print-tags").Output()
+	out, err := exec.Command("go", "run", "github.com/Pi-in-Go/PiG/coding/piglet/internal/genstripids", "-print-tags").Output()
 	if err != nil {
 		t.Fatalf("genstripids -print-tags: %v", err)
 	}
@@ -78,7 +78,7 @@ func TestFullStripBuildOfCmdPigLinksNoZstd(t *testing.T) {
 	if tags == "" {
 		t.Fatal("genstripids printed no tags")
 	}
-	if stripped := stripGoList(t, tags, "-deps", "github.com/MichaelKinsy/PiG/cmd/pig"); slices.ContainsFunc(stripped, func(p string) bool { return p == zstd || strings.HasPrefix(p, zstd+"/") }) {
+	if stripped := stripGoList(t, tags, "-deps", "github.com/Pi-in-Go/PiG/cmd/pig"); slices.ContainsFunc(stripped, func(p string) bool { return p == zstd || strings.HasPrefix(p, zstd+"/") }) {
 		t.Errorf("a cmd/pig built with every strip tag links %s", zstd)
 	}
 }

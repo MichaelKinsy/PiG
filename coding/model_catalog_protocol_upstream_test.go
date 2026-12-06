@@ -16,7 +16,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports .upstream/v0.99.2/packages/coding-agent/test/model-catalog-protocol.test.ts (1 case, regression test for #9099).

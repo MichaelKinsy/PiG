@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+import "github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 
 // NoticeSpacer is a Spacer paired with a NoticeComponent; when a D91 frontend
 // opts into StructuredTranscriptOptions.Toasts, TuiSurface omits this spacer

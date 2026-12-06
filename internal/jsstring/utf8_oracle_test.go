@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // FromUTF8 against Node's Buffer.toString("utf8") (the WHATWG decoder with replacement) over random byte strings built from valid sequences, every kind of truncation, overlong and surrogate encodings, and stray continuation bytes.

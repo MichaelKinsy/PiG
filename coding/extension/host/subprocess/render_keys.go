@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // renderKeys names the transcript messages and entries the renderers draw for. Pi hands a renderer the same message object on every rebuild, so an

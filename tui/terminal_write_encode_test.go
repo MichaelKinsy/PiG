@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Node encodes a string's lone UTF-16 surrogates as U+FFFD when process.stdout.write runs; every way PiG writes to a ProcessTerminal does too,

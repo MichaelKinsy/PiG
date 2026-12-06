@@ -1,6 +1,6 @@
 package store
 
-import "github.com/MichaelKinsy/PiG/chord/next/internal/storeseam"
+import "github.com/Pi-in-Go/PiG/chord/next/internal/storeseam"
 
 func init() {
 	storeseam.QueueTail = func(chordStore any) <-chan struct{} { return chordStore.(*ChordStore).queueTail() }

@@ -14,7 +14,7 @@ import (
 
 	"github.com/mattn/go-runewidth"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // cell is one grapheme cluster of a row, a single code point, packed: where its bytes start in the row's line (16 bits), its column

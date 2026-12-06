@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/test/resource-loader.test.ts:123-181 at the theme-loading boundary. The CLI collector's matching project/user order is checked by TestResourceLoaderUpstreamProjectPrecedence in cmd/pig.

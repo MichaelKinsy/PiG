@@ -6,8 +6,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi's app.tools.expand action calls toggleToolOutputExpansion (interactive-mode.ts:3234, :4741), which calls setToolsExpanded (:4745-4762): every mounted expandable

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // packages/codemode/src/types.ts:98-100 `globals` (CodemodeSandbox options: tool-like globals beside the built-in ones, in registration order). PiG-only readback: packages/codemode/test does not read sandbox.globals or sandbox.tools back, nor the name checks of the

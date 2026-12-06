@@ -2,7 +2,7 @@
 
 package coding
 
-import "github.com/MichaelKinsy/PiG/ai"
+import "github.com/Pi-in-Go/PiG/ai"
 
 // The Mistral row of the request body test; a build that strips the Mistral provider leaves it out. Mistral sends tools strict only when the model's
 // compat sets supportsStrictMode (Pi 2c2a77f9f3ab), so the row's model sets it: the row keeps proving that the strict conversion of a held schema writes

@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	codemodetool "github.com/MichaelKinsy/PiG/coding/extension/builtin/codemode"
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/toolsearch"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/mcp"
-	"github.com/MichaelKinsy/PiG/mcp/mcptest"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	codemodetool "github.com/Pi-in-Go/PiG/coding/extension/builtin/codemode"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/toolsearch"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp/mcptest"
 )
 
 // jsonEqual reports whether got marshals to the same JSON value as want, the

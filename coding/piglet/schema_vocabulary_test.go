@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	agenttools "github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	agenttools "github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // The published JSON Schema is a hand-maintained mirror of the Go parser, and ValidateAgainstSchema has no caller on the

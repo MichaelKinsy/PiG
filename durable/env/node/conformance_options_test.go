@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // env-conformance.ts EnvConformanceOptions: assertions, withEnv, shell (default ["sh","-c"]) and symlinks (default true). The symlink

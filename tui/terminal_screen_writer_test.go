@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // The screen writer (D624) under a ProcessTerminal on a real pseudo-terminal: the same script of writes goes to a terminal with the

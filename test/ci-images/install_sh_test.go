@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // These tests run docs/site/public/install.sh (served at
@@ -29,7 +29,7 @@ import (
 
 const (
 	installVersion  = "0.2.0"
-	installDownload = "https://github.com/MichaelKinsy/PiG/releases/download"
+	installDownload = "https://github.com/Pi-in-Go/PiG/releases/download"
 )
 
 // fakeCurl answers downloads and redirect metadata from $FIXTURES/<url without scheme>, exiting 22 when no fixture exists. Redirect lookups must not follow the release page.
@@ -335,7 +335,7 @@ func TestInstallShRecordsAnOwnerOnlyReceiptForPigUpdate(t *testing.T) {
 				t.Fatal(err)
 			}
 			sum := sha256.Sum256(installed)
-			source := "https://github.com/MichaelKinsy/PiG/releases/latest/download/update.json"
+			source := "https://github.com/Pi-in-Go/PiG/releases/latest/download/update.json"
 			if name == "PIG_UPDATE_URL" {
 				source = "https://updates.example/pig/update.json"
 			}

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // pythonReloadCacheHarness loads the rendered runner without starting it and runs one case of its module cache. load is one admission's factory call and reload one reload pass: its first admission decides, then every member's factory runs again. Every case starts with ext, inner and twin loaded and a module of each root imported after the factories, as a handler imports one. The factories run in the order ext, inner, twin, or twin, inner, ext for a case whose name ends in _twin_first, because the runner starts them on concurrent threads.

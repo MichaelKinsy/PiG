@@ -11,19 +11,19 @@ import (
 
 func TestPackageOf(t *testing.T) {
 	for name, want := range map[string]string{
-		"github.com/MichaelKinsy/PiG/internal/typebox.(*errorWalker).check":  "github.com/MichaelKinsy/PiG/internal/typebox",
-		"github.com/MichaelKinsy/PiG/internal/typebox.Check":                 "github.com/MichaelKinsy/PiG/internal/typebox",
+		"github.com/Pi-in-Go/PiG/internal/typebox.(*errorWalker).check":  "github.com/Pi-in-Go/PiG/internal/typebox",
+		"github.com/Pi-in-Go/PiG/internal/typebox.Check":                 "github.com/Pi-in-Go/PiG/internal/typebox",
 		"golang.org/x/text/collate.mainValues":                               "golang.org/x/text/collate",
 		"runtime.pclntab":                                                    "runtime",
 		"slices.pdqsortCmpFunc[go.shape.struct { a string }]":                "slices",
 		"gopkg.in/yaml%2ev3.(*parser).parse":                                 "gopkg.in/yaml%2ev3",
-		"github.com/MichaelKinsy/PiG/ai..gobytes.1":                          "github.com/MichaelKinsy/PiG/ai",
-		"github.com/MichaelKinsy/PiG/internal/codingagent.run.func1":         "github.com/MichaelKinsy/PiG/internal/codingagent",
-		"type:*github.com/MichaelKinsy/PiG/third_party/jsonschema.Schema":    "github.com/MichaelKinsy/PiG/third_party/jsonschema",
-		"type:.eq.github.com/MichaelKinsy/PiG/ai.Message":                    "github.com/MichaelKinsy/PiG/ai",
+		"github.com/Pi-in-Go/PiG/ai..gobytes.1":                          "github.com/Pi-in-Go/PiG/ai",
+		"github.com/Pi-in-Go/PiG/internal/codingagent.run.func1":         "github.com/Pi-in-Go/PiG/internal/codingagent",
+		"type:*github.com/Pi-in-Go/PiG/third_party/jsonschema.Schema":    "github.com/Pi-in-Go/PiG/third_party/jsonschema",
+		"type:.eq.github.com/Pi-in-Go/PiG/ai.Message":                    "github.com/Pi-in-Go/PiG/ai",
 		"type:M4K4IM16SM13K3M24SM13K3M8I":                                    "type:(unnamed)",
 		"go:func.*":                                                          "go:func",
-		"go:itab.github.com/MichaelKinsy/PiG/ai.T,github.com/MichaelKinsy/I": "go:itab",
+		"go:itab.github.com/Pi-in-Go/PiG/ai.T,github.com/MichaelKinsy/I": "go:itab",
 		"_rt0_amd64_linux":                                                   "(no package)",
 		"crypto/internal/fips140/drbg.memory":                                "crypto/internal/fips140/drbg",
 		"go.yaml.in/yaml/v3.(*decoder).unmarshal":                            "go.yaml.in/yaml/v3",
@@ -86,7 +86,7 @@ func TestChain(t *testing.T) {
 func TestExactDataSizes(t *testing.T) {
 	pe := []Symbol{
 		{Size: 13760, Kind: 'D', Name: "golang.org/x/text/unicode/bidi.bidiIndex"},
-		{Size: 3328, Kind: 'R', Name: "github.com/MichaelKinsy/PiG/internal/codingagent/export.templateFS.files"},
+		{Size: 3328, Kind: 'R', Name: "github.com/Pi-in-Go/PiG/internal/codingagent/export.templateFS.files"},
 		{Size: 900, Kind: 'T', Name: "pkg.F"},
 		{Size: 5000, Kind: 'r', Name: "go:func.*"},
 		{Size: 64, Kind: 'D', Name: "pkg.onlyOnWindows"},
@@ -94,7 +94,7 @@ func TestExactDataSizes(t *testing.T) {
 	}
 	elf := []Symbol{
 		{Size: 3328, Kind: 'D', Name: "golang.org/x/text/unicode/bidi.bidiIndex"},
-		{Size: 408, Kind: 'r', Name: "github.com/MichaelKinsy/PiG/internal/codingagent/export.templateFS.files"},
+		{Size: 408, Kind: 'r', Name: "github.com/Pi-in-Go/PiG/internal/codingagent/export.templateFS.files"},
 		{Size: 100, Kind: 'T', Name: "pkg.F"},
 		{Size: 10, Kind: 'r', Name: "go:func.*"},
 		{Size: 200, Kind: 'D', Name: "pkg.grew"},

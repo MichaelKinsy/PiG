@@ -1,5 +1,5 @@
 # Byte budget for the root module zip: the total uncompressed size of the files that
-# `go install github.com/MichaelKinsy/PiG/cmd/pig@<version>` downloads, measured with Go's
+# `go install github.com/Pi-in-Go/PiG/cmd/pig@<version>` downloads, measured with Go's
 # module zip rules by automation/release/modulesize (`make module-size`, part of ci-drift).
 #
 # Go refuses a module zip above 524288000 bytes. The budget sits a few percent above the

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // unmakeableAgentDirs are the agent directories that cannot be made: under a regular file (ENOTDIR) and under a directory the process cannot write into (EACCES, absent where the process can write there anyway). A read-only file system (EROFS) is not made here: a test cannot mount one, so that row is untested.

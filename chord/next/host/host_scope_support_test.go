@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // Test support of host_ctx, host_root, host_routines and host_route tests: a loop with vitest's fake timers and the real

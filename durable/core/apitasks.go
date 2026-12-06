@@ -6,8 +6,8 @@ package core
 import (
 	"math"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 // apiTasks serves the api ops of ABI section 8.1 that belong to the task scheduler: the memos of a running task, waits

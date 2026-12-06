@@ -16,7 +16,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func signedManifestServer(t *testing.T, handler http.Handler) *httptest.Server {

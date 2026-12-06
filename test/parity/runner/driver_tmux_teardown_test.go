@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // transcriptHoldEnv makes the transcript reader wait, before it reads anything, on a tmux channel: "<socket> <channel>". A test sets it before the private tmux server starts, so that the server's environment, and the reader's with it, carries it. TestMain calls holdTranscriptReader.

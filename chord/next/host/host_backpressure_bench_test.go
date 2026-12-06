@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // BenchmarkBackpressureHoldRelease is the latency of one hold and its release over an off-loop link, one identity and a hundred

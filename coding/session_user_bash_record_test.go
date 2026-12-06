@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Interactive `!cmd` results go through recordBashResult (agent-session.ts): when idle the bashExecution message is

@@ -3,7 +3,7 @@ package v4a
 import (
 	"context"
 	"fmt"
-	internalauth "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/auth"
+	internalauth "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/auth"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/smithy-go/middleware"

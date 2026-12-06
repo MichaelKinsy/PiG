@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/benchalloc"
+	"github.com/Pi-in-Go/PiG/internal/benchalloc"
 )
 
 // Filtering keeps the generated provider and model order and returns an owned slice.

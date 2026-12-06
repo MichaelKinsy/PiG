@@ -21,7 +21,7 @@ if [[ $# -ne 1 || ! $1 =~ ^[1-4]$ ]]; then
   exit 2
 fi
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-module=github.com/MichaelKinsy/PiG
+module=github.com/Pi-in-Go/PiG
 all=$("$ROOT/automation/ci/windows-test-packages.sh")
 # grep -v exits 1 when nothing remains; an empty list is caught below.
 all=$(printf '%s\n' "$all" | grep -v -x -e "$module/coding/extension/host/runtimecell" -e "$module/coding/extension/host/subprocess" -e "$module/test/extension-conformance" -e "$module/coding/cli" || true)

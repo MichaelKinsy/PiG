@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // The subprocess host reports every error of a pi.events listener, and the diagnostic of a refused report_error tag, through the runtime's error reporter (ExtensionRuntime.ReportRuntimeError, Pi's runtime.reportError), never to the terminal's own stderr. In the interactive mode that reporter reaches the runner's error listeners, which show the error as a chat line; nothing is written to the process's stdout or stderr, which the screen's frames own.

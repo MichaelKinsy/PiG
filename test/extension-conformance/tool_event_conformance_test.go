@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Upstream 0.87.1 types.ts gives the powershell tool its own call and result variants; the Session emits the call as a CustomToolCallEvent for every tool. Original text: its own

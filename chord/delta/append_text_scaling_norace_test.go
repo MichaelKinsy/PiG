@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // Pi da412b03 and d8d99950 rely on V8 ropes: a writer's append and the queue's merge of two appends to one path cost the appended text, not the text so far. A Go string is flat, so a stream of n 8-byte appends that copies the whole text each time allocates n*n*4 bytes.

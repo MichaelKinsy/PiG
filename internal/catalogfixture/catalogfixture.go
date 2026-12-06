@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ProviderPrefix is prefixed to the provider of every entry that ModelsJSON writes, so that the fixture's providers stand apart from the built-in ones of the same name.

@@ -5,8 +5,8 @@ package cli
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/pigletbuild"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/pigletbuild"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // This file and its coding/pigletbuild import are the boundary a Piglet

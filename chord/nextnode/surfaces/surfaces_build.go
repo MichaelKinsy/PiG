@@ -5,11 +5,11 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	next "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	next "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/http"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports packages/chord/src/node/surfaces/surface-build.ts (ERNDL-1294). A client surface's build: its base bundle and

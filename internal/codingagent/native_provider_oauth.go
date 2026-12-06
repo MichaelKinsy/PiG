@@ -5,7 +5,7 @@ package codingagent
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func adaptExtensionOAuthLogin(login func(context.Context, ai.OAuthLoginCallbacks) (ai.Credential, error)) func(context.Context, ai.AuthInteraction, ai.LoginOptions) (ai.Credential, error) {

@@ -121,7 +121,7 @@ All AI tests below require `-tags live`.
 
 ## Shared skip convention
 
-Import `github.com/MichaelKinsy/PiG/internal/testenv` and call:
+Import `github.com/Pi-in-Go/PiG/internal/testenv` and call:
 
 ```go
 key := testenv.RequireLiveEnv(t, "OPENAI_API_KEY")

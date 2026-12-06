@@ -12,8 +12,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // SetCommandLine does nothing outside Windows, where Node's spawn and os/exec

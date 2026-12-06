@@ -30,9 +30,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Upstream: test/bug-report.test.ts "removes URL credentials and secret query
@@ -271,7 +271,7 @@ func assertIssueLink(t *testing.T, raw string, report BugReportMetadata) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if parsed.Host != "github.com" || parsed.Path != "/MichaelKinsy/PiG/issues/new" {
+	if parsed.Host != "github.com" || parsed.Path != "/Pi-in-Go/PiG/issues/new" {
 		t.Fatalf("link target = %s", raw)
 	}
 	query := parsed.Query()

@@ -16,8 +16,8 @@ import (
 	"context"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
-	"github.com/MichaelKinsy/PiG/internal/watchentered"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/watchentered"
 )
 
 // Key is the context key a handler's ctx answers with its call's *Signal. It is not a chord.Key: the ctx's String and its

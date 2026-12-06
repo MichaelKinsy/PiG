@@ -14,7 +14,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // Ports packages/chord/src/node/tui/actions.ts. The launcher's actions (slice 11 §4; fix rounds 1 to 4: Fable's H1, H2, M1, L4,

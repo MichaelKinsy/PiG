@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // wantBoundaryDrafts is what every SDK's fixture leaves behind for the drafts its agent_before_settle handler returns: the line the next handler writes about the

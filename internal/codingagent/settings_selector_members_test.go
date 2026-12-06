@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // packages/coding-agent/src/modes/interactive/components/settings-selector.ts (SettingsConfig, SettingsCallbacks): the

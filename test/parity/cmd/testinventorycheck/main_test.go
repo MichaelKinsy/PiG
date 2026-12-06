@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // writeRepo lays down an inventory, mapping, docs/parity/DIVERGENCES.md, and evidence files

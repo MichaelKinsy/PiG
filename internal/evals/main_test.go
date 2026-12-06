@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestMain scopes the temporary directory and the agent directories to one tree that it removes after the run. The pig binaries builtBinaries links and the pig-ext-*.log files of the pig processes the harness tests start stay inside that tree.

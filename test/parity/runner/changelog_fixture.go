@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // prepareChangelogFixture changes data only: Go embeds the pinned document, as a zstd frame, through a build overlay,
@@ -90,7 +90,7 @@ func findRepoRoot() (string, error) {
 	for {
 		modfile := filepath.Join(dir, "go.mod")
 		if data, err := os.ReadFile(modfile); err == nil {
-			if strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+			if strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 				return dir, nil
 			}
 		}

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // closeGatedSettingsStorage is a settings storage whose write waits in entered.

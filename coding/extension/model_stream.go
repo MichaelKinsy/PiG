@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports packages/ai/src/types.ts (ProviderRequestOptions.fetch, onPayload and onResponse).

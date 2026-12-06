@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // orderedProbeSchema is the tool `enum_probe` as a Pi extension writes it (pi-schema `obj({ zeta: str({description}), mode: StringEnum([...], {...}), alpha: opt(num()) })`): the

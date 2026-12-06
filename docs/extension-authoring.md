@@ -402,7 +402,7 @@ To ship an extension together with prompts, put the extension in a subdirectory 
 
 ### Portable staged SDK resolution
 
-`pig extension init` writes versioned SDK dependencies without machine-local paths. During a source build, Pig resolves an un-replaced Go requirement on `github.com/MichaelKinsy/PiG/extensions/sdk` or an un-pathed Rust `pig-sdk` dependency to the SDK staged by the running binary under the active config root. The build uses a temporary Go modfile or Cargo patch and never edits the authored `go.mod` or `Cargo.toml`. An explicit valid author replacement or path wins. If staged material is missing, run `pig reload`, which restages the Go, Python, and Rust SDKs.
+`pig extension init` writes versioned SDK dependencies without machine-local paths. During a source build, Pig resolves an un-replaced Go requirement on `github.com/Pi-in-Go/PiG/extensions/sdk` or an un-pathed Rust `pig-sdk` dependency to the SDK staged by the running binary under the active config root. The build uses a temporary Go modfile or Cargo patch and never edits the authored `go.mod` or `Cargo.toml`. An explicit valid author replacement or path wins. If staged material is missing, run `pig reload`, which restages the Go, Python, and Rust SDKs.
 
 Older Go factories import the SDK as `github.com/mainstai/pig/extensions/sdk`. Pig still loads these factories and exact standalones. The builder resolves that legacy path to a private copy of the running binary's complete SDK module, rewrites SDK self-imports under the alias, and ignores the extension's own replacement for it. Authored sources and module files remain unchanged. Legacy factories share cells only with other legacy factories. They are never fused into a Piglet Binary, because their `*sdk.Extension` is a distinct Go type. Change the import path and the `go.mod` requirement to fuse one.
 
@@ -460,7 +460,7 @@ Keep `ContextUsage.Tokens` and `Percent` as pointers. Nil means unknown after co
 ```go
 package myext
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
     ext := sdk.New("my-go-ext")
@@ -602,7 +602,7 @@ Compute incrementally: keep running totals and update them from each new entry i
 
 ## Pricing what compaction would drop
 
-An extension that needs Pi's own answer to "where would compaction cut, and how many tokens lie before the cut" imports Pi's three helpers from its SDK. The helpers take the entries `getBranch()` returns, so no host call and no copy of Pi's logic is needed. Node re-exports Pi's `findCutPoint`, `sessionEntryToContextMessages` and `estimateTokens`. Go has `sdk.FindCutPoint`, `sdk.SessionEntryToContextMessages` and `sdk.EstimateTokens` in `github.com/MichaelKinsy/PiG/extensions/sdk` (a separate module: importing it does not pull in the host). Rust has `find_cut_point`, `session_entry_to_context_messages` and `estimate_tokens`. Python has the same snake_case names in `pig_sdk`.
+An extension that needs Pi's own answer to "where would compaction cut, and how many tokens lie before the cut" imports Pi's three helpers from its SDK. The helpers take the entries `getBranch()` returns, so no host call and no copy of Pi's logic is needed. Node re-exports Pi's `findCutPoint`, `sessionEntryToContextMessages` and `estimateTokens`. Go has `sdk.FindCutPoint`, `sdk.SessionEntryToContextMessages` and `sdk.EstimateTokens` in `github.com/Pi-in-Go/PiG/extensions/sdk` (a separate module: importing it does not pull in the host). Rust has `find_cut_point`, `session_entry_to_context_messages` and `estimate_tokens`. Python has the same snake_case names in `pig_sdk`.
 
 ```go
 branch, _ := ctx.SessionManager().GetBranch(nil)
@@ -864,7 +864,7 @@ records.
 A Piglet Binary fuses Go members into the `pig` command. A fused member that ships its own command line (its own flags, help and version, subcommands, a protocol on stdio, its own output format and status codes) registers a hook from its `init`. PiG calls it once, before it parses a word of the arguments:
 
 ```go
-import "github.com/MichaelKinsy/PiG/extensions/sdk/clihook"
+import "github.com/Pi-in-Go/PiG/extensions/sdk/clihook"
 
 func init() {
 	clihook.Register(func(env clihook.Env) clihook.Result {

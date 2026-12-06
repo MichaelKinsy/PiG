@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A Binary without MCP answers `pig mcp ...` with the strip message and exit 1 instead of sending `mcp list` as a prompt.

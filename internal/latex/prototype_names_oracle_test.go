@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the latex row. Pi's parser looks a command up in the plain objects SYMBOLS and NEGATED_SYMBOLS (packages/tui/src/latex.ts:1090, :1075), so a

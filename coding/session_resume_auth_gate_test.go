@@ -3,8 +3,8 @@ package coding
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // packages/coding-agent/src/core/sdk.ts:224-231 keeps a saved model only when modelRuntime.hasConfiguredAuth(model.provider); otherwise the

@@ -26,7 +26,7 @@ func TestFindSDKRoot_InstalledSourceRoot(t *testing.T) {
 	if err := os.MkdirAll(sdk, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sdk, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sdk, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PIG_SOURCE_ROOT", srcRoot)
@@ -63,10 +63,10 @@ func TestFindSDKRoot_ExplicitExtensionOverrideWins(t *testing.T) {
 	if err := os.MkdirAll(sdk, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sdk, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sdk, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/ext\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(sdk)) + "\n"
+	goMod := "module example.com/ext\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(sdk)) + "\n"
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestFindSDKRoot_ExplicitExtensionOverrideWins(t *testing.T) {
 	if err := os.MkdirAll(staged, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PIG_HOME", stagedHome)
@@ -92,7 +92,7 @@ func TestFindSDKRoot_ExplicitExtensionOverrideWins(t *testing.T) {
 func TestFindSDKRoot_DefaultUsesRunningConfigStage(t *testing.T) {
 	t.Setenv("PIG_SDK_GO_ROOT", "")
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/ext\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/ext\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	pigHome := t.TempDir()
@@ -100,7 +100,7 @@ func TestFindSDKRoot_DefaultUsesRunningConfigStage(t *testing.T) {
 	if err := os.MkdirAll(staged, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PIG_HOME", pigHome)

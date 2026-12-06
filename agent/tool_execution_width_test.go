@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/procpolicy"
+	"github.com/Pi-in-Go/PiG/internal/procpolicy"
 )
 
 // parallelToolWidthEnv makes TestParallelToolBatchRunsAtTheDefaultWidthUnderTheCap's child apply the GOMAXPROCS policy as Main does, run

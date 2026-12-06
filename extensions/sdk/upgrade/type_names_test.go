@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // The types that read no types are declared in an internal package named upgrade, so what fmt and a JSON decode error

@@ -222,7 +222,7 @@ export function irWrapper(exe, valgrind, file) {
  * A source file belongs to a package by its directory (`-trimpath` names: `runtime/proc.go`); every subpackage of `runtime`
  * and `internal/runtime` is the runtime's.
  */
-export const IR_CLOCKED = ["runtime", "internal/runtime", "internal/poll", "internal/syscall", "syscall", "os", "time", "bufio", "sync", "internal/sync", "math/bits", "internal/chacha8rand", "github.com/MichaelKinsy/PiG/durable/core/contracttest/guard"]
+export const IR_CLOCKED = ["runtime", "internal/runtime", "internal/poll", "internal/syscall", "syscall", "os", "time", "bufio", "sync", "internal/sync", "math/bits", "internal/chacha8rand", "github.com/Pi-in-Go/PiG/durable/core/contracttest/guard"]
 
 /** Whether the instructions of source file `file` (a cachegrind `fl=` name) are clocked: in a package of IR_CLOCKED. */
 export function irClocked(file) {

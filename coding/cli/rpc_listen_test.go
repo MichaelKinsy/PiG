@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/rpcclient"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/rpcclient"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // halfCloseConn ends a connection's write side on Close, as a client's stdin end: the server still flushes its records to the open read side.

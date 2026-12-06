@@ -3,8 +3,8 @@ package codingagent
 import (
 	"maps"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/src/modes/interactive/interactive-mode.ts setExtensionWidget and clearExtensionWidgets.

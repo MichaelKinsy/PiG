@@ -16,8 +16,8 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // viewEditorMaxSlashCommands bounds an editor's autocomplete command list.

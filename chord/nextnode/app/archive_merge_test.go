@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // The merge of the two stores' exports into the one archive Pi writes (archive_merge.go), and the split of a host's data archive by the

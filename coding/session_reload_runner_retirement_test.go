@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // A runner retires when Close, dispose or session replacement invalidates it, and when a reload that loaded replaces it. Pi's runner has no check on its emit methods

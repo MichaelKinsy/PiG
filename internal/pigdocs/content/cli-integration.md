@@ -86,7 +86,7 @@ Close standard input to stop PiG. A command that replaces the session (`new_sess
 
 ### Go client
 
-Go programs can use `github.com/MichaelKinsy/PiG/coding/rpcclient`, the Go port of Pi's TypeScript `RpcClient`. It starts `pig --mode rpc`, matches responses to commands, offers one method per command, and delivers events to listeners:
+Go programs can use `github.com/Pi-in-Go/PiG/coding/rpcclient`, the Go port of Pi's TypeScript `RpcClient`. It starts `pig --mode rpc`, matches responses to commands, offers one method per command, and delivers events to listeners:
 
 ```go
 package main
@@ -96,7 +96,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/rpcclient"
+	"github.com/Pi-in-Go/PiG/coding/rpcclient"
 )
 
 func main() {

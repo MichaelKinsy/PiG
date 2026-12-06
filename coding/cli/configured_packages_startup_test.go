@@ -14,9 +14,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 type startupPackageFixture struct {
@@ -58,7 +58,7 @@ func writeStartupPackages(t *testing.T, root string, withGoodExtensions bool) st
 
 	goodExtension := func(dir, name string) {
 		writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/"+name+"\n\ngo 1.26\n")
-		writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), fmt.Sprintf("package %s\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(%q) }\n", name, name))
+		writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), fmt.Sprintf("package %s\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(%q) }\n", name, name))
 	}
 	mixedExtensions := `["extensions/bad"]`
 	healthyExtensions := `[]`

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The CLI resolves the `defaultTools` setting itself and hands the list to the Session as InitialActiveToolNames, as sdk.ts:274-276 passes

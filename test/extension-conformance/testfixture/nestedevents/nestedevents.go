@@ -4,7 +4,7 @@
 // their event (agent-session.ts sendCustomMessage under PR #10739, setSessionName), so neither command may wait on the other.
 package nestedevents
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 // Extension is the row's Go extension. The fused placement links it into the pig binary and the isolated placement runs it as
 // a standalone executable; the packed placement builds the same source from a factory module the test writes.

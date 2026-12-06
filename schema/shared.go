@@ -10,7 +10,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/schema/internal/ecmaregex"
+	"github.com/Pi-in-Go/PiG/schema/internal/ecmaregex"
 )
 
 var sharedRegexes struct {

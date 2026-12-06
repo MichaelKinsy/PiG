@@ -6,8 +6,8 @@ import (
 	"encoding/json/jsontext"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // UnmarshalJSON decodes the upstream AssistantMessage wire shape, including

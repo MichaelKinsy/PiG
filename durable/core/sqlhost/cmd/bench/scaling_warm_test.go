@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // TestWarmTurnScaling measures the bench workload's warm turn at history sizes 10x apart: allocations, bytes and wall time per

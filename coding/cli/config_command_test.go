@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestProjectPackageDeltaDrivesStartupStatusAndResourceCollectors(t *testing.T) {
@@ -30,7 +30,7 @@ func TestProjectPackageDeltaDrivesStartupStatusAndResourceCollectors(t *testing.
 	}
 	for _, name := range []string{"alpha", "beta"} {
 		files["extensions/"+name+"/go.mod"] = "module example.com/" + name + "\n\ngo 1.26\n"
-		files["extensions/"+name+"/extension.go"] = "package " + name + "\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n"
+		files["extensions/"+name+"/extension.go"] = "package " + name + "\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n"
 	}
 	for name, content := range files {
 		path := filepath.Join(packageRoot, filepath.FromSlash(name))

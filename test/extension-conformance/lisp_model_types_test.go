@@ -3,7 +3,7 @@ package extensionconformance
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // loadModelTypesLisp loads the Lisp SDK surface fixture (testdata/lisp-sdk-fixture, system lisp-sdk-fixture-surface), which carries the tools of the model-types rows in its

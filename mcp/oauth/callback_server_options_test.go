@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // PiG-only: packages/mcp/test/oauth.test.ts exercises the callback server's pages and extra paths but not its other

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 var sgr = regexp.MustCompile("\x1b\\[[0-9;]*m")

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 // ─── Canned responses for compaction / branch summarization ──────────────────

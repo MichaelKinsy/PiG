@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // A handler that moves, edits or copies the objects of an event in place leaves each of them in the member order the host wrote it. Each row is a way the

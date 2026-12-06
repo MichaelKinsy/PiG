@@ -17,8 +17,8 @@ import (
 	"github.com/hexops/gotextdiff/myers"
 	"github.com/hexops/gotextdiff/span"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook/readbarrier"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook/readbarrier"
 )
 
 const azureTicksOracle = "testdata/rpc33-observation/providers/azure-openai-responses/ticks.json"

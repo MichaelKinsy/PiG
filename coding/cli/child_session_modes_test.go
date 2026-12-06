@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // An extension's createAgentSession builds a child over the model runtime of the mode's build, in every mode (sdk.ts createAgentSession; createAgentSessionServices is not mode-specific). The fixture registers a provider, creates a child over it from a command, prompts it and records what the child answered.

@@ -3,8 +3,8 @@ package codingagent
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/installchange"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/installchange"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // installChangeCause states what changed. A replaced or removed executable uses Pi's sentence for a removed install

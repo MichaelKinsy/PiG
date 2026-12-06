@@ -6,7 +6,7 @@ package bedrock
 // ConverseStream uses the AWS SDK transport with request-scoped proxy, region, and credential selection.
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"cmp"
 	"context"
@@ -22,11 +22,11 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
@@ -36,17 +36,17 @@ import (
 	smithymiddleware "github.com/aws/smithy-go/middleware"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
-	awsconfig "github.com/MichaelKinsy/PiG/third_party/awssdk/config"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/logincreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/ssocreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/stscreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/signin"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sso"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/ssooidc"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts"
+	awsconfig "github.com/Pi-in-Go/PiG/third_party/awssdk/config"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/logincreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/ssocreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/stscreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/signin"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sso"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/ssooidc"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts"
 )
 
 // BedrockProvider implements the Provider interface backed by AWS

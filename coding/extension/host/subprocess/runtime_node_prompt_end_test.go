@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // promptEndSource records each call that can end a print-mode prompt, and session_shutdown, then queues an immediate that records whether the ctx was still live when it ran. session_shutdown also records which of those immediates had not run yet.

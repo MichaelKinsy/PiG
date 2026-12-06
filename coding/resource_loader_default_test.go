@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // resourceLoaderFixture is a project nested in a git checkout, a separate agent directory and a separate home directory.

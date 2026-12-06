@@ -6,7 +6,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // The JSON text this package writes comes from package jv, the core's one JSON.stringify implementation. The

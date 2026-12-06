@@ -1,6 +1,6 @@
 package ai
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // Go links provider factories statically instead of using dynamic imports.
 

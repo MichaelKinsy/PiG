@@ -6,9 +6,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // The /tree listing cuts a message at 60 characters. A byte cut inside a multi-byte character left invalid UTF-8 on screen.

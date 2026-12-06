@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/allocsize"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/allocsize"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // JSONNames returns the member names encoding/json reads and writes for the exported fields of the struct type t, which has no embedded

@@ -16,10 +16,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/internal/jsloop"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/internal/kitwire"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/internal/kitwire"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // Schema is a JSON Schema object for tool parameter definitions.

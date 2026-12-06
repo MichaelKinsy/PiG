@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestGoPackedCellBuildWaitsForSDKStageLock(t *testing.T) {
@@ -26,10 +26,10 @@ func TestGoPackedCellBuildWaitsForSDKStageLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	extensionRoot := t.TempDir()
-	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/extension\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/extension\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(extensionRoot, "extension.go"), []byte("package extension\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"extension\") }\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "extension.go"), []byte("package extension\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"extension\") }\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	release, err := pigsdklock.AcquireStage(context.Background(), configRoot)
@@ -115,7 +115,7 @@ func TestGoPackedCellWarmEntryDoesNotWaitForSDKStageLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	extensionRoot := t.TempDir()
-	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/extension\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/extension\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	extensions := []GoExtension{{

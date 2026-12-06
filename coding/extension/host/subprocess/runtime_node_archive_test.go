@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepeers"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepeers"
 )
 
 // The runtime source tree is data only: runtime-node/go.mod keeps it out of the root module zip, so no go:embed may name it. The test reads it from the checkout, and the go test cache hashes every file and directory the test opens, so new, removed and changed files still invalidate the archive and its generated digest.

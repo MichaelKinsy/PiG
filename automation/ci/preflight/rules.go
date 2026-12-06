@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/preflight/reviewed"
+	"github.com/Pi-in-Go/PiG/automation/ci/preflight/reviewed"
 )
 
 const (

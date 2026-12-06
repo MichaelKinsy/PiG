@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/ast"
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/text"
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/util"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/ast"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/text"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/util"
 )
 
 // A Reference interface represents a link reference in Markdown text.

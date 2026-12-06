@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // Ports packages/chord/test/support.ts (framesOf, changesOf, valuesOf, flushed).

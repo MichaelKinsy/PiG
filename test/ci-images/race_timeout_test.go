@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // changedRunDeadline bounds the script under test. A run that does not finish fails with its output instead of waiting for go test's package timeout.

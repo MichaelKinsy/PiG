@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Ports the trace-carrier cases of packages/chord/test/link/message.test.ts (R5, slice 9): a carrier on a hold and a

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
 )
 
 // Ports packages/chord/test/node/reload/pure.test.ts (Pi main c23b9ec1), "a reload of pure code" (design §21 "What a user sees

@@ -5,8 +5,8 @@ package cli
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // runExportFlag is `pig --export <session.jsonl> [output.html]`: it writes

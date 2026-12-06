@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // keptFrameSHA256 is the hash of the synchronized update of Pi's alt-screen fixture that the writer reads and declines: step 4 of the scenario

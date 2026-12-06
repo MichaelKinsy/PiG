@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 func stubAuthFileLockAcquire(t *testing.T, stub func(ctx context.Context, path string) (*pilock.Lock, error)) {

@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/eventwire"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/eventwire"
 )
 
 // A handler that assigns a new object to event.input leaves it in the one event the next handlers receive, and the tool runs with the args object the event carried (runner.ts emitToolCall,

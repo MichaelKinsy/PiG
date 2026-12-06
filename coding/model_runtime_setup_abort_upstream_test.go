@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // A request whose signal is aborted before its provider starts fails inside lazyStream's setup: auth resolution throws the signal's reason (packages/ai/src/auth/resolve.ts:53 signal.throwIfAborted(), raced by raceWithAbortSignal), and packages/ai/src/api/lazy.ts createSetupErrorMessage carries the error's message. A plain abort()'s reason is Node's DOMException AbortError, "This operation was aborted". Pi 1.1.0 reported it as stopReason "error"; Pi f3a64af07 (#8635, issue #8409) passes the request signal to lazyStream, which reports it as `signal?.aborted ? "aborted" : "error"`: the next turn's request after an abort during a tool call ends with {stopReason:"aborted", errorMessage:"This operation was aborted"}, never "context canceled".

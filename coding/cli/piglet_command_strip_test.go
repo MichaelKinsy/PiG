@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // TestPigletStripRemovesPigletCommand runs `pig --mode rpc --piglet` with a Piglet that keeps /piglet and one that strips

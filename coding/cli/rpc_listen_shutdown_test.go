@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // listenShutdownServer starts a --listen server whose sessions load the rpc-shutdown fixture with the given RPC_SHUTDOWN_* settings, and returns it with the file the fixture reports to and the agent directory whose exit.log is the server's (D102).

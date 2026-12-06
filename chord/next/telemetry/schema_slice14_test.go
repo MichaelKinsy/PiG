@@ -3,7 +3,7 @@ package telemetry_test
 import (
 	"testing"
 
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
 )
 
 // Go-only: slice 14's additions to telemetry.ts (Pi has no test of them): the three query counters the store counts, and the

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
 )
 
 // pig additive (D112): see hlCacheMax. A streamed code block gains text at its end, and highlight.js restarts from a state recorded in an earlier run (hljs.HighlightResumable) instead of scanning the whole block again; the lines are those a whole run returns.

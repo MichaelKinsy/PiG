@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // watch.rs sends the change events of a watch as: paths (watch.rs:665), overflow with the polling mode, which only switch_to_polling sends (watch.rs:583), and error (watch.rs:671). Before, an overflow sent while the watch opened (the switch happens in its first sync) had no mode, because the watcher was not stored yet.

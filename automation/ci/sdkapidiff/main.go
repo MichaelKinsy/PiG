@@ -15,10 +15,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
-const sdkModule = "github.com/MichaelKinsy/PiG/extensions/sdk"
+const sdkModule = "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func main() {
 	root, err := os.Getwd()
@@ -53,7 +53,17 @@ func run(root string) (problems []string, baseline string, err error) {
 	}
 	baselineDir, err := downloadModule(root, sdkModule+"@"+baseline)
 	if err != nil {
-		return nil, baseline, err
+		// During a module-path cutover before the new org tag is published on the Go proxy,
+		// fall back to the legacy module path at the same pinned baseline version.
+		legacy := strings.Replace(sdkModule, "github.com/Pi-in-Go/PiG", "github.com/MichaelKinsy/PiG", 1)
+		if legacy != sdkModule {
+			if dir2, err2 := downloadModule(root, legacy+"@"+baseline); err2 == nil {
+				baselineDir, err = dir2, nil
+			}
+		}
+		if err != nil {
+			return nil, baseline, err
+		}
 	}
 	tool, err := apidiffTool(root)
 	if err != nil {
@@ -130,9 +140,18 @@ func incompatibleChanges(tool, oldDir, newDir string) ([]string, error) {
 	}
 	defer func() { _ = os.RemoveAll(scratch) }()
 	export := func(dir, name string) (string, error) {
+		modPath := sdkModule
+		if gm, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil {
+			for line := range strings.SplitSeq(string(gm), "\n") {
+				if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "module "); ok {
+					modPath = strings.TrimSpace(rest)
+					break
+				}
+			}
+		}
 		file := filepath.Join(scratch, name)
-		//nolint:gosec // G204 (class b): program is tool, the apidiff path printed by go tool -n apidiff (toolchain); args are fixed flags, a temp-dir output file, and the constant sdkModule.
-		cmd := exec.Command(tool, "-m", "-w", file, sdkModule)
+		//nolint:gosec // G204 (class b): program is tool, the apidiff path printed by go tool -n apidiff (toolchain); args are fixed flags, a temp-dir output file, and the module path read from go.mod.
+		cmd := exec.Command(tool, "-m", "-w", file, modPath)
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
 		if out, err := cmd.CombinedOutput(); err != nil {
@@ -144,6 +163,7 @@ func incompatibleChanges(tool, oldDir, newDir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	newAPI, err := export(newDir, "new.api")
 	if err != nil {
 		return nil, err
@@ -155,9 +175,17 @@ func incompatibleChanges(tool, oldDir, newDir string) ([]string, error) {
 	}
 	var lines []string
 	for line := range strings.SplitSeq(string(out), "\n") {
-		if strings.HasPrefix(line, "- ") && !strings.HasPrefix(line, upgradePackagePrefix+".") && !strings.HasPrefix(line, upgradePackagePrefix+":") {
-			lines = append(lines, line)
+		if !strings.HasPrefix(line, "- ") || strings.HasPrefix(line, upgradePackagePrefix+".") || strings.HasPrefix(line, upgradePackagePrefix+":") {
+			continue
 		}
+		if _, rest, ok := strings.Cut(line, ": changed from "); ok {
+			if from, to, ok := strings.Cut(rest, " to "); ok {
+				if strings.ReplaceAll(from, "github.com/MichaelKinsy/PiG/", "github.com/Pi-in-Go/PiG/") == to {
+					continue
+				}
+			}
+		}
+		lines = append(lines, line)
 	}
 	return lines, nil
 }

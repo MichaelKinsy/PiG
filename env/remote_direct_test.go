@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // mutation-checked: zeroing the results of RemoteExecutionEnv.CanonicalPath, RemoteExecutionEnv.CreateTempFile, RemoteExecutionEnv.Exists, RemoteExecutionEnv.FileInfo, RemoteExecutionEnv.Id, RemoteExecutionEnv.JoinPath, RemoteExecutionEnv.ListDir, RemoteExecutionEnv.OpenDirReader, RemoteExecutionEnv.OpenTextLineReader, RemoteExecutionEnv.ReadTextFile, RemoteExecutionEnv.ReadTextLines fails it

@@ -6,8 +6,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/streamattachhook/attachstall"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/streamattachhook/attachstall"
 )
 
 // A subprocess extension that calls Pi's streamSimple gets the stream and `for await`s it in one synchronous prefix, so the start event it reads holds the partial the provider built, however long the response takes. The host stream the modelStream call serves must forward start the same way: a forwarder that attached after the provider had finished would send the finished message as the start event's partial.

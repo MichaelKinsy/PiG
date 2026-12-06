@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // JSON.stringify is well formed (ES2019): a lone UTF-16 unit is the escape \udXXX, a high unit followed by a low unit one

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestMain(m *testing.M) {
@@ -41,7 +41,7 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "intentional build failure")
 		os.Exit(2)
 	}
-	// The Rust cell builds compile the SDK's dependencies (serde, serde_json) once per machine into a persistent target keyed by the SDK lock, not once per test: a cold cargo build at CARGO_BUILD_JOBS=1 outlasted the 10-minute package timeout on a loaded 4-CPU runner (https://github.com/MichaelKinsy/PiG/actions/runs/40963676052). make test-warm fills the target and CI restores it.
+	// The Rust cell builds compile the SDK's dependencies (serde, serde_json) once per machine into a persistent target keyed by the SDK lock, not once per test: a cold cargo build at CARGO_BUILD_JOBS=1 outlasted the 10-minute package timeout on a loaded 4-CPU runner (https://github.com/Pi-in-Go/PiG/actions/runs/40963676052). make test-warm fills the target and CI restores it.
 	if os.Getenv("CARGO_TARGET_DIR") == "" {
 		sdk, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "extensions", "sdk-rs"))
 		if err == nil {
@@ -121,7 +121,7 @@ func TestGoPackedCellBuildFailureInvalidatesVersionProbe(t *testing.T) {
 	t.Setenv("PATH", binDir)
 
 	sdkRoot := filepath.Join(root, "sdk")
-	writeRuntimecellTestFile(t, filepath.Join(sdkRoot, "go.mod"), "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26.0\n")
+	writeRuntimecellTestFile(t, filepath.Join(sdkRoot, "go.mod"), "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26.0\n")
 	writeRuntimecellTestFile(t, filepath.Join(sdkRoot, "sdk.go"), "package sdk\n")
 	t.Setenv("PIG_SDK_GO_ROOT", sdkRoot)
 	extensionRoot := filepath.Join(root, "extension")

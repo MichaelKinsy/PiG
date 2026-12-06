@@ -4,7 +4,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 type publishCountingBridge struct {

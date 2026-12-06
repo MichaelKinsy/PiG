@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // 1,000 endings of one identity made in a row (each as end/remove makes one: awaitAfter of the identity's last ending, then

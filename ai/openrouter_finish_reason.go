@@ -1,6 +1,6 @@
 package ai
 
-import "github.com/MichaelKinsy/PiG/internal/jsstring"
+import "github.com/Pi-in-Go/PiG/internal/jsstring"
 
 // OpenRouter's `native_finish_reason`: the upstream provider's own finish reason, which OpenRouter
 // sends next to the OpenAI-style `finish_reason` it normalizes it into. Recorded for diagnostics, and

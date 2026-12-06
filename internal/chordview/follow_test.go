@@ -3,7 +3,7 @@ package chordview
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestFollowMountsThePanelsWhenAClientArrives: surfaces shown before any client attached have no panel. Once the views

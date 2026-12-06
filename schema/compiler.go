@@ -8,7 +8,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/schema/internal/ecmaregex"
+	"github.com/Pi-in-Go/PiG/schema/internal/ecmaregex"
 )
 
 // restartSignal is what a compile without dynamic scope tracking panics with when it meets a bookended `$dynamicRef`: compile again with it.

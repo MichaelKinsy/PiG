@@ -33,11 +33,11 @@ import (
 	"time"
 	"unicode/utf16"
 
-	jsjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	jsjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/tui"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/tui"
 )
 
 // ioWait dials addr ("host:port"), writes "waiting\n" and returns when the peer writes a line.

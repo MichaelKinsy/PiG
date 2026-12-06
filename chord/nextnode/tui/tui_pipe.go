@@ -6,8 +6,8 @@ import (
 	"errors"
 	"math"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/node/tui/pipe.ts. The launcher's end of the sandbox's pipes (slice 11 §4; fix round 2: the sandbox

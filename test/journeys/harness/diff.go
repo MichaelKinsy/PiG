@@ -3,7 +3,7 @@ package harness
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/allocsize"
+	"github.com/Pi-in-Go/PiG/internal/allocsize"
 )
 
 // lineDiff renders a compact unified-style diff of two texts (rows prefixed - for a, + for b). It returns "" when the texts are equal.

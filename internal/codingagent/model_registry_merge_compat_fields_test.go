@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi packages/coding-agent/src/core/provider-composer.ts:122-129 mergeCompat: `{ ...base, ...override }` copies every compat key the

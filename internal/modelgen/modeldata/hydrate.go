@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 // hydrationGeneratedAt is the manifest stamp of hydrated data. Public catalogs have no generation timestamp, so a fixed

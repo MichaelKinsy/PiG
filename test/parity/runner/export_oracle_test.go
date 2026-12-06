@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // A helper script of a scenario finds Pi through PIG_PARITY_PI_BIN. When the run did not set it, the runner's own resolved oracle must reach the child.

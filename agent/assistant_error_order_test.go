@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The AgentMessage encoder writes the key order the assistant message was built in (faux.ts: errorMessage before timestamp; a

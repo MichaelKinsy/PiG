@@ -5,7 +5,7 @@ package bedrock
 // pi: packages/ai/src/api/bedrock-converse-stream.ts
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"bytes"
 	"encoding/json"
@@ -15,7 +15,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 type bedrockMatchProbe struct {

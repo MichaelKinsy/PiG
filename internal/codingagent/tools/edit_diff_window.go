@@ -5,7 +5,7 @@ package tools
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsdiff"
+	"github.com/Pi-in-Go/PiG/internal/jsdiff"
 )
 
 // diffWindowMarginLines is the unchanged lines diffed on each side of a replacement. Well above the 4 context lines shown, so the line

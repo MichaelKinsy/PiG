@@ -2,7 +2,7 @@
 
 package builtin
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // pig additive (D92): a build without MCP records it as stripped, so `builtin:mcp` is filtered out silently.
 func init() { pigstrip.Strip(pigstrip.ListExtensions, "mcp") }

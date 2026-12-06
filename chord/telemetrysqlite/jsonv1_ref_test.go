@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 func decodeAttributesV1(text string) (telemetry.SpanAttributes, error) {

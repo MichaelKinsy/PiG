@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // Cases 8-14 of packages/coding-agent/test/system-prompt.test.ts (111-209). Keep their original inputs and strengthen substring/count checks to complete emitted-section equality. D22 owns only the PiG product and documentation-location literals.
@@ -23,7 +23,7 @@ func TestUpstreamSystemPromptSecondHalfExactSections(t *testing.T) {
 	docs := "<docs>\nPiG documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n" +
 		"- Main documentation: " + filepath.Join(docsRoot, "README.md") + "\n" +
 		"- Additional docs: " + docsRoot + "\n" +
-		"- Examples: https://github.com/MichaelKinsy/PiG/tree/main/examples (extensions, custom tools, SDK)\n" +
+		"- Examples: https://github.com/Pi-in-Go/PiG/tree/main/examples (extensions, custom tools, SDK)\n" +
 		"- When reading pig docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n" +
 		"- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n" +
 		"- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>"

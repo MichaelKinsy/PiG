@@ -14,9 +14,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	jsonlnode "github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	jsonlnode "github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func runPiJSONL(t *testing.T, mode string, programs []oracleProgram, dirs []string) [][]oracleResult {

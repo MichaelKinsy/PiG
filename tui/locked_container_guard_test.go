@@ -21,7 +21,7 @@ import (
 // The guard reads every non-test Go source of the repository and fails for a struct type that embeds a Container (directly or through another
 // such type) and has a sync mutex field, unless Render and IsDirty are declared on it and each takes a mutex of the type.
 
-const guardTUIImport = "github.com/MichaelKinsy/PiG/tui"
+const guardTUIImport = "github.com/Pi-in-Go/PiG/tui"
 
 // lockedContainerExempt names, with the reason, a type that embeds a Container and has a mutex that guards nothing its children render.
 // An entry that is no longer such a type fails the guard.

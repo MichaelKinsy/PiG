@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestComparisonReferencesRecordWhateverRowsRunSelects: a comparison test compares each SDK row with a reference row, and `-run` selects rows by name. A selection

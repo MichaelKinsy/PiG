@@ -3,8 +3,8 @@ package codingagent
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // StreamAPILeaf runs one pi-ai builtin API request for a process that has no extension runtime and no Session: model is the pi-ai model the caller passed (provider, id, api, baseUrl,

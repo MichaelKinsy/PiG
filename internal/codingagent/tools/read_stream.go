@@ -13,8 +13,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/internal/utf8stream"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/internal/utf8stream"
 )
 
 // readStreamChunk is the size of the chunks a streamed read pulls, as the 64 KB chunks fs.createReadStream yields.

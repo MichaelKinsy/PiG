@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Trust-split spec test 3 (docs/specs/extension-factory-trust.md): the production built-in table, loaded through the production extension set,

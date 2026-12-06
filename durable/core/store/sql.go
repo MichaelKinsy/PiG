@@ -3,7 +3,7 @@
 
 package store
 
-import "github.com/MichaelKinsy/PiG/durable/core/history"
+import "github.com/Pi-in-Go/PiG/durable/core/history"
 
 // Statement IDs: positions in sqlTable. The texts of Pi's writes are copied from pi-durable main's
 // src/storage/sqlite/storage.ts (applyTableWrite, applyDocumentActions) and migrations.ts; sqlTable_test.go keeps this

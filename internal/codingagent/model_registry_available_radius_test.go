@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // GetAvailableModelData defers a Radius provider's catalog until the provider has auth. That is only the available catalog of model-registry.ts getAvailable if every model a Radius catalog lists carries the provider's own ID.

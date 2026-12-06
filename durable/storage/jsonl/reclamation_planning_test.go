@@ -5,10 +5,10 @@ import (
 	"errors"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
 )
 
 // pi: packages/durable/src/storage/jsonl/storage.ts planReclamations (:450-490), adoptSidecarState (:494-503), resolveFile (:825-828).

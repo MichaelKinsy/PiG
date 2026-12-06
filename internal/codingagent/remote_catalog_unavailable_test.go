@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // remote-catalog-provider.ts:158-167 (withRemoteCatalog's refresh): a 404 or 501 is not an error, the overlay is unavailable. Nothing is added to the bundled catalog, the saved overlay of an earlier answer stays as it was, the validators are dropped (etag undefined, lastModified 0) and checkedAt moves, so the next refresh asks again after the freshness window. A refresh that finds no overlay therefore leaves the bundled catalog.

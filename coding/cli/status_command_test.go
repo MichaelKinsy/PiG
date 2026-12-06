@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestStatusJSONReportsHealthyEmptyState(t *testing.T) {
@@ -387,7 +387,7 @@ func writeStatusExtensionPackage(t *testing.T, root, name string) {
 }
 
 // TestStatusWarnsOnDuplicatePackageExtensionIdentity is the regression for
-// MichaelKinsy/PiG#299. Two Packages that both expose src/index.ts resolve to
+// Pi-in-Go/PiG#299. Two Packages that both expose src/index.ts resolve to
 // the same "src" public name. The loader keys an extension by path and
 // DisambiguateIdentities renames the later copies ("src:2"), so both load and
 // status must stay healthy; the shared name is reported as a warning.

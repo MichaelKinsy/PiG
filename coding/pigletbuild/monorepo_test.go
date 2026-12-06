@@ -15,8 +15,8 @@ import (
 	"sync"
 	"testing"
 
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 func TestPublishGitHubNamedNamespace(t *testing.T) {

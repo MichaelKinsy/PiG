@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
 )
 
 // BenchmarkNodeAcknowledgedEventNotify is one unawaited event (thinking_level_select) of a Node extension whose handler calls ctx.ui.notify in its synchronous part, in RPC mode,

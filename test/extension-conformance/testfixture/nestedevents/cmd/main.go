@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/nestedevents"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/nestedevents"
 )
 
 func main() {

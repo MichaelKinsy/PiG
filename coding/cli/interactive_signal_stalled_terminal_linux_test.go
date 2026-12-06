@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A terminal that stops taking output (the user's XOFF, a stalled ssh link) blocks the owner loop in its write to the terminal. Pi's process is blocked

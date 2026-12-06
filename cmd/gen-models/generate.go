@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring/localecompare"
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
-	"github.com/MichaelKinsy/PiG/internal/modelgen/modeldata"
-	"github.com/MichaelKinsy/PiG/internal/modelgen/providers"
+	"github.com/Pi-in-Go/PiG/internal/jsstring/localecompare"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/modeldata"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/providers"
 )
 
 type generatorOptions struct {

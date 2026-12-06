@@ -5,7 +5,7 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Appending to a text costs the appended bytes, as it does for the V8 ropes the upstream appenders (appendText, PendingOps) rely on. A Go string is flat, so concatenation copies the whole text: a stream of n appends then copies n*n/2 bytes. A textTails remembers the buffers behind the strings it concatenated, without holding them: only the strings that point into a buffer keep it alive, so a text nobody holds any more costs nothing. A string that is a prefix of such a buffer, as every string handed out of it is, is immutable and shares the buffer's bytes. Appending to the string that spans the whole written part of a buffer writes after that part in place, which no string handed out so far can see.

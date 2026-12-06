@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // killKeepsAutocompleteCases drive each kill and word-delete command (Ctrl+U, Ctrl+K, Ctrl+W, Alt+Backspace, Alt+D) to a buffer for which a re-query

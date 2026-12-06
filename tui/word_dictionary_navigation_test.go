@@ -5,7 +5,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // Pi 0.87.1 Intl.Segmenter splits 学生/です with ICU's CJK dictionary; cursor columns are UTF-16 units. A Piglet that

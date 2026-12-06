@@ -1,6 +1,6 @@
 package cli
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // pigletToolOwner names the Piglet extension entry that owns a tool, for Piglet tool scoping in every mode. Session
 // tool info reports Pi's provenance object (path, source, scope, origin) as a tool's sourceInfo, which names no entry, so

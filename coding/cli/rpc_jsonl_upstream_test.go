@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/rpcclient"
+	"github.com/Pi-in-Go/PiG/coding/rpcclient"
 )
 
 func TestRPCJSONLUpstream(t *testing.T) {

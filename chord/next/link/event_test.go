@@ -3,7 +3,7 @@ package link_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // pi: packages/chord/src/link/message.ts

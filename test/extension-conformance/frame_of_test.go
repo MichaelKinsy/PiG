@@ -1,7 +1,7 @@
 package extensionconformance
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // frameOf builds the component of a header or footer factory the way a host does and returns it, or nil for a cleared surface.

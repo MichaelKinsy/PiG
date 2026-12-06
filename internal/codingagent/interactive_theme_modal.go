@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // modalContextDone is nil for component-only tests that do not run an interactive session.
 func (m *InteractiveMode) modalContextDone() <-chan struct{} {

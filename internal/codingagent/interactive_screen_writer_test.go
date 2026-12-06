@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // screenWriterTestTerminal is a process terminal that writes to a file and takes no input: built before the interactive mode, as the

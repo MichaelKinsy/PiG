@@ -17,7 +17,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // defaultProviderMaxRetryDelayMs mirrors upstream provider-retry.ts

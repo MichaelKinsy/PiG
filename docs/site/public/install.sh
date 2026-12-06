@@ -15,8 +15,8 @@
 #   PIG_VERSION        install this version (for example 0.2.0) instead of the latest
 #   PIG_INSTALL_DIR    install directory (default: $HOME/.local/bin, or $PREFIX/bin in Termux)
 #   PIG_API_BASE       API that names the latest release (default: https://pi-in-go.dev/api)
-#   PIG_LATEST_RELEASE_URL  page that redirects to the latest release, used when the API does not answer (default: https://github.com/MichaelKinsy/PiG/releases/latest)
-#   PIG_DOWNLOAD_BASE  release download root (default: https://github.com/MichaelKinsy/PiG/releases/download)
+#   PIG_LATEST_RELEASE_URL  page that redirects to the latest release, used when the API does not answer (default: https://github.com/Pi-in-Go/PiG/releases/latest)
+#   PIG_DOWNLOAD_BASE  release download root (default: https://github.com/Pi-in-Go/PiG/releases/download)
 #   PIG_UPDATE_URL     update manifest `pig update` should use (default: the latest release's update.json)
 #   PIG_HOME           PiG's settings directory, where the install receipt goes (default: ~/.pig)
 #
@@ -34,8 +34,8 @@ set -eu
 
 main() {
   api_base=${PIG_API_BASE:-https://pi-in-go.dev/api}
-  latest_release_url=${PIG_LATEST_RELEASE_URL:-https://github.com/MichaelKinsy/PiG/releases/latest}
-  download_base=${PIG_DOWNLOAD_BASE:-https://github.com/MichaelKinsy/PiG/releases/download}
+  latest_release_url=${PIG_LATEST_RELEASE_URL:-https://github.com/Pi-in-Go/PiG/releases/latest}
+  download_base=${PIG_DOWNLOAD_BASE:-https://github.com/Pi-in-Go/PiG/releases/download}
 
   need uname
   need tar
@@ -105,7 +105,7 @@ main() {
 # one key=value per line.
 write_receipt() {
   exe="$(cd "$1" && pwd -P)/pig"
-  source_url=${PIG_UPDATE_URL:-https://github.com/MichaelKinsy/PiG/releases/latest/download/update.json}
+  source_url=${PIG_UPDATE_URL:-https://github.com/Pi-in-Go/PiG/releases/latest/download/update.json}
   if [ -n "${PIG_HOME:-}" ]; then
     case "$PIG_HOME" in
       \~) root=$HOME ;;

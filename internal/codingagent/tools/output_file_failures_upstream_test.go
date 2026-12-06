@@ -15,9 +15,9 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/outputfiles"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/outputfiles"
 )
 
 // Ports packages/coding-agent/test/output-file-failures.test.ts from Pi main

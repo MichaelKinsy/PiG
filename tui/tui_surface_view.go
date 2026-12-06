@@ -3,8 +3,8 @@ package tui
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // ViewSource is a component whose lines an extension's view of Pi's tui

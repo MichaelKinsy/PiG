@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Not upstream's: the parts of the start tests (plugins_node_start_test.go) and the file tests that only a unix has: a pid

@@ -3,11 +3,11 @@
 package builtin
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/toolsearch"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/compiledin"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/toolsearch"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/compiledin"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // registerToolSearchReference makes the tool-search extension the one an extension names with createToolSearchExtension() in a loader it constructs (internal/compiledin).

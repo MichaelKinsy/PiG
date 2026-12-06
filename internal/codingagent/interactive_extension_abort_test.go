@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // Pi's ctx.abort() in interactive mode is `void this.session.abort()` (interactive-mode.ts:2399-2401, :4935-4937): it starts the abort and returns,

@@ -26,10 +26,10 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
-	"github.com/MichaelKinsy/PiG/internal/profiling"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The memory rows of Pi-Bolt's benchmark suite (bolt-v0.8.5 bench/long_session.py and bench/tmux_check.py) as ratchet guards: pig on a pseudo-terminal against Pi-Bolt's scripted model, the retained heap read at the end. They pass at the base; each change that lowers what pig retains lowers their ceilings.

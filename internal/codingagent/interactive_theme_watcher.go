@@ -5,7 +5,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func (m *InteractiveMode) startThemeWatcher(ctx context.Context) *tui.ThemeWatcher {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // extensionSessionController supplies the Session-owned replacement operations

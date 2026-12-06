@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // quotedShareCorpus is the strings the three escapers of one tool result's text must agree on, padded past the cache's smallest entry: the

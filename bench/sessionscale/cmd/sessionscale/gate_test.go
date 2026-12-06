@@ -14,8 +14,8 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/bench/sessionscale"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/bench/sessionscale"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The session-scale gates, on the release binary (opt-in: SESSIONSCALE_GATE=1, about three minutes and 300 MB of disk):

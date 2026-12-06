@@ -27,8 +27,8 @@ import (
 	"os"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable/core"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
 )
 
 // Item kinds of a recording. A recording is a sequence of items, each u8 kind, u32 body length, body (little endian).

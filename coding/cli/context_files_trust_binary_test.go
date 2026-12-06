@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // pig additive (D211): a Piglet with contextFiles: trusted-only withholds an untrusted project's context files and says so; stock pig, and a trusted project, load them all. The agent directory's file and the file in the user's home directory stay. The real binary, a scripted model and each mode report the first request's system prompt.

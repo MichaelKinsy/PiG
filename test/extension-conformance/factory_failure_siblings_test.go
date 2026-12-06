@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // Pi loads each extension's factory on its own and records a factory that throws as that extension's load error (loader.ts:623-629); the extensions
@@ -229,7 +229,7 @@ func failureFactory(t testing.TB, root, language, name string, failure factoryFa
 	cfg := subprocess.ExtConfig{Name: name, Source: dir, Enabled: true, RuntimeKind: "subprocess", RuntimeLanguage: language, Isolation: isolation, EntrypointKind: "factory", ContentHash: fmt.Sprintf("factory-failure-%s-%s", name, failure)}
 	switch language {
 	case "go":
-		cfg.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		cfg.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		cfg.ModulePath = "example.test/" + name
 		cfg.Package = cfg.ModulePath
 		cfg.Factory = "Extension"
@@ -245,8 +245,8 @@ func failureFactory(t testing.TB, root, language, name string, failure factoryFa
 				body = "_, _, _ = sdk.ParseDate(\"2020-01-01\")\n " + body
 			}
 		}
-		write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
-		write(filepath.Join(dir, "extension.go"), fmt.Sprintf("package failing\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension {\n %s\n}\n", body))
+		write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
+		write(filepath.Join(dir, "extension.go"), fmt.Sprintf("package failing\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension {\n %s\n}\n", body))
 	case "python":
 		cfg.SDKName = "pig-sdk-py"
 		cfg.Package = strings.ReplaceAll(name, "-", "_")

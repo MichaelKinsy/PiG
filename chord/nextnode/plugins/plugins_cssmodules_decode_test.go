@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
 )
 
 // decodeUTF8 is `new TextDecoder().decode(data)`: the WHATWG vectors, then every byte string of up to three bytes from the

@@ -11,8 +11,8 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 func mdCaseSetup(t *testing.T) {

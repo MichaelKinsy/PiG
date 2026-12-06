@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Pi packages/chord/test/store has no test of read.ts alone: its `Read` is exercised through skip.test.ts, reads.test.ts

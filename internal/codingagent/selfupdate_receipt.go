@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 const standaloneReceiptName = "install-receipt"

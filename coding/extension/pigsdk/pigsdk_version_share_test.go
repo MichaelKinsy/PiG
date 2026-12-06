@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/contentdirs"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/contentdirs"
 )
 
 // writeCacheEntry publishes a complete extension build named digest under cacheRoot, compiled against the SDK with fingerprint.
@@ -42,7 +42,7 @@ func writeForeignGoSDK(t *testing.T, root, name string, age time.Duration) (stri
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\n\n// "+name+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\n\n// "+name+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, markerFile), []byte(name+"\n"), 0o644); err != nil {

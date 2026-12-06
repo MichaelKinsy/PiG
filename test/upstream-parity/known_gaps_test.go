@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 
-	"github.com/MichaelKinsy/PiG/test/parity/knowngaps"
+	"github.com/Pi-in-Go/PiG/test/parity/knowngaps"
 )
 
 // knownGapScope selects this suite's rows in test/parity/known-gaps.toml.

@@ -25,8 +25,8 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // nodeTimerDelay is the wait of setTimeout(callback, ms): Node runs a delay below 1 or above 2^31-1 after 1 ms.

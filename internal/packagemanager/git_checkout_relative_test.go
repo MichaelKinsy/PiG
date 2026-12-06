@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
 )
 
 func checkoutRelative(t *testing.T, goos, source string) string {

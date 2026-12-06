@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // interactive-mode.ts:996-1059 (Pi 1.0.0): init builds the header once and captures showDetails for the compact onboarding line, so changing quietStartup later in /settings (which refreshes the settings snapshot) does not rewrite the line; restoring the built-in header keeps it too.

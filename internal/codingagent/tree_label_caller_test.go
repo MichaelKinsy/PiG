@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi interactive-mode.ts:5527 persists the label supplied by the shared LabelInput; tree-selector.ts:1406 updates the displayed node first.

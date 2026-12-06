@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 // TestOrderedObjectReadersMatchNode: orderedJSONObject and readJSONObjectMembers keep the members JSON.parse has, in its order, with the last value of

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the MCP tool exposure row. Pi's getMcpToolExposure reads `overrides[toolName]` on the server's plain `toolExposure` object, or on `{}` when the

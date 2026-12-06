@@ -3,7 +3,7 @@ package sdk
 import (
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Pi hands every handler of a message_start, message_update, turn_start, agent_start or agent_end emit the one event object (runner.ts emit), so a member a handler

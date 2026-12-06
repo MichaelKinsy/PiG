@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // pig additive (D172): a Session replacement and a tree navigation hand the replaced Session's entries and the load's buffers back to the

@@ -16,17 +16,17 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/cellpack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/cellpack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // buildNativeArtifact builds a Piglet Binary from already-resolved cells and the immutable
@@ -285,7 +285,7 @@ func writeBuildOverlay(dir, sourceRoot string, built []stagedCell, fused []fused
 func pigletBinaryBuildArgs(outPath, version, overlayPath string, stripTags []string) []string {
 	ld := []string{"-s", "-w"}
 	if v := strings.TrimSpace(version); v != "" {
-		ld = append(ld, "-X github.com/MichaelKinsy/PiG/coding/cli.PigletBinaryVersion="+v)
+		ld = append(ld, "-X github.com/Pi-in-Go/PiG/coding/cli.PigletBinaryVersion="+v)
 	}
 	args := []string{"build", "-buildvcs=false", "-trimpath", "-ldflags", strings.Join(ld, " ")}
 	if overlayPath != "" {
@@ -530,7 +530,7 @@ func overlayCells(o *buildOverlay, sourceRoot string, manifest cellpack.Manifest
 	return o.bytes(filepath.Join(cellsDir, "manifest.json"), append(data, '\n'))
 }
 
-// pigSourceRoot locates the github.com/MichaelKinsy/PiG checkout used by the native
+// pigSourceRoot locates the github.com/Pi-in-Go/PiG checkout used by the native
 // Piglet Binary builder.
 func pigSourceRoot() (string, error) {
 	if r := strings.TrimSpace(os.Getenv("PIG_SOURCE_ROOT")); r != "" {
@@ -548,12 +548,12 @@ func pigSourceRoot() (string, error) {
 			dir = parent
 		}
 	}
-	return "", fmt.Errorf("cannot locate the github.com/MichaelKinsy/PiG source checkout; set PIG_SOURCE_ROOT")
+	return "", fmt.Errorf("cannot locate the github.com/Pi-in-Go/PiG source checkout; set PIG_SOURCE_ROOT")
 }
 
 func isPigModule(dir string) bool {
 	data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-	return err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG")
+	return err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG")
 }
 
 // fusedEntry is one compatible Go extension linked into the Piglet Binary.

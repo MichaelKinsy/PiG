@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's TUI.invalidate calls invalidate() on every overlay's component (tui.ts:951-954). A remote component is told by a notify

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi derives the setting value types from its TypeBox settings schema (settings-schema.ts:464-470: NonNullable<SettingsInput[key]>), so

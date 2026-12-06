@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi's defaultModelPerProvider (as ported in DefaultModelPerProviderOrder) names a model of the provider's own bundled catalog: a default the

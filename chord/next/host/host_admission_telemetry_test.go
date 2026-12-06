@@ -3,7 +3,7 @@ package host
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Go-only (Pi's tests read no `chord.admit` event: attempt.ts:814 and :873 record it, telemetry.ts declares it): an admitted

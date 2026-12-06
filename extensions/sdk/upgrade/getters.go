@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unicode"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // getterSite is one drifted read that moves before its statement: a call of a

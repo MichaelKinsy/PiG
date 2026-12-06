@@ -11,7 +11,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // documentRow is a document record's documents row: id, kind, family, key, scope, owner, created and retired seqs, record.

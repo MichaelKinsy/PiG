@@ -8,7 +8,7 @@ package session
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // PhaseOutcome is the `outcome` attribute of a phase span: `next=<phase>`, waiting, sleeping, done, faulted or aborted.

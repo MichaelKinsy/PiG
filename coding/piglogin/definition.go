@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 const loginDescription = "Command-line coding agent"

@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // lispImageFormat names the shape of the generated image. Bump it when build.lisp or the runner contract changes in a way the SDK tree hash
@@ -303,7 +303,7 @@ func findLispSDKRoot() (string, error) {
 	}
 	for dir := wd; ; dir = filepath.Dir(dir) {
 		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-		if err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+		if err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 			if cand := filepath.Join(dir, "extensions", "sdk-lisp"); statHasFile(cand, "pig-sdk.asd") {
 				return cand, nil
 			}
@@ -317,7 +317,7 @@ func findLispSDKRoot() (string, error) {
 			return cand, nil
 		}
 	}
-	return "", fmt.Errorf("cannot locate github.com/MichaelKinsy/PiG checkout for the Lisp SDK; set PIG_SDK_LISP_ROOT")
+	return "", fmt.Errorf("cannot locate github.com/Pi-in-Go/PiG checkout for the Lisp SDK; set PIG_SDK_LISP_ROOT")
 }
 
 // LispBuildFailure reports a failed sbcl image build: one summary line, and the complete output in a log under cacheRoot. recordable reports

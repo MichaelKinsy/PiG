@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // rowInt reads an INTEGER column.

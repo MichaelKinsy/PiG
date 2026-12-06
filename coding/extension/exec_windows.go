@@ -6,7 +6,7 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/MichaelKinsy/PiG/internal/jobgroup"
+	"github.com/Pi-in-Go/PiG/internal/jobgroup"
 )
 
 // terminate mirrors upstream's proc.kill("SIGTERM"), which Node implements on

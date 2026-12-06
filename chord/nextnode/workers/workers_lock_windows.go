@@ -10,7 +10,7 @@ import (
 	"github.com/Microsoft/go-winio"
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/winpipe"
+	"github.com/Pi-in-Go/PiG/internal/chord/winpipe"
 )
 
 // platformLockLocation is `processLock`'s choice on Windows: a named pipe.

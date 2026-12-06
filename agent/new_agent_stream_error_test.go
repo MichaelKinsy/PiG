@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 const noDefaultStreamMessage = "No default stream function configured. Pass streamFn explicitly or call setDefaultStreamFn()."

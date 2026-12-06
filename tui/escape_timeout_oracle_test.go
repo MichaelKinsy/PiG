@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // terminal.ts resolveEscapeTimeoutMs reads PI_TUI_ESC_TIMEOUT with Number(): JS whitespace (U+FEFF, NBSP, the line separators, not U+0085) is trimmed, and the

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // An extension provider whose streamSimple calls pi-ai's compat streamSimple for a stock API completes through the real Session, Model Runtime, Extension Host and Node runtime. Pi dispatches that call on model.api through the pi-ai api registry (packages/ai/src/compat.ts:278-293) and never re-enters the registered provider. PiG re-entered the provider's own streamSimple without bound (issue #164, pi-commandcode-provider): the extension process stopped answering heartbeats and the cell was killed.

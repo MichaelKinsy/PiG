@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The radius login menu swaps one row of its selector's output for the animated row. Pi's radius-login-selector.ts copies the lines first

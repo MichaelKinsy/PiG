@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // theme.ts highlightCode (Pi 0f21a331) returns the code in the mdCodeBlock color when the highlight throws, and getMarkdownTheme().highlightCode is that function, so a

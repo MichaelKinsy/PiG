@@ -9,7 +9,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen/modeldata"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/modeldata"
 )
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }

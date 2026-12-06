@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
 )
 
 func TestAddMonorepoPinnedClosure(t *testing.T) {

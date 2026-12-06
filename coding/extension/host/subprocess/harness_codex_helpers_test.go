@@ -19,7 +19,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The three Codex WebSocket helpers of `@earendil-works/pi-ai/api/openai-codex-responses` act on process-local maps in Pi. A detached helper that resolves the module from PiG's harness peer reaches the

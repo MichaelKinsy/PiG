@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // An extension's `await ctx.reload()` in the TUI of the real binary: the same log as the headless modes (TestExtensionReloadIsWiredInEveryHeadlessMode), where the old instance's command resolves after the reload and the new instance's session_start sees the reloaded state. Interactive quits through its own shutdown, so the log ends at "returned".

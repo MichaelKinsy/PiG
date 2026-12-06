@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // getPackageDir and getAgentDir (config.ts) against pinned Pi for a set PI_PACKAGE_DIR and agent-directory variable (Pig reads PIG_CODING_AGENT_DIR, D2): absolute, relative, ~, ~/x, ~x, file:// URLs with escapes, surrounding spaces and an @ prefix. An invalid file URL makes Pi throw; Pig's string-only API returns the raw value, so those are not compared.

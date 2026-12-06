@@ -5,7 +5,7 @@ import (
 	"context"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Hook runs where a consumer is about to read its stream. ctx is the context the consumer iterates under; a consumer inside a stream continuation passes one that carries its observation (ai.StreamObservationFromContext).

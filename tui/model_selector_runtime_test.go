@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // fakeModelRuntime is Pi's ModelRuntime as the selector reads it. refresh decides what Refresh returns; it runs off the owner loop.

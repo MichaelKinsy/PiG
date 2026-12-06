@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 func renderSpan(id string, mutate func(*telemetry.StoredSpan)) telemetry.StoredSpan {

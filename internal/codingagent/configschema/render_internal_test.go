@@ -3,7 +3,7 @@ package configschema
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // The $defs name pattern is created on first use, so coding/cli's TestLazyRegexpPatternsAllCompile, which compiles the patterns created

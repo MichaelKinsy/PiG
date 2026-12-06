@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/images"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // defaultIdle is how long the worker stays after its last image (node.ts: idleMs ?? 30_000).

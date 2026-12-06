@@ -15,7 +15,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // An installed editor that throws from setAutocompleteProvider answers the host's autocomplete.sync with its own error. Pi's setupAutocompleteProvider

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the theme variable row. Pi's resolveVarRefs tests `value in vars` and reads `vars[value]` on the theme's plain `vars` object

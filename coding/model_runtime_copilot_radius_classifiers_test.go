@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // H1: Coding-level test proving ModelRuntime.GetAvailableOfType("classifier", "github-copilot")

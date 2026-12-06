@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // pig additive (D614): the terminal draws a plugin mount with the D107 view kit. A MountSurface is the view surface of

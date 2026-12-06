@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A pig_strip_mermaid build of cmd/pig compiles mermaid_transform.go and the Marked block parsers out, so it does not link
@@ -19,14 +19,14 @@ func TestStripMermaidBuildOmitsMermaidRenderer(t *testing.T) {
 		t.Skip("go list of cmd/pig in -short mode")
 	}
 	deps := func(tags ...string) []string {
-		args := append(append([]string{"list"}, tags...), "-deps", "github.com/MichaelKinsy/PiG/cmd/pig")
+		args := append(append([]string{"list"}, tags...), "-deps", "github.com/Pi-in-Go/PiG/cmd/pig")
 		out, err := exec.Command("go", args...).Output()
 		if err != nil {
 			t.Fatalf("go %s: %v", strings.Join(args, " "), err)
 		}
 		return strings.Fields(string(out))
 	}
-	const pkg = "github.com/MichaelKinsy/PiG/internal/mermaid"
+	const pkg = "github.com/Pi-in-Go/PiG/internal/mermaid"
 	if !slices.Contains(deps(), pkg) {
 		t.Errorf("the stock cmd/pig does not link %s", pkg)
 	}

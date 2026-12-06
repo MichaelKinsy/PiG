@@ -30,7 +30,7 @@ Go test Output events follow verbatim; top-level completion events retain elapse
 --- PASS: TestHarnessJSONLInvalidHeaderRepositoryOpen/nonstring-legacy-parent (0.00s)
 --- FAIL: TestHarnessJSONLInvalidHeaderRepositoryOpen (0.01s)
 FAIL
-FAIL	github.com/MichaelKinsy/PiG/agent/harness/session	0.034s
+FAIL	github.com/Pi-in-Go/PiG/agent/harness/session	0.034s
 
 Top-level completion events:
-{"Time": "2026-09-24T22:01:15.134083376-07:00", "Action": "fail", "Package": "github.com/MichaelKinsy/PiG/agent/harness/session", "Test": "TestHarnessJSONLInvalidHeaderRepositoryOpen", "Elapsed": 0.01}
+{"Time": "2026-09-24T22:01:15.134083376-07:00", "Action": "fail", "Package": "github.com/Pi-in-Go/PiG/agent/harness/session", "Test": "TestHarnessJSONLInvalidHeaderRepositoryOpen", "Elapsed": 0.01}

@@ -8,7 +8,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // errSessionReplacementCancelled reports that a session_before_switch or

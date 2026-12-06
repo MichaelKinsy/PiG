@@ -5,7 +5,7 @@ import (
 	"encoding/json/jsontext"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 // TestReadNameMatchesNode: the names a document has after ReadName's dedup (last value wins, first position) are the own keys JSON.parse

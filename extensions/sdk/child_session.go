@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Ports packages/coding-agent/src/core/sdk.ts createAgentSession for an extension: a child agent session the host owns for this extension's connection. The extension prompts it, listens to its events, aborts it and disposes it; the host runs the agent loop and calls back into the extension for the tools it serves (customTools). The Node runtime serves Pi's own createAgentSession in the extension process; this is the same call for the native SDKs, with the same observable behavior (`TestChildAgentSessionsAcrossSDKs`).

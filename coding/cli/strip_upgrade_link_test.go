@@ -13,14 +13,14 @@ func TestCLIBuildsDoNotLinkTheUpgradeTypeChecker(t *testing.T) {
 		t.Skip("builds the cli package in -short mode")
 	}
 	// The symbols of upgrade/plan and of the internal package behind it carry a longer path: only package upgrade itself matches.
-	const symbol = "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade."
+	const symbol = "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade."
 	references := func(tags string) bool {
 		archive := filepath.Join(t.TempDir(), "cli.a")
 		args := []string{"build", "-o", archive}
 		if tags != "" {
 			args = append(args, "-tags", tags)
 		}
-		if out, err := exec.Command("go", append(args, "github.com/MichaelKinsy/PiG/coding/cli")...).CombinedOutput(); err != nil {
+		if out, err := exec.Command("go", append(args, "github.com/Pi-in-Go/PiG/coding/cli")...).CombinedOutput(); err != nil {
 			t.Fatalf("go %s: %v\n%s", strings.Join(args, " "), err, out)
 		}
 		out, err := exec.Command("go", "tool", "nm", archive).Output()

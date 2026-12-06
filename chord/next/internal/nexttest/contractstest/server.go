@@ -3,8 +3,8 @@
 package contractstest
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // ServerKind is support.ts's `Server`: the host kind of the test servers, where every test type but `PlacedNotes`

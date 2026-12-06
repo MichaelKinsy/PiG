@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // contextLoginProvider is a provider that, like every provider of PiG, implements LoginContext: its login waits for the command to end it.

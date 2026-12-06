@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // A function a typed value holds reads as chord's copyJson text (packages/chord/src/json.ts: `Value contains a non-JSON

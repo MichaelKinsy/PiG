@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // buildArgsEcho builds a program that prints its arguments as JSON, and a

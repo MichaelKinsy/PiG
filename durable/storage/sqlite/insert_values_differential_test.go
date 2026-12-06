@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	chordnode "github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	chordnode "github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // jsonInsertText is Pi's insert of rows of little text (statements.ts): the rows as one JSON array parameter read

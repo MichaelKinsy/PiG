@@ -10,7 +10,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals"
 )
 
 const (

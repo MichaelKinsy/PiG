@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // authServer is startAuthorizationServer of packages/mcp/test/authorization-server.ts (Pi bb266bf35, 797e122cb): the authorization server

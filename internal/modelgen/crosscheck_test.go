@@ -7,9 +7,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
-	"github.com/MichaelKinsy/PiG/internal/modelgen/providers"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/providers"
 )
 
 func mustParseObj(t *testing.T, text string) *modelgen.Obj {

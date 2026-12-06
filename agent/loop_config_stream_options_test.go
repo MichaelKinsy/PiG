@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: packages/agent/src/types.ts AgentLoopConfig extends SimpleStreamOptions, so each SimpleStreamOptions property is a property of the config and reaches the provider request that the loop builds.

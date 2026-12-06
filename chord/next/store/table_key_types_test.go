@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // upstream: packages/chord/test/store/table.test.ts "keys: type an int() key column as a number and a str() one as a string (tutorial, 2026-11-03)". Upstream pins KeyOf at the type level; a Go key is a Row (map[string]any) checked at the trust boundary, so the same property runs: an int() key column takes a number and refuses a string, a str() one takes a string and refuses a number, for a key of int alone and for a mixed key.

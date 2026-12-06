@@ -15,7 +15,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest"
 )
 
 func main() {

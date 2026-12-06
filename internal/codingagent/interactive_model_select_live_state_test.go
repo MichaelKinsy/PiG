@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // liveModelSessionHandle applies a model change as the Session does: it sets the agent's model and thinking level, then awaits the model_select notification before returning (agent-session.ts setModel/cycleModel, _emitModelSelect).

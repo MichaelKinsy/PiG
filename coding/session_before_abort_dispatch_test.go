@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // upstream: agent-session.ts:2878-2890 (manual) and 3206-3218 (auto) await runner.emit({ type: "session_before_compact", signal }), and runner.ts emit() awaits every handler in order with event.signal aborted. An abort raised while the handlers run neither skips an extension nor ends the dispatch: the abort reaches a handler as event.signal.

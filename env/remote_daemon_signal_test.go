@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 func processAlive(pid int) bool { return syscall.Kill(pid, 0) == nil }

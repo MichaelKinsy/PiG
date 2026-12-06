@@ -14,16 +14,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // oldExtensionSource is an extension written for SDK 0.2.0: its getter returns one value and its option is a bool.
 const oldExtensionSource = `package ask
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	ext := sdk.New("ask")
@@ -38,7 +38,7 @@ func Extension() *sdk.Extension {
 func writeOldExtension(t *testing.T, dir string) {
 	t.Helper()
 	writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), oldExtensionSource)
-	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 }
 
 func driftFailure(files ...string) error {

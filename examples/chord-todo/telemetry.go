@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/chord/telemetrysqlite"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/telemetrysqlite"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // telemetryFile is the telemetry store's file in the data directory dataDir.

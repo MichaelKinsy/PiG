@@ -9,15 +9,15 @@ import (
 
 func TestCandidatePackageExcludesTestAndParityHelpers(t *testing.T) {
 	for _, path := range []string{
-		"github.com/MichaelKinsy/PiG/coding/extension/extensiontest",
-		"github.com/MichaelKinsy/PiG/internal/tui/parity",
-		"github.com/MichaelKinsy/PiG/internal/tui/termsim",
+		"github.com/Pi-in-Go/PiG/coding/extension/extensiontest",
+		"github.com/Pi-in-Go/PiG/internal/tui/parity",
+		"github.com/Pi-in-Go/PiG/internal/tui/termsim",
 	} {
 		if candidatePackage(path) {
 			t.Errorf("candidatePackage(%q) = true", path)
 		}
 	}
-	if !candidatePackage("github.com/MichaelKinsy/PiG/internal/codingagent") {
+	if !candidatePackage("github.com/Pi-in-Go/PiG/internal/codingagent") {
 		t.Fatal("production package rejected")
 	}
 }
@@ -38,7 +38,7 @@ func TestRecordForObjectStableShapeHash(t *testing.T) {
 }
 
 func TestExtractIncludesExportedAndInternalProductionSymbols(t *testing.T) {
-	result, err := extract([]string{"github.com/MichaelKinsy/PiG/coding/extension"})
+	result, err := extract([]string{"github.com/Pi-in-Go/PiG/coding/extension"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,10 +47,10 @@ func TestExtractIncludesExportedAndInternalProductionSymbols(t *testing.T) {
 		seen[entry.ID] = true
 	}
 	for _, id := range []string{
-		"go:github.com/MichaelKinsy/PiG/coding/extension#API",
-		"go:github.com/MichaelKinsy/PiG/coding/extension#Context.CWD",
-		"go:github.com/MichaelKinsy/PiG/coding/extension#ProjectTrustEvent",
-		"go:github.com/MichaelKinsy/PiG/coding/extension#ctxKey",
+		"go:github.com/Pi-in-Go/PiG/coding/extension#API",
+		"go:github.com/Pi-in-Go/PiG/coding/extension#Context.CWD",
+		"go:github.com/Pi-in-Go/PiG/coding/extension#ProjectTrustEvent",
+		"go:github.com/Pi-in-Go/PiG/coding/extension#ctxKey",
 	} {
 		if !seen[id] {
 			t.Errorf("missing %s", id)

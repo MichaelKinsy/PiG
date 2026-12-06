@@ -19,15 +19,15 @@ import (
 	"sync/atomic"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
-	"github.com/MichaelKinsy/PiG/internal/entered"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/internal/entered"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 var testContext = context.Background()

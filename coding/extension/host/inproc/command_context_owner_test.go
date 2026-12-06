@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi: packages/coding-agent/src/core/extensions/types.ts:422 (CommandContext.navigateTree); packages/coding-agent/src/core/extensions/types.ts:434 (CommandContext.reload).

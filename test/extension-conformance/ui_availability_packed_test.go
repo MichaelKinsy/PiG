@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 var packedUIConfigs = map[string]func() ([]subprocess.ExtConfig, error){
@@ -38,12 +38,12 @@ func createPackedUIConfigs(language string) ([]subprocess.ExtConfig, error) {
 		}
 		for _, item := range []struct{ path, body string }{
 			{source, `package fixture
-import "github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture"
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import "github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension { return testfixture.Extension() }
 `},
 			{peer, `package fixture
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension { return sdk.New("ui-peer") }
 `},
 		} {
@@ -52,7 +52,7 @@ func Extension() *sdk.Extension { return sdk.New("ui-peer") }
 			if err != nil {
 				return nil, err
 			}
-			write(filepath.Join(item.path, "go.mod"), fmt.Sprintf("module example.com/%s\n\ngo %s\nrequire (\n github.com/MichaelKinsy/PiG %s\n github.com/MichaelKinsy/PiG/extensions/sdk %s\n)\nreplace github.com/MichaelKinsy/PiG => %s\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", filepath.Base(item.path), goDirective, sdkVersion, sdkVersion, filepath.ToSlash(root), filepath.ToSlash(filepath.Join(root, "extensions", "sdk"))))
+			write(filepath.Join(item.path, "go.mod"), fmt.Sprintf("module example.com/%s\n\ngo %s\nrequire (\n github.com/Pi-in-Go/PiG %s\n github.com/Pi-in-Go/PiG/extensions/sdk %s\n)\nreplace github.com/Pi-in-Go/PiG => %s\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", filepath.Base(item.path), goDirective, sdkVersion, sdkVersion, filepath.ToSlash(root), filepath.ToSlash(filepath.Join(root, "extensions", "sdk"))))
 		}
 	case "python":
 		data, err := os.ReadFile(filepath.Join(root, "test", "extension-conformance", "testdata", name, "main.py"))
@@ -92,7 +92,7 @@ func Extension() *sdk.Extension { return sdk.New("ui-peer") }
 		cfg.Factory, cfg.Package = "new_extension", cfg.Name
 		switch language {
 		case "go":
-			cfg.SDKName, cfg.Factory = "github.com/MichaelKinsy/PiG/extensions/sdk", "Extension"
+			cfg.SDKName, cfg.Factory = "github.com/Pi-in-Go/PiG/extensions/sdk", "Extension"
 			cfg.ModulePath = "example.com/" + cfg.Name
 			cfg.Package = cfg.ModulePath
 		case "python":

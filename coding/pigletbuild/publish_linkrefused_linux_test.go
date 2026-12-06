@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"testing"
 
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Android refuses hard links in Termux's data directory, so a Piglet script, record, and managed Binary artifact publish by a no-replace rename there; under Android's common umask 077 they keep their modes and leave no stage behind.

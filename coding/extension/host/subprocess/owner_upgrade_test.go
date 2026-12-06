@@ -9,10 +9,10 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/gosdkbundle"
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/gosdkbundle"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // A standalone may import the staged SDK through its legacy module path, including SDK self-imports.
@@ -88,9 +88,9 @@ func TestGoDuplicateFolderIdentitiesLoadAndReload(t *testing.T) {
 					module = "example.com/ask"
 				}
 				src := t.TempDir()
-				writeOwnerFixture(t, src, "go.mod", "module "+module+"\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+				writeOwnerFixture(t, src, "go.mod", "module "+module+"\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 				writeOwnerFixture(t, src, "ext.go", fmt.Sprintf(`package ask
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension { e:=sdk.New("ask"); e.Command("ask",%q,func(ctx sdk.Context,_ string)error{return ctx.SetSessionName(%q)}); return e }
 `, fmt.Sprintf("copy-%d", i), fmt.Sprintf("copy-%d", i)))
 				configs = append(configs, packedFactoryConfig("ask", src, module, fmt.Sprintf("copy-%d", i)).SelectedAs(src))
@@ -144,9 +144,9 @@ func duplicateGoFolderConfigs(tb testing.TB, count int) []ExtConfig {
 	for i := range count {
 		root := tb.TempDir()
 		module := fmt.Sprintf("example.com/ext%d", i/2)
-		writeOwnerFixture(tb, root, "go.mod", "module "+module+"\n\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+		writeOwnerFixture(tb, root, "go.mod", "module "+module+"\n\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 		writeOwnerFixture(tb, root, "ext.go", `package ext
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension {e:=sdk.New("ext");e.Command("probe","",func(sdk.Context,string)error{return nil});return e}
 `)
 		configs = append(configs, packedFactoryConfig("ext", root, module, fmt.Sprint(i)))

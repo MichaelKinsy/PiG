@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's RPC mode runs the extensions' session_start once for a replacement Session, and writes the events the handler emits (rpc-mode.ts: the runtime's

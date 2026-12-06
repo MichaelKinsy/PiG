@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // TestConformance_HostConfigurationAgreesAcrossSDKs: Pi exports getAgentDir(), CONFIG_DIR_NAME and VERSION (coding-agent index.ts, config.ts) and its extensions

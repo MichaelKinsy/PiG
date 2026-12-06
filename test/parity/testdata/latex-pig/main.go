@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/latex"
+	"github.com/Pi-in-Go/PiG/internal/latex"
 )
 
 func main() {

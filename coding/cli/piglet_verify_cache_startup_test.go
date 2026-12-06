@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/coding/pigletbuild"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/pigletbuild"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // pig additive (D18): a signed Piglet Binary that cannot remember its passing startup check still runs, and its next

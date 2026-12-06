@@ -1,8 +1,8 @@
 package codingagent
 
 import (
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // subscribeSessionListener subscribes the mode to its Session as Pi's subscribeToAgent does (interactive-mode.ts:3526 `this.session.subscribe`): the Session calls handleSessionEvent after the event's extension handlers and before it persists and publishes the event (agent-session.ts:1208-1230). The owner loop still applies the event to the UI when it arrives on Events.

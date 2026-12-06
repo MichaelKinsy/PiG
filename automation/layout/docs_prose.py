@@ -10,7 +10,7 @@ Use RPC mode when the caller is not a Go program or when a process boundary is r
 ## Module
 
 ```text
-github.com/MichaelKinsy/PiG
+github.com/Pi-in-Go/PiG
 ```
 
 PiG is under active development. Pin an exact release or commit when you embed it. Do not assume API stability before the first public release.
@@ -18,12 +18,12 @@ PiG is under active development. Pin an exact release or commit when you embed i
 After the repository and version tags are public, use the generated API reference
 on pkg.go.dev:
 
-- [`github.com/MichaelKinsy/PiG`](https://pkg.go.dev/github.com/MichaelKinsy/PiG)
-- [`github.com/MichaelKinsy/PiG/agent`](https://pkg.go.dev/github.com/MichaelKinsy/PiG/agent)
-- [`github.com/MichaelKinsy/PiG/ai`](https://pkg.go.dev/github.com/MichaelKinsy/PiG/ai)
-- [`github.com/MichaelKinsy/PiG/coding`](https://pkg.go.dev/github.com/MichaelKinsy/PiG/coding)
-- [`github.com/MichaelKinsy/PiG/tui`](https://pkg.go.dev/github.com/MichaelKinsy/PiG/tui)
-- [`github.com/MichaelKinsy/PiG/extensions/sdk`](https://pkg.go.dev/github.com/MichaelKinsy/PiG/extensions/sdk)
+- [`github.com/Pi-in-Go/PiG`](https://pkg.go.dev/github.com/Pi-in-Go/PiG)
+- [`github.com/Pi-in-Go/PiG/agent`](https://pkg.go.dev/github.com/Pi-in-Go/PiG/agent)
+- [`github.com/Pi-in-Go/PiG/ai`](https://pkg.go.dev/github.com/Pi-in-Go/PiG/ai)
+- [`github.com/Pi-in-Go/PiG/coding`](https://pkg.go.dev/github.com/Pi-in-Go/PiG/coding)
+- [`github.com/Pi-in-Go/PiG/tui`](https://pkg.go.dev/github.com/Pi-in-Go/PiG/tui)
+- [`github.com/Pi-in-Go/PiG/extensions/sdk`](https://pkg.go.dev/github.com/Pi-in-Go/PiG/extensions/sdk)
 
 The extension SDK is a nested Go module. Its module version uses the tag prefix
 `extensions/sdk/`, while the command and other public packages use the root
@@ -33,19 +33,19 @@ module tag.
 """
 SDK_REPLACEMENT = """# Go SDK
 
-The public Go API for extension authors is the separate module `github.com/MichaelKinsy/PiG/extensions/sdk`. Use it to write an extension for PiG. Its import path and module boundary do not change with the host's internal layout.
+The public Go API for extension authors is the separate module `github.com/Pi-in-Go/PiG/extensions/sdk`. Use it to write an extension for PiG. Its import path and module boundary do not change with the host's internal layout.
 
 PiG's agent, provider, Session, and terminal implementation packages live under `internal/`. Go prevents applications outside this repository's import tree from importing them. Use `pig --mode rpc` to control Sessions from an external application, including a Go application. Use a Piglet to compose and distribute an agent.
 
 ## Public extension module
 
 ```text
-github.com/MichaelKinsy/PiG/extensions/sdk
+github.com/Pi-in-Go/PiG/extensions/sdk
 ```
 
 The extension SDK is a nested Go module. Its release tags use the prefix `extensions/sdk/`. The command uses the root module's release tag. Pin an exact SDK release when building an extension.
 
-See the [extension SDK reference](https://pkg.go.dev/github.com/MichaelKinsy/PiG/extensions/sdk) and the extension authoring guide.
+See the [extension SDK reference](https://pkg.go.dev/github.com/Pi-in-Go/PiG/extensions/sdk) and the extension authoring guide.
 
 ## In-repository Session integration
 
@@ -86,15 +86,15 @@ PROSE_EDITS = {
     "docs/site/docs/cli-integration.md": (
         ("The [Go SDK](/docs/latest/sdk) is not a CLI mode. It runs sessions inside a Go program without a separate process. Pi's SDK is a TypeScript library instead.", "The public [Go extension SDK](/docs/latest/sdk) is not a CLI mode. It defines the extension API. External programs control Sessions through RPC; in-process Session construction is internal to this repository. Pi's embedding SDK is a TypeScript library."),
         ("### Go client", "### In-repository Go client"),
-        ("Go programs can use `github.com/MichaelKinsy/PiG/coding/rpcclient`, the Go port of Pi's TypeScript `RpcClient`.", "Code inside PiG's import tree can use `github.com/MichaelKinsy/PiG/internal/coding/rpcclient`, the internal Go port of Pi's TypeScript `RpcClient`. External Go applications use the JSON Lines protocol directly."),
+        ("Go programs can use `github.com/Pi-in-Go/PiG/coding/rpcclient`, the Go port of Pi's TypeScript `RpcClient`.", "Code inside PiG's import tree can use `github.com/Pi-in-Go/PiG/internal/coding/rpcclient`, the internal Go port of Pi's TypeScript `RpcClient`. External Go applications use the JSON Lines protocol directly."),
         ("- [Go SDK](/docs/latest/sdk) runs sessions inside a Go program.", "- [Go SDK](/docs/latest/sdk) distinguishes the public extension API from internal Session integration."),
     ),
     "docs/site/docs/rpc.md": (
         ("Use the [PiG Go SDK](/docs/latest/sdk) when your Go application does not need a process boundary. Use RPC mode for another language, an IDE, or a separate process.", "Use RPC mode for an external application, including a Go program or IDE. The [public Go SDK](/docs/latest/sdk) is for extension authors; in-process Session construction is internal to PiG."),
-        ("Go programs can use `github.com/MichaelKinsy/PiG/coding/rpcclient`, the port of\nPi's TypeScript `RpcClient`.", "Code inside PiG's import tree can use `github.com/MichaelKinsy/PiG/internal/coding/rpcclient`, the internal port of Pi's TypeScript `RpcClient`. External Go applications use the JSONL protocol directly."),
+        ("Go programs can use `github.com/Pi-in-Go/PiG/coding/rpcclient`, the port of\nPi's TypeScript `RpcClient`.", "Code inside PiG's import tree can use `github.com/Pi-in-Go/PiG/internal/coding/rpcclient`, the internal port of Pi's TypeScript `RpcClient`. External Go applications use the JSONL protocol directly."),
     ),
     "docs/site/docs/how-pig-works.md": (
-        ("| Go SDK | `github.com/MichaelKinsy/PiG/coding` | Runs sessions inside a Go program. |", "| Internal Go integration | `github.com/MichaelKinsy/PiG/internal/coding` | Runs Sessions for code inside PiG's import tree; not a public embedding API. |"),
+        ("| Go SDK | `github.com/Pi-in-Go/PiG/coding` | Runs sessions inside a Go program. |", "| Internal Go integration | `github.com/Pi-in-Go/PiG/internal/coding` | Runs Sessions for code inside PiG's import tree; not a public embedding API. |"),
         ("Pi's SDK is a TypeScript library. PiG's SDK is a Go module.", "Pi's embedding SDK is a TypeScript library. PiG's public Go module is the extension SDK at `extensions/sdk`; external applications control Sessions through RPC."),
     ),
     "docs/site/docs/message-types.md": (

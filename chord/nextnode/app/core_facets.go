@@ -1,6 +1,6 @@
 package app
 
-import "github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
+import "github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
 
 // Ports packages/chord/src/node/app/app.ts (`themesFacet()`, `translationsFacet()` in the server's core) and
 // packages/chord/src/node/app/worker.ts (`translationsFacet()` in the worker's core).

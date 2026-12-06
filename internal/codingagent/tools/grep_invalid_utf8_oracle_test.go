@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // ripgrep --json spells a path or a line that is not valid UTF-8 as {"bytes": base64} with no "text" member. Pi's grep counts the match toward the limit, drops it when the path has no text, and reads a line without text back from the file when it formats a block (core/tools/grep.ts). Pig must list the same rows for the same bytes.

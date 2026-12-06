@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // agent-session.ts:4489-4503 summarizeForBugReport: the caller awaits the summary and its signal is the request signal.

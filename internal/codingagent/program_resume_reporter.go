@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // ProgramResumeReporter tells the terminal how to resume the current session after the terminal restarts (OSC 7577).

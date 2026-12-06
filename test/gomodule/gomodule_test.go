@@ -11,17 +11,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 
 	"go.yaml.in/yaml/v3"
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/module"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
-const rootModule = "github.com/MichaelKinsy/PiG"
+const rootModule = "github.com/Pi-in-Go/PiG"
 
 func repoRoot(t *testing.T) string {
 	t.Helper()

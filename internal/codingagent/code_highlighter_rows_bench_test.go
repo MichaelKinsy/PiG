@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // BenchmarkCompleteRowRedraw is one redraw of a finished write call (a 1500-line Go file) and of a running codemode call

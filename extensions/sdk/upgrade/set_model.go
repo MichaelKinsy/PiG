@@ -7,7 +7,7 @@ import (
 	"go/types"
 	"strings"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // planSetModelNames rewrites ctx.SetModel(name) to ctx.SetModelNamed(name) where name is a string. SDK 0.8.0's SetModel takes the model object, as

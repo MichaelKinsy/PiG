@@ -5,7 +5,7 @@ package durabletest
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // CommitWrites commits writes as one batch through Storage.Commit and returns its seq. It returns the refusal as the

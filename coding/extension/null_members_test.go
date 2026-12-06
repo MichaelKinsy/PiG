@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Pi appends a boundary draft's members as the handler wrote them (agent-session.ts:1007-1045 _applyBoundaryDrafts) and hands the same drafts to the next handler,

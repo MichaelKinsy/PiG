@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 func TestPythonStageCellHoldsSDKLeaseThroughStartup(t *testing.T) {

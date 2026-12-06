@@ -3,7 +3,7 @@ package agent_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The upstream contentText default separator is a newline, including system blocks.

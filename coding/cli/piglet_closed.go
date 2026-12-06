@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // currentPigletBinary is the executable's Piglet Binary state. Startup and the pre-session commands read it; tests replace it.

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Proof of the SyncFileSystem and SyncFileReader contract (files.ts) as the directory-backed remote and state store drive it: the

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // versionTable is the table that records the store's version.

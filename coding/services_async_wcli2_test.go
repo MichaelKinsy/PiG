@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // agent-session-services.ts:140-146 hands options.modelRuntimeSignal to ModelRuntime.create and to nothing else: `await resourceLoader.reload(options.resourceLoaderReloadOptions)`

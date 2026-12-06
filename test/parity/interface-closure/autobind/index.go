@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/internal/ledgertarget"
+	"github.com/Pi-in-Go/PiG/test/parity/internal/ledgertarget"
 
 	"golang.org/x/tools/go/packages"
 )

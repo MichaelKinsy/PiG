@@ -3,7 +3,7 @@ package host
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // RootOptions.Anonymous wins over a Principal given with it (Pi's explicit `principal: undefined` is no choice of a principal).

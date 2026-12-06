@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // chdirTemp makes a new directory the working directory and returns the path Pi's process.cwd() reports for it. Off Windows it enters

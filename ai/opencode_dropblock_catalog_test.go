@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
-	"github.com/MichaelKinsy/PiG/internal/modelgen/providers"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen/providers"
 )
 
 // Pi 9ee7586a9 (#10954): an OpenCode Go or Zen Claude model that accepts per-message effort is generated with

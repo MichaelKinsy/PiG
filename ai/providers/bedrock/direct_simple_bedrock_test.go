@@ -5,7 +5,7 @@ package bedrock
 // pi: packages/ai/src/bedrock-provider.ts
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"errors"
 	"path/filepath"

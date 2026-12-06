@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // jsonModeCmd builds a `--mode json` invocation against the faux provider.

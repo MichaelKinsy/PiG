@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // screenWriterReplay is one stream of the renderers' bytes with a screen writer (D624) under it, and the screens the stream leaves

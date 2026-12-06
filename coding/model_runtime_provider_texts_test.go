@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // pi: packages/ai/src/models.ts:832,859 and packages/coding-agent/src/core/model-runtime.ts:662,668. A request through the model runtime for a provider

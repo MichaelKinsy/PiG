@@ -16,7 +16,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // checkKeyword is the check of the leaf keyword key of n on value: a string for the string keywords, a float64 for the numeric ones, a

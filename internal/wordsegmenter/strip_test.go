@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A pig_strip_word_dictionaries build compiles cjk.go and sea.go out, so the package embeds no dictionary; stock embeds all five.
@@ -18,7 +18,7 @@ func TestStripWordDictionariesBuildOmitsDictionaryEmbeds(t *testing.T) {
 	}
 	embeds := func(tags ...string) []string {
 		args := append([]string{"list"}, tags...)
-		args = append(args, "-f", `{{join .EmbedFiles " "}}`, "github.com/MichaelKinsy/PiG/internal/wordsegmenter")
+		args = append(args, "-f", `{{join .EmbedFiles " "}}`, "github.com/Pi-in-Go/PiG/internal/wordsegmenter")
 		out, err := exec.Command("go", args...).Output()
 		if err != nil {
 			t.Fatalf("go %s: %v", strings.Join(args, " "), err)

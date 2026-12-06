@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/installchange"
+	"github.com/Pi-in-Go/PiG/internal/installchange"
 )
 
 // pig additive (D95): a process records the cell files it starts, so a later error can tell that another pig pruned them.

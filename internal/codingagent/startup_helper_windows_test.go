@@ -2,7 +2,7 @@
 
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/internal/testenv"
+import "github.com/Pi-in-Go/PiG/internal/testenv"
 
 // reportStartupIfRequested lets the test binary stand in for a spawned
 // program and report how it was started.

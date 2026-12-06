@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/codemode"
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/codemode"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // upstream CODEMODE_DOCS_PATH is join(getDocsPath(), "codemode.md"), the codemode page of the docs Pi installs. PiG

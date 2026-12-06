@@ -16,7 +16,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // streamPrompt makes the faux provider stream 24 text deltas, one message_update each.

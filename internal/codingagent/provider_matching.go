@@ -3,7 +3,7 @@ package codingagent
 // Ports packages/coding-agent/src/core/provider-matching.ts
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // FindMatchingProviders matches provider IDs and display names exactly, ignoring case and surrounding whitespace in the reference. idName returns a

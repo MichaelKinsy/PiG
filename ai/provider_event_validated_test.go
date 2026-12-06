@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
 )
 
 func validatedRecordCorpus() []string {

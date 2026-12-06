@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // apiStripTag is the build tag that compiles api out of a Piglet Binary.
@@ -40,7 +40,7 @@ func TestStripBedrockConverseStreamBuildOmitsAWSSDK(t *testing.T) {
 		t.Fatalf("tag = %q", tag)
 	}
 	stock := goListCmdPig(t, "", "-deps")
-	for _, pkg := range []string{"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime", "github.com/aws/smithy-go/transport/http"} {
+	for _, pkg := range []string{"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime", "github.com/aws/smithy-go/transport/http"} {
 		if !slices.Contains(stock, pkg) {
 			t.Errorf("the stock cmd/pig does not link %s", pkg)
 		}
@@ -73,7 +73,7 @@ func TestStripMistralConversationsBuildOmitsMistralFiles(t *testing.T) {
 	}
 	tag := apiStripTag(t, ai.APIMistralConversations)
 	goFiles := func(tags ...string) []string {
-		args := append(append([]string{"list"}, tags...), "-f", `{{join .GoFiles "\n"}}`, "github.com/MichaelKinsy/PiG/ai")
+		args := append(append([]string{"list"}, tags...), "-f", `{{join .GoFiles "\n"}}`, "github.com/Pi-in-Go/PiG/ai")
 		out, err := exec.Command("go", args...).Output()
 		if err != nil {
 			t.Fatalf("go %s: %v", strings.Join(args, " "), err)

@@ -1,6 +1,6 @@
 package data
 
-import "github.com/MichaelKinsy/PiG/chord/delta"
+import "github.com/Pi-in-Go/PiG/chord/delta"
 
 // SameJson reports whether value is the plain JSON kept is (a value read before), as their canonical JSON texts were
 // the same: object keys in any order, -0 as 0. skip names a key of the outer objects left out of both (empty to skip

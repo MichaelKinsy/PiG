@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 func execErr(t *testing.T, err error, code durableenv.ExecutionErrorCode) *durableenv.ExecutionError {

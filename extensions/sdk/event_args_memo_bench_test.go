@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // turnEndArgs is the args of the turn_end event of a session of n tool turns: each turn adds an assistant message with a tool call and a tool result of about 120 KB of source code (the Bolt -p scenario reads four fixture files of that size), and the history is in the event three times, as contextEntries messages, contextMessages and llmMessages.

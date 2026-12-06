@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // TestApplyPigletPreStart_SystemPrompt locks piglet system-prompt application:

@@ -1,7 +1,7 @@
 package host
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/host/list-ops.ts (D61, ERNDL-1177; shared with lists over an ordered source, ERNDL-1317):

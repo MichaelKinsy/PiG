@@ -6,11 +6,11 @@ import (
 	"net"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/cli"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/fusepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/nestedevents"
+	"github.com/Pi-in-Go/PiG/coding/cli"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/fusepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/nestedevents"
 )
 
 // fusedName is the extension the resolver serves in process: the test loads a factory directory of this name with -e.

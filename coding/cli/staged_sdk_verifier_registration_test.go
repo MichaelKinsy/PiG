@@ -3,8 +3,8 @@ package cli_test
 import (
 	"testing"
 
-	_ "github.com/MichaelKinsy/PiG/coding/cli"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	_ "github.com/Pi-in-Go/PiG/coding/cli"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The pig command links the SDKs, which registers their staged-SDK check, so hosts that coding.DiscoverAndLoadExtensions starts

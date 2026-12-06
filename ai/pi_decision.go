@@ -10,7 +10,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 const piDecisionLabel = "Pi Decision"

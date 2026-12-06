@@ -23,7 +23,7 @@ import pinlib  # noqa: E402
 V = pinlib.effective()[0].version
 reach = set(json.loads(Path(sys.argv[1]).read_text()))
 apply = "--apply" in sys.argv
-mod = "github.com/MichaelKinsy/PiG"
+mod = "github.com/Pi-in-Go/PiG"
 path = root / f"test/parity/interfaces/mapping-v{V}.json"
 ledger = json.loads(path.read_text())
 bad = [r for r in ledger["mappings"] if r["disposition"] == "ported"

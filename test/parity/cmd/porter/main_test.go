@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/test/parity/closure"
-	"github.com/MichaelKinsy/PiG/test/parity/porter"
+	"github.com/Pi-in-Go/PiG/test/parity/closure"
+	"github.com/Pi-in-Go/PiG/test/parity/porter"
 )
 
 func TestRunRejectsMalformedRequest(t *testing.T) {

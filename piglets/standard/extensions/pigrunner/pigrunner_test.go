@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/arcade"
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/arcade"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 var sgrPattern = regexp.MustCompile("\x1b\\[[0-9;]*m")

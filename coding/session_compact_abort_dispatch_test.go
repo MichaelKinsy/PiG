@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // upstream (agent-session.ts 1.5.0+c23b9ec1): lines 3016-3024 (manual) and 3342-3350 (auto) await runner.emit({ type: "session_compact" }) after the entry is saved, and runner.ts:1103-1133 emit() takes no signal: an abort raised while the handlers run neither skips an extension nor fails the compaction.

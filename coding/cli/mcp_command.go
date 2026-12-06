@@ -11,10 +11,10 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // runMcpCommand runs `pig mcp <command>` and returns its exit code, or -1 when args are not an `mcp` command. Upstream routes it after the package and config commands and before parsing arguments (main.ts:608-612).

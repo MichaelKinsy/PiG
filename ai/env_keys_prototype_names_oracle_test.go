@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the provider environment key row. Pi's findEnvKeys reads `envMap[provider]` on a plain object (packages/ai/src/env-api-keys.ts:126), so for a

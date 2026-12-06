@@ -3,7 +3,7 @@ package ai_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // streaming-json.ts: the final arguments of a call are one full parse of the complete text (Pi's parseToolCallArguments); text that is

@@ -244,7 +244,7 @@ extension entry.
 
 Terminal-input callbacks preserve JavaScript UTF-16 units, including lone surrogate halves. The wire represents an unmatched unit with a standard JSON `\u` escape. Do not join input chunks before returning a verdict.
 
-Go callback strings use WTF-8 for unmatched units. Use `github.com/MichaelKinsy/PiG/extensions/sdk/json` for your own serialization of those strings. Python and Node retain unmatched units in their native strings. Rust terminal and focused-component input callbacks receive `&JsString`, and verdict `data` is `Option<JsString>`. Read `as_units()` or construct `JsString::from_units(...)` for lossless handling. `to_string_lossy()` is an explicit display conversion. Rust editor getters return `JsString`; setters accept ordinary strings or `JsString`. Serialize Rust `JsString` directly, not through `serde_json::Value`.
+Go callback strings use WTF-8 for unmatched units. Use `github.com/Pi-in-Go/PiG/extensions/sdk/json` for your own serialization of those strings. Python and Node retain unmatched units in their native strings. Rust terminal and focused-component input callbacks receive `&JsString`, and verdict `data` is `Option<JsString>`. Read `as_units()` or construct `JsString::from_units(...)` for lossless handling. `to_string_lossy()` is an explicit display conversion. Rust editor getters return `JsString`; setters accept ordinary strings or `JsString`. Serialize Rust `JsString` directly, not through `serde_json::Value`.
 
 ### Process & filesystem
 
@@ -278,7 +278,7 @@ Any host call exposed by an SDK that is not wired in a given build returns a typ
 ```go
 package myextension
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
     e := sdk.New("my-extension")
@@ -314,7 +314,7 @@ module example.com/my-extension
 
 go 1.26
 
-require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0
+require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0
 
 ```
 

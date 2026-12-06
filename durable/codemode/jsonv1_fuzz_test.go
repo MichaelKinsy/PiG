@@ -3,7 +3,7 @@ package codemode
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 func FuzzJvalKeysMatchesV1(f *testing.F) {

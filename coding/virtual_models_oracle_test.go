@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // virtualBranchCorpus holds session branches (JSON entries) that differ in what getBranchSelection and getVirtualModelState branch on: model changes of virtual and physical models, assistant messages of either kind, custom state entries, and entries with missing or ill-typed members.

@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/MichaelKinsy/PiG/tui/widthx"
+import "github.com/Pi-in-Go/PiG/tui/widthx"
 
 type graphemeSegment struct {
 	Text  string

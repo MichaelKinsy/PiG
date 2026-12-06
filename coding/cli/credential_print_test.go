@@ -19,8 +19,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func resolvePrint(t *testing.T, runtime *codingagent.RequestAuthRuntime, kind AuthCommandKind, args ...string) (string, error) {

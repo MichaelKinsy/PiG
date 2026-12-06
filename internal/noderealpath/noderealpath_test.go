@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // fs.realpathSync resolves the path before it walks it, so a ".." step cancels a component that does not exist, and a relative path comes back absolute. filepath.EvalSymlinks looks the component up first and fails on every OS.

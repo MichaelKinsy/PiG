@@ -13,11 +13,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	jsonlnode "github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	jsonlnode "github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 // jsonlDirectoryBytes is every file of directory with its bytes.
