@@ -716,7 +716,11 @@ func TestObserveFirstValuesAndMountAttachmentERNDL1289(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		type ctxMarker struct{ id int }
+		// Larger than Go runtime maxTinySize (16 B) so the tiny allocator cannot co-locate ctxMarker with unrelated live objects.
+		type ctxMarker struct {
+			id  int
+			pad [32]byte
+		}
 		type ctxKey struct{}
 		attach := func() ([]func(), []weak.Pointer[ctxMarker]) {
 			markers := []*ctxMarker{{id: 0}, {id: 1}, {id: 2}}

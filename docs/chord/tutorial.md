@@ -407,7 +407,7 @@ A `local` object with empty params lives as long as its host: it starts with the
 		const items = self.table(Items);
 		// The newest todos, live: read before the store goes live, read again after every commit writing the table.
 		const newest = self.query(items, NEWEST, WINDOW);
-		const notices = self.state(Notices);
+		const notices = self.document(Notices);
 		return {
 			// Oldest first, as the list shows them.
 			items: self.derive([newest], ([rows]) => [...rows].reverse()),
