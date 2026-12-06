@@ -177,6 +177,8 @@ func (t *tips) get(ctx context.Context, repo, ref string) (string, error) {
 type fetchOptions struct {
 	apiBase  string
 	token    string
+	gitBase  string
+	work     string
 	repo     string
 	pr       int
 	version  string
@@ -231,7 +233,7 @@ func (f *fetcher) readPull(ctx context.Context) error {
 	switch {
 	case d.Pull.Commits > maxCommits:
 		d.Limit = fmt.Sprintf("%d commits, more than the %d the API lists", d.Pull.Commits, maxCommits)
-	case d.Pull.ChangedFiles > maxFiles:
+	case d.Pull.ChangedFiles > maxFiles && f.o.gitBase == "":
 		d.Limit = fmt.Sprintf("%d changed files, more than the %d the API lists", d.Pull.ChangedFiles, maxFiles)
 	}
 	d.BaseTip = d.Pull.Base.SHA
@@ -277,6 +279,14 @@ func (f *fetcher) waveOne(ctx context.Context) {
 	d, head := f.d, f.d.Pull.Head.SHA
 	// A list shorter than the PR's own count is a part of the list: a page was lost, or the PR grew since it was read.
 	f.source("files", func() error {
+		if d.Pull.ChangedFiles > maxFiles && f.o.gitBase != "" {
+			files, err := f.filesFromGit(ctx)
+			if err != nil {
+				return err
+			}
+			d.Files = files
+			return nil
+		}
 		if err := f.a.get(ctx, fmt.Sprintf("%s/pulls/%d/files?per_page=%d", f.prefix, f.o.pr, perPage), &d.Files, true); err != nil {
 			return err
 		}
