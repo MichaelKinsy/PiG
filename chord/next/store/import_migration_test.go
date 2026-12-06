@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
 )
 
 // Ports packages/chord/test/store/import-migration.test.ts: tests of rows of an imported table brought to the recorded

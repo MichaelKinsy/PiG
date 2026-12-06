@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // The probe: how a test reads what only the Node host can see (a facet's own members, a local type, a stack). Pi's tests run

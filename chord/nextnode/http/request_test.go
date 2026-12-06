@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Tests of requests (slice 10 §2, D4): the summary a route gets, `json` and `body` with their limits and statuses (400, 413,

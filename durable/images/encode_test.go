@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/images"
-	"github.com/MichaelKinsy/PiG/durable/images/piimages"
-	piimagescf "github.com/MichaelKinsy/PiG/durable/images/piimages/cloudflare"
-	piimagesnode "github.com/MichaelKinsy/PiG/durable/images/piimages/node"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images"
+	"github.com/Pi-in-Go/PiG/durable/images/piimages"
+	piimagescf "github.com/Pi-in-Go/PiG/durable/images/piimages/cloudflare"
+	piimagesnode "github.com/Pi-in-Go/PiG/durable/images/piimages/node"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // Ports packages/durable/test/images-encode.test.ts (Pi ERNDL-1340):

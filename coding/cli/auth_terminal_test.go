@@ -10,7 +10,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/terminalquestion"
+	"github.com/Pi-in-Go/PiG/internal/terminalquestion"
 )
 
 func setupAuthTerminal(t *testing.T, input io.Reader) (processLoginTerminal, context.Context, *int) {

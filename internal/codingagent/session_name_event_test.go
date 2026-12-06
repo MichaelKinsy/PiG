@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi interactive-mode.ts:3366 refreshes the title/footer on Session name events without rebuilding chat history.

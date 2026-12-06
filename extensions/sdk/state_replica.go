@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // replicatedIdentity is the part of the host's state snapshots that answers Pi's `ctx.model` (as a full model object) and

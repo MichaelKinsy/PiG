@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // sessionOp is one operation on a session positioned at an entry of a tree.

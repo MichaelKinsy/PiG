@@ -19,9 +19,9 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 const (
@@ -100,8 +100,8 @@ func writePublishPiglet(t *testing.T, header string) string {
 		t.Fatal(err)
 	}
 	files := map[string]string{
-		filepath.Join(extension, "go.mod"):       "module example.com/porter/hello\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
-		filepath.Join(extension, "extension.go"): "package hello\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\treturn sdk.New(\"hello\")\n}\n",
+		filepath.Join(extension, "go.mod"):       "module example.com/porter/hello\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
+		filepath.Join(extension, "extension.go"): "package hello\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\treturn sdk.New(\"hello\")\n}\n",
 		filepath.Join(root, "porter.yaml"):       header + "extensions:\n  - name: hello\n    origins: [local:./hello]\n",
 	}
 	for path, content := range files {

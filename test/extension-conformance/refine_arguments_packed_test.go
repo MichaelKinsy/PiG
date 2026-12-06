@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // TestConformance_PackedRefinedToolArgumentsAcrossSDKs: two extensions of one language share one packed cell, each registering the tool "refine-packed" with a refined property.
@@ -94,7 +94,7 @@ func packedRefineFactory(t *testing.T, root, language, name string) subprocess.E
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		code = fmt.Sprintf(`package flags
-import ("encoding/json"; "strings"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("encoding/json"; "strings"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension() *sdk.Extension {
  e:=sdk.New(%q)
  var log []string

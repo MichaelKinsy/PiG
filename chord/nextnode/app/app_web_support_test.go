@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	nextsurfaces "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	nextsurfaces "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	nodesurfaces "github.com/Pi-in-Go/PiG/chord/nextnode/surfaces"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Test support for the web surface in a real browser (Pi's test/node/web/support.ts; slice 11 §6): a kit app with the web

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // execEchoHelperEnv, when set to "1", makes this test binary behave like a

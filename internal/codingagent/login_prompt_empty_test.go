@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // emptyAnswerProvider asks one text prompt and signs in with whatever it was answered.

@@ -15,7 +15,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/preflight/reviewed"
+	"github.com/Pi-in-Go/PiG/automation/ci/preflight/reviewed"
 )
 
 // provenanceFile declares where every golden or snapshot file's expected

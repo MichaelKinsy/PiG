@@ -16,8 +16,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // piMessagesEventLoop is `for await (const piEvent of readPiMessagesEvents(response.body))` (pi-messages.ts:432-441) on the executor

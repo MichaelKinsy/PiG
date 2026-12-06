@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 type upstreamRenderHarness struct {

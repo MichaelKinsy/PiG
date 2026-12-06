@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 const deadTerminalWriteChildEnv = "PIG_DEAD_TERMINAL_WRITE_CHILD"

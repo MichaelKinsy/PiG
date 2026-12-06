@@ -12,7 +12,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/src/node/http/file.ts. File responses (slice 10 §2; decision "Slice 10 fix round, three small

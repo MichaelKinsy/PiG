@@ -28,7 +28,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // `pig login`, `pig logout` and `pig auth login` end on SIGINT, SIGTERM and SIGHUP wherever they wait: a built pig on a pseudo-terminal, each given a Ctrl+C
@@ -522,7 +522,7 @@ func writeLoginSignalExtension(t *testing.T, root string) {
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	goMod := fmt.Sprintf("module example.com/auth-contribution-fixture\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", filepath.Join(repo, "extensions", "sdk"))
+	goMod := fmt.Sprintf("module example.com/auth-contribution-fixture\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", filepath.Join(repo, "extensions", "sdk"))
 	for name, content := range map[string][]byte{"main.go": source, "go.mod": []byte(goMod)} {
 		if err := os.WriteFile(filepath.Join(root, name), content, 0o644); err != nil {
 			t.Fatal(err)

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/npmpublish/npmtest"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish/npmtest"
 )
 
 const goodPackageJSON = `{

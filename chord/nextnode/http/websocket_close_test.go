@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Go-only regression tests of the socket's close: no upstream test file. Pi's `ws` has no lock in its close: terminate()

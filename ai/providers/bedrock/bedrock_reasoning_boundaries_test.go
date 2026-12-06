@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"bytes"
 	"context"
@@ -12,7 +12,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // bedrock-converse-stream.ts:1323 decodes with atob and drops invalid persisted signatures.

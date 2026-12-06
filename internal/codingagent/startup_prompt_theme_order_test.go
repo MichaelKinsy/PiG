@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 0.99.2 cli/startup-ui.ts showStartupSelector and showStartupInput `await createStartupTui(settingsManager)`

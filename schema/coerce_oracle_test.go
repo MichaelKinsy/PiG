@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/schema"
-	"github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 // sameReference is JavaScript's Object.is for a coerced value and its input: primitives by value, objects and arrays by reference.

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/pigletbuild/binarypiglet"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/pigletbuild/binarypiglet"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // exportActivePigletSource sets the variable the tools of this session inherit, or clears it, so a nested pig that starts no

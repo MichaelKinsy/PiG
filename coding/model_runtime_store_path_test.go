@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: model-runtime.ts CreateModelRuntimeOptions.modelsStorePath is the file the model catalogs persist to; the first refresh restores

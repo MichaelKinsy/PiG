@@ -3,7 +3,7 @@ package state_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // Go-only primitive (no Pi twin): Pi's check and the act that depends on it are consecutive statements of one turn

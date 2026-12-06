@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // StdioTransportOptions.cwd, maxStderrBytes and maxMessageBytes

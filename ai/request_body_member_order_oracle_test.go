@@ -15,8 +15,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // wireCapture records, per URL path prefix, the raw requests a test server received: HTTP bodies with their anthropic-beta header, and WebSocket text frames in order.

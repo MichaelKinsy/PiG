@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // upstream: runner.ts:666-670 setFlagValue/getFlagValues read and write runtime.flagValues, the map the loader fills with flag defaults and every runner sharing the runtime sees.

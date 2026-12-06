@@ -18,14 +18,14 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	"github.com/MichaelKinsy/PiG/chord/nextnode"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/nextnode"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Not upstream's: the Node subprocess of the plugins component (docs/plan/chord-plugins-node-evaluator.md), exercised with

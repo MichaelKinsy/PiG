@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/chord/next/documents"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/loopseam"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/next/documents"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/loopseam"
 )
 
 // Go-only (no Pi case): the join of the host's loop that deliveredOn calls (loopseam.Quiesce) is what Pi's `delivered()`

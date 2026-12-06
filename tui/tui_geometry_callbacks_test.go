@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 // geometryRenderer is the part of a renderer the geometry callback tests drive.

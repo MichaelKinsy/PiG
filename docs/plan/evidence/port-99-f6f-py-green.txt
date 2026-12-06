@@ -30,10 +30,10 @@
     --- PASS: TestPythonSDKToolEventsAndNewEvents/strict (0.44s)
     --- PASS: TestPythonSDKToolEventsAndNewEvents/shared-ok (0.44s)
 PASS
-ok  	github.com/MichaelKinsy/PiG/test/extension-conformance	8.156s
+ok  	github.com/Pi-in-Go/PiG/test/extension-conformance	8.156s
 
 ## go test ./test/extension-conformance -run 'TestNativeEventBus.*/python' -count=1 (events lane's rows, python realm; 221 s including the 10,000-emit stress row)
-ok  	github.com/MichaelKinsy/PiG/test/extension-conformance	221.914s   (run after the events.release change)
+ok  	github.com/Pi-in-Go/PiG/test/extension-conformance	221.914s   (run after the events.release change)
 
 ## Mutation checks, Python unit tests (a mutant is applied to a copy of extensions/sdk-py; the run is the lane's three test files)
 KILLED   register frame omits mcp_servers  <- test_mcp_servers_registered_by_the_factory_travel_in_the_register_frame

@@ -181,7 +181,7 @@ def decide_carried_oracle(target: Pin, root: Path = ROOT, compare: Callable[[str
 # The names that exist only while an oracle is carried. A retirement leaves none of them in a file it writes.
 RETIRED_NAMES = ("CARRIED_ORACLE", "CARRIED_INTEROP", "test-carried-oracles", "carried_guard", "skipWithoutSuspendableWork", "suspendableOraclePackages", "namespaceOracleSkip")
 PIN_DOCUMENT = "docs/parity/upstream-pin.md"
-PIORACLE_IMPORT = '"github.com/MichaelKinsy/PiG/internal/pioracle"'
+PIORACLE_IMPORT = '"github.com/Pi-in-Go/PiG/internal/pioracle"'
 
 
 def retired_names_in(rel: str, text: str) -> list[str]:

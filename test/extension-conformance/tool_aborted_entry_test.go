@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // Pi runs tool.execute with an aborted signal when it is called with one (subagent-extension.test.ts "returns aborted task details when the signal is already aborted"),

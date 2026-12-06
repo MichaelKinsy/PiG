@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/test/package-manager.test.ts:643: auto-discovery returns extensions/main.ts and themes/dark.json, not the enclosing directories.

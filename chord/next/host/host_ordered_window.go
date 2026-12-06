@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/host/ordered-window.ts (ERNDL-1317; design §11 "Lists over an ordered source").

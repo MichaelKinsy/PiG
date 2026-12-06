@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // Pi binds one getCommands (agent-session.ts:3361-3384 _bindExtensionCore), so the list an extension reads through the mode's binding is the

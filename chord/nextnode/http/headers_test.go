@@ -13,7 +13,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
 )
 
 // Tests of the default headers (security baseline (4), "A CSP nonce per response"): the fixed ones, `X-Frame-Options`

@@ -18,7 +18,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
 )
 
 // JSONAliasRule identifies scalar identities at explicit JSON pointer patterns. * matches one segment; ** matches zero or more. No field is removed.
@@ -404,7 +404,7 @@ func resultIdentityRoots(cwd, temp string, env []string) map[string]string {
 			}
 			roots["docs"] = docs
 			roots["readme"] = docs + "/README.md"
-			roots["examples"] = "https://github.com/MichaelKinsy/PiG/tree/main/examples"
+			roots["examples"] = "https://github.com/Pi-in-Go/PiG/tree/main/examples"
 		case "PI_PACKAGE_DIR":
 			roots["docs"] = value + "/docs"
 			roots["readme"] = value + "/README.md"

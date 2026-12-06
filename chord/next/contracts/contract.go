@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/contract.ts (contract handles: the branded, immutable value an app declares

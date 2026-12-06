@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // probeTimeout bounds the --version start check of a slot runtime. Node's own preflight (node --version) has no bound of its own;

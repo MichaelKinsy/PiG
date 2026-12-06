@@ -14,11 +14,11 @@ import (
 	"slices"
 	"strings"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish"
 )
 
 const publishNPMUsageLine = "Usage: pig piglet publish <name|path> --to npm [--yes|--dry-run] [--tag <dist-tag>] [--access public|restricted] [--otp <code>] [--npm-name <name>] [--package-map <alias>=npm:<name>@<range>]... [--binaries github:<owner/repo>|--no-binaries]"

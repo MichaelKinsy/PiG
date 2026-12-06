@@ -6,11 +6,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/telemetrysqlite"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
+	"github.com/Pi-in-Go/PiG/chord/telemetrysqlite"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // The trace viewer's server half: the owner's JSON routes over the app's telemetry store, which the page's viewer at `/traces` reads

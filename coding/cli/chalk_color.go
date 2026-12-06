@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 
 	"golang.org/x/term"
 )

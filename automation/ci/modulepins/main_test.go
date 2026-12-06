@@ -23,7 +23,7 @@ func writeModule(t *testing.T, root, rel, body string) {
 func TestCheckFlagsAReplacingModuleOffTheRootSDKPin(t *testing.T) {
 	const pin = "v0.7.1-0.20261108053302-4e194449dcd7"
 	root := t.TempDir()
-	writeModule(t, root, ".", "module github.com/MichaelKinsy/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+pin+"\n")
+	writeModule(t, root, ".", "module github.com/Pi-in-Go/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+pin+"\n")
 	writeModule(t, root, "fix/stale", "module example.com/stale\n\ngo 1.27.0\n\nrequire (\n\t"+rootPath+" v0.7.0\n\t"+sdkPath+" v0.7.0\n)\n\nreplace "+sdkPath+" => ../../x\n")
 	writeModule(t, root, "fix/current", "module example.com/current\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+pin+"\n\nreplace "+sdkPath+" => ../../x\n")
 	writeModule(t, root, "fix/published", "module example.com/published\n\ngo 1.27.0\n\nrequire "+sdkPath+" v0.7.0\n")
@@ -60,11 +60,11 @@ func TestCheckTemplatesFlagsAGoModWrittenWithAnotherVersion(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("verb_test.go", "package x\n\nvar a = \"require github.com/MichaelKinsy/PiG/extensions/sdk v%s\\n\"\n")
-	write("literal_test.go", "package x\n\nvar b = \"require github.com/MichaelKinsy/PiG v0.7.0\\n\"\n")
-	write("release_test.go", "package x\n\nvar c = fmt.Sprintf(\"module m\\nrequire (\\n github.com/MichaelKinsy/PiG %s\\n)\\n\",\n\tpigversion.PigVersion)\n")
-	write("placeholder_test.go", "package x\n\nvar d = \"require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\\n\"\n")
-	write("helper_test.go", "package x\n\nvar e = fmt.Sprintf(\"require github.com/MichaelKinsy/PiG/extensions/sdk %s\\n\", version)\n")
+	write("verb_test.go", "package x\n\nvar a = \"require github.com/Pi-in-Go/PiG/extensions/sdk v%s\\n\"\n")
+	write("literal_test.go", "package x\n\nvar b = \"require github.com/Pi-in-Go/PiG v0.7.0\\n\"\n")
+	write("release_test.go", "package x\n\nvar c = fmt.Sprintf(\"module m\\nrequire (\\n github.com/Pi-in-Go/PiG %s\\n)\\n\",\n\tpigversion.PigVersion)\n")
+	write("placeholder_test.go", "package x\n\nvar d = \"require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\\n\"\n")
+	write("helper_test.go", "package x\n\nvar e = fmt.Sprintf(\"require github.com/Pi-in-Go/PiG/extensions/sdk %s\\n\", version)\n")
 	write("unrelated_test.go", "package x\n\nvar f = pigversion.PigVersion\n")
 	problems, err := checkTemplates(root)
 	if err != nil {

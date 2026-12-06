@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // pi: packages/tui/src/terminal-image.ts

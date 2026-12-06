@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // The docs section of every system prompt (session, extension and durable prompts leave PigDocsPath empty and take the default) names the directory GetDocsPath returns. A leading ~ in PIG_HOME or XDG_CONFIG_HOME is expanded in both, so a prompt never names a literal ~/x/docs.

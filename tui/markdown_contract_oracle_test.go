@@ -11,8 +11,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi-oracle contract tests for the Markdown renderers of packages/tui/src/components/markdown.ts (render, renderBlock, renderToken, renderInlineTokens,

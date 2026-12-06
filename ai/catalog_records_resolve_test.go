@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/benchalloc"
+	"github.com/Pi-in-Go/PiG/internal/benchalloc"
 )
 
 var resolveSink int

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Ports packages/coding-agent/test/suite/agent-session-mcp.test.ts (Pi 3345c2925c59, #12054): like extensions that register

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // crashLogCorpus holds crashes.json texts a crash log can hold besides what Pi writes: members Pi does not know, members of other types, hand edits.

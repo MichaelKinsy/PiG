@@ -8,15 +8,15 @@ SPDX-License-Identifier: MIT
 
 # PiG
 
-[![CI](https://github.com/MichaelKinsy/PiG/actions/workflows/ci.yml/badge.svg)](https://github.com/MichaelKinsy/PiG/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/MichaelKinsy/PiG/actions/workflows/security.yml/badge.svg)](https://github.com/MichaelKinsy/PiG/actions/workflows/security.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MichaelKinsy/PiG/badge)](https://scorecard.dev/viewer/?uri=github.com/MichaelKinsy/PiG)
+[![CI](https://github.com/Pi-in-Go/PiG/actions/workflows/ci.yml/badge.svg)](https://github.com/Pi-in-Go/PiG/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Pi-in-Go/PiG/actions/workflows/security.yml/badge.svg)](https://github.com/Pi-in-Go/PiG/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Pi-in-Go/PiG/badge)](https://scorecard.dev/viewer/?uri=github.com/Pi-in-Go/PiG)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14941/badge)](https://www.bestpractices.dev/projects/14941)
-[![REUSE status](https://api.reuse.software/badge/github.com/MichaelKinsy/PiG)](https://api.reuse.software/info/github.com/MichaelKinsy/PiG)
-[![Go Reference](https://pkg.go.dev/badge/github.com/MichaelKinsy/PiG.svg)](https://pkg.go.dev/github.com/MichaelKinsy/PiG)
-[![Minimum Go version](https://img.shields.io/github/go-mod/go-version/MichaelKinsy/PiG?label=Go%20%E2%89%A5)](go.mod)
+[![REUSE status](https://api.reuse.software/badge/github.com/Pi-in-Go/PiG)](https://api.reuse.software/info/github.com/Pi-in-Go/PiG)
+[![Go Reference](https://pkg.go.dev/badge/github.com/Pi-in-Go/PiG.svg)](https://pkg.go.dev/github.com/Pi-in-Go/PiG)
+[![Minimum Go version](https://img.shields.io/github/go-mod/go-version/Pi-in-Go/PiG?label=Go%20%E2%89%A5)](go.mod)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/MichaelKinsy/PiG?sort=semver)](https://github.com/MichaelKinsy/PiG/releases)
+[![Latest release](https://img.shields.io/github/v/release/Pi-in-Go/PiG?sort=semver)](https://github.com/Pi-in-Go/PiG/releases)
 [![Pi pin 1.8.0](https://img.shields.io/badge/Pi%20pin-1.8.0-8A2BE2)](https://github.com/earendil-works/pi/releases/tag/v1.8.0)
 [![Pi port progress](.github/badges/parity-coverage.svg)](test/parity/generated/coverage.md)
 [![Follow PiG on X](https://img.shields.io/badge/X-%40PiGCodingAgent-000000?logo=x&logoColor=white)](https://x.com/PiGCodingAgent)
@@ -51,16 +51,16 @@ npm install -g @pi-in-go/pig
 With Go:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@latest
+go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 ```
 
 With Nix:
 
 ```bash
-nix run github:MichaelKinsy/PiG
+nix run github:Pi-in-Go/PiG
 ```
 
-You can also download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases) or [build from source](#build-from-source). [pi-in-go.dev/install](https://pi-in-go.dev/install) covers every method, including updates and uninstalling.
+You can also download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases) or [build from source](#build-from-source). [pi-in-go.dev/install](https://pi-in-go.dev/install) covers every method, including updates and uninstalling.
 
 ## Quick start
 
@@ -127,7 +127,7 @@ its standalone telemetry and evaluation packages. See
 ## Project facts
 
 - Binary: `pig`
-- Go module: `github.com/MichaelKinsy/PiG`
+- Go module: `github.com/Pi-in-Go/PiG`
 - Configuration root: `~/.pig/`, or `PIG_HOME`
 - Agent directory: `~/.pig/agent`, or `PIG_CODING_AGENT_DIR`
 - Pi version pin: [`.upstream/pin`](.upstream/pin) (a release tag or a pinned commit; `PI_UPSTREAM_REF=<tag|commit>` overrides it for one run, `make pin-bump` moves it)
@@ -217,7 +217,7 @@ when the global install is writable), and uninstall with
 Install the command without a source checkout with Go 1.27 or newer (an older Go, 1.21 or newer, downloads the toolchain `go.mod` names unless `GOTOOLCHAIN=local`):
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@latest
+go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 ```
 
 Go writes the `pig` executable to `GOBIN`, or to the `bin` directory of the first
@@ -237,8 +237,8 @@ commit; `go install` needs both.
 The flake builds PiG from source in the Nix sandbox, with every input pinned by `flake.lock`:
 
 ```bash
-nix run github:MichaelKinsy/PiG -- version
-nix profile add github:MichaelKinsy/PiG
+nix run github:Pi-in-Go/PiG -- version
+nix profile add github:Pi-in-Go/PiG
 ```
 
 Nix before 2.30 and Lix spell the second command `nix profile install`.
@@ -332,8 +332,8 @@ See [docs/supply-chain.md](docs/supply-chain.md) for the inventory, SBOM, vulner
 
 PiG would not exist without Pi and the work of its maintainers and contributors. Their design and open-source work provide the reference that PiG follows.
 
-Thank you to everyone who contributes to Pi and PiG. Maintainers are listed in [`docs/project/MAINTAINERS.md`](docs/project/MAINTAINERS.md), every contributor appears on [GitHub's contributors page](https://github.com/MichaelKinsy/PiG/graphs/contributors), and the [changelog](CHANGELOG.md) credits each fix to the person who reported or contributed it.
+Thank you to everyone who contributes to Pi and PiG. Maintainers are listed in [`docs/project/MAINTAINERS.md`](docs/project/MAINTAINERS.md), every contributor appears on [GitHub's contributors page](https://github.com/Pi-in-Go/PiG/graphs/contributors), and the [changelog](CHANGELOG.md) credits each fix to the person who reported or contributed it.
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=MichaelKinsy/PiG&type=timeline&legend=top-left)](https://www.star-history.com/?repos=MichaelKinsy%2FPiG&type=timeline&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=Pi-in-Go/PiG&type=timeline&legend=top-left)](https://www.star-history.com/?repos=MichaelKinsy%2FPiG&type=timeline&legend=top-left)

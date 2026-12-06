@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestMain runs the tests, or, started by tmux as the program of a pane (TestLinesAreWhatTmuxShows), that program.

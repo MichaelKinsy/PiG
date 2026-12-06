@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // Ports packages/coding-agent/src/extensions/llama/client.ts.
@@ -364,7 +364,7 @@ type llamaHTTPError struct {
 func (e *llamaHTTPError) Error() string { return e.message }
 
 // llamaSwapDocsURL is the "llama-swap" section of the llama.cpp page in the docs.
-const llamaSwapDocsURL = "https://github.com/MichaelKinsy/PiG/blob/main/docs/site/docs/llama-cpp.md#llama-swap"
+const llamaSwapDocsURL = "https://github.com/Pi-in-Go/PiG/blob/main/docs/site/docs/llama-cpp.md#llama-swap"
 
 // explainLlamaSwap turns the 404 of /models/load or /models/unload into an explanation when the server is llama-swap. A 404 from a server that is not llama-swap keeps Pi's text.
 func (c *LlamaClient) explainLlamaSwap(ctx context.Context, err error) error {

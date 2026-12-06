@@ -6,8 +6,8 @@ package node
 // Ports packages/durable/src/storage/sqlite/node.ts
 
 import (
-	chordnode "github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	durablesqlite "github.com/MichaelKinsy/PiG/durable/storage/sqlite"
+	chordnode "github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	durablesqlite "github.com/Pi-in-Go/PiG/durable/storage/sqlite"
 )
 
 // The Chord driver's names, re-exported as Pi's durable node entry point re-exports them.

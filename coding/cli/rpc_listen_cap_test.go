@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // listenCapRefusalLine is the line the response of rpc mode to an error that belongs to no command has (Pi's rpc-mode.ts error(undefined, "parse", message), the shape of the "Failed to parse command" line): no id, command "parse", success false.

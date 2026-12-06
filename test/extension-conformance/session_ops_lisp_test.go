@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestLispSessionActionsReachTheHostActions: with the host's session actions bound, the Lisp SDK's newSession, fork, navigateTree and

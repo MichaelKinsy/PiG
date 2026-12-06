@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // scaleWaitUntil waits up to a minute, the budget upstream gives its deep-chain case.

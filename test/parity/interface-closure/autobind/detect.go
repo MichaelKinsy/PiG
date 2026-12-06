@@ -17,8 +17,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/test/parity/interface-closure/autobind/rules"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/test/parity/interface-closure/autobind/rules"
 )
 
 // Gap reasons. Every ID is either not a gap or a gap with exactly one of these.

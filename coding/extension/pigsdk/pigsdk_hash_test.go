@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
 )
 
 // referenceHash is the marker digest of the files of a bundle, fed one file at a time as "name\x00size\x00contents": the definition pigsdk has always named staged SDKs by, written out here independently of sdkpack.Hash.

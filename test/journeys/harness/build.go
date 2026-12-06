@@ -29,7 +29,7 @@ const (
 	Cover Variant = "cover"
 )
 
-const lockorderImport = "github.com/MichaelKinsy/PiG/internal/lockorder"
+const lockorderImport = "github.com/Pi-in-Go/PiG/internal/lockorder"
 
 // BuildPig builds ./cmd/pig of the module at moduleRoot into out, returning the build duration.
 func BuildPig(moduleRoot, out string, v Variant) (time.Duration, error) {
@@ -50,7 +50,7 @@ func BuildPig(moduleRoot, out string, v Variant) (time.Duration, error) {
 		}
 		args = append(args, "-race", "-overlay", overlay)
 	case Cover:
-		args = append(args, "-cover", "-coverpkg=github.com/MichaelKinsy/PiG/...")
+		args = append(args, "-cover", "-coverpkg=github.com/Pi-in-Go/PiG/...")
 	}
 	args = append(args, "./cmd/pig")
 	//nolint:gosec // G204 (class a): program is literal go; args are fixed build flags (-tags, -race, -cover) plus a computed overlay file and ./cmd/pig, with moduleRoot as Dir.

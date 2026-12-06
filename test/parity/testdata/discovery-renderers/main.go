@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
 )
 
 func main() {

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi package-manager.ts:1034-1055 emits progress before removal and persists [] (settings-manager.ts:1105-1115).

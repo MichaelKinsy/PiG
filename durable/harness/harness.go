@@ -11,11 +11,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/ai"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/session"
 )
 
 const harnessScanPageSize = 256

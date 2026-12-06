@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 func TestPackedToolSchemaRejectionAcrossSDKs(t *testing.T) {
@@ -78,7 +78,7 @@ func packedSchemaFactory(t *testing.T, root, language, name string) subprocess.E
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		code = fmt.Sprintf(`package flags
-import ("fmt"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("fmt"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension() *sdk.Extension {
  e:=sdk.New(%q)
  rejected:=false

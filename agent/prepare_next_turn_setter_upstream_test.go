@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: packages/agent/test/agent-loop.test.ts:1503 "should use prepareNextTurn snapshot before continuing", and agent.ts:211

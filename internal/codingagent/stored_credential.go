@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
-	"github.com/MichaelKinsy/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 // Ports packages/coding-agent/src/core/auth-storage.ts (readStoredCredential).

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/streamattachhook/attachstall"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/streamattachhook/attachstall"
 )
 
 // generation.ts:740-741 calls streamSimple and iterates it in the same synchronous prefix, so its `for await` reads pi-ai's opening start event with the partial the provider built (no content), skips it, and observes the first partial that shows content. A generation that attached after the provider had finished would read a start event whose partial already holds the whole response and observe that.

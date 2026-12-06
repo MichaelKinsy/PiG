@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The in-heap pi.events bus of a shared Node realm runs the listener of one extension inside the emit of another, so Pi's synchronous reportError of that

@@ -29,8 +29,8 @@ package core
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
 )
 
 // ABIID is abi_id (ABI section 1).

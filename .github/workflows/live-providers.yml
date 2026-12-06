@@ -29,7 +29,7 @@ jobs:
   live:
     name: Live provider acceptance
     # Schedules execute on main only. The environment restricts manual runs to protected branches.
-    if: github.repository == 'MichaelKinsy/PiG' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    if: github.repository == 'Pi-in-Go/PiG' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
     environment: live-providers
     runs-on: ubuntu-24.04
     timeout-minutes: 60

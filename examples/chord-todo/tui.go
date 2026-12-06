@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/tui"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/tui"
 )
 
 // scripted is a terminal for the steps: a size, no keys, and every frame the client wrote kept.

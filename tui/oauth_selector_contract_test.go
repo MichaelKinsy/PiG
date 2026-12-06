@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Pi oauth-selector.ts handleInput tests, in order: up, down, page (getSelectPageIndex), confirm, cancel, then the search Input. Each neighbouring pair is

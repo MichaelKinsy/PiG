@@ -5,7 +5,7 @@ import (
 	"math"
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Pi hands every message_end handler the one message (runner.ts emitMessageEnd gives each handler an event over currentMessage) and stores that object

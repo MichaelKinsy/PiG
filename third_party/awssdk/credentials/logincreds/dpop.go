@@ -11,8 +11,8 @@ import (
 	"encoding/pem"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/sdk"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/signin"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/sdk"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/signin"
 	"github.com/aws/smithy-go/middleware"
 	smithyrand "github.com/aws/smithy-go/rand"
 	smithyhttp "github.com/aws/smithy-go/transport/http"

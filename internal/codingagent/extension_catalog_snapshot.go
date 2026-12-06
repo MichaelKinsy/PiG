@@ -5,7 +5,7 @@ import (
 	"math"
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 var catalogProviderField = func() int {

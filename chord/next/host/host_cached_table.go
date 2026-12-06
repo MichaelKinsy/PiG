@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // Ports packages/chord/src/host/cached-table.ts (ERNDL-1354, design §10 "Cached tables"):

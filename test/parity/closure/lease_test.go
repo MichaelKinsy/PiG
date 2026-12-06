@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
 )
 
 // behaviorBundle builds one open behavior root with an origin pin (carrying a

@@ -3,7 +3,7 @@ package tui
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/next/surfaces"
 )
 
 // Ports packages/chord/src/tui/theme.ts.

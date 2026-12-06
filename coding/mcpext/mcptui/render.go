@@ -8,11 +8,11 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // outputPreviewLines is OUTPUT_PREVIEW_LINES: the visual (wrapped) result lines shown before the output is expanded.

@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // TrailingEntries builds export-only entries appended after the branch. It

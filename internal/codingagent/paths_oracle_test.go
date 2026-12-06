@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // pi: packages/coding-agent/src/utils/paths.ts

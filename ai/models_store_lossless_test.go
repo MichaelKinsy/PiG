@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 const losslessCatalog = `{"models":[` +

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's Ctrl-D handler on the startup editor (interactive-mode.ts:1014-1015) shuts down while ensureTool still downloads (1017-1022). Waiting for the download

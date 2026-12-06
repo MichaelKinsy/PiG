@@ -11,13 +11,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/fusepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/fusepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture"
 )
 
 // factoryCallReloadCase is one realization of the conformance fixture and the way its host loads it, the first time and again.

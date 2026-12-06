@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // RequestProviderOperation runs an implementation of a provider config in its owning extension. The request carries the provider in Tool and {kind, ...} in Args. An image or classifier operation carries {kind, api, model, context, options} and its response is the AssistantImages or ClassifierResult; a refreshModels operation carries {kind, context} and its response is the model list refreshModels returned. A callback failure is the request's error.

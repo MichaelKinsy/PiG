@@ -12,9 +12,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // quarantineDirName is the directory, in the node_modules holding the

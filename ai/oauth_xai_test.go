@@ -16,7 +16,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 func testXaiProvider(deviceURL, tokenURL string) xaiOAuthProvider {

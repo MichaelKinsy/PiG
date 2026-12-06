@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
 )
 
 // notifyRecorder records the notifications the host receives, in order.

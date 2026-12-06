@@ -11,8 +11,8 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
 )
 
 // rangeDB is a store with the two tables a range derivation reads.

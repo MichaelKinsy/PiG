@@ -15,13 +15,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/extension/pigsdk"
-	upgradeplan "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/plan"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/pigsdk"
+	upgradeplan "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/plan"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // goCompile is how the build of one extension runs the go command: where, with which flags and environment, and which package it compiles.

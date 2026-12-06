@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Only immutable executables are shared. Each consumer still owns its Host, processes, sockets, and working directory. Build failures are retained, not retried. Each build ends at the go test deadline (testbudget.Once), not at a fixed bound.

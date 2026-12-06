@@ -11,9 +11,9 @@ import (
 	"sync"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	pitelemetry "github.com/MichaelKinsy/PiG/telemetry"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	pitelemetry "github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Tests of the request spans (slice 9): a routed request's `chord.http` span, its W3C parent taken only from a request a

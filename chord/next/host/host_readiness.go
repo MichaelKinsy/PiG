@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/host/readiness.ts. A restart's readiness (decision "Reload restarts every affected object; old work

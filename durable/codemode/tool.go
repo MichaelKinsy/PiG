@@ -43,11 +43,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	cm "github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	cm "github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Sandbox runs the scripts: a *codemode.Sandbox, or anything that starts deterministic runs as it does.

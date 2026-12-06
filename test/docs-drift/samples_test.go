@@ -271,7 +271,7 @@ func goRoot(t *testing.T) string {
 	return goRootPath
 }
 
-const modulePath = "github.com/MichaelKinsy/PiG"
+const modulePath = "github.com/Pi-in-Go/PiG"
 
 var trailingComma = regexp.MustCompile(`,(\s*[}\]])`)
 

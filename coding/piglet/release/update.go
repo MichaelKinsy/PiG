@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Update discovers the highest stable version in the installed release's signed GitHub namespace, or selects Options.Version explicitly. It preserves the installed target by default and refuses rollback, identity and unapproved signer changes. A current release returns its existing result without rewriting managed files.

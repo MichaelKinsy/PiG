@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The fixture calls Pi 0.87.1's actual word-navigation functions at every UTF-16 cursor, including inside combining sequences and surrogate pairs.

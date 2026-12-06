@@ -19,15 +19,15 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/atomicfile"
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
-	"github.com/MichaelKinsy/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/internal/atomicfile"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 var trustRequiringProjectConfigResources = [...]string{

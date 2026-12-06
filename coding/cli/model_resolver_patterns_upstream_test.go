@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func upstreamResolverModels() []codingagent.RuntimeModel {

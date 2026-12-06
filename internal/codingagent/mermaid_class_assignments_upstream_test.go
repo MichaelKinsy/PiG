@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Ports packages/coding-agent/test/mermaid.test.ts:65-71. A class suffix attaches style metadata; it does not terminate the flowchart link.

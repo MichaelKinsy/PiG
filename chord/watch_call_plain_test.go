@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // upstream: packages/chord/test/watch.test.ts "hands a listener plain data only: `{ kind, value, ops, retired }`, cloneable and serializable". Upstream pins Object.keys and a structuredClone and JSON round trip; the Go call is a struct value, so the key list is its field list and the round trip is encoding/json.

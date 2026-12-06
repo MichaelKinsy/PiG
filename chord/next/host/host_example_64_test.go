@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Twin of packages/chord/test/examples/64-old-work.ts: old work finishes on old code. The four scenarios run on the shapes of

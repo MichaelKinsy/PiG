@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The dialog's logo is the pig head, never Pi's SETUP_LOGO_LINES; the sprite step previews the highlighted sprite's head.

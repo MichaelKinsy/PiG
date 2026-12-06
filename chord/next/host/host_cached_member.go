@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/host/cached-member.ts (ERNDL-1354, design §11 "Cached tables"):

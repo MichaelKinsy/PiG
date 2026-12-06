@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ProviderBrandStyle colors text for animation time elapsed (ProviderBrandStyle).

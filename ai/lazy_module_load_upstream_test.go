@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Equivalence port of packages/ai/test/lazy-module-load.test.ts (Pi 1.0.0). Pi counts the provider SDK
@@ -88,7 +88,7 @@ func pigGoroutines() []string {
 		if strings.Contains(stack, "TestLazyModuleLoad") || strings.Contains(stack, "testing.tRunner") || strings.Contains(stack, "testing.(*M)") {
 			continue
 		}
-		if strings.Contains(stack, "github.com/MichaelKinsy/PiG/") {
+		if strings.Contains(stack, "github.com/Pi-in-Go/PiG/") {
 			found = append(found, stack)
 		}
 	}

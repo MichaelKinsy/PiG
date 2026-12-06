@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // orderCaller records the order in which tool calls reach the client and gives each its id, as mcp.Client does.

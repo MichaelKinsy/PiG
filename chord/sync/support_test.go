@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // background is Pi's BACKGROUND_CONTEXT.

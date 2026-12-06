@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/sdk"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/sdk"
 	"github.com/aws/aws-sdk-go-v2/aws"
 )
 

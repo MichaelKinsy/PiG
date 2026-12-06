@@ -15,8 +15,8 @@ import (
 	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // fusedModuleGraph is the module graph fused members add to Pig's main module.

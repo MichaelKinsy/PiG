@@ -3,7 +3,7 @@ package codemode
 import (
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The JSON of the exchanges the Worker module sends its host, written by hand into one buffer. encoding/json would do, but it

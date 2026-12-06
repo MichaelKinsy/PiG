@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/compactiontypes"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/compactiontypes"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // eventPayloadCase is one pi.on overload (packages/coding-agent/src/core/extensions/types.ts:1558-1642): the production Runner dispatch that

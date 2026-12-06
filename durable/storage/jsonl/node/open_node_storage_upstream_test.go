@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
 )
 
 // openNodeJsonlStorage (packages/durable/src/storage/jsonl/node.ts:5-12) opens JsonlStorage on the local file system with

@@ -7,7 +7,7 @@
 # its one release commit, one per line: the root tag vVERSION first, then
 # <dir>/vVERSION for every nested PiG module the root go.mod requires (for
 # example extensions/sdk/v0.2.0). `go install
-# github.com/MichaelKinsy/PiG/cmd/pig@vVERSION` resolves those nested modules
+# github.com/Pi-in-Go/PiG/cmd/pig@vVERSION` resolves those nested modules
 # through their own tags, so every one must exist on the same commit.
 #
 # Fails closed when the root go.mod (default: ./go.mod) carries a replace or
@@ -19,7 +19,7 @@ set -euo pipefail
 version=${1:?usage: module-tags.sh VERSION [GO_MOD]}
 gomod=${2:-go.mod}
 root_dir=$(dirname "$gomod")
-root_module=github.com/MichaelKinsy/PiG
+root_module=github.com/Pi-in-Go/PiG
 
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]] ||
 	{ echo "module-tags.sh: $version is not a semantic version without a v prefix" >&2; exit 2; }

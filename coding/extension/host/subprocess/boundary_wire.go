@@ -3,11 +3,11 @@ package subprocess
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/boundarywire"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/boundarywire"
 )
 
 // boundaryEventWire returns a turn_end or agent_before_settle event in a form that encodes to the same JSON as the event, with the projected part of its context preview encoded once per dispatch (boundarywire). Other events, and events of a dispatch without a cache, are returned unchanged.

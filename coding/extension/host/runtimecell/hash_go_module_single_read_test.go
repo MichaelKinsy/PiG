@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // openCountingFS counts the opens of each name: the reads of a file through fs.ReadFile, which uses Open here.

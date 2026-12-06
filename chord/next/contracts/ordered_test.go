@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/test/contracts/ordered.test.ts (ERNDL-1317, D232 3).

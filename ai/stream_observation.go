@@ -5,7 +5,7 @@ import (
 	"iter"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
 )
 
 // Ports packages/agent/src/agent-loop.ts (the awaited event-sink continuations of the for-await loop in streamAssistantResponse).

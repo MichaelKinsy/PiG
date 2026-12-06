@@ -3,10 +3,10 @@ package host
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/remote/relay.ts. Relayed holds (§4, §22, R1; decision "Relay flow control per origin"):

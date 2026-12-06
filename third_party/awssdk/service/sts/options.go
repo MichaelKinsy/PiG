@@ -5,8 +5,8 @@ package sts
 import (
 	"context"
 	"fmt"
-	internalauthsmithy "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/auth/smithy"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/v4a"
+	internalauthsmithy "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/auth/smithy"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/v4a"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
 	smithyauth "github.com/aws/smithy-go/auth"

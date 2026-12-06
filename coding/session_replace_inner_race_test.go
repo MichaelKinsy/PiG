@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A Session's methods may be called from any goroutine (the Session doc), and a host call that reads the Session's id, path or working directory runs on

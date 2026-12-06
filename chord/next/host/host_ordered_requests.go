@@ -1,7 +1,7 @@
 package host
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports the ordered-list parts of packages/chord/src/host/list-requests.ts (ERNDL-1317).

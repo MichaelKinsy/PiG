@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // An extension's before_provider_request handler returns its replacement as JSON text. Pi's onPayload hands the provider the object JSON.parse made of it, and the

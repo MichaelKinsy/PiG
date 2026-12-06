@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports .upstream/v0.99.1/packages/coding-agent/test/package-command-paths.test.ts:529-553 ("toggles built-in extensions in config

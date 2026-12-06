@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestFileAuthStorageBackendCreateNeverOverwritesCompletedWrite proves T2: when

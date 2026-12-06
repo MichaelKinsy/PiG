@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // upstream: packages/coding-agent/src/core/tools/{read,bash,edit,write,grep,find,ls,powershell}.ts (create<Tool>ToolDefinition): each built-in tool is declared to the model with

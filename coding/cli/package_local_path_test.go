@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // D215, #389: a Package installed by absolute path through one spelling of the agent directory (a symlinked PIG_HOME) still resolves when the agent

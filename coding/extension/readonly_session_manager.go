@@ -1,8 +1,8 @@
 package extension
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // SessionHeader is the session log's header line (session-manager.ts SessionHeader).

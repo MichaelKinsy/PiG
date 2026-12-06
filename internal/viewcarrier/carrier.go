@@ -27,8 +27,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The commands and events of the carrier.

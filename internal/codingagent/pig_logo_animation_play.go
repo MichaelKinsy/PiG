@@ -6,8 +6,8 @@ package codingagent
 import (
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // logoTerminalColorQueryTimeout is the wait in milliseconds for the terminal's default colors before the animation starts.

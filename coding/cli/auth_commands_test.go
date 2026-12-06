@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/cellpack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/cellpack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 type testExternalOAuthStore struct {
@@ -311,7 +311,7 @@ func writeAuthContributionFixture(t *testing.T, root string) {
 	if err := os.WriteFile(filepath.Join(root, "main.go"), mainSource, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	goMod := fmt.Sprintf("module example.com/auth-contribution-fixture\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", sdkRoot)
+	goMod := fmt.Sprintf("module example.com/auth-contribution-fixture\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", sdkRoot)
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -443,7 +443,7 @@ func TestAuthInspectionContainsBrokenPackageExtensions(t *testing.T) {
 	for path, content := range map[string]string{
 		"package.json":                    `{"name":"pkg","pi":{"extensions":["extensions/healthy","extensions/broken","extensions/missing"]}}`,
 		"extensions/healthy/go.mod":       "module example.com/healthy\n\ngo 1.26\n",
-		"extensions/healthy/extension.go": "package healthy\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
+		"extensions/healthy/extension.go": "package healthy\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
 		"extensions/broken/go.mod":        "module example.com/broken\n\ngo 1.26\n",
 		"extensions/broken/extension.go":  "package broken\n",
 	} {
@@ -595,7 +595,7 @@ func TestAuthInspectionRejectsDuplicateRuntimeProviders(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(root, "main.go"), []byte(source), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		goMod := fmt.Sprintf("module example.com/%s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", name, sdkRoot)
+		goMod := fmt.Sprintf("module example.com/%s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", name, sdkRoot)
 		if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -632,14 +632,14 @@ func TestAuthInspectionDispatchesNoLifecycleOrCapabilityHandler(t *testing.T) {
 		t.Fatal(err)
 	}
 	marker := filepath.Join(t.TempDir(), "handler-ran")
-	goMod := fmt.Sprintf("module example.com/inspection-only\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", sdkRoot)
+	goMod := fmt.Sprintf("module example.com/inspection-only\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", sdkRoot)
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	source := fmt.Sprintf(`package inspectiononly
 import (
   "os"
-  sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+  sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 func Extension() *sdk.Extension {
   ext := sdk.New("inspection-only")
@@ -763,7 +763,7 @@ func TestAuthInspectionSkipsUntrustedProjectExtensions(t *testing.T) {
 	t.Setenv("PIG_CODING_AGENT_DIR", agentDir)
 	for path, content := range map[string]string{
 		".pig/extensions/proj/go.mod":       "module example.com/proj\n\ngo 1.26\n",
-		".pig/extensions/proj/extension.go": "package proj\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
+		".pig/extensions/proj/extension.go": "package proj\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n",
 	} {
 		target := filepath.Join(cwd, path)
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {

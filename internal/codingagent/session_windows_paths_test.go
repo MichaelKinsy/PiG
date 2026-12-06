@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488): with a custom session directory, --continue, resume by id and the session list hid sessions recorded with different cwd casing on Windows;

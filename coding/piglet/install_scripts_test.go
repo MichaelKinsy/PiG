@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
 )
 
 // Every materialization a Piglet makes carries the install-scripts choice: off unless the caller opted in through

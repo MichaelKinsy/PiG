@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Hosts that each hold a process whose output pipe never closes delay the exit of pig for ONE bound in all, not one bound per host, and the dropped-output line comes once with the total count.

@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/evals/bridge"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/evals/bridge"
 )
 
 func main() {

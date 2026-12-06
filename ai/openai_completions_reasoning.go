@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // openAICompletionsReasoningFields are the assistant message fields that carry plain reasoning text,

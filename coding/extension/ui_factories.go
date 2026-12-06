@@ -2,7 +2,7 @@ package extension
 
 // Ports packages/coding-agent/src/core/extensions/types.ts (HeaderFactory, FooterFactory, EditorFactory and WidgetFactory).
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // ReadonlyFooterDataProvider is the footer data an extension's footer reads (footer-data-provider.ts:385
 // Pick<FooterDataProvider, "getGitBranch" | "getExtensionStatuses" | "getAvailableProviderCount" | "onBranchChange">).

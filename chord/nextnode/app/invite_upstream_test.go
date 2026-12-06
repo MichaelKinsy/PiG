@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/test/node/app/invite.test.ts (Pi main c23b9ec1): the owner makes an invite for a principal, the invitee's

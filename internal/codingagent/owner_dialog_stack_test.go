@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi bdd9f039 (38847563) awaits the /tree summary prompts, the /import confirmation and the missing-cwd confirmation through

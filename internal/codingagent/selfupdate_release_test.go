@@ -246,7 +246,7 @@ func TestInstallerReceiptFormatValidates(t *testing.T) {
 	requireStandaloneSelfUpdateTier(t)
 	home := t.TempDir()
 	t.Setenv("PIG_HOME", home)
-	source := "https://github.com/MichaelKinsy/PiG/releases/latest/download/update.json"
+	source := "https://github.com/Pi-in-Go/PiG/releases/latest/download/update.json"
 	t.Setenv("PIG_UPDATE_URL", source)
 	original := InstalledPigVersion
 	t.Cleanup(func() { InstalledPigVersion = original })

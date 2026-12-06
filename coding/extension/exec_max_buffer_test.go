@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // nodeMaxStringLength is Node 24's buffer.constants.MAX_STRING_LENGTH on a 64-bit build, the limit Pi's execCommand validates maxBuffer against.

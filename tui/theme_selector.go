@@ -3,7 +3,7 @@ package tui
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // theme_selector.go: theme picker component.

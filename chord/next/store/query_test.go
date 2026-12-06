@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports packages/chord/test/store/query.test.ts: queries (slice 6a §7): `where`, `orderBy` and limits over a

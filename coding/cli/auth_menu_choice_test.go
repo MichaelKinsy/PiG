@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi's packages/ai/src/cli.ts reads a numbered menu answer with `Number.parseInt(answer, 10) - 1` (:41 for a select prompt, :109 for the provider list), so the leading

@@ -9,12 +9,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/documents"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/documents"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // pi: packages/chord/src/host/staging.ts

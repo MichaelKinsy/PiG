@@ -5,10 +5,10 @@ package detach
 import (
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // JSON deep-copies a JSON value. JSON containers and scalars take the fast path; any other Go value is copied

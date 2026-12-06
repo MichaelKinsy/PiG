@@ -10,14 +10,14 @@ import (
 	"sync"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 // overlayHelloExtension is the Binary's fused extension; its flag shows in --help when the extension loads.
 const overlayHelloExtension = `package hello
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	ext := sdk.New("hello")
@@ -36,7 +36,7 @@ const overlayFlagExtension = `export default function (pi) {
 func writeOverlayFixture(t *testing.T, root string) {
 	t.Helper()
 	files := map[string]string{
-		filepath.Join(root, "hello", "go.mod"):       "module example.com/overlay/hello\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
+		filepath.Join(root, "hello", "go.mod"):       "module example.com/overlay/hello\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
 		filepath.Join(root, "hello", "extension.go"): overlayHelloExtension,
 		filepath.Join(root, "accepting.yaml"):        "name: accepting\nmodel:\n  provider: test-faux\n  name: faux-1\nstrip:\n  tools: [ls]\n  extensions: [mcp]\nextensions:\n  - name: hello\n    origins: [local:./hello]\n",
 		filepath.Join(root, "closed.yaml"):           "name: closed\nmodel:\n  provider: test-faux\n  name: faux-1\nstrip:\n  tools: [ls]\nbuild:\n  closed: true\nextensions:\n  - name: hello\n    origins: [local:./hello]\n",

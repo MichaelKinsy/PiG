@@ -53,7 +53,7 @@ Mutation evidence (each mutation fails the named test, then restored):
 The SIGTERM came from another lane's cleanup command, not from the repository or the runner.
 
 - At 06:24:34Z the agg-100 lane ran `pkill -f "[a]gg-100/round.sh"; pkill -f "[a]gg-100/shard.sh"; pkill -f "[m]ake -k ci-"; sleep 3; pkill -f "[e]xtensioncorpus"; ...` to stop its own runs.
-- test-grouped.sh runs `go test -p 12 <every fast package>`, and that argument list contains `github.com/MichaelKinsy/PiG/test/parity/cmd/extensioncorpus`. `pkill -f "[e]xtensioncorpus"` matched the preflight test-fast `go test` process and every other lane's `go test` of the fast package set.
+- test-grouped.sh runs `go test -p 12 <every fast package>`, and that argument list contains `github.com/Pi-in-Go/PiG/test/parity/cmd/extensioncorpus`. `pkill -f "[e]xtensioncorpus"` matched the preflight test-fast `go test` process and every other lane's `go test` of the fast package set.
 - `go` does not handle SIGTERM, so it died at once. Bash printed `Terminated`, `run_group` returned 143, removed its scratch directory (the 13 s until 06:24:50, when the log was last written), and make reported `Error 143`; the job exited 2 (`FAIL-2` at 1265 s).
 - Reproduced in an isolated session: the same run_group shape (`go test ... ./test/parity/cmd/extensioncorpus` under make) and `pkill -s <that session> -f "[e]xtensioncorpus"` print exactly `Terminated`, `make: *** [...: ci-test-fast] Error 143`, make exit 2.
 - Action for operators: scope cleanup kills to the session or process group that started the work (`pkill -s`, `kill -- -<pgid>`), never `pkill -f` on a package or command name on a shared host. test-fast needs a rerun; it does not need a code change.

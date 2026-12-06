@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The module Node extensions import as `@earendil-works/pi-ai` is Pi's extension view: pi-ai's compat entry plus TypeBox's Type and a TypeBox StringEnum. The pinned Pi's own

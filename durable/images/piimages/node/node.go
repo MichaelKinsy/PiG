@@ -5,9 +5,9 @@
 package node
 
 import (
-	imagenode "github.com/MichaelKinsy/PiG/durable/images/node"
-	"github.com/MichaelKinsy/PiG/durable/images/piimages"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	imagenode "github.com/Pi-in-Go/PiG/durable/images/node"
+	"github.com/Pi-in-Go/PiG/durable/images/piimages"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // NodePiImagesOptions configures CreateNodePiImages.

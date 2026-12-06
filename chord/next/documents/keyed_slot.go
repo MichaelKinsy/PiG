@@ -5,14 +5,14 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // Ports packages/chord/src/documents/keyed-slot.ts

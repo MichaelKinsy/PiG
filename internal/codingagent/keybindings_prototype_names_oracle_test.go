@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the keybindings.json key row. Pi's isLegacyKeybindingName is `key in KEYBINDING_NAME_MIGRATIONS` on a plain object

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // pendingAutocompleteUI answers ui.autocomplete.current as the interactive mode does until its first setupAutocompleteProvider has run: no provider yet.

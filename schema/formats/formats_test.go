@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 // piFormatNames are the keys of the `formats` object in Pi's packages/schema/src/formats/index.ts.

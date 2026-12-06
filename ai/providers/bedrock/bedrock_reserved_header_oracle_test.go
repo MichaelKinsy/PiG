@@ -13,7 +13,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // reservedHeaderNames spell header names with the characters whose case mapping differs between Go and JavaScript: U+0130 (JS keeps "i" plus a combining dot), U+212A KELVIN SIGN (both lower it to

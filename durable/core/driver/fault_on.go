@@ -9,10 +9,10 @@ import (
 	"context"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/durable/core"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/sqlhost"
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/core"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/sqlhost"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // OpenHarnessFault is OpenHarness with a hook that runs on the owner goroutine before the store applies each commit of a step.

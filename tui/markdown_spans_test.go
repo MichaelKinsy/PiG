@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Real Pi 1.1.0 (pi-tui Markdown with the coding agent's markdown theme, width 80, lines joined by "\n"): the sha256 of its output for each input, recorded with extensions/sdk-ts's installed Pi. Inputs use only bold, italic and strikethrough, whose codes do not depend on the active color theme. The nested-emphasis output is the byte stream chalk produces when an inner close code re-opens the outer style, quadratic in the delimiter count.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/src/store/column-set.ts (slice 14 §5): the columns of a table that other plugins' conditions

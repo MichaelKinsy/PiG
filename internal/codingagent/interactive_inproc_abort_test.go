@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // An in-process extension's ctx.abort() in interactive mode is the mode's abort handler under every binding of its runner. Pi's Session keeps the handler

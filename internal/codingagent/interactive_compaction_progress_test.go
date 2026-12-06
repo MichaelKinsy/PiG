@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // compactStreamProvider answers its first chat turns at once with a long reply and hands the stream of the next request, the summary, to the test, which pushes its deltas and ends it. A request context that ends aborts that stream.

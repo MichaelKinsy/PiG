@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A task follows what the provider's run delivers, as Pi's loop does. Pi's faux provider waits for each chunk in scheduleChunk

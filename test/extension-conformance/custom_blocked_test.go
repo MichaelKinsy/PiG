@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestConformance_CustomBlockedOption pins ui.custom's blocked option (Pi c1810bf7, types.ts ExtensionUIContext.custom): an inline component that

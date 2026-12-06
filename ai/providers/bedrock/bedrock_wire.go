@@ -15,12 +15,12 @@ import (
 	smithymiddleware "github.com/aws/smithy-go/middleware"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
-	bdoc "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/document"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
+	bdoc "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/document"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Pi's @aws-sdk/client-bedrock-runtime serializes a ConverseStream command from its schema (dist-cjs ConverseStreamRequest$ and the

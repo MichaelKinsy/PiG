@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi's handleReloadCommand runs setupAutocompleteProvider inside the try of the reload (interactive-mode.ts), so an installed editor that refuses the rebuilt

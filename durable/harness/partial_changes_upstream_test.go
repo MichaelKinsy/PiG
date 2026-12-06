@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // upstream: packages/durable/test/harness-partial-changes.test.ts (#9265): partial commits reassigned the growing strings of a streamed answer, and Chord compared each one whole.

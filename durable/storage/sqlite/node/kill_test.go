@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 const killChildEnv = "PIG_DURABLE_SQLITE_KILL_CHILD"

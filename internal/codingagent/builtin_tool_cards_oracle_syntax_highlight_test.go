@@ -25,7 +25,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // tool-execution.ts with the built-in tool definitions' renderCall and renderResult (core/tools/{read,write,bash,grep,find,ls}.ts)

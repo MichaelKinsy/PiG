@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // remotePaths is Node's path rules of the remote system: path.win32 or path.posix.

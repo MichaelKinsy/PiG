@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/configschema"
-	"github.com/MichaelKinsy/PiG/internal/upstreammirror"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/configschema"
+	"github.com/Pi-in-Go/PiG/internal/upstreammirror"
 )
 
 // pi: packages/coding-agent/test/references.test.ts "generated reference pages > matches the committed pages" (regression for #10790: models.json

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Upstream 1ffb6bd6 (#10473) builds the standalone binary with --no-compile-autoload-dotenv: `.env`, `.env.local` and

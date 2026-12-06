@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/ignorerules"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/ignorerules"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestStartupSkillsIgnoreWorkBudget drives startup's skill loader with rules

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestGroupedTestsPropagateGoListFailure(t *testing.T) {
@@ -29,10 +29,10 @@ func TestGroupedTestsPropagateFixtureBuildFailure(t *testing.T) {
 case "$1" in
   list)
     case "$*" in
-      *"./..."*) echo github.com/MichaelKinsy/PiG/fake ;;
+      *"./..."*) echo github.com/Pi-in-Go/PiG/fake ;;
       *)
-        echo github.com/MichaelKinsy/PiG/coding/extension/host/subprocess
-        echo github.com/MichaelKinsy/PiG/test/extension-conformance
+        echo github.com/Pi-in-Go/PiG/coding/extension/host/subprocess
+        echo github.com/Pi-in-Go/PiG/test/extension-conformance
         ;;
     esac
     exit 0

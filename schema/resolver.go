@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // resolved is a schema and the base URI its references resolve against.

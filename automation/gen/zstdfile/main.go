@@ -10,7 +10,7 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 func main() {

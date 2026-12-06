@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring/localecompare"
-	"github.com/MichaelKinsy/PiG/internal/minimatch"
+	"github.com/Pi-in-Go/PiG/internal/jsstring/localecompare"
+	"github.com/Pi-in-Go/PiG/internal/minimatch"
 )
 
 // ScopedModel pairs a model with an explicitly selected thinking level, if any.

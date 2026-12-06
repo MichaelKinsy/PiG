@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 const deadTerminalShutdownChildEnv = "PIG_DEAD_TERMINAL_SHUTDOWN_CHILD"

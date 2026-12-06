@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // providerOracleTransport, when set, is the transport both providers are asked to use (the Codex provider tries a WebSocket first otherwise); PI_ORACLE_TRANSPORT carries it to Pi.

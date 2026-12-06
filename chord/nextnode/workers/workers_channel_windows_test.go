@@ -12,7 +12,7 @@ import (
 	"github.com/Microsoft/go-winio"
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/winpipe"
+	"github.com/Pi-in-Go/PiG/internal/chord/winpipe"
 )
 
 // A worker dials the pipe its parent listens on while the parent has no instance listening yet, which the pipe answers with

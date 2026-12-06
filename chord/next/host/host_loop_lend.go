@@ -4,8 +4,8 @@ import (
 	"iter"
 	"runtime"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // The first-suspension handoff of a method handler (DESIGN-go-layout.md section 10). Pi runs an async handler to its first

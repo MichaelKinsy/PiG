@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 func configNames(configs []subprocess.ExtConfig) []string {

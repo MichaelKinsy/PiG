@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const pigModule = "github.com/MichaelKinsy/PiG"
+const pigModule = "github.com/Pi-in-Go/PiG"
 
 // stripGoListDeps runs `go list [-tags tags] -deps cmd/pig`.
 func stripGoListDeps(t *testing.T, tags string) []string {

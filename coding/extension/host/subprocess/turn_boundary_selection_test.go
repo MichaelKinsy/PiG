@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestTurnBoundaryPackedRowRecordsTheIsolatedReference: the packed row compares with what the isolated row recorded, and `-run '/python/packed'` selects no isolated

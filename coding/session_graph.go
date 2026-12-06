@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // SessionGraph is the host's SessionGraphBackend: it builds the objects extensions construct and answers their static functions.

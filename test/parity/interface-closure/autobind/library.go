@@ -19,7 +19,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/interface-closure/autobind/rules"
+	"github.com/Pi-in-Go/PiG/test/parity/interface-closure/autobind/rules"
 )
 
 // Rule P1(b), the library route (LEAD-DECISION-P1): a Go field or method that no production path from cmd/pig reaches still closes

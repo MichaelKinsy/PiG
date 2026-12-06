@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // widthTableLong is long, space-separated prose that forces word wrapping in

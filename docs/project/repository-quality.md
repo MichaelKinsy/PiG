@@ -396,7 +396,7 @@ Reject automation that:
 Every maintained nested Go module must pass with `GOWORK=off`. Fixture modules
 must also build in clean-clone verification. The root module requires each
 nested PiG module it imports at the release version and carries no `replace`
-directive, so `go install github.com/MichaelKinsy/PiG/cmd/pig@vX.Y.Z` works; a
+directive, so `go install github.com/Pi-in-Go/PiG/cmd/pig@vX.Y.Z` works; a
 checkout builds it through `go.work`, and `test/gomodule` keeps its `go.sum`
 pinned to the published nested module hashes.
 

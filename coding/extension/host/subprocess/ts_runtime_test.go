@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
 )
 
 // tsRuntimeProbe is an extension whose factory records the runtime that ran it.

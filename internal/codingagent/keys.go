@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // keyAction is the abstract action a keystroke triggers. Lifted out

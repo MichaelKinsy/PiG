@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // upstream: provider-composer.ts:233 gives a models.json model its authored cost object, and provider-composer.ts:188-194 a

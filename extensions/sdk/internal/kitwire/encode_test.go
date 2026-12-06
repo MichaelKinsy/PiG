@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // representativeView uses every node kind and field the host's ViewPayload

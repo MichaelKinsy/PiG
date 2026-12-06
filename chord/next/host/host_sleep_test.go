@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Ports packages/chord/test/host/sleep.test.ts: `sleep` resolving, rejecting with the abort reason, chaining delays

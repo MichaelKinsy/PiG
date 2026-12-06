@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi package-manager.ts:installAndPersist awaits npm installation and records the source without requiring Pi resources or importing the package's JavaScript.
@@ -122,7 +122,7 @@ func writeBareGoExtensionAt(t *testing.T, dir string) {
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module demoext\n\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	source := "package demoext\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\n" +
+	source := "package demoext\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\n" +
 		"func Extension() *sdk.Extension { return sdk.New(\"demoext\") }\n"
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o644); err != nil {
 		t.Fatal(err)

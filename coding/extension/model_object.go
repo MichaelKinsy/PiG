@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ModelObject is the JSON of the model object Pi hands an extension (ctx.model, model_select, ctx.modelRegistry, a provider

@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/registries"
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/registries"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
 )
 
 // routes is the lists plugin on the server: a JSON API for command-line clients. A route runs as whoever sent the request (the kit

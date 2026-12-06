@@ -126,7 +126,7 @@ func shellSingleQuoteSafeRegex(s string) string {
 func mustRepoRootForArtifact(scenarioPath string) string {
 	dir := filepath.Dir(scenarioPath)
 	for {
-		if data, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+		if data, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 			return dir
 		}
 		parent := filepath.Dir(dir)

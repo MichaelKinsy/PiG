@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestSupersedeViewsEndsTheMountsOfTheInstancesAReloadReplaces: at a reload's supersede point the mounts of the named

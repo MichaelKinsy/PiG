@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // The `/mcp` command (.upstream/v0.99.1/packages/coding-agent/src/extensions/mcp/index.ts:901-980). Upstream has no

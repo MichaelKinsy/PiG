@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/weburl"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/weburl"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // webLink is login-dialog.ts webLink: text as a terminal hyperlink to url when that is a web URL, else plain text.

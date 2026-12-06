@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 const (

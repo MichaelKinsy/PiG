@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // parse decodes JSON text into a strict JSON value, the Go form of an object literal.

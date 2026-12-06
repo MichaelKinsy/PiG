@@ -15,7 +15,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // divergenceHeaderRE matches `## D1 -` / `## D42 -` style headers.

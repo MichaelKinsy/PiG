@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // Ports packages/codemode/test/source.test.ts (v0.99.1).

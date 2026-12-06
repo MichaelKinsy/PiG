@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 func TestSessionEntriesRawPageBoundsPayload(t *testing.T) {

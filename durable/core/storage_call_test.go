@@ -7,9 +7,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
 )
 
 // Each Storage call is one SQL transaction (Pi's Storage.commit runs its batches in one), and two calls are two: a commit of a call is

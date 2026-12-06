@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // callbackReadsPastTheMatch classifies every language-definition callback by whether it reads the input past the match. patternReach sees only patterns, so a language whose modes call such a callback must have an unbounded pattern too, or a check of its own (the angle guard of the JSX tag callback), or a resume point could precede text that changes the callback's decision.

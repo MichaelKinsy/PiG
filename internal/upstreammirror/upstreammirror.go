@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Fix is the command that points .upstream/current at the pinned build.

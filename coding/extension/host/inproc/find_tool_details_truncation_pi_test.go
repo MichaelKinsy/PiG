@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // TestEmitToolResult_FindDetailsTruncationMemberKeepsPisTruncationResult ports the `truncation?: TruncationResult` member of FindToolDetails

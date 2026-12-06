@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // remote-env.ts watch: the call checks its signal before it resolves the targets or touches the daemon, so a watch opened

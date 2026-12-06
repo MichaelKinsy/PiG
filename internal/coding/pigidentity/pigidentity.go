@@ -17,7 +17,7 @@ const (
 	// AttributionName replaces PI_ATTRIBUTION.name (`pi`): the OpenRouter app title, the NVIDIA invoke origin (first letter upper-cased) and the OpenCode client.
 	AttributionName = "PiG"
 	// AttributionURL replaces PI_ATTRIBUTION.url (`https://pi.dev`): the OpenRouter `HTTP-Referer`.
-	AttributionURL = "https://github.com/MichaelKinsy/PiG"
+	AttributionURL = "https://github.com/Pi-in-Go/PiG"
 	// AttributionCategory is PI_ATTRIBUTION.categories' one entry, unchanged from Pi.
 	AttributionCategory = "cli-agent"
 	// CodexOriginator replaces the OpenAI Codex `originator: pi`, sent on requests and in the login URL.

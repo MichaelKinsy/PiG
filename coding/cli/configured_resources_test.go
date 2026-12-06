@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func BenchmarkResourceLoaderExtensionDiscovery(b *testing.B) {
@@ -418,7 +418,7 @@ func TestCollectExtensionConfigsAutoDiscoveryUsesSelectedDirectoryIdentity(t *te
 	if err := os.WriteFile(filepath.Join(extDir, "go.mod"), []byte("module example.com/auto-ext\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	source := "package autoext\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"auto-ext\") }\n"
+	source := "package autoext\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"auto-ext\") }\n"
 	if err := os.WriteFile(filepath.Join(extDir, "extension.go"), []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -453,7 +453,7 @@ func TestCollectPackageBackedResources_NoSymlinkMaterializationNeeded(t *testing
 	mustWrite(filepath.Join(pkgRoot, "themes", "pkg.json"), `{}`)
 	mustWrite(filepath.Join(pkgRoot, "skills", "skill-a", "SKILL.md"), `# skill`)
 	mustWrite(filepath.Join(pkgRoot, "extensions", "ext-a", "go.mod"), "module example.com/ext\ngo 1.26\n")
-	mustWrite(filepath.Join(pkgRoot, "extensions", "ext-a", "extension.go"), "package exta\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"ext-a\") }\n")
+	mustWrite(filepath.Join(pkgRoot, "extensions", "ext-a", "extension.go"), "package exta\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"ext-a\") }\n")
 
 	sm := codingagent.NewSettingsManager(cwd, agentDir)
 	storedSource, _ := filepath.Rel(filepath.Join(cwd, ".pig"), pkgRoot)

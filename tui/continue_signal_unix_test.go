@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/tui/test/suspend-signal.test.ts (Pi e4f50d76, 3107a58d), the seven cases in order of the file after 3107a58d. pig divergence (D661): the

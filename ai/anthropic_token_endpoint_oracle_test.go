@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // anthropicTokenEndpointProbes cover the loopback exemption and the https rule: schemes in any case, loopback spellings (localhost in mixed case or with a trailing dot, 127.0.0.1 and its numeric and short forms, [::1] and its

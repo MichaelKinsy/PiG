@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/test/parity/closure"
-	porter "github.com/MichaelKinsy/PiG/test/parity/porter"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/test/parity/closure"
+	porter "github.com/Pi-in-Go/PiG/test/parity/porter"
 )
 
 const (

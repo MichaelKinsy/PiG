@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // The argument checks of the `models` globals. A script argument is raw JSON; nil is undefined, which reaches a global

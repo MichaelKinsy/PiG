@@ -3,7 +3,7 @@ package codingagent
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // mustStoredModels decodes persisted catalog records for a test fixture.

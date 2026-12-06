@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 const (

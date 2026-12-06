@@ -3,8 +3,8 @@ package host
 import (
 	"context"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // Go-only helpers (no Pi file): the Promise stored and awaited by several parties, and the live-iterator Map of

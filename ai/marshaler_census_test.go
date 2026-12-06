@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The rule this census guards: a Go string holds a lone UTF-16 surrogate as three bytes that encoding/json writes as three U+FFFD, where

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // The JSON form of values on the control channel (node/wire.mjs): a `bytes()` leaf ([]byte) is `{"$bytes": "<base64>"}`, and an

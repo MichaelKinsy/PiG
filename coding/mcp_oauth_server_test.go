@@ -16,7 +16,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // mcpOAuthServer is startMcpOAuthServer of test/suite/mcp-oauth-server.ts: an

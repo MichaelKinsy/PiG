@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // Pi packages/durable/src/harness/inbox.ts:98 places a queued input as `{ role: "user", content: item.content as UserInput }` and submissions.ts:185

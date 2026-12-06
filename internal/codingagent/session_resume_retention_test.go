@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/test/longsession"
+	"github.com/Pi-in-Go/PiG/test/longsession"
 )
 
 // resumeHistoryTurns and resumeKeptTurns size the resumed fixtures: longsession turns of about 20 KB each (four entries: a prompt, a read

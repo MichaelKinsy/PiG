@@ -6,8 +6,8 @@ import (
 	"embed"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // decodeBundle expands the one zstd frame a bundle's Source holds into the blob sdkpack.Walk reads: an exactly sized buffer that the caller drops when it has written the files. It lives here, apart from pigsdk.go, so a Piglet Binary that strips every SDK links no zstd decoder through this package.

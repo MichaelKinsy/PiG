@@ -11,7 +11,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // DefaultExtensionPath is the path of an extension whose factory was given without one.

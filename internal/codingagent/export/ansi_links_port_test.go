@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Ports packages/coding-agent/test/export-html-ansi-links.test.ts (Pi 0e1e3fc819b6, #12052).

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 func TestLoopRunsSectionsOneAtATimeAndNestsInline(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"sync"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // extensionRunnerSignalScript runs the two sequences of testdata/extension-runner-signal.mjs through the Go SDK's ExtensionRunner: a runner over the signal probe whose getSignal answers the context of the client's current run. Every run of Pi has its own AbortSignal (agent.ts:518-527); here a run is a context.WithCancel.

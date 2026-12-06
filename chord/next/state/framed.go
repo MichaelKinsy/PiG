@@ -3,8 +3,8 @@ package state
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/state/framed.ts (FramedOwner, FramedSource). Framed sources: a JSON source whose owner sets

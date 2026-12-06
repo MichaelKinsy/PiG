@@ -3,9 +3,9 @@ package session
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // NeedPublication is the error a read or a barrier returns when a key it touches has an unpublished writer (session.ts touch): the line

@@ -3,9 +3,9 @@ package state
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/state/batch.ts (Batch, BatchError, Delivered). The batch (W1), one per host: a commit

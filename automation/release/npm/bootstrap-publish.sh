@@ -14,11 +14,11 @@
 # SHA256SUMS, exactly as in CI. Versions already on npm are skipped.
 #
 # Usage: automation/release/npm/bootstrap-publish.sh [TAG]   (default v<PigVersion>)
-# Env:   PIG_REPO (default MichaelKinsy/PiG), DRY_RUN=1 to pack without publishing.
+# Env:   PIG_REPO (default Pi-in-Go/PiG), DRY_RUN=1 to pack without publishing.
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "$0")/../../.." && pwd)
-gh_repo=${PIG_REPO:-MichaelKinsy/PiG}
+gh_repo=${PIG_REPO:-Pi-in-Go/PiG}
 default_version=$(sed -nE 's/^const PigVersion = "([^"]+)"$/\1/p' "$repo_root/internal/coding/pigversion/pigversion.go")
 tag=${1:-v$default_version}
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]] || { echo "bootstrap: bad tag $tag" >&2; exit 1; }

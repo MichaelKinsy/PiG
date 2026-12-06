@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestSuspendInputHandlerPropagatesError(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 var generatedSessionID = regexp.MustCompile(`"[0-9a-f]{8}"`)

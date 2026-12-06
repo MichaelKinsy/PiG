@@ -4,7 +4,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // visual_truncate.go: visual line truncation utility.

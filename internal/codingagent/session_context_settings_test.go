@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // Pi session-manager.ts:getSessionContextSettings uses the latest applicable raw-path state, including assistant metadata that survives context edits or compaction.

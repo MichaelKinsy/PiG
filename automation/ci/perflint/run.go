@@ -35,7 +35,7 @@ type baselineFile struct {
 	Hit []finding `toml:"hit"`
 }
 
-const sdkJSONPath = "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+const sdkJSONPath = "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 
 func isJSONPkg(p string) bool {
 	return p == "encoding/json" || p == "encoding/json/v2" || p == sdkJSONPath

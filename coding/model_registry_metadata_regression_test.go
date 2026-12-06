@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/benchalloc"
+	"github.com/Pi-in-Go/PiG/internal/benchalloc"
 )
 
 // BenchmarkModelRegistryMetadata lists the models of a registry built from the live catalog. Its allocs/op is allocations per 1,000 listed models, measured over the loop by runtime.ReadMemStats (internal/benchalloc), so a refresh that adds entries does not move the row while a model that costs more to list does.

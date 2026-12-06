@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/test/parity/interface-closure/autobind/rules"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/test/parity/interface-closure/autobind/rules"
 )
 
 // TestReachLibrariesPortPublishedEntryPoints holds libraryEntries to the pinned Pi and PORT_MAP:

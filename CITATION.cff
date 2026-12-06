@@ -7,8 +7,8 @@ authors:
   - family-names: Kinsy
     given-names: Michael
   - name: PiG contributors
-repository-code: https://github.com/MichaelKinsy/PiG
-url: https://github.com/MichaelKinsy/PiG
+repository-code: https://github.com/Pi-in-Go/PiG
+url: https://github.com/Pi-in-Go/PiG
 license: MIT
 keywords:
   - coding agent

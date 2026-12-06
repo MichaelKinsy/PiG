@@ -14,9 +14,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // pig additive (D18): a subdirectory add binds a clean selected Git tree to an exact commit, not a movable checkout or repository-root fallback.

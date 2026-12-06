@@ -3,7 +3,7 @@ package sdk
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // ResourceCollision is Pi's ResourceCollision: two resources with one name.

@@ -5,8 +5,8 @@ package bedrock
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/ai"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // bedrock-converse-stream.ts:1035 sends a stored call's arguments as the value itself, whether or not it is an object.

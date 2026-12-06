@@ -9,10 +9,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi 1.2.0 types.ts:2122-2130 picks reachesTools into ToolInfo and agent-session.ts:1507 copies each definition's hook, so an
@@ -132,7 +132,7 @@ func reachToolsFactory(t *testing.T, root, language, name string) subprocess.Ext
 	switch language {
 	case "go":
 		write(filepath.Join(cfg.Source, "extension.go"), fmt.Sprintf(`package flags
-import ("fmt";"sort";"strings";sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("fmt";"sort";"strings";sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 const name=%q
 func Extension()*sdk.Extension{
  e:=sdk.New(name)

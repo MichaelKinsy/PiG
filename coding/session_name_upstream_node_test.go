@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The real Node transport must admit the synchronous handler body before SetSessionName returns, including when an earlier Promise remains pending (Pi agent-session.ts:3563 and runner.ts:995).

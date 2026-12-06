@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // pi: packages/coding-agent/src/core/session-manager.ts:1188 (a session line is JSON.stringify of the entry), packages/agent/src/agent-loop.ts

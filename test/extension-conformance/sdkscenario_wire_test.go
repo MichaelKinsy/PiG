@@ -5,8 +5,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/sdkscenarios"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/sdkscenarios"
 )
 
 // wireLog keeps the result bytes of the latest response an extension sent the host, as the SDK wrote them: the host's inbound observer

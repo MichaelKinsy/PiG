@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // enterCommandNameProvider is the provider testdata/editor_enter_command_name.mjs defines for Pi: three commands, one of them with argument completions that start with "/", and file completion under base.

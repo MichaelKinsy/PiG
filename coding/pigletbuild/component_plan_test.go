@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
 )
 
 func TestAC2ResolutionRecordIncludesComponentPlan(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // textLimitJSON is the abilities of a client that takes text bytes of text in a view and is roomy in every other limit.

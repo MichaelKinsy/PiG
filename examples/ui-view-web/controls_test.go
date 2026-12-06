@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 )
 
 // keys are the keys press sends: the DOM code, the virtual key code and the text a key types.

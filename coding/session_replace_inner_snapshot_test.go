@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // ReplaceInner stores noSession under the Session's mutex, and prepareNewSession (/new) reads it on the goroutine that runs the command: -race fails this test when the flag is a plain field.

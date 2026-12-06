@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // Complexity gates for the per-frame and per-keystroke rendering paths. n is the number of transcript messages unless a case says otherwise.

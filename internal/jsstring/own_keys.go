@@ -1,6 +1,6 @@
 package jsstring
 
-import "github.com/MichaelKinsy/PiG/internal/sortx"
+import "github.com/Pi-in-Go/PiG/internal/sortx"
 
 // ArrayIndex reports whether key is a canonical array index (0 to 2^32-2, no sign or leading zero) and returns it. ECMAScript enumerates such keys of an object first, in ascending order.
 func ArrayIndex(key string) (uint32, bool) {

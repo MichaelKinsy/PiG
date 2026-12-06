@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's createStartupTui installs setKeybindings(KeybindingsManager.create()) for every startup prompt (startup-ui.ts:91), so the

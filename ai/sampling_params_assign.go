@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // resolveSamplingParamsInOrder is ResolveSamplingParams plus the order in which the spread {...model.samplingParams, ...levelParams,

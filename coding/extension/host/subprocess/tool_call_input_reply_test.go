@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // A tool_call reply carries the input the handler left (`_pigToolCallInput`) beside its block result (`_pigToolCallResult`). The host writes the input into the event's own Input map, which the agent loop reads after the handlers ran, and answers the block result alone (runner.ts emitToolCall). The edit holds when the handler failed, a reply with no input leaves the event as it was, and an input that is not an object is not an input a tool accepts. The reply has exactly these two members: any other shape is an error, which blocks the call, so a block result cannot be lost.

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // builtExtensionKeybindingTable is ExtensionKeybindingTable as it was when it built the definitions on every call: the reference the shared definitions must match.

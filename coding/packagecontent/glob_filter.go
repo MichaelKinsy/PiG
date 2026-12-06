@@ -3,7 +3,7 @@ package packagecontent
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/internal/minimatch"
+	"github.com/Pi-in-Go/PiG/internal/minimatch"
 )
 
 // newMinimatchFilter is new Minimatch(pattern) of Pi's minimatch 11.0.3 with its default options, as Pi's matchesAnyPattern builds one for each minimatch(path, pattern) call (package-manager.ts:661-685): case is not ignored, "#" starts a comment, leading "!"s negate, and the parts go through the first optimization level only. It fails where the constructor throws: for a pattern over MAX_PATTERN_LENGTH.

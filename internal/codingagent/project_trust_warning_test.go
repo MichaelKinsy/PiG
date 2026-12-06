@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 0.87.1 interactive-mode.ts:4073-4091 gates on trust and resources, not quietStartup or loaded extensions.

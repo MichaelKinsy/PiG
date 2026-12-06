@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // linkLockPath makes path+".lock" a link: to a fresh or stale directory, a fresh or stale empty file, or a missing target. It returns the target.

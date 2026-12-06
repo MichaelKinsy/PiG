@@ -16,9 +16,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // staticLines is a Component that returns a fixed []string per render.

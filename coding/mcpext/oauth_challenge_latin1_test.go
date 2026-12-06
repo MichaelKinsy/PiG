@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/mcp"
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // oauth.ts parses response.headers.get("www-authenticate"), which Node's fetch decodes as Latin-1: a lone 0xA0 byte is U+00A0, JavaScript

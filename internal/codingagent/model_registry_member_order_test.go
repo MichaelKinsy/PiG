@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A model override's sampling parameters are spread over the model's (`{ ...model.samplingParams, ...override.samplingParams }`): the

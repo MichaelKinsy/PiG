@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
 )
 
 type toolSettleKey struct{}

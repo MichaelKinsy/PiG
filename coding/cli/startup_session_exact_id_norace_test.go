@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // Resolving an exact session id reads the headers of the project's sessions and no transcript body (Pi main.ts findLocalSessionByExactId), so its cost must not grow with the size of the sessions. The race detector inflates allocations, so the measurement runs without it.

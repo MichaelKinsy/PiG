@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // blockedRefresh is a registry whose catalog refresh for one provider family holds until release runs; waitStarted returns once the refresh has begun.

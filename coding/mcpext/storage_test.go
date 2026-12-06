@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
 )
 
 // The credential file is replaced whole: no temporary file is left behind, a new file is private (0600) and an existing file keeps its mode

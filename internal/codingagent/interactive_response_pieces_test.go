@@ -8,9 +8,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A response that arrives in one piece is one task of Pi's loop, and the owner loop keeps one message_update per part of the message until

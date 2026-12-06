@@ -5,7 +5,7 @@ package journeys
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 // The models of the scripted provider: the one the session starts on and the one the fast `/model` selects.

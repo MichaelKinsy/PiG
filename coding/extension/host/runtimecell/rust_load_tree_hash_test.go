@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 // rustCellFixture is a Rust extension in a folder of its own, with a Cargo manifest and nothing else: a cell whose image the cache holds.

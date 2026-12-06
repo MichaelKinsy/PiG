@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // fakeGoEnv, when set, makes this test binary act as the go command that runs the analysis driver, so the tests need no shell script and run on every OS. "hang" waits in a long build, "reply" reads the request and answers with a driver error, and "buildfail" prints a toolchain error and fails.

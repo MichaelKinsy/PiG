@@ -246,7 +246,7 @@ def inittrace(binary):
     total_bytes = total_allocs = 0
     for text in result.stderr.splitlines():
         match = line.match(text)
-        if match and match.group(1).startswith("github.com/MichaelKinsy/PiG"):
+        if match and match.group(1).startswith("github.com/Pi-in-Go/PiG"):
             total_bytes += int(match.group(2))
             total_allocs += int(match.group(3))
     return {"startup.init.bytes": total_bytes, "startup.init.allocs": total_allocs}

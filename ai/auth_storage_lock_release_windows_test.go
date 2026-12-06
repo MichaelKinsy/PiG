@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // runPiStoreWithLockHandshake runs op on Pi's own store for file. While the store holds its lock, the operation calls handshake(lockPath): whileHeld then runs in this process on that lock directory before the operation continues. It returns the message the operation throws, or "" when it succeeds. auth-async and auth-sync write through FileAuthStorageBackend.withLockAsync and withLock, auth-sync-throw throws from withLock's callback, and models-write is FileModelsStore.write with the handshake inside its backend's callback.

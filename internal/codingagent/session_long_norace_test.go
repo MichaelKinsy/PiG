@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/sessiongen"
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/sessiongen"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // longSession is a generated session of a given size, resumed, and what resuming it and running turns on it cost.

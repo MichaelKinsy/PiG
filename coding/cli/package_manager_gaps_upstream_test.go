@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // Ports packages/coding-agent/test/package-manager.test.ts:1266 ("should reject

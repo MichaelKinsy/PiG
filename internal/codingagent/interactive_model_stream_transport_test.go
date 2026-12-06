@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // An extension's model call reaches the provider with the options the extension gave, as in Pi: the settings' transport is not one of them. The two calls PiG routes an extension's stream through (the interactive mode's

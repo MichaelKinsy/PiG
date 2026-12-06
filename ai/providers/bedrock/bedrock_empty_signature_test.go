@@ -3,14 +3,14 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"encoding/json"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // PR-3-5 / RP-004: Pi assigns the explicit empty signature before publishing the redacted placeholder delta (bedrock-converse-stream.ts:663-671).

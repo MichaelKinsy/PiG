@@ -55,7 +55,7 @@ func TestExtractRunnerSDKRequirementsDerivesFromTemplate(t *testing.T) {
 }
 
 // TestBuildGoPackedCellFallsBackFromIncompatibleExtensionReplace reproduces the field bug
-// where an extension module carries a local `replace github.com/MichaelKinsy/PiG/extensions/sdk => ...`
+// where an extension module carries a local `replace github.com/Pi-in-Go/PiG/extensions/sdk => ...`
 // pointing to an older SDK checkout (missing symbols the current packed runner template calls).
 // When a compatible staged/preferred SDK is available, the host falls back to it instead of
 // compiling the runner against the incompatible SDK and caching a compile error.
@@ -65,7 +65,7 @@ func TestBuildGoPackedCellFallsBackFromIncompatibleExtensionReplace(t *testing.T
 	if err := os.MkdirAll(staleSDK, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeGoMod(t, staleSDK, "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n")
+	writeGoMod(t, staleSDK, "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n")
 	if err := os.WriteFile(filepath.Join(staleSDK, "sdk.go"), []byte("package sdk\n\ntype Extension struct{}\nfunc New(name string) *Extension { return &Extension{} }\nfunc (e *Extension) RunWithSocket(sock string) error { return nil }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -74,9 +74,9 @@ func TestBuildGoPackedCellFallsBackFromIncompatibleExtensionReplace(t *testing.T
 	if err := os.MkdirAll(extDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/staleext\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.7.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(staleSDK)) + "\n"
+	goMod := "module example.com/staleext\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.7.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(staleSDK)) + "\n"
 	writeGoMod(t, extDir, goMod)
-	if err := os.WriteFile(filepath.Join(extDir, "ext.go"), []byte("package staleext\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"staleext\") }\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(extDir, "ext.go"), []byte("package staleext\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"staleext\") }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -125,7 +125,7 @@ func TestFindSDKRootRejectsOnlyIncompatibleCandidateWithActionableError(t *testi
 	if err := os.MkdirAll(staleSDK, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeGoMod(t, staleSDK, "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n")
+	writeGoMod(t, staleSDK, "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n")
 	if err := os.WriteFile(filepath.Join(staleSDK, "sdk.go"), []byte("package sdk\ntype Extension struct{}\nfunc (e *Extension) RunWithSocket(sock string) error { return nil }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +149,7 @@ func TestMissingRunnerSymbolsWitnessCacheInvalidatesOnWitnessEdit(t *testing.T) 
 	if err := os.MkdirAll(sdkDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeGoMod(t, sdkDir, "module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n")
+	writeGoMod(t, sdkDir, "module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n")
 	sdkFile := filepath.Join(sdkDir, "sdk.go")
 	goodSrc := "package sdk\n\ntype Extension struct{}\nfunc (e *Extension) RunWithSocket(sock string) error { return nil }\nfunc ReportLoadFailure(sock string) error { return nil }\n"
 	if err := os.WriteFile(sdkFile, []byte(goodSrc), 0o644); err != nil {

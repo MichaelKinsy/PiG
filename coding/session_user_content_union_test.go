@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // SessionManager projection and convertToLlm retain a valid user string, including when a later poisoned assistant is removed before a model switch.

@@ -3,12 +3,12 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
 )
 
 func captureBedrockCommand(t *testing.T, model *ai.Model, request ai.Context, opts ai.StreamOptions) *bedrockruntime.ConverseStreamInput {

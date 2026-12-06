@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestHostCallErrorSurfaceAcrossSDKs pins what an extension sees when the host fails a call that Pi's own caller sees fail (pi's navigateTree is a

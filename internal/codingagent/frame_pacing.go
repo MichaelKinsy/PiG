@@ -4,8 +4,8 @@ import (
 	"os"
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // framePacingEnv selects the frame pacing of one run and wins over the terminal.framePacing setting: "pi" or "0" is Pi's fixed interval, "adaptive" the adaptive policy, and any other value, the empty one included, counts as unset.

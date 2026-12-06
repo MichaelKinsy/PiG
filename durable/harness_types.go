@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports the subset of packages/durable/src/harness/types.ts that packages/durable/src/types.ts references:

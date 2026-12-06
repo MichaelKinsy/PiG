@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // This file models the promise chain between a Google Generative AI response's headers and the chunks Pi's `for await (const chunk of googleStream)` receives, at the granularity of promise reactions. Pi runs `client.models.generateContentStream(params)` from @google/genai 2.32.0, whose async functions, `.then` chains and tslib generators (google_sdk_generator.go) each add reactions; the order in which they run relative to the consumer of the event stream decides which partial message that consumer observes. Line numbers refer to packages/ai/src/api/google-generative-ai.ts (Pi) and dist/node/index.mjs (SDK).

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/catalogfixture"
+	"github.com/Pi-in-Go/PiG/internal/catalogfixture"
 )
 
 // pickerBenchmarkModels is the size of the picker benchmarks' scenario: the 67 models that the benchmarks listed and scoped when their rows were written (Gemini 23 and OpenAI 44 built-in models, ai/models_generated.go of 2026-11-12).

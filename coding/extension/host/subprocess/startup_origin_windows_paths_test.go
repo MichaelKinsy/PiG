@@ -3,7 +3,7 @@ package subprocess
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488) resource-loader.ts loadFinalExtensionSet matches a preloaded extension to a final path by getResourcePathKey: on Windows paths that differ only in casing are one

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestCarrierCarriesBindingsUnchanged: a wire client is written the bindings of a mount as the plugin sent them, in

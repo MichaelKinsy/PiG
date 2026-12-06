@@ -72,7 +72,7 @@ Do not replace omitted options with `sdk.Bool(false)`. While a turn streams, an 
 
 ### Legacy Go module path
 
-Source imports of `github.com/mainstai/pig/extensions/sdk` remain supported for factories and exact standalones. PiG builds a private copy of its current SDK under that module path, including all subpackages and self-imports. It does not modify the extension's `go.mod` or source. Use `github.com/MichaelKinsy/PiG/extensions/sdk` for new extensions and for Go factories intended to fuse into a Piglet Binary.
+Source imports of `github.com/mainstai/pig/extensions/sdk` remain supported for factories and exact standalones. PiG builds a private copy of its current SDK under that module path, including all subpackages and self-imports. It does not modify the extension's `go.mod` or source. Use `github.com/Pi-in-Go/PiG/extensions/sdk` for new extensions and for Go factories intended to fuse into a Piglet Binary.
 
 ## Upstream 0.99.1 extension API
 

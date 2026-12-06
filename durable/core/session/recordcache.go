@@ -4,8 +4,8 @@
 package session
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // Which table records the Session's CachedStorage holds (session/cached-storage.ts), so a read of one costs a cached answer's ticks

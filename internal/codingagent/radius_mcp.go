@@ -13,12 +13,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 // RadiusMcpURL is the MCP endpoint of the gateway the built-in Radius provider signs in to (core/radius.ts:6).

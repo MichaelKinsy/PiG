@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 func runtimeResultSession(t *testing.T, services *AgentSessionServices, options CreateAgentSessionRuntimeOptions) (*Session, LoadExtensionsResult) {

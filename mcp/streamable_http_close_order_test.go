@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // abortedRequestFetch is a McpFetch whose GET blocks until its request is aborted, then until the test lets it return, so

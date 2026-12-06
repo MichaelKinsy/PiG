@@ -1,7 +1,7 @@
 import { PI_AI_VERSION } from "./version.js";
 import { pigUserAgent } from "../../../pig-identity.mjs";
 /** pi's attribution, used by pi-agent-core, pi-durable, and the coding agent. */
-export const PI_ATTRIBUTION = { name: "PiG", url: "https://github.com/MichaelKinsy/PiG", categories: ["cli-agent"] };
+export const PI_ATTRIBUTION = { name: "PiG", url: "https://github.com/Pi-in-Go/PiG", categories: ["cli-agent"] };
 const NVIDIA_NIM_HOST = "integrate.api.nvidia.com";
 const OPENCODE_HOST = "opencode.ai";
 /** Merge identities field by field; later sources win and undefined fields are skipped. */

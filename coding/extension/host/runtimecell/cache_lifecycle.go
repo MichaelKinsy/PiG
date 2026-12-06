@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/filelock"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/filelock"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 const (

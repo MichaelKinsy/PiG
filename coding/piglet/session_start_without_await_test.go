@@ -3,8 +3,8 @@ package piglet
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // The Piglet extension's session_start handler reads the flag, resolves the Piglet and scopes the tools without awaiting anything, so it is registered as one that returns

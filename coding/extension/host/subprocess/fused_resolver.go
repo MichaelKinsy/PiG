@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 // FusedResolver maps an extension config to an in-process serve func compiled

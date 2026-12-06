@@ -5,7 +5,7 @@ package codingagent
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pig additive (D92): this build has no built-in llama.cpp extension. Nothing registers the llama.cpp provider or /llama, and

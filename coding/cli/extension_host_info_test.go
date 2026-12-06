@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 func TestExtensionHostInfoNamesPigsConfigurationTree(t *testing.T) {

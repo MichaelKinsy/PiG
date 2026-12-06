@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/configschema"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/configschema"
 )
 
 // Ports the runtime cases of packages/coding-agent/test/config-schemas.test.ts (Pi 1.2.0) "generated configuration schemas" that load a

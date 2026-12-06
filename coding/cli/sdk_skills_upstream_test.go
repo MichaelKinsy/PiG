@@ -10,8 +10,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Ports packages/coding-agent/test/sdk-skills.test.ts through the production subprocess loader. The child session owns its resources; the enclosing host must neither substitute its catalog nor rediscover a supplied empty loader.

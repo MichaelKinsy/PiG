@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports packages/coding-agent/test/llama-extension.test.ts: the provider object createLlamaProvider returns, run by pi-ai's Models as

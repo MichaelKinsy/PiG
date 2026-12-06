@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // firstRequestURL is the URL of the first request model sends. The transport of the test answers it, so nothing leaves the process.

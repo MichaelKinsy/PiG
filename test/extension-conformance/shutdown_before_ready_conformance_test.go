@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/earlydispatch"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/earlydispatch"
 )
 
 // A host can shut an extension down after the extension registered and before the host marked it ready: a reload or a quit that ends a load in flight. Pi has no failing path for it: an extension that has not finished loading is not on the runner, and a session shutdown never fails an extension (runner.ts emitSessionShutdownEvent). The Node runtime, Pi's own, returns. Every SDK ends the run as it does after ready: it answers the listener dispatches it read before the shutdown, closes its end of the connection and exits with status 0 and nothing on stderr.
@@ -294,10 +294,10 @@ func packedShutdownRunner(t *testing.T, language string) func(addresses []string
 		for _, name := range packedShutdownMembers {
 			dir := filepath.Join(sources, name)
 			module := "example.com/" + name
-			write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", module))
+			write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", module))
 			write(filepath.Join(dir, "ext.go"), fmt.Sprintf(`package ext
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	e := sdk.New(%q)

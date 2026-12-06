@@ -3,7 +3,7 @@ package llama
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The ai classifier model the provider publishes carries the input and System One compat of a decision model that takes images.

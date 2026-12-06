@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/internal/lineadmission"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/internal/lineadmission"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // idleGates are the gates and read signals of the tasks of one test, by name.

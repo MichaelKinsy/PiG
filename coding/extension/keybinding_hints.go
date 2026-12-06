@@ -1,6 +1,6 @@
 package extension
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // Pi 9376c8d1 (#4748) adds KeybindingHints, keyText and keyHint, to the tool render context and to the message and entry
 // render options, so an extension formats the host's configured keybindings without importing a copy of the package that does not see them.

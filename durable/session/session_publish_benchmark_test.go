@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
 )
 
 // awaitWake blocks until done is closed: the wait a woken goroutine is parked in, which the publication that wakes it waits for.

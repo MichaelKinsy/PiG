@@ -175,11 +175,11 @@ func TestPlanCellsSeparatesExplicitGoSDKOverrides(t *testing.T) {
 		if err := os.MkdirAll(sdkRoot, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(sdkRoot, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(sdkRoot, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		extRoot := t.TempDir()
-		goMod := "module example.com/" + name + "\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(sdkRoot)) + "\n"
+		goMod := "module example.com/" + name + "\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => " + modfile.AutoQuote(filepath.ToSlash(sdkRoot)) + "\n"
 		if err := os.WriteFile(filepath.Join(extRoot, "go.mod"), []byte(goMod), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -237,7 +237,7 @@ func packableConfig(name, hash string) ExtConfig {
 		Source:          "/tmp/" + name,
 		RuntimeKind:     "subprocess",
 		RuntimeLanguage: "go",
-		SDKName:         "github.com/MichaelKinsy/PiG/extensions/sdk",
+		SDKName:         "github.com/Pi-in-Go/PiG/extensions/sdk",
 		Isolation:       "shared-ok",
 		EntrypointKind:  "factory",
 		Package:         "example.com/" + name,

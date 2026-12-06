@@ -12,9 +12,9 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // Ports packages/chord/src/node/plugins/discover.ts. Discovery (slice 7c §1, slice 12 §2, §4): the plugins under the

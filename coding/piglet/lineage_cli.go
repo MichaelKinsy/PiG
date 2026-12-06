@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 const lineageUsage = "Usage: pig piglet lineage <name|path|binary> [--source <name|path>] [--workspace <dir>] [--json]"

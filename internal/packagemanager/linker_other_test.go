@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // Android forbids execve of npm and git under the app data directory (EACCES),

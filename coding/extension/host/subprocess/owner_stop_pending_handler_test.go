@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // heldKind is one kind of call whose failure the host classifies when it ends the call itself (dispatchError): the host request the extension holds and the call that makes it.

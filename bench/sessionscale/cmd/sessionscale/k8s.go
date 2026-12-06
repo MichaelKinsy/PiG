@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/bench/sessionscale"
+	"github.com/Pi-in-Go/PiG/bench/sessionscale"
 )
 
 // The k8s subcommands are bench/k8s's adapter: k8sbench runs `k8s seed` once per target and size and `k8s sample` once

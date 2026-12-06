@@ -14,9 +14,9 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // Ports packages/ai/test/bedrock-strict-tool-fallback.test.ts ("Bedrock preferred strict tool fallback", Pi #11416; Pi 842c7317).

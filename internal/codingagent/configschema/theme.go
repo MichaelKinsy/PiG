@@ -1,6 +1,6 @@
 package configschema
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // Mirrors packages/coding-agent/src/modes/interactive/theme/theme-schema.ts.
 

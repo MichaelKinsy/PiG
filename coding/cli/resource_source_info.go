@@ -7,11 +7,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func resourceSourceInfoProvider(cwd, agentDir string, sm *codingagent.SettingsManager, flags Args, resolvers ...extsource.ResolveFunc) func() map[string]codingagent.ResourceSourceInfo {

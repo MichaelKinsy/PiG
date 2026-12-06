@@ -7,7 +7,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's setupAutocompleteProvider hands the rebuilt provider to the installed editor (interactive-mode.ts:848-850

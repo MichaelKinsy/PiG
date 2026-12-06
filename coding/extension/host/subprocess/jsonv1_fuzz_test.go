@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 func FuzzObjectMembersMatchesV1(f *testing.F) {

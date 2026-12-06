@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // DispositionPlan is the deterministic, grouped worklist the Pig Porter emits

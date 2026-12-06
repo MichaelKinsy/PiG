@@ -7,7 +7,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // This probe is paired with the pinned Pi handleEvent path by the canonical

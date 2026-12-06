@@ -9,7 +9,7 @@ package schema
 import (
 	"math/big"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // Schema is a JSON Schema object returned by a builder.

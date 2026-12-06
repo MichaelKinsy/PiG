@@ -104,8 +104,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/sts/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/sts/types"
 	"github.com/aws/aws-sdk-go-v2/aws"
 )
 

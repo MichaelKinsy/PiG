@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 // The PiG Runner night palette.

@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func writeExtensionTree(t *testing.T, root string, files map[string]string) {

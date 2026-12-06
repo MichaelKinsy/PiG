@@ -3,7 +3,7 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
 )
 
 // Ports packages/chord/test/store/archive.test.ts: tests of the archive part schema (slice 6a §13, rule 25):

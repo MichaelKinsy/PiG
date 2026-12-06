@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // An extension process asks for the message entries after a cursor; the cursor counts every pair ever noted, so it survives the oldest pairs dropping off, and a cursor from another session starts over.

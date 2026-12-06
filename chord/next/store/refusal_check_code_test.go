@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // The extended result code of a CHECK failure through the modernc driver (chord/sqlite/node): Pi's RefusalOf reads

@@ -3,7 +3,7 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // Tests of packages/chord/src/store/backend.ts: `sqliteBackend(db)` is the backend over exactly the given

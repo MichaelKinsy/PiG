@@ -14,9 +14,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
-	"github.com/MichaelKinsy/PiG/test/parity/internal/gitsnapshot"
-	"github.com/MichaelKinsy/PiG/test/parity/knowngaps"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/test/parity/internal/gitsnapshot"
+	"github.com/Pi-in-Go/PiG/test/parity/knowngaps"
 )
 
 func submitBundle(root, packetInput, bundleInput, outputDirectory string, stdout io.Writer) error {

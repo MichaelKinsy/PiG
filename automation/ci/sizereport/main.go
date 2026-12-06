@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/sizereport"
+	"github.com/Pi-in-Go/PiG/internal/sizereport"
 )
 
 func main() {

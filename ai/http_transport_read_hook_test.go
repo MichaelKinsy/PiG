@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook"
 )
 
 // The read barrier's hooks see every socket read of a provider connection, each with the connection's two addresses and its byte count.

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports Pi v1.7.0 packages/chord/test/node/plugins/plugins.test.ts:

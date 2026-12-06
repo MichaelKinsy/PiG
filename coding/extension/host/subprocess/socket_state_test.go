@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The Host's socket directory is a small state machine: not created, created, removed. Once removed, every allocation refuses with errSockRuntimeRemoved and no path inside the deleted directory is returned, whether or not an allocation ran before the removal.

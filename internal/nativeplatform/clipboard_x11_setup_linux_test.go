@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 func TestUpstreamStalledX11ConnectionSetup(t *testing.T) {

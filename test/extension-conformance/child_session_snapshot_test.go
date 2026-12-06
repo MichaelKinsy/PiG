@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/childsession"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/childsession"
 )
 
 // The deprecated creation-time fields of an AgentSession (session id and file, model, thinking level, system prompt, active tools) beside the live members that replace them. The scenario is the child_snapshot tool of every SDK's child session fixture: a file-backed session with one active tool, read once it exists, then its active tools are emptied. The fields must hold the creation values after the change and the live members must hold the new ones; the values are ones a fallback does not produce (a path under the scenario's directory, the sentinel model's id, a tool name, an empty list the change produced).
@@ -33,7 +33,7 @@ func TestChildAgentSessionSnapshotGoPlacements(t *testing.T) {
 			cfg := subprocess.ExtConfig{
 				Name: childsession.Name, Source: filepath.Join(root, "test/extension-conformance/testdata/child-session-go"), Enabled: true, Isolation: isolation,
 				RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "factory", Factory: "Extension",
-				SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
+				SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
 			}
 			configs := []subprocess.ExtConfig{cfg}
 			if isolation == "shared-ok" {

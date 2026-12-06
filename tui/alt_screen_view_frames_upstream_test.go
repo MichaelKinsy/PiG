@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Ports packages/tui/test/tui-alt-screen.test.ts of Pi b7bb7ca905b8, 'scrolls without re-rendering components until content changes'

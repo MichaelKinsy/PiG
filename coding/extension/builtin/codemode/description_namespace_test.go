@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/codemode"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/codemode"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // tool.ts DESCRIPTION_INTRO and describeGlobals of 1.1.0, which the catalog cases of tool-search.test.ts only match in

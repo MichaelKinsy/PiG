@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // warmGrace is left before the go test deadline so a setup that the deadline ends reports itself instead of the test binary's timeout panic.

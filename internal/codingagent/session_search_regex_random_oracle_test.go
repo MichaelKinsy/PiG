@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestSessionSearchRegexMatchesPi: the `re:` mode of parseSearchQuery and filterAndSortSessions (session-selector-search.ts, new RegExp(pattern, "i")) over random JavaScript patterns built from literals, classes, escapes, groups, lookaround, backreferences, quantifiers, anchors and deliberate syntax errors: whether the pattern compiles, the error message, and which sessions match, against the pinned Pi.

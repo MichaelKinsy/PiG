@@ -18,9 +18,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi startup-ui.ts:32-47,122-140 excludes non-official distributions before the other gates. These keep the original inputs; PiG's own gate (D88) shows setup on an interactive start in the default agent directory exactly when settings.json does not exist, regardless of PI_EXPERIMENTAL; a custom agent directory skips it as in Pi (startup-ui.ts:144-146).

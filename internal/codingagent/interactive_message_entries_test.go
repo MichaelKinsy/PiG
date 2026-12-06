@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // upstream: agent-session.ts appendMessage stores the message object message_end carried, so Paseo's `entry.message === message` finds an entry in the interactive TUI as in print mode.

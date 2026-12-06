@@ -13,10 +13,10 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // Data archives (slice 13 §4, decisions "The app kit, point 5", "App kit naming and export" and "Documents and table rows can belong

@@ -1,8 +1,8 @@
 package surfaces
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/src/surfaces/locale-choice.ts. The user's locale choice (decision "Messages and languages in the

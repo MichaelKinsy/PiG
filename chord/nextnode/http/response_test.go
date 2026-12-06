@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Tests of responses (slice 10 §2, D5, R6; security baseline (4), (6)): every kind written by a running server, the

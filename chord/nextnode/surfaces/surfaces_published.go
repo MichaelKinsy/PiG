@@ -9,10 +9,10 @@ import (
 	"sync"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	next "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	next "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports packages/chord/src/node/surfaces/published.ts (ERNDL-1294). A client kind's published scripts (slice 11 §1,

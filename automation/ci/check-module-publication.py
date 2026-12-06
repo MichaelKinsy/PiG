@@ -20,7 +20,7 @@ def command(args, cwd, env, timeout=60):
 
 
 # A go mod download of a pin the public proxy has not served yet is 404 after about a minute and then a direct fetch of every branch and
-# tag of the repository: 55 s with the machine to itself and 154 s under load, measured against github.com/MichaelKinsy/PiG on 2026-11-12.
+# tag of the repository: 55 s with the machine to itself and 154 s under load, measured against github.com/Pi-in-Go/PiG on 2026-11-12.
 # The limit covers both with a wide margin; the other commands stay at 60 s.
 DOWNLOAD_TIMEOUT = 600
 
@@ -84,7 +84,7 @@ def check(root: Path, remote: str, download_timeout: int = DOWNLOAD_TIMEOUT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument("--remote", default="https://github.com/MichaelKinsy/PiG.git")
+    parser.add_argument("--remote", default="https://github.com/Pi-in-Go/PiG.git")
     parser.add_argument("--download-timeout", type=int, default=DOWNLOAD_TIMEOUT, help="seconds allowed to each go mod download")
     args = parser.parse_args()
     try:

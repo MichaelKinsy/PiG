@@ -5,7 +5,7 @@
 // renderer.
 package frontendpack
 
-import "github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+import "github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 
 var selected func() frontend.Frontend
 

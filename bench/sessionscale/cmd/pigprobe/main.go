@@ -14,8 +14,8 @@ import (
 	"runtime/pprof"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/coding/cli"
-	"github.com/MichaelKinsy/PiG/internal/memprofrate"
+	"github.com/Pi-in-Go/PiG/coding/cli"
+	"github.com/Pi-in-Go/PiG/internal/memprofrate"
 )
 
 func main() {

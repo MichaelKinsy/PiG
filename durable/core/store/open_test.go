@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/store"
+	"github.com/Pi-in-Go/PiG/durable/core/store"
 )
 
 func TestFreshOpenInitialisesSchema(t *testing.T) {

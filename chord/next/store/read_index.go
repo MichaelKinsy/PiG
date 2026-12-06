@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports packages/chord/src/store/read-index.ts

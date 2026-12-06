@@ -19,9 +19,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust/tlsdistrusttest"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust/tlsdistrusttest"
 )
 
 func assertShapeJSON(t *testing.T, got json.RawMessage, want string) {

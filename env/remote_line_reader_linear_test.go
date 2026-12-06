@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // Port of Pi main da7e26cc8bca83c15f04e83c9b468e79d8a35cfe (#12451):

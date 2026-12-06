@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi segments words and graphemes with Intl.Segmenter (ICU 78, Unicode 17; tui-alt-screen.ts:1179, utils.ts). Stock Pig uses internal/wordsegmenter and widthx.FirstGrapheme for both, so the Unicode 15 rivo/uniseg segmenter, which splits Thai words and Devanagari conjuncts differently, must not be linked into it.

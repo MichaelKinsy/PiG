@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip/leakgate"
+	"github.com/Pi-in-Go/PiG/ai"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip/leakgate"
 )
 
 // The strip leak gate of the CLI surfaces, the half of internal/codingagent's TestStripLeakGate that needs cmd/pig. It

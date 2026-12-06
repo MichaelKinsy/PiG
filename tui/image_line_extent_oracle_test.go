@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // getImageLineExtent and stripImageSequences (Pi 787005a40e) over random lines, with the same images registered on both sides: Kitty

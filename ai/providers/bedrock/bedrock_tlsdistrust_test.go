@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust/tlsdistrusttest"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust/tlsdistrusttest"
 )
 
 // The Bedrock runtime client and the credential client (the STS, SSO, SSO OIDC and sign-in calls) are both built by newBedrockHTTPClient.

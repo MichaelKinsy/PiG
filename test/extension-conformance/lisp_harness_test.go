@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // lispFixtureName is the extension name of the Lisp SDK harness fixture (testdata/lisp-sdk-fixture), which every lane of the Lisp SDK

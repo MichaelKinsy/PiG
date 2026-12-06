@@ -8,9 +8,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // extensionsRuntimeStatus is the JSON shape of `pig extensions runtime status --json`.

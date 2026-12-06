@@ -2,7 +2,7 @@ package main
 
 import (
 	"errors"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 	"os"
 	"strings"
 )

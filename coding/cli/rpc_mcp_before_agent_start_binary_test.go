@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // builtin:mcp's before_agent_start handler awaits once (extensions/mcp/index.ts:1175-1181), and Pi 1.2.0's _startRun resumes one microtask after the async _prepareRun returns (agent-session.ts:1832-1837), so with the extension loaded Pi answers a prompt after a steer from the same input batch, whichever was read first. Without the extension (--no-extensions) the prompt answers before the steer. Probed on Pi 1.2.0 (`pi --mode rpc --no-session --offline -e test-faux-provider.ts`, with and without --no-extensions, both input orders): s,p; s,p; p,s; p,s.

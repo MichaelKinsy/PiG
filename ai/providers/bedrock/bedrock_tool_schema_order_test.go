@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // bedrock-converse-stream.ts:1206 writes `inputSchema: { json: <the tool's schema> }`, and JSON.stringify writes the schema's members in insertion order. The expected bytes are

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // .upstream/v0.87.1/packages/ai/test/node-http-proxy.test.ts:57: prefers scoped proxy env aliases before process env aliases.

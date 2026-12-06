@@ -3,13 +3,13 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"context"
 	"net"
 	"testing"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // TestBedrockStreamEventReadsIntegerValuedFloats pins JSON.parse number semantics for the Bedrock event-stream body: Pi's AWS SDK parses the payload with

@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals"
 )
 
 // All returns every suite in file order.

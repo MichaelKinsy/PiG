@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the TERM row. Node's getColorDepth looks the lowercased TERM up in the plain object TERM_ENVS (lib/internal/tty.js), so for TERM=constructor and

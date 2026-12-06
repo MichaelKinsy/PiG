@@ -5,9 +5,9 @@ package harness
 import (
 	"context"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // rootTelemetry is `options.telemetry ?? NOOP_TELEMETRY_CONTEXT`: the Harness's root adapter.

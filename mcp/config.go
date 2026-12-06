@@ -3,7 +3,7 @@ package mcp
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
 )
 
 // Ports packages/mcp/src/config.ts (Pi 76c040a2a). The implementation lives in internal/mcpshared, because coding/extension validates server

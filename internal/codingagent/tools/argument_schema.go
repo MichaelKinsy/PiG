@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ArgumentSchema is the tool's parameters schema as the JSON text the argument validator reads (ai.ValidateToolArgumentsJSON), in the authored member order, which orders the validation errors

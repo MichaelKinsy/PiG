@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // rawMermaidMarkdown is the Mermaid transformer of a Piglet that strips mermaid: it returns the markdown unchanged, as the transformer does in mermaid mode "off".
 //

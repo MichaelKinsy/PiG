@@ -36,7 +36,7 @@ for source, relation, target, _ in graph["relations"]:
 mermaid_text = "\n".join(mermaid) + "\n"
 
 jsonld = {
-    "@context": {"@vocab": "https://schema.org/", "pig": "https://github.com/MichaelKinsy/PiG/terms#", "relations": "pig:relation"},
+    "@context": {"@vocab": "https://schema.org/", "pig": "https://github.com/Pi-in-Go/PiG/terms#", "relations": "pig:relation"},
     "@graph": [{"@id": f"pig:{e['id']}", "@type": "DefinedTerm", "name": e["label"], "description": e["summary"], "pig:kind": e["kind"], "pig:where": e["where"], "pig:inspect": e["inspect"]} for e in graph["entities"]]
     + [{"@type": "pig:Relation", "pig:from": f"pig:{s}", "pig:relation": r, "pig:to": f"pig:{t}", "description": n} for s, r, t, n in graph["relations"]],
 }

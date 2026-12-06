@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi runs an extension inside its own Node process (core/extensions/loader.ts loads it with jiti), so what the extension reads from `process` and what a child it starts inherits are what the user started Node with: process.execArgv is [] and a child forked with the default or with `[...process.execArgv, ...]` starts bare. PiG starts a Node extension with its runtime's loader registered, and that registration must not show in process.execArgv or in what a child or a worker thread inherits (issue #517: pi-extensible-workflows forks its worker with process.execArgv plus --permission, and a child that inherits `--import <PiG's register-loader.mjs>` fails with ERR_ACCESS_DENIED before it starts).

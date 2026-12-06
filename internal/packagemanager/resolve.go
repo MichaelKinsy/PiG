@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // ResolvedPaths are the resources a resolution found, one list per resource type, in precedence order, each with the PathMetadata of its source (package-manager.ts ResolvedPaths).

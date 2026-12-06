@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/images"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable/images"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's own tools-images.test.ts exercises exifOrientation on well-formed JPEG and WebP inputs. The inputs below are the

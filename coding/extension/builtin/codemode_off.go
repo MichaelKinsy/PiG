@@ -3,7 +3,7 @@
 package builtin
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pig additive (D92): a build without codemode records it as stripped, so `builtin:codemode` is filtered out silently.

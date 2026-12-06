@@ -28,7 +28,7 @@ By default, include only contributors active in the release window since the
 previous release tag (plus `@MichaelKinsy` at the front right beside the leader):
 
 1. Check GitHub issues and PRs created or closed since the previous tag across
-   `MichaelKinsy/PiG` and `MichaelKinsy/pigpen`, plus commit `Co-authored-by`
+   `Pi-in-Go/PiG` and `MichaelKinsy/pigpen`, plus commit `Co-authored-by`
    trailers and Discord/issue credits named in the release notes.
 2. Confirm exact GitHub login casing before rendering (`gh api users/<login> -q .login`).
 3. Keep the list accurate to the release — do not inflate it with inactive

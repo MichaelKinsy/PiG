@@ -10,10 +10,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/core/driver"
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/core/driver"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // Pi 87eff524..e7a0df27 over the core (harness-turn-limit.test.ts, harness-continue.test.ts, harness-submit-in-commit.test.ts): the

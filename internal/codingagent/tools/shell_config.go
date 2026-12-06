@@ -17,8 +17,8 @@ package tools
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // ShellConfig is the resolved (binary, leading-args) pair used to invoke

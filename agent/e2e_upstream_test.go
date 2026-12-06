@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func e2eAgent(cfg ai.FauxConfig, steps ...ai.FauxResponseStep) *Agent {

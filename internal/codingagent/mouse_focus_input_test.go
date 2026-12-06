@@ -5,7 +5,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 type focusedInputProbe struct {

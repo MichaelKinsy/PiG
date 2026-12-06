@@ -3,7 +3,7 @@ package yaml12
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // requireEnUSOracleLocale guards a Node oracle script whose output depends on V8/ICU's default locale (Date.prototype.toString

@@ -343,3 +343,28 @@ paths = [
   "docs/parity/divergences/D26.md",
   "docs/parity/DIVERGENCES.md",
 ]
+
+[[record]]
+version = "0.87.1"
+reason = "Historical 0.3.x gap plans moved from plans/ to docs/internal/plans/."
+paths = ["docs/internal/plans/"]
+
+[[record]]
+version = "1.0.4"
+reason = "Historical Cloudflare host dependency review moved from research/ to docs/internal/research/."
+paths = ["docs/internal/research/cf-deps-review.md"]
+
+[[record]]
+version = "1.3.0"
+reason = "Historical Cloudflare host dependency review moved from research/ to docs/internal/research/."
+paths = ["docs/internal/research/cf-deps-review.md"]
+
+[[record]]
+version = "1.5.0"
+reason = "Historical lane handoff note moved from handoffs/ to docs/internal/handoffs/."
+paths = ["docs/internal/handoffs/next/rows/chord-ui.md"]
+
+[[record]]
+version = "1.5.1"
+reason = "Historical lane handoff note moved from handoffs/ to docs/internal/handoffs/."
+paths = ["docs/internal/handoffs/next/rows/PinLane151.md"]

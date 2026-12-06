@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // rpcCommandSendOrderExtension starts a turn from an extension command without awaiting it. Its before_agent_start handler writes a setStatus request, which marks where the run's preparation lands among the records.

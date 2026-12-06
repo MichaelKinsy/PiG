@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // helperFileName is the file that holds the getter helpers of a package. The

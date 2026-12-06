@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // replaced2860Fixtures returns the -e argument of each SDK realization of testdata/session-replaced-2860: the Node, Python and Lisp modules, and the Go and Rust executables built from their testdata sources.

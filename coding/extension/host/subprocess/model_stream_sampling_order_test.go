@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // A model stream request an extension sends keeps the member order of its samplingParams: an object whose members are not sorted is

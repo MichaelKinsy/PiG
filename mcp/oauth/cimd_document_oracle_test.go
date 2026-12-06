@@ -3,7 +3,7 @@ package oauth
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // clientMetadataDocument, serverSpecificPath and callbackId (packages/mcp/src/oauth/client-settings.ts) are not exported by Pi's package, so the oracle body transcribes them and runs them on Node's own URL: the callback ID hashes String(new URL(serverUrl)) without its fragment, and the server-specific redirect URI is new URL(redirectUrl) with its path extended by "/<id>" (a trailing slash is not doubled).

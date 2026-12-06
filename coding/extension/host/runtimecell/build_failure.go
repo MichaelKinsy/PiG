@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // BuildFailure is a compiler failure reduced to what a person reads: one line, a

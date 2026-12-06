@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // resetCompatModels drops the built-in collection the compat streams cache, now and when the test ends, so that it is built under the test's strip state.

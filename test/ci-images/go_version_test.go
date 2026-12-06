@@ -36,7 +36,7 @@ func moduleToolchain(t *testing.T, root, name string) string {
 }
 
 // requiresRootModule matches a go.mod line that requires the root module itself, not one of its nested modules.
-var requiresRootModule = regexp.MustCompile(`(?m)^\s*(?:require\s+)?github\.com/MichaelKinsy/PiG\s+v`)
+var requiresRootModule = regexp.MustCompile(`(?m)^\s*(?:require\s+)?github\.com/Pi-in-Go/PiG\s+v`)
 
 func TestGoVersionPolicy(t *testing.T) {
 	root := repoRoot(t)

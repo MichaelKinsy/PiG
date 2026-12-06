@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // upstream: packages/mcp/src/client.ts:476-484 handleResponse(JsonRpcResponse) resolves the pending request with a success response's result and

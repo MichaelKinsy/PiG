@@ -1,9 +1,9 @@
 package turn
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/history"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 // Pi's runtime reads (runtime.agent, context, snapshot, entry, scheduler.ts #read) are Session line jobs queued behind the

@@ -37,9 +37,9 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/contentdirs"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/contentdirs"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 //go:generate go run ../../automation/gen/pack-pigdocs.go

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/configvalue"
+	"github.com/Pi-in-Go/PiG/internal/configvalue"
 )
 
 func TestReadOnlyAuthStorageDoesNotCreateFilesOrRunCommands(t *testing.T) {

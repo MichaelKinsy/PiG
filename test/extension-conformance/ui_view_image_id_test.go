@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestConformance_UIViewImageID pins, in every SDK and realization, that an image node (D614) carries the Kitty image id its

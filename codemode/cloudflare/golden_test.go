@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/codemode/cloudflare"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode/cloudflare"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // testdata/pi-golden.json is what Pi's packages/codemode/src/cloudflare.ts does at the pin, recorded by testdata/oracle.mjs

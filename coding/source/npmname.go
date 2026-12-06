@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // npmPackageName is npm's name grammar for a new package: an optional lowercase scope, then lowercase letters, digits, and `._~-` that do not start with `.` or `_`.

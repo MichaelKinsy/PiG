@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/pluginstest"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/pluginstest"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Ports packages/chord/test/node/plugins/watcher.test.ts. Tests of the watcher (slice 7c §5, slice 12 §4): dirty marks

@@ -3,7 +3,7 @@ package tools
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
 )
 
 func TestFindRootRelativizationPOSIXPort(t *testing.T) {

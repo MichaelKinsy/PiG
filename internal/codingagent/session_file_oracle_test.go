@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestLoadEntriesFromFileMatchesPi runs loadEntriesFromFile of Pi 1.0.4 and LoadEntriesFromFile over session file texts: headers, malformed and JSON-falsy lines, blank lines, CRLF, a missing final newline (which both repair), invalid UTF-8 and a missing or ill-typed header.

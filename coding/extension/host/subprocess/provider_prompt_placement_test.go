@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
 )
 
 func TestPackedProviderResponseAndToolPrompts(t *testing.T) {
@@ -73,9 +73,9 @@ func writePromptFactory(t *testing.T, root, language, name string) ExtConfig {
 	switch language {
 	case "go":
 		module := "example.com/" + name
-		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", module))
+		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", module))
 		write("extension.go", fmt.Sprintf(`package fixture
-import ("fmt"; "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("fmt"; "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension() *sdk.Extension {
  ext := sdk.New(%q)
  observed := "missing"

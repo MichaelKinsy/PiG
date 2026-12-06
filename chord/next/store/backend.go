@@ -1,6 +1,6 @@
 package store
 
-import "github.com/MichaelKinsy/PiG/chord/sqlite"
+import "github.com/Pi-in-Go/PiG/chord/sqlite"
 
 // Ports packages/chord/src/store/backend.ts
 //

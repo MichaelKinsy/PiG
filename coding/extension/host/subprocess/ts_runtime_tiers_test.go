@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/tsruntime"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/tsruntime"
 )
 
 // tierProbe records the runtime that ran it and its process. When PIG_TS_PROBE_THROW_ON names the runtime it runs on, the module fails to evaluate, as an

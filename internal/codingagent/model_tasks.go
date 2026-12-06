@@ -7,7 +7,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // modelTaskOwner separates public Promise settlement from the lifetime of its remaining work. Services owns the registry and closes this one task group.

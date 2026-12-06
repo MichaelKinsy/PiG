@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // productVersionEnv carries PiG's composite release version to a Node extension process. The vendored Pi code builds its user agent from it, so a Node extension sends the identity the host's ai.FormatUserAgent sends (D26, D65).

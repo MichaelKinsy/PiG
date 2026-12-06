@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/sync/client.ts

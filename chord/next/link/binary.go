@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/link/binary.ts. The binary codec (2b): a kind byte (its high bit set when an origin

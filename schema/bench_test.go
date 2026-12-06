@@ -11,8 +11,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // TestCorpusMatchesPi checks the corpus generator against the digest of JSON.stringify(corpus(count, seed)) under Node.

@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // A nested call key's error quotes the key as JSON.stringify does (tool.ts checkKey): a lone surrogate is its escape, and <, & and > stay.

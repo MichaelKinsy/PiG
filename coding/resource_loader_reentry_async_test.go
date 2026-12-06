@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // awaitReload fails the test when a reload started on another goroutine does not return: a call made from one of its callbacks waits for the operation it is made from.

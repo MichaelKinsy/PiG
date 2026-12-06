@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"context"
 	"net"
@@ -12,7 +12,7 @@ import (
 
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 func TestBedrockRequestTransportFailureMatchesFetchFailure(t *testing.T) {

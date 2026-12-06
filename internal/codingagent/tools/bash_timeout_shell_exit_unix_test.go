@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
 )
 
 // .upstream/main 06aa6563e packages/coding-agent/test/suite/regressions/11613-bash-timeout-after-shell-exit.test.ts

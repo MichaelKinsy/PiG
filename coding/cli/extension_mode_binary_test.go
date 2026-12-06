@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Public issue #360: an extension's ctx.Mode() read "print" in the interactive TUI because the host never told the extension the run mode. Pi's ctx.mode is "tui" in the interactive UI and "rpc", "json" and "print" in those runs. These tests run the real binary in every mode with a real Go, Python and Rust extension and the Node fixture, each reporting its ctx mode from session_start.
@@ -24,7 +24,7 @@ const goModeProbeSource = `package goprobe
 import (
 	"os"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -99,7 +99,7 @@ func writeModeProbes(t *testing.T) []string {
 		}
 		switch language {
 		case "go":
-			write("go.mod", fmt.Sprintf("module example.com/goprobe\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.3.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk")))
+			write("go.mod", fmt.Sprintf("module example.com/goprobe\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.3.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk")))
 			write("extension.go", goModeProbeSource)
 		case "py":
 			write("pyprobe.py", pyModeProbeSource)

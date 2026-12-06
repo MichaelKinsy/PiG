@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // .upstream/v0.87.1/packages/tui/test/overlay-short-content.test.ts:28

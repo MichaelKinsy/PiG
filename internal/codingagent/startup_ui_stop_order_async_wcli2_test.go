@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // stopOrderTerminal records, when the prompt stops the terminal reader, the time and how much the prompt had drawn.

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The string form of an SDK's set-model (PiG's surface; Pi's pi.setModel takes an object) names a model of the registry. For an id no catalog lists there is no model, as there is none for Pi's RPC set_model

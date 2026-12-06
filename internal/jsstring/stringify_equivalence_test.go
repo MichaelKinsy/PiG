@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsparity"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsparity"
 )
 
 // foreignMarshaler returns text another encoder wrote: HTML-escaped by encoding/json's rules, with whitespace, negative zero spelled several

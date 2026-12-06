@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/sessiontest"
 )
 
 // Pi b3a29f11 scheduler.ts runtime.commit: a task whose commit ends it failed with an error whose detail.reason is restart_limit

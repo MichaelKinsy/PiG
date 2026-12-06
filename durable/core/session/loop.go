@@ -3,7 +3,7 @@ package session
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // Loop is the core's stand-in for the JavaScript event loop and the Session line. Continuations that Pi runs as promise reactions or

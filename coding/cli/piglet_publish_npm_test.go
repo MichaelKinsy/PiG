@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/pigletbuild"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish/npmtest"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/pigletbuild"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish/npmtest"
 )
 
 // TestPigletPublishedToNPMIsAddedBackAndValidates is the end-to-end contract of

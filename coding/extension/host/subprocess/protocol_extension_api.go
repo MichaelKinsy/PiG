@@ -1,9 +1,9 @@
 package subprocess
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Wire shapes for the upstream 0.99.1 extension API additions: registerMcpServer, registerVirtualModel, getSettings, executeTool and prepareLoadout. They follow the conventions of protocol.go (one current wire, no version field). All SDKs speak them.

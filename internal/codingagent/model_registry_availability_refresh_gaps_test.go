@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // model-registry.ts getAvailable: only models of providers with configured auth are listed, and a Copilot OAuth credential's model picker list further restricts that provider's models; getAll lists every model of every provider in provider order.

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi's reload() discovers the extensions again (resource-loader.ts DefaultResourceLoader.reload) in JSON mode as in the others: a command that changes the extensions folder and awaits ctx.reload() leaves the extensions that are on disk loaded.

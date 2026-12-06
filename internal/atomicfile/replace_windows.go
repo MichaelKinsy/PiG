@@ -8,8 +8,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 // createTemp creates the temporary file beside the target, with the owner-only DACL of ownerfile.CreateTemp, and for a file that does not exist yet

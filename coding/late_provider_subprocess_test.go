@@ -1,7 +1,7 @@
 package coding
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func lateProviderText(message *ai.AssistantMessage) string {

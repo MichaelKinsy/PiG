@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // compatObjectMembers are the compat members whose value is an object that a catalog entry, models.json or an extension supplies and that

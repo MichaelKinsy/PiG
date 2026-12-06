@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // The tutorial's screenshots (docs/chord/tutorial.md), as Pi's `screenshots.ts` and its test case take them: the page and the trace

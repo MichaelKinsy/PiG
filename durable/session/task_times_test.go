@@ -5,11 +5,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
-	"github.com/MichaelKinsy/PiG/durable/session/sessiontest"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // packages/durable/src/session/transaction.ts #stampTimes (Pi 1.1.0, #10549): the Session stamps startedAt on the first change to

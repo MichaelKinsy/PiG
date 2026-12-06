@@ -172,7 +172,7 @@ func TestABarrierEndsWithTheTestThatMadeItAndTheNextSettleMakesItsOwn(t *testing
 }
 
 // helperPackage is this package's import path.
-const helperPackage = "github.com/MichaelKinsy/PiG/chord/nextnode/plugins/pluginstest"
+const helperPackage = "github.com/Pi-in-Go/PiG/chord/nextnode/plugins/pluginstest"
 
 func TestNoProductionCodeImportsTheTestHelper(t *testing.T) {
 	root := filepath.Join("..", "..", "..", "..")

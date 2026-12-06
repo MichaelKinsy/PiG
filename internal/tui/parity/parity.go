@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/tui/termsim"
+	"github.com/Pi-in-Go/PiG/internal/tui/termsim"
 )
 
 // Capture runs render into an in-process Grid of the given dimensions and

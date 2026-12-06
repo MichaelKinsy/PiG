@@ -5,7 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/tui"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/tui"
 )
 
 // hostKeybindingTable is the last keybinding table the host published, kept so an unchanged table does not rebuild the global manager

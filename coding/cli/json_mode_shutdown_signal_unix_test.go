@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // print-mode.ts:44-52, 66-69: a SIGTERM runs the same disposeRuntime, which unsubscribes the JSON writer before runtimeHost.dispose() emits session_shutdown. The

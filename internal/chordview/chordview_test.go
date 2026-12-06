@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/app"
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/app"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 func abilities() uiview.ClientAbilities {

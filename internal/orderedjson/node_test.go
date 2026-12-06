@@ -3,7 +3,7 @@ package orderedjson
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 // TestObjectMatchesNode: Parse keeps the keys JSON.parse has, in its order, with the last value of a repeated key, and writes them back as

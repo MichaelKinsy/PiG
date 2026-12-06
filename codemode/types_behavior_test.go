@@ -11,7 +11,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 func TestResultKindsStatusesAndOutputTypesAreTheStringsTypesTSDeclares(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Several exits can be in flight when a shutdown ends and a repeated signal arrives. The cleanup, the exit.log line and the process exit run once, in the exit that reaches the commit first, whichever it is.

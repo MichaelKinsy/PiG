@@ -3,14 +3,14 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"strings"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	btypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	btypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // upstream: packages/ai/test/bedrock-stream-state.test.ts (#9265): Bedrock kept `index`, `partialJson` and the encrypted reasoning bytes on the content blocks while streaming, and re-parsed the accumulated tool-call arguments on every delta.

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // pig additive (D614): a ui.view.mount or ui.view.update whose grid the record refuses, made by an intent's handler

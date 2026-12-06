@@ -8,14 +8,14 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/docs"
-	"github.com/MichaelKinsy/PiG/durable/core/inbox"
-	"github.com/MichaelKinsy/PiG/durable/core/internal/delta"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
-	"github.com/MichaelKinsy/PiG/durable/core/turn"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/docs"
+	"github.com/Pi-in-Go/PiG/durable/core/inbox"
+	"github.com/Pi-in-Go/PiG/durable/core/internal/delta"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/turn"
 )
 
 // viewWatch is one open conversation view (api watch.open, kind view): harness/view.ts ConversationViews' mount of one

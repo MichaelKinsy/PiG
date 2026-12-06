@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The D74 bridge gate for anthropic-messages mirrors anthropic-messages.ts:614-615 and 932-937 (0.99.2): federation

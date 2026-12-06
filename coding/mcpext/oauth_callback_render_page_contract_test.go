@@ -6,8 +6,8 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // renderPage of the MCP callback server (extensions/mcp/oauth.ts listenForCallback) against pinned Pi: an ok page renders the success page with the sign-in message, every

@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/configschema"
-	"github.com/MichaelKinsy/PiG/internal/upstreammirror"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/configschema"
+	"github.com/Pi-in-Go/PiG/internal/upstreammirror"
 )
 
 // The artifacts Pig renders are byte-equal to the schemas the pinned Pi package ships (its generate-schemas.ts output), so a pin bump that

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestViewCallsOfAnExtensionNamedChordAreRefused: the plugin name chord is reserved for the host's mounts of chord

@@ -11,7 +11,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // ImageEncoder is a processor's upright image, starting at the fitted size, encoded at the sizes EncodeToFit asks for.

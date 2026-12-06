@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // drainRecordingHost records the order of the two calls a dispose whose input ended makes on its extension host, and keeps the drain handler.

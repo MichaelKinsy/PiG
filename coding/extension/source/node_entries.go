@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/ignorerules"
-	"github.com/MichaelKinsy/PiG/internal/nodefs"
+	"github.com/Pi-in-Go/PiG/internal/ignorerules"
+	"github.com/Pi-in-Go/PiG/internal/nodefs"
 )
 
 // NodeManifestEntries returns the extension entry files a Node package's

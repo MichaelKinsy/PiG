@@ -12,10 +12,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // Resolve finds a piglet by name, checking the resolution order:

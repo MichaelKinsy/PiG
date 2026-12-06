@@ -12,7 +12,7 @@ import "strings"
 // SDKModulePath is the import path of the SDK, and LegacySDKModulePath the
 // path it carried in earlier releases. An extension may import either.
 const (
-	SDKModulePath       = "github.com/MichaelKinsy/PiG/extensions/sdk"
+	SDKModulePath       = "github.com/Pi-in-Go/PiG/extensions/sdk"
 	LegacySDKModulePath = "github.com/mainstai/pig/extensions/sdk"
 )
 

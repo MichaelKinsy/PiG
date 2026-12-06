@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 // RefineKey is the member of a schema node that lists its refinements: the node's `~refine`, as the ids the hook is called with (float64 in a list).

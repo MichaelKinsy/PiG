@@ -5,7 +5,7 @@ package driver_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // The race detector inflates allocations, so the measurement runs without it.

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports packages/chord/src/store/cache-ordered.ts (ERNDL-1354, design §10 "Cached tables").

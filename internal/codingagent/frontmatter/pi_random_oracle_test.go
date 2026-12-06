@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // pi: packages/coding-agent/src/utils/frontmatter.ts parseFrontmatter and stripFrontmatter against pinned Pi over random documents assembled from fences, every newline form, a BOM, JavaScript whitespace, short YAML headers and bodies, so the fence search, header slice and body trim see unusual shapes.

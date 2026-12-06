@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // The processor is native Go, but its decoders, its resample and both of its encoders are ports of Photon's, so the prepared

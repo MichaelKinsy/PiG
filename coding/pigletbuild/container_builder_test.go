@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
 )
 
 func writeBuilderConfig(t *testing.T, home, body string) {

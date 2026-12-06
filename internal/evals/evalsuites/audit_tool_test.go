@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // piAuditParameters is documentation-audit.eval.ts:15-21 as Pi evaluates it: `Type.Object({ verdict: Type.Union([Type.Literal("match"), ...]), explanation: Type.String({ minLength: 1, maxLength: 2000 }) }, { additionalProperties: false })`,

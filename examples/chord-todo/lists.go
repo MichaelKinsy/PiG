@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // listsStep is chapter II: a list on its own worker. Code acting as the owner gets the groceries list's `Todos`: the request goes

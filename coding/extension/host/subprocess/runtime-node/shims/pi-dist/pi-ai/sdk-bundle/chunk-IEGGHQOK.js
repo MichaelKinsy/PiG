@@ -71,7 +71,7 @@ var PI_AI_VERSION = "1.8.0";
 
 // pi-dist/pi-ai/utils/identity.js
 import { pigUserAgent } from "../../../pig-identity.mjs";
-var PI_ATTRIBUTION = { name: "PiG", url: "https://github.com/MichaelKinsy/PiG", categories: ["cli-agent"] };
+var PI_ATTRIBUTION = { name: "PiG", url: "https://github.com/Pi-in-Go/PiG", categories: ["cli-agent"] };
 var NVIDIA_NIM_HOST = "integrate.api.nvidia.com";
 var OPENCODE_HOST = "opencode.ai";
 function mergeClientIdentity(...sources) {

@@ -17,9 +17,9 @@ import (
 	"sync/atomic"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/internal/outputfiles"
-	"github.com/MichaelKinsy/PiG/internal/text"
-	"github.com/MichaelKinsy/PiG/internal/utf8stream"
+	"github.com/Pi-in-Go/PiG/internal/outputfiles"
+	"github.com/Pi-in-Go/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/internal/utf8stream"
 )
 
 // BashResult mirrors upstream BashResult (bash-executor.ts).

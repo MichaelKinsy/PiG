@@ -20,9 +20,9 @@ import (
 	"golang.org/x/mod/sumdb/dirhash"
 	modzip "golang.org/x/mod/zip"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // checkoutPigSource returns the Pig checkout these tests run from.
@@ -53,7 +53,7 @@ func fakeModuleTree(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	files := map[string]string{
-		"go.mod":             "module github.com/MichaelKinsy/PiG\n\ngo 1.26.0\n",
+		"go.mod":             "module github.com/Pi-in-Go/PiG\n\ngo 1.26.0\n",
 		"go.work":            "go 1.26.0\n\nuse ./extensions/sdk\n",
 		"coding/cli/main.go": "package main\n\nfunc main() {}\n",
 		"coding/upstream.go": "package coding\n",
@@ -153,7 +153,7 @@ func TestResolveSourceFetchesExactlyTheRunningRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(download.queries, []string{"github.com/MichaelKinsy/PiG@v9.8.7"}) {
+	if !slices.Equal(download.queries, []string{"github.com/Pi-in-Go/PiG@v9.8.7"}) {
 		t.Fatalf("queries = %v", download.queries)
 	}
 	if filepath.Dir(source.Root) != pigSourceCacheDir() || !isPigModule(source.Root) || source.ModuleVersion != "v9.8.7" || source.Revision != "0123456789abcdef0123456789abcdef01234567" {
@@ -217,7 +217,7 @@ func TestResolveSourceDevBuildKeepsSourceUnavailableRemedy(t *testing.T) {
 func TestResolveSourceReportsDownloadFailureWithRemedy(t *testing.T) {
 	withoutPigCheckout(t)
 	download := &fakeModDownload{
-		output: []byte(`{"Path":"github.com/MichaelKinsy/PiG","Version":"v9.8.7","Error":"github.com/MichaelKinsy/PiG@v9.8.7: invalid version: unknown revision v9.8.7"}`),
+		output: []byte(`{"Path":"github.com/Pi-in-Go/PiG","Version":"v9.8.7","Error":"github.com/Pi-in-Go/PiG@v9.8.7: invalid version: unknown revision v9.8.7"}`),
 		err:    errors.New("exit status 1"),
 	}
 	_, err := releaseBuilder("v9.8.7", download).resolveSource(context.Background(), &bytes.Buffer{})

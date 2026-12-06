@@ -4,8 +4,8 @@
 package cloudflare
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/images/piimages"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/images/piimages"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // CreateCloudflarePiImages returns CreatePiImages configured for Cloudflare Workers / Durable Objects (idleMs: 0).

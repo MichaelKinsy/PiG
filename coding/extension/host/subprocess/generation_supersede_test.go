@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // supersedeHost returns a host with one generation that a Node runtime hosts, on a manual clock, the peer end the test drives as that runtime, and a channel that closes when the host's read loop of the connection has ended and handled its end.

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/delta/index.ts (apply, applyImmutable, applyImmutableBatches).

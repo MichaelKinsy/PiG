@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // theme.ts Theme.fg/bg/getFgAnsi/getBgAnsi, the text attributes and the thinking and bash border colours for every

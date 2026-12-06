@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // The document cache is bounded by use (session.ts SessionImpl): a document with no watch attached

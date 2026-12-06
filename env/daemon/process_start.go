@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // program is a started `process` program: the process and the daemon's ends of its pipes.

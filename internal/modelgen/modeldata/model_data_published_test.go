@@ -3,7 +3,7 @@ package modeldata
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // The schema version is a constant of the pinned scripts (model-data.ts:5).

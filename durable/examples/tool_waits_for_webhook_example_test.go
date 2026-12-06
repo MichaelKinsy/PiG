@@ -21,12 +21,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 type ciResult struct {

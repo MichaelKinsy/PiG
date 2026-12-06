@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // settingsQueueOp is one step of a write-queue scenario. A setter is followed by flush() in Pi, so every step after it finds the setter's write performed, as it does in PiG, where the setter returns after it.

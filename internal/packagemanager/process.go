@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/crossspawn"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/crossspawn"
 )
 
 // Ports packages/coding-agent/src/core/package-manager.ts (spawnCommand, runCommand).

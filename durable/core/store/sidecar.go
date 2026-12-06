@@ -4,7 +4,7 @@
 package store
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
 )
 
 const (

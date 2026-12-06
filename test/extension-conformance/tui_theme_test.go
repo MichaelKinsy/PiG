@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pi-coding-agent's theme helpers (getMarkdownTheme, getSelectListTheme, getSettingsListTheme, highlightCode, initTheme) and keyHint family for every SDK against the

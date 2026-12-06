@@ -7,8 +7,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 const viewF6 = "\x1b[17~"

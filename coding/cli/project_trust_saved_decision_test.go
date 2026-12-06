@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Ports packages/coding-agent/test/project-trust-saved-decision.test.ts (Pi 31ade0e0, #10947). AGENTS.md alone is not a trust-requiring project resource.

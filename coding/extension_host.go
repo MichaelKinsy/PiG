@@ -1,8 +1,8 @@
 package coding
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
 )
 
 // ExtensionHost is the extension host behind the runner of the Sessions a [Runtime] creates. Pi runs extensions in its own process, so a mode reaches them through AgentSession alone; Pig runs file extensions in subprocesses (D19), and a mode reaches the controls of those processes through the Session that owns them, with [Session.ExtensionHost].

@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/test/support.ts (the helpers the documents tests use).

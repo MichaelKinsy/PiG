@@ -35,7 +35,7 @@ The command takes under a second. It writes two files and needs no network, beca
 package review
 
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -107,7 +107,7 @@ pig install ./review --validate-only --json
     "factory": "Extension",
     "packable": true,
     "runtime": "subprocess",
-    "sdk": "github.com/MichaelKinsy/PiG/extensions/sdk",
+    "sdk": "github.com/Pi-in-Go/PiG/extensions/sdk",
     "isolation": "shared-ok"
   }
 }
@@ -193,7 +193,7 @@ package guard
 import (
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -241,7 +241,7 @@ package tour
 import (
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

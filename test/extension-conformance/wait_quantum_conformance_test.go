@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // ioWaitPeer is the TCP peer of the io_wait commands of the SDK fixtures: a command or handler of theirs dials it, announces itself with a "waiting" line and returns when the peer writes a line back.

@@ -6,7 +6,7 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // decodeStoreWrite assumes an object that passed the write schema (archive.go's CheckWrite) but Outbox.Read hands it

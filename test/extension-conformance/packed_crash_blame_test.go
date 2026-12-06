@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // An isolated extension's own goroutine or thread that panics ends that extension's process only, and the extension stays stopped until a /reload. In a packed
@@ -248,17 +248,17 @@ func crashFactory(t testing.TB, language, name, isolation string) subprocess.Ext
 	cfg := subprocess.ExtConfig{Name: name, Source: dir, Enabled: true, RuntimeKind: "subprocess", RuntimeLanguage: language, Isolation: isolation, EntrypointKind: "factory", ContentHash: "crash-blame-" + name}
 	switch language {
 	case "go":
-		cfg.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		cfg.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		cfg.ModulePath = "example.test/" + name
 		cfg.Package = cfg.ModulePath
 		cfg.Factory = "Extension"
-		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
+		write("go.mod", fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
 		write("extension.go", fmt.Sprintf(`package crasher
 
 import (
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {

@@ -3,7 +3,7 @@ package extension_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 func noop(...any) (any, error) { return nil, nil }

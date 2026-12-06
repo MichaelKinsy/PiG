@@ -15,8 +15,8 @@ import (
 
 	xtrace "golang.org/x/exp/trace"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // sessionHopWakes streams one text response through a Session driven as -p mode drives it (one in-process listener, Events discarded) under runtime/trace. It returns the message_update events the listener saw and the goroutine wake-ups whose waker is Session code: the executor hand-off (rawEvents send, done wait) and the Events channel.
@@ -92,7 +92,7 @@ func sessionWaker(stack xtrace.Stack) bool {
 		if strings.HasPrefix(name, "runtime.") || strings.HasPrefix(name, "sync.") || strings.HasPrefix(name, "internal/") || strings.HasPrefix(name, "context.") || strings.HasPrefix(name, "time.") {
 			continue
 		}
-		return strings.HasPrefix(name, "github.com/MichaelKinsy/PiG/coding.")
+		return strings.HasPrefix(name, "github.com/Pi-in-Go/PiG/coding.")
 	}
 	return false
 }

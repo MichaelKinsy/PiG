@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
 )
 
 // unsetEnv removes name for the rest of the test and restores it afterwards.
@@ -134,7 +134,7 @@ func TestHarnessUpstream(t *testing.T) {
 			}
 		}
 		// pig additive (D22): the section introduces PiG documentation at the materialized bundle and PiG's examples.
-		for _, absent := range []string{"<docs>", "PiG documentation", "docs/models.md", docsRoot + "/README.md", docsRoot, "https://github.com/MichaelKinsy/PiG/tree/main/examples"} {
+		for _, absent := range []string{"<docs>", "PiG documentation", "docs/models.md", docsRoot + "/README.md", docsRoot, "https://github.com/Pi-in-Go/PiG/tree/main/examples"} {
 			if strings.Contains(stripped, absent) {
 				t.Fatalf("stripped prompt still contains %q:\n%s", absent, stripped)
 			}

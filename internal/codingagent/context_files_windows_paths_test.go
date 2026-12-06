@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488) resource-loader.ts findShadowedContextFile: a linked worktree's context file shadows the main worktree's when the worktree root is inside the main

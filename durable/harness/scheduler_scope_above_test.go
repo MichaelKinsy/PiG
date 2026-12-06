@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // scopeChain is two chains of held tasks joined by a conversation: tasks a1..a<depth> from the root conversation, a

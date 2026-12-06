@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/sizereport"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/sizereport"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // viewWidgetSymbol matches the code of the view kit's widgets in the extension host: the builder of each widget kind, the

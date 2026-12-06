@@ -13,10 +13,10 @@ import (
 	"runtime"
 	"strings"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/fspublish"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/fspublish"
 )
 
 // RunPigletBuildCommand handles the sole public Piglet output build path.

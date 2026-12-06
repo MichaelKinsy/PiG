@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
-const module = "github.com/MichaelKinsy/PiG"
+const module = "github.com/Pi-in-Go/PiG"
 
 // lispSymbols are the code the Lisp support adds: the SBCL image build and the Quicklisp resolver of runtimecell, the Lisp staging of the extension host
 // and the Lisp source resolver. Each is referenced only from the init of lispcell, through the hooks EnableLisp installs.

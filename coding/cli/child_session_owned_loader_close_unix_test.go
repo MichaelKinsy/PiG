@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // A child session created with neither request.ResourceLoader nor request.Resources builds its own DefaultResourceLoader and Extension Host (D19).

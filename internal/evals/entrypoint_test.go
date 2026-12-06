@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 func TestParseEntrypointArgsReadsWhatTheHostPasses(t *testing.T) {

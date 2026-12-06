@@ -13,15 +13,15 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 
 	"github.com/BurntSushi/toml"
 	"golang.org/x/mod/modfile"
 )
 
 // GoSDKModulePath is the Go SDK module path that current Pig scaffolds import.
-const GoSDKModulePath = "github.com/MichaelKinsy/PiG/extensions/sdk"
+const GoSDKModulePath = "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 // LegacyGoSDKModulePath is the module path the same Go SDK carried in Pig
 // 0.84 and earlier. Factories written against it stay loadable: generated

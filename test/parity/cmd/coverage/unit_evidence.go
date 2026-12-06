@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/internal/gotests"
+	"github.com/Pi-in-Go/PiG/test/parity/internal/gotests"
 )
 
 // Unit evidence names reviewed observable assertions and their compiling

@@ -46,7 +46,7 @@ Use `SET_VERSION_ARGS=--release-modules` only on an unpublished release branch t
 
 `make release-notes-draft` writes draft release notes for the current release from the changelog, the bug fix ledger and the divergence records. It never overwrites an existing draft.
 
-See [`docs/project/RELEASING.md`](https://github.com/MichaelKinsy/PiG/blob/main/docs/project/RELEASING.md) for candidate renaming and publication rules.
+See [`docs/project/RELEASING.md`](https://github.com/Pi-in-Go/PiG/blob/main/docs/project/RELEASING.md) for candidate renaming and publication rules.
 
 ## Mirror upstream
 
@@ -127,7 +127,7 @@ Live provider tests skip when their required environment variables are unset or 
 go test -tags live ./ai ./coding -count=1 -v
 ```
 
-Read the [live-test secrets inventory](https://github.com/MichaelKinsy/PiG/blob/main/docs/testing/live-secrets.md) for every credential, the Codex OAuth-token exception, optional cloud configuration, and integration-test commands. Use an isolated home directory in CI. A credential-free run proves skip behavior, not live-provider acceptance.
+Read the [live-test secrets inventory](https://github.com/Pi-in-Go/PiG/blob/main/docs/testing/live-secrets.md) for every credential, the Codex OAuth-token exception, optional cloud configuration, and integration-test commands. Use an isolated home directory in CI. A credential-free run proves skip behavior, not live-provider acceptance.
 
 The optional `Live providers` workflow runs nightly on `main` and uses the protected `live-providers` GitHub environment. It does not run on PRs or participate in required checks. Dispatch it with `gh workflow run live-providers.yml -f packages=./ai/...`. Add `-f run='<Go test regex>'` to select tests. The job summary reports which providers' live tests ran or skipped.
 

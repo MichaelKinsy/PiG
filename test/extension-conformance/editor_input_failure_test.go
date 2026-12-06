@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The host waits, with no deadline, for ui.editor.inputDone after every key it sends an editor component. A component whose handleInput panics, raises or

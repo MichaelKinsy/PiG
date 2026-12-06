@@ -10,7 +10,7 @@ import (
 	"image/gif"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // convertToPng decodes with Photon (`PhotonImage.new_from_byteslice`, image-convert.ts:encodePng), not with Go's decoders, so the

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // Pi 1.0.1 (.upstream/v1.0.1/packages/coding-agent/src/extensions/mcp/index.ts loginCommand): outside the terminal UI,

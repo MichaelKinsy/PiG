@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // Ports packages/mcp/src/config.ts (Pi 76c040a2a, moved from coding-agent's core/mcp-servers.ts).

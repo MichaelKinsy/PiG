@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func runPigSQLite(t *testing.T, programs []oracleProgram, dirs []string, readsOnly bool) [][]oracleResult {

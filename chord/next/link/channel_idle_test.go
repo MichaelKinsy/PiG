@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Not upstream's (Chord v1's DeliveryAwaiter): Idle is the channel's half of the wait a host that takes a link offers for

@@ -5,8 +5,8 @@ package inproc_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // The agent loop asks HasHandlers before every event it might dispatch, so the question must cost no allocation and no lock: it ran a lock pair and a handler-slice copy per extension per event.

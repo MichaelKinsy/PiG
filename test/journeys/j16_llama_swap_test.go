@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 // The llama-swap gateway as its source defines it (github.com/mostlygeek/llama-swap, internal/server/api.go, internal/router/loading.go):

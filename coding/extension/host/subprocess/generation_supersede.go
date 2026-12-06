@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // unacknowledgedGeneration is a generation whose Node runtime had not acknowledged a reload's invalidation at the pong deadline (supersedeGenerations).

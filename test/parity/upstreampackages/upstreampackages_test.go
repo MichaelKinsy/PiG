@@ -4,7 +4,7 @@
 package upstreampackages
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 	"os"
 	"path/filepath"
 	"slices"

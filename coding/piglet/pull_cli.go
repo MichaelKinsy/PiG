@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	pigletrelease "github.com/MichaelKinsy/PiG/coding/piglet/release"
+	pigletrelease "github.com/Pi-in-Go/PiG/coding/piglet/release"
 )
 
 const pullUsage = "Usage: pig piglet pull <release-index-url|github:owner/repo[/piglet]@version> [--target os/arch] [--version version] [--accept-signer key-id] [--json] [--no-input]"

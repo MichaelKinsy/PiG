@@ -3,7 +3,7 @@ package plugins
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Not upstream's: `inside` is `relative(dir, path)` not empty, not starting with `..`, not absolute.

@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi hands refreshModels the object of models.ts:554-562, {credential, stored, publish, allowNetwork, force, signal, baseUrl}: every key is there, in that order, and a member Pi has no value for is undefined. Node is the one SDK whose extension can see

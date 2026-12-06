@@ -13,7 +13,7 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // Verb names an operation kind: the first element of an operation tuple.

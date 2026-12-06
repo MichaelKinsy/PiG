@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // A log, a terminal recording or a shared screen must not hold a live address of the bridge. By default the bridge

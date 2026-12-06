@@ -124,7 +124,7 @@ func TestSourceReadable(t *testing.T) {
 		if len(data) == 0 {
 			t.Fatalf("embedded %s is empty", name)
 		}
-		if name == embeddedName("go.mod") && !strings.Contains(string(data), "module github.com/MichaelKinsy/PiG/extensions/sdk") {
+		if name == embeddedName("go.mod") && !strings.Contains(string(data), "module github.com/Pi-in-Go/PiG/extensions/sdk") {
 			t.Fatalf("embedded go.mod is not the SDK module: %q", filepath.Base(name))
 		}
 	}

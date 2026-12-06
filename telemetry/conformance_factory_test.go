@@ -7,8 +7,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry/telemetrytest"
+	"github.com/Pi-in-Go/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry/telemetrytest"
 )
 
 func inMemoryFixtureFactory(_ context.Context, adapter func(*telemetry.InMemoryTelemetryContext) telemetry.TelemetryContext) (telemetrytest.TelemetryAdapterFixture, error) {

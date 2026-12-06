@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/searchtext"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/searchtext"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's tokenize and rankDocuments (search.ts, imported as-is under Node) answer for seeded random texts and rankings;

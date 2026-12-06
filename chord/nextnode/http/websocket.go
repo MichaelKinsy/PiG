@@ -9,7 +9,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // The `ws` WebSocket as plugin code and the links endpoint use it (Pi's `WebSocketHandle = import("ws").WebSocket`; `ws` is

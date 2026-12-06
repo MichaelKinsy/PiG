@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // The handler checks up, down, the page keys, confirm and cancel in that order, so a key bound to a page action and to another action keeps the earlier one. Each probe binds one key

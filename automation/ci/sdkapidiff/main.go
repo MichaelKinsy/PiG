@@ -15,10 +15,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
-const sdkModule = "github.com/MichaelKinsy/PiG/extensions/sdk"
+const sdkModule = "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func main() {
 	root, err := os.Getwd()

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
 )
 
 // Ports the three tests Pi be15fe3c added to mcp-command.test.ts (Pi carries no issue number for it).

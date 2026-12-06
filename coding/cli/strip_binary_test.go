@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // strippedTestBinary is cmd/pig built with every Piglet strip build tag, the
@@ -76,7 +76,7 @@ func runStrippedPig(t *testing.T, cwd string, args ...string) (string, string, i
 // goListCmdPig runs `go list [-tags tag] <format args> cmd/pig` and returns its output fields.
 func goListCmdPig(t *testing.T, tag string, format ...string) []string {
 	t.Helper()
-	return goListPackage(t, "github.com/MichaelKinsy/PiG/cmd/pig", tag, format...)
+	return goListPackage(t, "github.com/Pi-in-Go/PiG/cmd/pig", tag, format...)
 }
 
 // goListPackage is `go list` of one package, with tag as its build tags when tag is not empty.

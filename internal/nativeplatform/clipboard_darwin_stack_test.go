@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 const stackMoveChildEnv = "PIG_NATIVEPLATFORM_STACK_MOVE_CHILD"

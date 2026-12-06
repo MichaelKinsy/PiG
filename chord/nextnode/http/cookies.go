@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
 )
 
 // Ports packages/chord/src/node/http/cookies.ts. Cookies (decision "The HTTP component's security baseline" (5)):

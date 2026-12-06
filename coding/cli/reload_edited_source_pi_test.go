@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // reloadNodeForms are the source forms of a Node extension, each as an entry that logs the VERSION its local helper module defines and a /rl

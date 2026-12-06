@@ -21,11 +21,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	envnode "github.com/MichaelKinsy/PiG/durable/env/node"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	envnode "github.com/Pi-in-Go/PiG/durable/env/node"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // tpText is the value of tpDone.

@@ -34,11 +34,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
-	"github.com/MichaelKinsy/PiG/internal/text"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // ExternalEditorFailure is the error of an editor that did not complete: it could not be started, exited non-zero, or was signaled. Message is the status text Pi shows for it. Error keeps the longer text of the underlying failure.

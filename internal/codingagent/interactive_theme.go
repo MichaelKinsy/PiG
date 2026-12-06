@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // theme binds the shared theme-controller state machine to this mode's settings, renderer and output. The binding is built

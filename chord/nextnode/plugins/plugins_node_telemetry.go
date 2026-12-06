@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // The telemetry of a Node subprocess's host, replayed into the app's adapter (docs/plan/chord-plugins-node-evaluator.md,

@@ -3,8 +3,8 @@ package cli
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // ensureConfiguredPackagesInstalled runs the install step of a load (resource-loader.ts reload: resolve installs each missing configured npm and git Package) and

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // transportCapture is a provider that records the transport of every request the Session sends it, then answers from the wrapped scripted provider.

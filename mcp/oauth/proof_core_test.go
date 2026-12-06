@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // oauth/errors.ts:61-66 McpRefreshLockBusyError: message "Another process is refreshing the MCP server's tokens", name McpRefreshLockBusyError.

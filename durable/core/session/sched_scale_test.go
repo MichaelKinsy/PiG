@@ -4,9 +4,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/sessiontest"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/sessiontest"
 )
 
 // A chain of held tasks costs a number of steps linear in its length (upstream cb437549: a chain of 500 took 12 s, 20,000

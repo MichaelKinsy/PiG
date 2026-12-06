@@ -8,10 +8,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Python twins of node_extension_api_fidelity_test.go (items D-G of the port-99-f6f-node review). B and C concern the factory-time Pi API, which only the Node runtime has: a Python extension registers on its Extension before the connection exists, so it has no factory-time ownership check or registry read.

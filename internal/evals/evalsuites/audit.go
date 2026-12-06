@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/evals"
-	"github.com/MichaelKinsy/PiG/internal/evals/bridge"
-	"github.com/MichaelKinsy/PiG/internal/jsstring/localecompare"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals/bridge"
+	"github.com/Pi-in-Go/PiG/internal/jsstring/localecompare"
 )
 
 const auditToolName = "submit_documentation_audit"

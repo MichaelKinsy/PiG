@@ -11,8 +11,8 @@ import (
 	"hash/maphash"
 	"io"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // streamLineLimit is the byte threshold above which streamSessionFile avoids

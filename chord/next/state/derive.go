@@ -8,8 +8,8 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/state/derive.ts (Derive, DeriveSource, DeriveInput, mapShared). Derives (§12): values

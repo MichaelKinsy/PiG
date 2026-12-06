@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // KeybindingHints.keyText / keyHint (Pi types.ts:149-157) on the tool render context and on the message and entry render options format

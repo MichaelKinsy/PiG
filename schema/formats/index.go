@@ -3,7 +3,7 @@
 // Package formats holds the format checks of JSON Schema 2020-12, for the schema package's formats option. An optional entry point: schemas compiled without it treat `format` as an annotation and do not link these checks. The checks are adapted from TypeBox 1.3.27 (MIT).
 package formats
 
-import "github.com/MichaelKinsy/PiG/schema"
+import "github.com/Pi-in-Go/PiG/schema"
 
 // Formats is Pi's `formats` export: every format JSON Schema 2020-12 defines, by name, plus `url` and `json-pointer-uri-fragment`, which TypeBox and ajv-formats also check. It returns a new map on each call.
 func Formats() map[string]schema.FormatCheck {

@@ -1,6 +1,6 @@
 package extension
 
-import "github.com/MichaelKinsy/PiG/internal/jsstring"
+import "github.com/Pi-in-Go/PiG/internal/jsstring"
 
 // CustomMessage is the custom message an extension's message renderer receives (core/messages.ts:46 CustomMessage<T>).
 type CustomMessage struct {

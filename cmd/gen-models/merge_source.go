@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/modelgen"
+	"github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 // -merge-source takes named models of the models.dev response from one live fetch into the committed catalog source

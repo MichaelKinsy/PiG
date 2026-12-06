@@ -3,7 +3,7 @@ package session
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // The Session's writer (session/writer.ts): it commits the mutation line admitted, stored in batches off the line and published in

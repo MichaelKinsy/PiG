@@ -55,13 +55,13 @@ The outer curl exits 0. The shell running the installer exits 1. Both pipeline s
 The public Go module command is:
 
 ```bash
-go install github.com/MichaelKinsy/PiG/cmd/pig@latest
+go install github.com/Pi-in-Go/PiG/cmd/pig@latest
 ```
 
 It exits 1. Captured output from the isolated HOME:
 
 ```text
-go: github.com/MichaelKinsy/PiG/cmd/pig@latest: module github.com/MichaelKinsy/PiG/cmd/pig: git ls-remote -q --end-of-options https://github.com/MichaelKinsy/PiG in /tmp/qs-home/go/pkg/mod/cache/vcs/9d47e502db7c27b18ec964fbe6606adc03eaa74776941419a7a06fc5d9b5f9a7: exit status 128:
+go: github.com/Pi-in-Go/PiG/cmd/pig@latest: module github.com/Pi-in-Go/PiG/cmd/pig: git ls-remote -q --end-of-options https://github.com/Pi-in-Go/PiG in /tmp/qs-home/go/pkg/mod/cache/vcs/9d47e502db7c27b18ec964fbe6606adc03eaa74776941419a7a06fc5d9b5f9a7: exit status 128:
 	fatal: could not read Username for 'https://github.com': terminal prompts disabled
 Confirm the import path was entered correctly.
 If this is a private repository, see https://go.dev/doc/faq#git_https for additional information.

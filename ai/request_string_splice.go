@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/allocsize"
+	"github.com/Pi-in-Go/PiG/internal/allocsize"
 )
 
 // stringSplice lets any provider payload keep the encoding of its large strings across requests. rewrite copies the payload with each large string replaced by a token string; the provider marshals that small payload as it marshals the real one, and join puts each string's cached encoding where its token landed. The body is the bytes marshalRequestBody gives the real payload. pig additive (D112): see requestSpliceMinBytes.

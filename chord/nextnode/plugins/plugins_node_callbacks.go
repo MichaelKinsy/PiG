@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Calls from the Node subprocess to the Go side (docs/plan/chord-plugins-node-evaluator.md, 10.1). No Pi file corresponds to

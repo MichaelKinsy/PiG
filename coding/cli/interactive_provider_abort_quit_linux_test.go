@@ -23,8 +23,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // quitProbeNode registers an extension provider whose stream shows "alpha beta " and then waits for the abort of its request. When the signal aborts it writes the file
@@ -87,9 +87,9 @@ const quitProbeGoModule = `module provider-abort-go
 
 go 1.26
 
-require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0
+require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0
 
-replace github.com/MichaelKinsy/PiG/extensions/sdk => %s
+replace github.com/Pi-in-Go/PiG/extensions/sdk => %s
 `
 
 // quitProbeGo is quitProbeNode written with the Go extension SDK.
@@ -99,7 +99,7 @@ import (
 	"os"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -209,7 +209,7 @@ const quitProbeTimerSibling = `export default function (pi) {
 // quitProbeIdleGo is a Go extension that registers nothing and does nothing.
 const quitProbeIdleGo = `package idlego
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension { return sdk.New("idle-go") }
 `

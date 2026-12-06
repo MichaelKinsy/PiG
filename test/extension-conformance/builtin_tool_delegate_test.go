@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/childwait"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/childwait"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // shellExitedTicks is the writer's lines, and shellExitedAfter the seconds the shell reported, as the delegation cases below normalize them.

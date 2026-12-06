@@ -3,7 +3,7 @@ package evals
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 func FuzzSortedKeysInInsertionOrderMatchesV1(f *testing.F) {

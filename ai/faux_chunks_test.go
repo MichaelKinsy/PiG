@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // upstream: packages/ai/src/providers/faux.ts splitStringByTokenSize cuts a JavaScript string, so a chunk holds whole characters and never a fragment of one. A Go string is UTF-8, so a cut at a byte offset can fall inside a character, and a chunk that ends inside one is not valid text: the tool call arguments it extends show a broken character until the next chunk completes it.

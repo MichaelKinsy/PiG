@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func captureMarkdownRender(t *testing.T, rows, cols int, src string, caps tui.TerminalCapabilities) (*bytes.Buffer, func()) {

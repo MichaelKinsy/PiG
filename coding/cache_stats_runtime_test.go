@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The "accumulates missed tokens and cost across turns" case of cache-stats.test.ts (same three turns, 105000 missed tokens, 0.36225 missed cost) with the cache-read price a registered model gives the Session instead of the test's stub price source.

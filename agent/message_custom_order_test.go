@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 func customOrderJSON(t *testing.T, m AgentMessage) string {

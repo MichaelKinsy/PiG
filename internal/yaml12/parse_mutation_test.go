@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // mutatedYAMLTexts makes n texts by mutating the corpus: characters inserted, deleted, replaced, duplicated and swapped, and lines cut and reindented. Each mutation keeps the YAML-significant characters likely, so the texts probe the parser's error and recovery paths.

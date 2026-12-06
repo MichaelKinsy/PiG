@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 type stubFetch func(context.Context, *http.Request) (*http.Response, error)

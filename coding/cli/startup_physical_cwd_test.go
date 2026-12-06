@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // runPigThroughLink runs pig in a new directory entered through a symbolic link, with $PWD naming the link as a shell's cd leaves it,

@@ -13,7 +13,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
 )
 
 func writeConcurrentBuildSource(t *testing.T, name string) string {

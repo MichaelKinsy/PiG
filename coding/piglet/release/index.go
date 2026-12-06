@@ -17,7 +17,7 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 // PayloadType is the DSSE payload type of a Piglet release index.

@@ -36,9 +36,9 @@ func TestTheWorkersPackageLinksNoEsbuild(t *testing.T) {
 	// The worker's side (WorkerMain, the process lock, the plugin runtime and the Node host its plugins run on) and the server's
 	// side of the same package (the component that starts workers, which ships built scripts and builds none).
 	for _, pattern := range []string{
-		"github.com/MichaelKinsy/PiG/chord/nextnode/workers",
-		"github.com/MichaelKinsy/PiG/chord/nextnode/plugins",
-		"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model",
+		"github.com/Pi-in-Go/PiG/chord/nextnode/workers",
+		"github.com/Pi-in-Go/PiG/chord/nextnode/plugins",
+		"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model",
 	} {
 		if linked := linkedEsbuild(t, pattern); len(linked) != 0 {
 			t.Errorf("%s links %d esbuild packages (a worker evaluates what the server built and must not link the builder, plugins/build), the first %s", pattern, len(linked), linked[0])
@@ -48,7 +48,7 @@ func TestTheWorkersPackageLinksNoEsbuild(t *testing.T) {
 
 // The check sees esbuild where it is linked: the builder links it, so a worker that imported the builder would fail the test above.
 func TestTheDependencyCheckSeesTheEsbuildTheBuilderLinks(t *testing.T) {
-	linked := linkedEsbuild(t, "github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build")
+	linked := linkedEsbuild(t, "github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build")
 	if !slices.Contains(linked, "github.com/evanw/esbuild/pkg/api") {
 		t.Errorf("the builder links %v, want esbuild's pkg/api among them", linked)
 	}

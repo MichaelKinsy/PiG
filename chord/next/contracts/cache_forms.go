@@ -3,7 +3,7 @@ package contracts
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/contracts/cache-forms.ts (ERNDL-1354, design §10 "Cached tables"):

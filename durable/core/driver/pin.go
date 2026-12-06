@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // ErrSuspendableWorkNotInCorePin is what every member of the suspendable-work surface (Pi 473515f9c: signals, tool parks,

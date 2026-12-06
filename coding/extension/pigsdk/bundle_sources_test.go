@@ -9,11 +9,11 @@ import (
 	"slices"
 	"testing"
 
-	lispsdk "github.com/MichaelKinsy/PiG/extensions/sdk-lisp"
-	pysdk "github.com/MichaelKinsy/PiG/extensions/sdk-py"
-	rssdk "github.com/MichaelKinsy/PiG/extensions/sdk-rs"
-	"github.com/MichaelKinsy/PiG/internal/gosdkbundle"
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
+	lispsdk "github.com/Pi-in-Go/PiG/extensions/sdk-lisp"
+	pysdk "github.com/Pi-in-Go/PiG/extensions/sdk-py"
+	rssdk "github.com/Pi-in-Go/PiG/extensions/sdk-rs"
+	"github.com/Pi-in-Go/PiG/internal/gosdkbundle"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
 )
 
 // bundleSources lists each language's bundle with the directory of the source tree it packs and the file list its package reports.

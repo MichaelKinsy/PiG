@@ -5,7 +5,7 @@
 //
 //	import (
 //	    "context"
-//	    "github.com/MichaelKinsy/PiG/coding"
+//	    "github.com/Pi-in-Go/PiG/coding"
 //	)
 //
 //	svcs, err := coding.CreateAgentSessionServices(coding.CreateAgentSessionServicesOptions{

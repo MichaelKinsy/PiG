@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // D645, the theme name row. Pi's loadThemeJson tests `name in builtinThemes` on a plain object and returns `builtinThemes[name]`

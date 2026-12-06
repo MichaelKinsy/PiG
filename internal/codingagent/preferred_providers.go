@@ -7,8 +7,8 @@ package codingagent
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsstring/localecompare"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsstring/localecompare"
 )
 
 // providerRef is the part of a provider that compareProviders orders by: upstream's `{ id: string; name: string }`.

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 // pig divergence (D219): this table widens character sets by Canonicalize, but a backreference is compared by regexp2 (see emit.go).

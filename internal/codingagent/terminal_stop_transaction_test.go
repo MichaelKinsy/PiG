@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's stop() is one synchronous call (tui.ts:1046-1056): nothing writes inside it. A write that a callback of Pi's loop made before the stop began was

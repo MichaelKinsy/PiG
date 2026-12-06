@@ -10,7 +10,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
 )
 
 // cssModuleGolden is one CSS module with what Pi's own `scopeCssModule` (c23b9ec1, esbuild 0.28.2) gave for it, scoped as

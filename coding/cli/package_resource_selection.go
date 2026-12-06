@@ -3,8 +3,8 @@ package cli
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/src/core/package-manager.ts (resourcePrecedenceRank).

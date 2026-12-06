@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 func TestSessionContextUsagePromptTokensOmittedFromPiJSONWire(t *testing.T) {

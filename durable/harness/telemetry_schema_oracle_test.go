@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestDurableTelemetrySchemaMatchesPi evaluates Pi's DURABLE_TELEMETRY_SCHEMA declaration as written and compares the schema JSON member by

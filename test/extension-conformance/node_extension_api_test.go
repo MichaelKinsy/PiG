@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Pi 0.99.1 extension API additions through the Node runtime and the real Host (.upstream/v0.99.1/packages/coding-agent/src/core/extensions/{types,loader,runner}.ts). These are the Node twins of the Python rows in python_extension_api_test.go: each binds its assertion to a value only the Host or the Node runtime's answer can produce (a host-assigned extension path, a router's computed state, a description built from the loadout the Host sent, the id the Host gave a nested call), so a runtime that never makes the call, or answers with a default, cannot match.

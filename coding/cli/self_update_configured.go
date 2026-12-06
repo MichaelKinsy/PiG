@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/crossspawn"
-	"github.com/MichaelKinsy/PiG/internal/installchange"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/crossspawn"
+	"github.com/Pi-in-Go/PiG/internal/installchange"
 )
 
 // runConfiguredSelfUpdate runs the user-configured self-update command for the signed release, then reports the version

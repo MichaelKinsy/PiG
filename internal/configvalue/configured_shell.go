@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/shellconfig"
+	"github.com/Pi-in-Go/PiG/internal/shellconfig"
 )
 
 // Ports packages/coding-agent/src/core/resolve-config-value.ts.

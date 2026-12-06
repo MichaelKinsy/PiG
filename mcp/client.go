@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsloop"
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/jsloop"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Ports packages/mcp/src/client.ts.

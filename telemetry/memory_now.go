@@ -4,7 +4,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
 )
 
 // Ports packages/telemetry/src/memory.ts `telemetryNow` and `microseconds` (Pi main 378d45a0). The clock of span times:

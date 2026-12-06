@@ -3,8 +3,8 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 func goldenWhere() WhereNode {

@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // TestChordErrorMarshalIsTheStringifiedToJSON pins ChordError's JSON to Pi's JSON.stringify of toJSON (packages/chord/src/data/errors.ts:57): code, reason, message and details in that order, `<`, `>`, `&` and U+2028/U+2029 written literally, and a negative zero in details as 0.

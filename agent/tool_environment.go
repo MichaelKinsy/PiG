@@ -6,7 +6,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ToolEnvironment is the session state a tool may expose to the processes it

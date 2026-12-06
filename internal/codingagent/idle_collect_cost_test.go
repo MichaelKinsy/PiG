@@ -5,7 +5,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 var idleCollectPool sync.Pool

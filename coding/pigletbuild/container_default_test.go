@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	pigletartifact "github.com/MichaelKinsy/PiG/coding/piglet/artifact"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	pigletartifact "github.com/Pi-in-Go/PiG/coding/piglet/artifact"
 )
 
 func lookPathTable(found ...string) executableLookup {
@@ -193,7 +193,7 @@ func TestDefaultContainerBuildInstallsRunningRelease(t *testing.T) {
 		"src=" + cacheDir + ",dst=/pig-go-cache",
 		"GOMODCACHE=/pig-go-cache/mod",
 		"--entrypoint sh " + defaultContainerImage + " -c",
-		"go install github.com/MichaelKinsy/PiG/cmd/pig@\"$0\"",
+		"go install github.com/Pi-in-Go/PiG/cmd/pig@\"$0\"",
 		"v9.8.7 piglet build /input/piglet.yaml --format binary --builder native",
 		"--targets linux/arm64",
 	} {

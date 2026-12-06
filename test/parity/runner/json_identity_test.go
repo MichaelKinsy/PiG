@@ -39,7 +39,7 @@ func statsIdentityRecords(t *testing.T) (Result, Result) {
 		}
 		return output.String()
 	}
-	pigDocs := strings.NewReplacer("Pi documentation", "PiG documentation", "reading pi docs", "reading pig docs", "/oracle/package/README.md", "/host/docs/README.md", "/oracle/package/docs", "/host/docs", "/oracle/package/examples", "https://github.com/MichaelKinsy/PiG/tree/main/examples").Replace(identityDocs)
+	pigDocs := strings.NewReplacer("Pi documentation", "PiG documentation", "reading pi docs", "reading pig docs", "/oracle/package/README.md", "/host/docs/README.md", "/oracle/package/docs", "/host/docs", "/oracle/package/examples", "https://github.com/Pi-in-Go/PiG/tree/main/examples").Replace(identityDocs)
 	const pigID = "00000000-0000-7000-8000-000000000001"
 	const piID = "00000000-0000-7000-8000-000000000002"
 	pig := Result{Output: record(pigDocs, "You are running inside pig, a coding agent harness.", "/host/cwd", "/host/temp/sessions/2026-09-27T07-56-30-167Z_"+pigID+".jsonl", pigID), IdentityRoots: resultIdentityRoots("/host/cwd", "/host/temp", []string{"PIG_HOME=/host"})}
@@ -48,7 +48,7 @@ func statsIdentityRecords(t *testing.T) (Result, Result) {
 }
 
 func TestDocumentationDestinationsRequireExplicitRootSelection(t *testing.T) {
-	pig := Result{Output: `{"path":"https://github.com/MichaelKinsy/PiG/tree/main/examples"}`, IdentityRoots: resultIdentityRoots("", "", []string{"PIG_HOME=/host"})}
+	pig := Result{Output: `{"path":"https://github.com/Pi-in-Go/PiG/tree/main/examples"}`, IdentityRoots: resultIdentityRoots("", "", []string{"PIG_HOME=/host"})}
 	pi := Result{Output: `{"path":"/oracle/package/examples"}`, IdentityRoots: resultIdentityRoots("", "", []string{"PI_PACKAGE_DIR=/oracle/package"})}
 	rules := []JSONAliasRule{{Paths: []string{"/*/path"}, Kind: "path", Reason: "Standard path roots only."}}
 	if compareJSONResults(pig, pi, rules) == nil {

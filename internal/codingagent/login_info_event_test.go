@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // interactionLoginProvider is a provider object's OAuth login: it takes Pi's AuthInteraction, sends an info event with links and a progress event, then asks one text prompt so the dialog stays open.

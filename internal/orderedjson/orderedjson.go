@@ -12,8 +12,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonopts"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsonopts"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Object is a JSON object with its keys in JavaScript enumeration order: the array-index keys ("0", "7", "42") in ascending order, then the other keys in insertion order.

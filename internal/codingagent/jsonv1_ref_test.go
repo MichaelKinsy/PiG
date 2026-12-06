@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/text"
+	"github.com/Pi-in-Go/PiG/internal/text"
 )
 
 func decodeOrderedHeaderEntriesV1(data []byte) ([]orderedHeaderEntry, error) {

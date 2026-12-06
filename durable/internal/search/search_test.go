@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/searchtext"
+	"github.com/Pi-in-Go/PiG/internal/searchtext"
 )
 
 // Ports packages/durable/test/search.test.ts "tokenize" (Pi 79006f06, #11037) and the pinned Pi's expectations for plain text.

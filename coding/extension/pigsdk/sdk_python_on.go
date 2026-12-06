@@ -3,9 +3,9 @@
 package pigsdk
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 
-	pysdk "github.com/MichaelKinsy/PiG/extensions/sdk-py"
+	pysdk "github.com/Pi-in-Go/PiG/extensions/sdk-py"
 )
 
 // pig additive (D92): only a build that embeds the Python SDK registers its staged directory.

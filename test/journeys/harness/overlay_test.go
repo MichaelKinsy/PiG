@@ -4,7 +4,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The lock-order overlay rewrites sync.Mutex in every package of the module except internal/lockorder, so a package that lockorder itself imports

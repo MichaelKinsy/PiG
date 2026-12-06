@@ -13,7 +13,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // upstream: packages/coding-agent/src/core/extensions/loader.ts:546-553 awaits the factory without a deadline before committing registration. The real 12-second Node factory must outlast a fixed 10-second connect deadline.

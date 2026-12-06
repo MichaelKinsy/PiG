@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
 )
 
 // Pi's rpc prompt awaits command.handler (agent-session.ts:1766-1780) and writes the prompt response from preflightResult (rpc-mode.ts:394-413). A handler that settles without awaiting I/O has written that response before the next input event, stdin end included (rpc-mode.ts:804-807). The Node runtime therefore reports an RPC command as blocked only while its Promise is still pending after the synchronous prefix; a settled handler reports completion with its response.

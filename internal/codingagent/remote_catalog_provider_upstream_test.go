@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports .upstream/v0.99.2/packages/coding-agent/test/remote-catalog-provider.test.ts (8 cases).

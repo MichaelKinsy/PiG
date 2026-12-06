@@ -19,9 +19,9 @@ import (
 	// Registers the pure-Go "sqlite" database/sql driver.
 	_ "modernc.org/sqlite"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/cloudflare"
-	"github.com/MichaelKinsy/PiG/chord/sqlite/sqlitetest"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/cloudflare"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/sqlitetest"
 )
 
 // fakeStorage is a stand-in for a SQLite-backed Durable Object's `ctx.storage` over a native SQLite connection, with

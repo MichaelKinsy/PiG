@@ -3,7 +3,7 @@ package cli
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 // setupCli mirrors upstream packages/coding-agent/src/cli/setup.ts, which the

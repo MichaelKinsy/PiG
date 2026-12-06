@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/MichaelKinsy/PiG/main/test/parity/interface-extractor/schema/recommendations.schema.json",
+  "$id": "https://raw.githubusercontent.com/Pi-in-Go/PiG/main/test/parity/interface-extractor/schema/recommendations.schema.json",
   "title": "Non-authoritative Pig porting recommendations",
   "type": "object",
   "additionalProperties": false,

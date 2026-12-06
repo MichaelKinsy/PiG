@@ -3,7 +3,7 @@ package providers
 // Ports packages/ai/catalog/providers/qwen-token-plan-individual.ts
 
 import (
-	. "github.com/MichaelKinsy/PiG/internal/modelgen" //nolint:staticcheck // ST1001: provider files mirror packages/ai/catalog/providers; the dot import keeps the definition helpers (O, Spread, MergeCompat, ...) as unqualified as the TypeScript imports of ../define.ts
+	. "github.com/Pi-in-Go/PiG/internal/modelgen" //nolint:staticcheck // ST1001: provider files mirror packages/ai/catalog/providers; the dot import keeps the definition helpers (O, Spread, MergeCompat, ...) as unqualified as the TypeScript imports of ../define.ts
 )
 
 // Token Plan Individual (Personal) text-model allowlist, verified 2026-11-25 against both regions' docs.

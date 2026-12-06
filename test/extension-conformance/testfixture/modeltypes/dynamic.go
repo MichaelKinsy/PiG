@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // dynamicConfig is the provider config the dynamic_provider tool registers: an OAuth config whose usesCallbackServer is set and whose modifyModels projects the models by the stored credential (types.ts:2026, 2034), and a refreshModels that reads its context and publishes (types.ts:1930). Every value the host asserts is one these callbacks produce, so the Rust, Python, Lisp and Node fixtures must compute the same.

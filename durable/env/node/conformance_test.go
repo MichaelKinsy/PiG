@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // gitBash is the shell the conformance cases use on Windows, where `sh` is not a program.

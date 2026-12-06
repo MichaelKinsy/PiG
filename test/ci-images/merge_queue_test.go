@@ -15,7 +15,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // ciPlan is the output of automation/ci/ci-plan.sh for one event.
@@ -586,7 +586,7 @@ func ciResultRun(t *testing.T, set map[string]string, liveHead string) (string, 
 	}
 	values := map[string]string{
 		"EVENT": "merge_group", "PRODUCT": "true", "SKIP_UNCHANGED": "false", "SKIP_REASON": "", "FULL": "true", "FULL_REQUIRED": "false",
-		"PR_NUMBER": "", "PR_HEAD_SHA": "", "REPO": "MichaelKinsy/PiG", "GH_TOKEN": "token",
+		"PR_NUMBER": "", "PR_HEAD_SHA": "", "REPO": "Pi-in-Go/PiG", "GH_TOKEN": "token",
 		"RUN_NODE_RUNTIME": "true", "RUN_CHORD": "true", "RUN_NODE_LOADER": "true", "RUN_ANDROID": "true", "RUN_DURABLE_CF_HOST": "true", "RUN_DURABLE_CONTRACT": "true",
 		"CHANGES": "success", "DOCS": "skipped", "BOOKKEEPING": "success", "VERIFY": "success", "NODE_RUNTIME": "success", "CHORD": "success",
 		"WINDOWS": "success", "MACOS": "success", "ANDROID": "success", "NODE_LOADER": "success",

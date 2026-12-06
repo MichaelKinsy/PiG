@@ -1,6 +1,6 @@
 package subprocess
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // View node kinds of the pi-tui widgets and coding-agent messages the kit
 // carries beyond the first set (D107, docs/plan/extension-component-kit.md

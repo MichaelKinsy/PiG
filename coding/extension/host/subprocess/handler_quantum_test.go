@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
 )
 
 // startQuantumRequest sends a handler request that carries the quantum and an invocation acknowledgment, and returns the acknowledgment's channel, the count of quantum runs and the request's result.

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func loaderFor(t *testing.T, f resourceLoaderFixture, settings icodingagent.Settings, trusted bool, mutate func(*DefaultResourceLoaderOptions)) *DefaultResourceLoader {

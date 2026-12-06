@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // BenchmarkPluginsWatcherStart is the watcher's start over a base directory of source files, the cost of an app's start with

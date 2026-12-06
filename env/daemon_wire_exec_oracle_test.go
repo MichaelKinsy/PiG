@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // windowFiles are the outputs the window cases print with one write each, so both daemons see the same chunks.

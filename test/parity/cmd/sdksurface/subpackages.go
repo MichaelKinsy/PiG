@@ -18,7 +18,7 @@ import (
 // (or declares `pub` itself in mod.rs), and only items with plain `pub`: a pub(crate) item is not API.
 
 // sdkModulePath is the module whose internal packages a subpackage alias may point into.
-const sdkModulePath = "github.com/MichaelKinsy/PiG"
+const sdkModulePath = "github.com/Pi-in-Go/PiG"
 
 // goSubpackageSkip are directories of extensions/sdk that are not importable SDK API.
 var goSubpackageSkip = map[string]bool{"internal": true, "testdata": true, "upgrade": true, "kit": true}

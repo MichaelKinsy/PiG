@@ -26,7 +26,7 @@ func TestSubpackageSymbolsAreQualified(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, map[string]string{
 		"extensions/sdk/tui/text.go":                "package tui\n\nfunc VisibleWidth(s string) int { return len(s) }\nfunc hidden() {}\n\ntype Key struct{}\n\nfunc (Key) Matches() bool { return true }\n",
-		"extensions/sdk/tui/alias.go":               "package tui\n\nimport \"github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/e\"\n\ntype KeybindingsManager = e.Manager\n",
+		"extensions/sdk/tui/alias.go":               "package tui\n\nimport \"github.com/Pi-in-Go/PiG/extensions/sdk/tui/internal/e\"\n\ntype KeybindingsManager = e.Manager\n",
 		"extensions/sdk/tui/internal/e/mgr.go":      "package e\n\ntype Manager struct{ Name string }\n\nfunc (Manager) GetKeys() []string { return nil }\nfunc (Manager) hidden() {}\n",
 		"extensions/sdk/tui/internal/e/e.go":        "package e\n\nfunc Engine() {}\n",
 		"extensions/sdk/upgrade/u.go":               "package upgrade\n\nfunc Rewrite() {}\n",

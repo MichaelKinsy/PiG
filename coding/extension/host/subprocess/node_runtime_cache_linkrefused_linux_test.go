@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Android refuses hard links in Termux's data directory, so each launcher's Node runtime tree is a copy of the cached tree there.

@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/sortx"
+	"github.com/Pi-in-Go/PiG/internal/sortx"
 )
 
 type overlayID uint64

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestInstallValidateOnlyLoadsAndRegistersExtension(t *testing.T) {
@@ -128,7 +128,7 @@ func TestInstallValidateOnlyRejectsMultipleGoPackageFactories(t *testing.T) {
 	}
 	t.Setenv("PIG_HOME", t.TempDir())
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/multi-extensions\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/multi-extensions\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"review", "security"} {
@@ -137,7 +137,7 @@ func TestInstallValidateOnlyRejectsMultipleGoPackageFactories(t *testing.T) {
 			t.Fatal(err)
 		}
 		source := `package ` + name + `
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension {
   ext := sdk.New("` + name + `")
   ext.Command("` + name + `", "` + name + ` command", func(sdk.Context, string) error { return nil })
@@ -183,12 +183,12 @@ func TestInstallValidateOnlyBuildsGoWorkspaceExtension(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(sharedRoot, "shared.go"), []byte("package shared\nfunc Description() string { return \"workspace command\" }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/workspace-extension\n\ngo 1.26\n\nrequire (\n github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n example.com/shared v0.0.0\n)\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(extensionRoot, "go.mod"), []byte("module example.com/workspace-extension\n\ngo 1.26\n\nrequire (\n github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n example.com/shared v0.0.0\n)\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	source := `package extension
 import (
-  sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+  sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
   "example.com/shared"
 )
 func Extension() *sdk.Extension {
@@ -448,12 +448,12 @@ func TestValidationUsesRuntimeRegistrationNotSourceClaims(t *testing.T) {
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	goMod := "module example.com/runtime-only\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => " + sdkRoot + "\n"
+	goMod := "module example.com/runtime-only\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => " + sdkRoot + "\n"
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	source := `package runtimeonly
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 // Static claim only: tool static_only must never enter validation output.
 func Extension() *sdk.Extension {
   ext := sdk.New("runtime-only")
@@ -505,9 +505,9 @@ func TestInstallValidateOnlyValidatesPackageRootMembers(t *testing.T) {
 	}
 	files := map[string]string{
 		filepath.Join(root, "package.json"): `{"name":"repro","version":"0.0.1","keywords":["pig-package"],"pi":{"extensions":["extensions/hello"]}}`,
-		filepath.Join(member, "go.mod"):     "module example.com/hello\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
+		filepath.Join(member, "go.mod"):     "module example.com/hello\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
 		filepath.Join(member, "extension.go"): `package hello
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 func Extension() *sdk.Extension {
   ext := sdk.New("hello")
   ext.Command("hello", "say hello", func(sdk.Context, string) error { return nil })

@@ -15,7 +15,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
 )
 
 // NPMKeyword is the npm keyword that lists a package as a Piglet source. Catalogs find published Piglets by this keyword the way Pi's gallery finds Pi packages by `pi-package`.

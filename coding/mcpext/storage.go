@@ -8,9 +8,9 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/atomicfile"
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/atomicfile"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // Ports packages/coding-agent/src/core/auth-storage.ts (AuthStorageBackend,

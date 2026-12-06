@@ -23,7 +23,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // Polling bounds: the first poll after grace, then backoff doubling up to maxDelay.

@@ -3,8 +3,8 @@ package tools
 import (
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // requireEnv is the call's execution environment; a tool without one fails with

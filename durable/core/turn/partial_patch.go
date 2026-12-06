@@ -4,8 +4,8 @@
 package turn
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/internal/delta"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/internal/delta"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // The partial patch protocol (host/cf/src/partial.ts): the host does not serialize the whole partial message on every model event,

@@ -9,8 +9,8 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A message outlives the extension that draws it: a reload replaces the extension, and the transcript renders the same identity

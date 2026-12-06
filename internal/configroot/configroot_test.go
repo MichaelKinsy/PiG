@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // matrixCase is one row of the env matrix every PiG config root getter (host, Go, Python, Rust and Node SDKs) must answer identically.

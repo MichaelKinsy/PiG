@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 func bedrockSocketCodeAttempt(t *testing.T, provider ai.Provider, env ai.ProviderEnv) (ai.AssistantMessage, error) {

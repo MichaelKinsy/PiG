@@ -2,7 +2,7 @@ package coding
 
 // Ports packages/coding-agent/src/core/client-identity.ts.
 
-import "github.com/MichaelKinsy/PiG/ai"
+import "github.com/Pi-in-Go/PiG/ai"
 
 // getClientIdentity is how PiG's requests identify it to providers: a detailed `User-Agent` with PiG's version, and attribution to PiG as a CLI agent.
 func getClientIdentity() *ai.ClientIdentity {

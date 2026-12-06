@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi 1.5.0's provider config capabilities for every SDK against the real subprocess Host: oauth.usesCallbackServer (deprecated, ignored by Pi's auth flows, types.ts:2026), oauth.modifyModels (types.ts:2034, applied by provider-composer.ts:566-575) and refreshModels (types.ts:1930, composed at provider-composer.ts:624-640).

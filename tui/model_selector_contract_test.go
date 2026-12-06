@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Boundary obligations of ModelSelectorComponent.HandleInput (packages/coding-agent/src/modes/interactive/components/model-selector.ts

@@ -3,7 +3,7 @@ package orderedjson
 import (
 	"testing"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // JSON.stringify writes a member whose value is null and leaves out one whose value is undefined, so a decode that feeds a session entry keeps the two apart:

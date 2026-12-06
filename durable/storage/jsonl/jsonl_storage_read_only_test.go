@@ -15,10 +15,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
 )
 
 // directoryBytes is every file of directory with its bytes, to show an open wrote nothing.

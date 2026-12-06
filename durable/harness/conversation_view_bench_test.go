@@ -24,10 +24,10 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/durable"
-	sqlitenode "github.com/MichaelKinsy/PiG/durable/storage/sqlite/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/durable"
+	sqlitenode "github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 )
 
 var viewBenchText = strings.Repeat("The quick brown fox jumps over the lazy dog. ", 10)

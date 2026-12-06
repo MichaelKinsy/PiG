@@ -1,7 +1,7 @@
 package registries
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 // Ports packages/chord/src/registries/contribution.ts (one contributor's contribution to a registry, slice 8 §1:

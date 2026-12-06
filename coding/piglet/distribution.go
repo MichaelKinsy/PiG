@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
 )
 
 // DistributionOffline reports whether PI_OFFLINE or PIG_OFFLINE forbids the

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // print-mode.ts:44-52 disposeRuntime calls unsubscribe() and unsubscribeBackpressure() BEFORE `await runtimeHost.dispose()`, which emits session_shutdown

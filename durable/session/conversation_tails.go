@@ -17,8 +17,8 @@ package session
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/internal/detach"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/internal/detach"
 )
 
 // HeadMarker is an entry that carries a Head: the marker of a context range.

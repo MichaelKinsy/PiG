@@ -21,8 +21,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 type list []string

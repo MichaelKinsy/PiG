@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // TSchema is a TypeBox schema value, what pi-ai's `Type.X(...)` returns. Its enumerable members are a JSON Schema object (what JSON.stringify and the host see, keys in the order

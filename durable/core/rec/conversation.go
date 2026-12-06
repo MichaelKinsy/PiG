@@ -3,7 +3,7 @@
 
 package rec
 
-import "github.com/MichaelKinsy/PiG/durable/core/jv"
+import "github.com/Pi-in-Go/PiG/durable/core/jv"
 
 // Conversation is a conversation record (spec §2 ConversationRecord): `{id, parent?: {conversationId, at}, owner?:
 // {conversationId, taskId}}`. It is immutable once written.

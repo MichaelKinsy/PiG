@@ -6,10 +6,10 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
-	"github.com/MichaelKinsy/PiG/internal/handleryield"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/internal/handleryield"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // eventMcpServersChange is the event type fired when an extension registers or unregisters an MCP server after the runner bound.

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 var uncaughtGoroutineHandler atomic.Pointer[func(value any, stack []byte)]

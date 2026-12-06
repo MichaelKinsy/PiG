@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	internalcontext "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/context"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/internal/sdk"
+	internalcontext "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/context"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/internal/sdk"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	"github.com/aws/smithy-go"
 	"github.com/aws/smithy-go/auth"

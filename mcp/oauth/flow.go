@@ -15,9 +15,9 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Ports packages/mcp/src/oauth/flow.ts.

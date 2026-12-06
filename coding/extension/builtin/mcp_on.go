@@ -3,9 +3,9 @@
 package builtin
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
-	"github.com/MichaelKinsy/PiG/coding/mcpext/mcptui"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/coding/mcpext/mcptui"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // McpOptions configures the MCP extension.

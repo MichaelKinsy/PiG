@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // Ports packages/coding-agent/test/auth-storage.test.ts: "creates new auth files with owner-only permissions".

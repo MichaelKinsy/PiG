@@ -5,8 +5,8 @@ package schema_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // builders.test.ts "type a schema as given with unsafe": the runtime assertions. The static types (`Usage`, `"low" | "high"`, the `Static` of the object) are TypeScript compile-time types and have no Go form.

@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals"
 )
 
 func TestSuitesMatchPisEvalInventory(t *testing.T) {

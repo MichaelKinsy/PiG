@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
 )
 
 // Table row types: name, number, layout.

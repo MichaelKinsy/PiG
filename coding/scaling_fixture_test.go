@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // scalingDeltaProvider streams one text answer in a fixed number of deltas. Its own cost is linear in the deltas and does not read the transcript, so a gate measures the Session.

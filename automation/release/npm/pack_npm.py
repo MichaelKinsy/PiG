@@ -39,9 +39,9 @@ import pig_package  # noqa: E402
 
 LAUNCHER = pig_package.package_name()
 SCOPE = LAUNCHER.split("/", 1)[0]
-REPOSITORY = {"type": "git", "url": "git+https://github.com/MichaelKinsy/PiG.git"}
+REPOSITORY = {"type": "git", "url": "git+https://github.com/Pi-in-Go/PiG.git"}
 HOMEPAGE = "https://pi-in-go.dev"
-BUGS = "https://github.com/MichaelKinsy/PiG/issues"
+BUGS = "https://github.com/Pi-in-Go/PiG/issues"
 LICENSE = "MIT"
 NOTICE_FILES = ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")
 PIGVERSION_GO = HERE.parents[2] / "internal" / "coding" / "pigversion" / "pigversion.go"
@@ -222,7 +222,7 @@ and arm64, and Android on arm64 through Termux. Installing with `--no-optional`/
 out; reinstall without that flag.
 
 Other install methods, documentation and source: {HOMEPAGE} and
-https://github.com/MichaelKinsy/PiG.
+https://github.com/Pi-in-Go/PiG.
 """
 
 

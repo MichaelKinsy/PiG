@@ -5,7 +5,7 @@ package tui
 // Ports upstream skill-invocation-message.ts: a Box that holds a mouse region over the collapsed line or the expanded
 // header and markdown body.
 
-import "github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+import "github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 
 // ParsedSkillBlock holds the parsed skill invocation data.
 // Mirrors upstream's ParsedSkillBlock.

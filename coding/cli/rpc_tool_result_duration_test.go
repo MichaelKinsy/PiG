@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // Pi 1.1.0 agent-loop.ts createToolResultMessage records how long execute() took: durationMs sits between isError and

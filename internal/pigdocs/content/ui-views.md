@@ -124,7 +124,7 @@ export default function todo(pi) {
 
 ## The same extension in Go
 
-A Go extension is a package with `func Extension() *sdk.Extension`, in a module that requires `github.com/MichaelKinsy/PiG/extensions/sdk`. `pig extension init ./todo --lang go` creates the module ([Extensions](extensions.md)). PiG builds the package when it loads it and at every `/reload`. Name the directory in the Piglet's `origins` (`local:./todo`) or with `-e ./todo`.
+A Go extension is a package with `func Extension() *sdk.Extension`, in a module that requires `github.com/Pi-in-Go/PiG/extensions/sdk`. `pig extension init ./todo --lang go` creates the module ([Extensions](extensions.md)). PiG builds the package when it loads it and at every `/reload`. Name the directory in the Piglet's `origins` (`local:./todo`) or with `-e ./todo`.
 
 The Go SDK takes the records of this page as structs with the same member names, and the `kit` package builds the nodes. [Go names](#go-names) lists them. A handler runs on a goroutine of its own, so guard your state. This example is `todo.mjs` without the dialog.
 
@@ -138,8 +138,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 type item struct {

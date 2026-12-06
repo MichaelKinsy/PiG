@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nativeplatform"
+	"github.com/Pi-in-Go/PiG/internal/nativeplatform"
 )
 
 // cancellable-loader.ts: the tui.select.cancel key aborts the loader's signal and then calls onAbort; any other key does neither.

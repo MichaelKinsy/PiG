@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // cli/auth-command.ts, cli/credential-print.ts and cli/auth-check.ts end to end: the pinned Pi CLI (`pi auth ...`) and Pig's auth command

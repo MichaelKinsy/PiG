@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A model the registry does not list is no model (Pi: modelRuntime.getModel and getAvailableSnapshot return nothing for it): BuildModel answers Pi's 'Model not found' for it,

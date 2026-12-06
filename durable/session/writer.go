@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // PublishFailureKind says what failed a part at publication.

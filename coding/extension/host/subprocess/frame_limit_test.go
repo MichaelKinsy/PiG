@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	wirejson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	wirejson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 func TestFrameTooLargeError_Message(t *testing.T) {

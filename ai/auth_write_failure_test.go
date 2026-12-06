@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The store keeps credentials by provider id without knowing any provider, so the fixtures use neutral ids in the two shapes a store holds: OAuth credentials (three live and one expired, the one a refresh replaces) and API keys.

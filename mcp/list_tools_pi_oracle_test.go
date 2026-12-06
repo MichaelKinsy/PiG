@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Runs Pi's McpClient.listTools (packages/mcp/src/client.ts) and PiG's Client.ListTools against the same scripted tools/list

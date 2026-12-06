@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsdiff"
+	"github.com/Pi-in-Go/PiG/internal/jsdiff"
 )
 
 // GenerateUnifiedPatch returns a unified diff for path byte-identical to

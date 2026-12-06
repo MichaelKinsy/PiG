@@ -1,8 +1,8 @@
 package surfaces
 
 import (
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/src/surfaces/live.ts (slice 15 §1.5): a remote reference as a UI reads it: the reference while

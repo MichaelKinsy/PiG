@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 func writeUnresolvedExtensionPiglet(t *testing.T, dir string) string {

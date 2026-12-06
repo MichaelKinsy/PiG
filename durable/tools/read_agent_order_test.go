@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // agentCountingAPI answers Agent with an error and counts the calls.

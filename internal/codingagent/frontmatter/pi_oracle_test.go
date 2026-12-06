@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/internal/yaml12"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/yaml12"
 )
 
 // piYAMLCorpus is frontmatter YAML that Pi's YAML library (eemeli/yaml) reads and writes in many shapes: values, scalar types, and the exact wording of each syntax error.

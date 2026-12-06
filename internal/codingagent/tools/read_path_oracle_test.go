@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // path-utils.ts resolveReadPath tries the path as resolved, then macOS spellings of it: a narrow no-break space before AM/PM, the NFD form, curly apostrophes, and NFD with curly apostrophes. The directory holds files under those

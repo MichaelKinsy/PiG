@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // extensionSource is the rewritten extension file of a plan, without the
@@ -161,7 +161,7 @@ func TestGetterThatCannotMoveTakesAGeneratedHelper(t *testing.T) {
 	}
 	for _, want := range []string{
 		"package ext",
-		`sdk "github.com/MichaelKinsy/PiG/extensions/sdk"`,
+		`sdk "github.com/Pi-in-Go/PiG/extensions/sdk"`,
 		"func pigUpgradeIsIdle(ctx sdk.Context) bool {\n\tvalue, _ := ctx.IsIdle()\n\treturn value\n}",
 		"func pigUpgradeGetSessionID(ctx sdk.Context) string {",
 	} {

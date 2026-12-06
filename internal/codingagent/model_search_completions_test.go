@@ -5,7 +5,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Upstream /model argument completions fuzzy-filter on getModelSearchText,

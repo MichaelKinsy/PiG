@@ -2,7 +2,7 @@
 
 PiG is a faithful Go implementation of [Pi](https://github.com/earendil-works/pi), the reference terminal coding agent. PiG follows observable Pi behavior unless a documented divergence explains a necessary difference.
 
-PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/MichaelKinsy/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/MichaelKinsy/PiG/releases). Windows support is a preview. You run these commands in a terminal. If you have not used one before, start with [Your first ten minutes](/docs/latest/first-run).
+PiG is under active development. Install it on macOS or Linux with `curl -fsSL https://pi-in-go.dev/install.sh | sh`, on any supported platform with `npm install -g @pi-in-go/pig` or `go install github.com/Pi-in-Go/PiG/cmd/pig@latest`, or download an archive from [GitHub Releases](https://github.com/Pi-in-Go/PiG/releases). Windows support is a preview. You run these commands in a terminal. If you have not used one before, start with [Your first ten minutes](/docs/latest/first-run).
 
 ## Start here
 
@@ -76,7 +76,7 @@ PiG Standard requires every selected extension to be compiled into its Piglet Bi
 | Item | Value |
 |---|---|
 | Executable | `pig` |
-| Module | `github.com/MichaelKinsy/PiG` |
+| Module | `github.com/Pi-in-Go/PiG` |
 | User configuration root | `~/.pig` or `PIG_HOME` |
 | Agent directory | `~/.pig/agent` or `PIG_CODING_AGENT_DIR` |
 | Pinned Pi release (behavior oracle) | Pi 1.8.0 |

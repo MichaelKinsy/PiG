@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestEmitToolCallAwaitsAnInProcessHandlerThroughTheAbort: Pi awaits every tool_call handler with no race against the run's abort (runner.ts:1256-1274 emitToolCall; agent-loop.ts:738).

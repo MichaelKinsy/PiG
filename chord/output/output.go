@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/entered"
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/entered"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // OutputLimits are the retention limits of one output stream. Retain is "head" or "tail".

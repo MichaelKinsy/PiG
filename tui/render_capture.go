@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
 )
 
 var (

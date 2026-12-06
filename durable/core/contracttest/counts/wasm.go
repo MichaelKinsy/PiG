@@ -17,7 +17,7 @@ import (
 	"github.com/tetratelabs/wazero/experimental"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
 
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/fuel"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/fuel"
 )
 
 // WasmOptions choose what one pass over a Wasm core measures. The passes are separate because each perturbs the run: a listener

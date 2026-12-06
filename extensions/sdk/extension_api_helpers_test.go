@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // runSurfaceRequest sends one host request and answers each host call with answer until the extension responds. It returns the calls in order and the response.

@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Package initialization must not detect terminal capabilities: inside tmux, detection runs `tmux display-message` to learn whether hyperlinks are forwarded. Upstream theme.ts reads the built-in themes on demand, so `pig --version` starts no process.

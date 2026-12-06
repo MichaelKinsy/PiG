@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // Ports packages/durable/test/env-node.test.ts "passes Windows bash commands in an environment variable" (Pi 4b9d057f0, #12369).

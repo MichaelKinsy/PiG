@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // largeEditWord is one line of the edited file: an unbroken run, as a line of exported HTML is, ending in the edited word.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // writeFile and appendFile run mkdir(resolve(resolved, ".."), {recursive:

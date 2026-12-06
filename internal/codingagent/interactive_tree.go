@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // copySelectedTreeMessage owns the clipboard write off-loop and reports completion on the UI loop.

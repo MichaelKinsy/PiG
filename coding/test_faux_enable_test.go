@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The registry lists test-faux, and BuildModel builds it, only when this program enabled the provider: a program that sets PIG_TEST_FAUX=1 without calling

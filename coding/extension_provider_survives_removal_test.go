@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // Pi never unregisters an extension provider on reload: ModelRuntime keeps the registration, and its streamSimple closure, until the process ends

@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
 )
 
 // AppliedPatch records the disposable candidate checkout a confined Translator

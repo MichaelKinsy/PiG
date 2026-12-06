@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // D92 (opt-in strip): the active Piglet's strip list also names the Piglet, so a request for a stripped built-in says which Piglet strips it and how to keep it.

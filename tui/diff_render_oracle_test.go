@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // diff.ts:renderDiff against pinned Pi: line classification, tab replacement, and the intra-line word diff (the npm diff package's

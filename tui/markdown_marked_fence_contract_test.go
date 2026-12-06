@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // markedFencesSource is the fences rule of marked's block rules (rules.ts:60-110), the specification that the fence tokenizer is tested against; the tokenizer reads a fence without it.

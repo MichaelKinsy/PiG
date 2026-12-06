@@ -3,7 +3,7 @@ package angrypigs
 import (
 	"image/color"
 
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 func rgb(r, g, b uint8) color.RGBA { return color.RGBA{R: r, G: g, B: b, A: 0xFF} }

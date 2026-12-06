@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"bytes"
 	"context"
@@ -13,7 +13,7 @@ import (
 	"net/http/httptrace"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
 )
 
 // bedrockBodyTap is the HTTP client one ConverseStream call uses. When the SDK receives a 200 response on an HTTP/1 connection whose reads the transport can observe, the tap keeps the real body for the provider and hands the SDK an empty one. The SDK's own event-stream reader is a free goroutine, so its progress would decide what a consumer observes; the provider reads the body itself as an executor turn (bedrock_stream_pipeline.go).

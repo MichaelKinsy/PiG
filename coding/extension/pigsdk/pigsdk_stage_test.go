@@ -17,7 +17,7 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/MichaelKinsy/PiG/internal/sdkpack"
+	"github.com/Pi-in-Go/PiG/internal/sdkpack"
 )
 
 // Staging builds the new tree beside the old one and swaps it in: the marker only ever appears with every file it vouches for, files and directories get the documented modes, and no staging tree survives.

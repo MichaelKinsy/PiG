@@ -5,7 +5,7 @@ package ai
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // D92: a model of an optional built-in API that no package registered fails with the package to import, and a runtime strip (strip.apis) takes precedence over it: the same model then reports the strip, not the missing link. A model without a provider id names the API's catalog provider.
@@ -23,7 +23,7 @@ func TestNewOptionalAPIProviderNamesThePackageToImportAndAStripTakesPrecedence(t
 		model    Model
 		provider string
 	}{{"model's provider", model, "my-bedrock"}, {"catalog provider", Model{}, "amazon-bedrock"}} {
-		want := "Provider " + tc.provider + ": API " + api + " is not linked into this program; import github.com/MichaelKinsy/PiG/ai/providers/bedrock"
+		want := "Provider " + tc.provider + ": API " + api + " is not linked into this program; import github.com/Pi-in-Go/PiG/ai/providers/bedrock"
 		if _, err := NewOptionalAPIProvider(APIBedrockConverseStream, tc.model); err == nil || err.Error() != want {
 			t.Fatalf("%s: unlinked error = %v, want %q", tc.name, err, want)
 		}

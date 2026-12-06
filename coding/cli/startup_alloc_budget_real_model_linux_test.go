@@ -15,9 +15,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // realModelShape is one way a user names the model of a print-mode run that the faux shortcut (testFauxCLIModel) never takes: the model is

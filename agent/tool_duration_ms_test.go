@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // upstream: packages/agent/test/agent-loop.test.ts "records how long execute() took on the tool result, excluding hooks" (#10549).

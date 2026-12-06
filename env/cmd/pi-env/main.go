@@ -15,9 +15,9 @@ import (
 	"slices"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
-	"github.com/MichaelKinsy/PiG/env/daemon/agent"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/env/daemon/agent"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 const usage = "usage: pi-env serve --token <hex>"

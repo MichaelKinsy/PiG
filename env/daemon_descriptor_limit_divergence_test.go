@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/env/daemon"
 )
 
 // opensBeforeRefusal counts the opendir requests that succeed, up to attempts, before the first one fails, and returns that

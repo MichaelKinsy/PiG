@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // The seed and sample commands of durable/interop/bench.mjs, for the native core: same workload, same scripted model, same

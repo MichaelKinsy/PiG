@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 func TestConvertToLLMBashExecutionTruncationNotes(t *testing.T) {

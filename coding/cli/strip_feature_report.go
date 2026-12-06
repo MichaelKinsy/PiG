@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // selfUpdateStrippedHint follows the stripped self-update message: a Piglet

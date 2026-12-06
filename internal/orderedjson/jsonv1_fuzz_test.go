@@ -3,7 +3,7 @@ package orderedjson
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 // FuzzUnmarshalJSONMatchesV1: the jsontext reader keeps the same keys in the same order with the same values as the encoding/json v1 one

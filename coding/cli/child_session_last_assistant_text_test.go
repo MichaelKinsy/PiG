@@ -3,9 +3,9 @@ package cli
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // Pi ede360e4d (#12119): a child session's getLastAssistantText (the op an extension's AgentSession calls, and the lastAssistantText of

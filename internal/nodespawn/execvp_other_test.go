@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // execvpOutcome is what Node's spawnSync reports: the error code of a spawn

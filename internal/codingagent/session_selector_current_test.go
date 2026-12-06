@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 0.87.1 session-selector.ts:375-397 filters only by name/query, not active path; :494-504 styles the active row with accent rather than adding a label.

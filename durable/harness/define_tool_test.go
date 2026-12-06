@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi packages/durable/src/harness/define.ts defineTool: an identity function that types a tool; the registration comes back unchanged.

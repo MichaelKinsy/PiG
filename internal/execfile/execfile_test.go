@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/execfile"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/execfile"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // readerFunc is a reader the test controls while the destination is open.

@@ -1,8 +1,8 @@
 package sessiontest
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/session"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // Elapsed is the Loop.Elapsed of a Session over a store of the given profile whose reads the Session's own transaction charges cover: Pi's ticks

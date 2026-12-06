@@ -1,6 +1,6 @@
 package session
 
-import "github.com/MichaelKinsy/PiG/durable"
+import "github.com/Pi-in-Go/PiG/durable"
 
 // IsClosing reports whether Close began.
 func IsClosing(session *SessionImpl) bool {

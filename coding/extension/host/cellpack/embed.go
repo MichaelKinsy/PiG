@@ -14,10 +14,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/execfile"
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/execfile"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
 )
 
 // cells holds this binary's embedded packed-cell binaries and their manifest.

@@ -8,7 +8,7 @@ import (
 	"context"
 	"testing"
 
-	cm "github.com/MichaelKinsy/PiG/codemode"
+	cm "github.com/Pi-in-Go/PiG/codemode"
 )
 
 // panicSandbox fails the test when the extension starts a script while it is created.

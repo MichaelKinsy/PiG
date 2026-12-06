@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The terminal stays live while a subprocess extension's session_info_changed handler sleeps. `/name` runs on the owner loop (handleSubmit ->

@@ -10,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
-	semver "github.com/MichaelKinsy/PiG/third_party/semver"
+	semver "github.com/Pi-in-Go/PiG/third_party/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
-	sourceref "github.com/MichaelKinsy/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
+	sourceref "github.com/Pi-in-Go/PiG/coding/source"
 )
 
 const maxExtendsDepth = 8

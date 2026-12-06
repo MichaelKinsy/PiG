@@ -3,7 +3,7 @@ package ai
 import (
 	"context"
 	"encoding/json"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 	"net/http"
 	"os"
 	"reflect"

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // An extension loaded by the Go host imports "@earendil-works/pi-coding-agent" and sees exactly the runtime value exports of Pi's published SDK entry point

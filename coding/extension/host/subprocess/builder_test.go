@@ -15,9 +15,9 @@ import (
 
 	"golang.org/x/mod/modfile"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 func TestCargoBuildTargetDirectoryHonorsAbsoluteAndRelativeOverrides(t *testing.T) {
@@ -111,17 +111,17 @@ func TestBuilderWaitsForSDKStageLock(t *testing.T) {
 	if err := os.MkdirAll(sdkDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(sdkDir, "sdk.go"), []byte("package sdk\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	srcDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module extension\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module extension\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	release, err := pigsdklock.AcquireStage(context.Background(), configRoot)
@@ -146,17 +146,17 @@ func TestBuilderWarmStagedSDKBuildDoesNotWaitForSDKStageLock(t *testing.T) {
 	if err := os.MkdirAll(sdkDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(sdkDir, "sdk.go"), []byte("package sdk\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	srcDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module extension\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module extension\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cacheDir := t.TempDir()
@@ -244,18 +244,18 @@ func TestAC56BuilderUsesStagedGoSDKWithoutCommittedReplace(t *testing.T) {
 	if err := os.MkdirAll(sdkDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(sdkDir, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(sdkDir, "sdk.go"), []byte("package sdk\nfunc Name() string { return \"staged\" }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	srcDir := t.TempDir()
-	goMod := "module relocatable\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"
+	goMod := "module relocatable\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"
 	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	mainSource := "package main\nimport (\n \"fmt\"\n sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n)\nfunc main(){fmt.Print(sdk.Name())}\n"
+	mainSource := "package main\nimport (\n \"fmt\"\n sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n)\nfunc main(){fmt.Print(sdk.Name())}\n"
 	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte(mainSource), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -289,10 +289,10 @@ func TestAC56BuilderUsesStagedGoSDKWithoutCommittedReplace(t *testing.T) {
 
 func TestBuilderMissingStagedGoSDKFailsBeforeCompiler(t *testing.T) {
 	srcDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module missing-sdk\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module missing-sdk\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	builder := NewBuilder(t.TempDir())
@@ -388,7 +388,7 @@ func TestBuilderUsesStagedRustSDKWithoutCommittedPath(t *testing.T) {
 func TestBuilderExplicitSDKOverridesWin(t *testing.T) {
 	t.Run("go replace", func(t *testing.T) {
 		srcDir := t.TempDir()
-		mod := "module explicit-go\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => ./author-sdk\n"
+		mod := "module explicit-go\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => ./author-sdk\n"
 		if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte(mod), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -421,13 +421,13 @@ func TestBuilderExplicitSDKOverridesWin(t *testing.T) {
 		// (e.g. ../../../unrelated-checkout/extensions/sdk) must fall back to the
 		// staged SDK rather than fail the build on the dead path.
 		srcDir := t.TempDir()
-		mod := "module dead-go\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => ../../gone/sdk\n"
+		mod := "module dead-go\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => ../../gone/sdk\n"
 		mustWrite(t, filepath.Join(srcDir, "go.mod"), mod)
 		builder := NewBuilder(t.TempDir())
 		configRoot := t.TempDir()
 		builder.configRoot = configRoot
 		stagedDir := stagedSDKDir(t, configRoot, "go")
-		mustWrite(t, filepath.Join(stagedDir, "go.mod"), "module github.com/MichaelKinsy/PiG/extensions/sdk\n")
+		mustWrite(t, filepath.Join(stagedDir, "go.mod"), "module github.com/Pi-in-Go/PiG/extensions/sdk\n")
 		if staged, err := builder.resolveStagedSDK(srcDir, "go"); err != nil || staged != stagedDir {
 			t.Fatalf("dead Go replace resolved staged SDK %q (want %q), %v", staged, stagedDir, err)
 		}
@@ -452,16 +452,16 @@ func TestBuilderExplicitSDKOverridesWin(t *testing.T) {
 	}
 
 	t.Run("go replace linking a retired staged SDK stages the current SDK", func(t *testing.T) {
-		builder, stagedDir, srcDir := retiredFixture(t, "go", "sdk", "go.mod", "module github.com/MichaelKinsy/PiG/extensions/sdk\n")
-		mustWrite(t, filepath.Join(srcDir, "go.mod"), "module retired-go\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => ../.sdk\n")
+		builder, stagedDir, srcDir := retiredFixture(t, "go", "sdk", "go.mod", "module github.com/Pi-in-Go/PiG/extensions/sdk\n")
+		mustWrite(t, filepath.Join(srcDir, "go.mod"), "module retired-go\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => ../.sdk\n")
 		if staged, err := builder.resolveStagedSDK(srcDir, "go"); err != nil || staged != stagedDir {
 			t.Fatalf("retired Go replace resolved staged SDK %q (want %q), %v", staged, stagedDir, err)
 		}
 	})
 
 	t.Run("go replace naming the current staged SDK wins", func(t *testing.T) {
-		builder, stagedDir, srcDir := retiredFixture(t, "go", "sdk", "go.mod", "module github.com/MichaelKinsy/PiG/extensions/sdk\n")
-		mustWrite(t, filepath.Join(srcDir, "go.mod"), "module current-go\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(stagedDir)+"\n")
+		builder, stagedDir, srcDir := retiredFixture(t, "go", "sdk", "go.mod", "module github.com/Pi-in-Go/PiG/extensions/sdk\n")
+		mustWrite(t, filepath.Join(srcDir, "go.mod"), "module current-go\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(stagedDir)+"\n")
 		if staged, err := builder.resolveStagedSDK(srcDir, "go"); err != nil || staged != "" {
 			t.Fatalf("current staged Go replace resolved staged SDK %q, %v", staged, err)
 		}

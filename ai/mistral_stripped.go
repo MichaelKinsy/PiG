@@ -2,7 +2,7 @@
 
 package ai
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // This build has no mistral-conversations provider.
 func init() { pigstrip.Strip(pigstrip.ListAPIs, string(APIMistralConversations)) }

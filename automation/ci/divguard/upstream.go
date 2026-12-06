@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/upstreammirror"
+	"github.com/Pi-in-Go/PiG/internal/upstreammirror"
 )
 
 // upstreamIndex resolves source references against the pinned Pi mirror and digest-verified dependency snapshots.

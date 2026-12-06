@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // pig divergence (D224) contract test. Pi's listener awaits, so a Harness wait never waits for a listener's own blocking; a Go

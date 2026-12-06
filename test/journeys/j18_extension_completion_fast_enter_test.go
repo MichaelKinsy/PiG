@@ -5,7 +5,7 @@ package journeys
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 // An extension's autocomplete provider that answers without I/O: it awaits the current provider (a command's synchronous argument completions) and returns the answer.

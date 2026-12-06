@@ -30,7 +30,7 @@ THE SOFTWARE.
 
 package formats
 
-import "github.com/MichaelKinsy/PiG/internal/lazyregexp"
+import "github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
 var ipv4RE = lazyregexp.New(`^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$`)
 

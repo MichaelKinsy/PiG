@@ -7,7 +7,7 @@ package mermaid
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // `classDiagram`: classes with member compartments and UML relations. Ported

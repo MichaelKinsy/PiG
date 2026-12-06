@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 // The formats Photon decodes and Go's standard library does not (ICO, DDS, PNM, Radiance HDR, farbfeld): a file whose declared type is

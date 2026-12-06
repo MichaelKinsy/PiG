@@ -3,8 +3,8 @@ package mcpext
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 )
 
 // index.ts loginCommand showAuthorizationUrl (1.0.1): the notice shows the plain URL in every mode it is used in; the

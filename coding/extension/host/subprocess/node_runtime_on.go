@@ -14,9 +14,9 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pig additive (D92): the embedded Node runtime and the Node preflight that run TypeScript and JavaScript extensions; a Piglet Binary built with pig_strip_node_extensions links node_runtime_off.go instead.

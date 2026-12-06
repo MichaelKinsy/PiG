@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // bpConfig reads BP_N (comma list) and BP_IDS (comma list) of the baseline harness.

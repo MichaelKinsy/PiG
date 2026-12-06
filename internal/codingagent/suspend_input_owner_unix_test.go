@@ -6,7 +6,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi ui.stop releases terminal input before returning to the shell. PiG's current stdin owner must be paused and joined, not left reading a cooked/background terminal while the renderer is stopped.

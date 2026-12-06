@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // runWriterStartJSON runs `pig --mode json -p <command>` with the writer-start fixture of sdk and returns the records of the stdout stream.

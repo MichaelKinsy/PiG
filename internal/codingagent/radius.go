@@ -5,7 +5,7 @@ package codingagent
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // RadiusProviderID is the built-in Radius provider ID.

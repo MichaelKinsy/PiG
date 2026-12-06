@@ -5,7 +5,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi's Agent never has an unset transport: the constructor defaults it to "auto" and every run forwards it, so a provider whose behaviour depends on the transport (the Codex cached context) sees "auto" for an agent

@@ -21,7 +21,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // errOverlap is what exclusiveConn returns, without reaching the driver, to a call that starts while another call on

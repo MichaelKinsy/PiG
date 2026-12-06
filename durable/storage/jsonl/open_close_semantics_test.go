@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
 )
 
 // failingFileSystem is the node file system with chosen operations replaced.

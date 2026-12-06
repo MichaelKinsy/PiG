@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi 0.87.1 reload() clears the extension factory cache and invokes every factory again inside one Node process (resource-loader.ts, extensions/loader.ts). jiti (moduleCache: false) re-evaluates a .ts module; a .mjs module stays in Node's ESM cache, so its module-level state survives. PiG re-invokes the factory in the retained runtime process and applies the same loader rules.

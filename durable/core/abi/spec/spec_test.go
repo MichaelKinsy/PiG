@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
 )
 
 // TestGeneratedFilesAreCurrent fails when a table changed without go generate ./durable/core/abi.

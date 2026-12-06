@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
 )
 
 // asciiFrame renders a compact, human-readable ASCII view of the live game

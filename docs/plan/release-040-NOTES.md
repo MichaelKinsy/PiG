@@ -15,9 +15,9 @@ Open items that change this text before publication:
 
 PiG 0.4.0 follows upstream 0.99.2 in Go. It moves the Pi target from 0.87.1 to 0.99.2 and brings the Pi features of that range into PiG: codemode and tool search, a native Model Context Protocol client that runs in every mode, typed and virtual models, the extension API for tools and models in every SDK, Sign in with ChatGPT, Anthropic workload identity federation, and the system theme. It also carries MCP and Windows fixes and extension API fixes found while porting.
 
-Pi is the reference implementation: [earendil-works/pi](https://github.com/earendil-works/pi). PiG is a separate Go implementation of it. The differences a user can see are recorded, numbered, in [the divergence ledger](https://github.com/MichaelKinsy/PiG/blob/main/docs/parity/DIVERGENCES.md).
+Pi is the reference implementation: [earendil-works/pi](https://github.com/earendil-works/pi). PiG is a separate Go implementation of it. The differences a user can see are recorded, numbered, in [the divergence ledger](https://github.com/Pi-in-Go/PiG/blob/main/docs/parity/DIVERGENCES.md).
 
-Thanks to everyone credited in the 0.3.1 and 0.3.0 notes. PiG 0.3.1 carried the reports and fixes of @ShoichiTect, @baggiiiie, @SamarthBoranna, @nguyen-tran-100x, @sj0n and @nickdeighton; this release builds on them. Thanks also to @jkerdreux-imt for the fullscreen keyboard (#105) and theme color (#108) fixes, and to @nicholas-recht for the terminal height fix after `/reload` (#115, #116), and to @worldofgeese for the detailed Windows cell-publication report ([#106](https://github.com/MichaelKinsy/PiG/issues/106)), fixed in PR #110.
+Thanks to everyone credited in the 0.3.1 and 0.3.0 notes. PiG 0.3.1 carried the reports and fixes of @ShoichiTect, @baggiiiie, @SamarthBoranna, @nguyen-tran-100x, @sj0n and @nickdeighton; this release builds on them. Thanks also to @jkerdreux-imt for the fullscreen keyboard (#105) and theme color (#108) fixes, and to @nicholas-recht for the terminal height fix after `/reload` (#115, #116), and to @worldofgeese for the detailed Windows cell-publication report ([#106](https://github.com/Pi-in-Go/PiG/issues/106)), fixed in PR #110.
 
 ## Updating
 
@@ -25,7 +25,7 @@ Thanks to everyone credited in the 0.3.1 and 0.3.0 notes. PiG 0.3.1 carried the 
 - **Installed with npm, on 0.3.1:** run `pig update` or `npm update -g @pi-in-go/pig`. On 0.3.0, do not use `pig update` for this one step: 0.3.0 reads the wrong package name from the update manifest and runs `npm install -g pig@<version>`, which installs an unrelated package. Run `npm update -g @pi-in-go/pig`.
 - **On 0.2.0:** run the installer again. PiG 0.2.0 cannot update a script installation itself. On macOS and Linux: `curl -fsSL https://pi-in-go.dev/install.sh | sh`. On Windows: `irm https://pi-in-go.dev/install.ps1 | iex`.
 - **On Windows with a standalone `pig.exe`:** `pig update` does not replace a running `pig.exe` in place (D39). Run the PowerShell installer again.
-- **Installed with Go:** run `go install github.com/MichaelKinsy/PiG/cmd/pig@v0.4.0` again.
+- **Installed with Go:** run `go install github.com/Pi-in-Go/PiG/cmd/pig@v0.4.0` again.
 - Stop running PiG processes before you update.
 
 Extension and SDK authors: this release breaks some Go, Rust and Python SDK and Go library signatures to match upstream 0.99.2. See [Breaking changes](#breaking-changes-for-extension-and-sdk-authors).
@@ -49,10 +49,10 @@ Extension and SDK authors: this release breaks some Go, Rust and Python SDK and 
 
 ## Fixed
 
-- An extension keeps the terminal height after `/reload`: a packed Go extension no longer receives a height of 0 until the next resize. The host delivers width and height changes to each extension that has not seen the value, so a resize during `/reload`, a crash restart of one extension, and a packed Node extension whose ready message waits for every factory no longer leave an extension on an old height ([#115](https://github.com/MichaelKinsy/PiG/pull/115), [#116](https://github.com/MichaelKinsy/PiG/pull/116)).
-- On Windows, publishing a Node extension cell (and any other cached runtime cell) is retried with backoff for up to 10 seconds when the final directory rename fails with `Access is denied`, a sharing violation or a lock violation, instead of stopping extension loading. Anti-virus scanners and indexers hold freshly written files open for a short time. PiG adopts the cell if another PiG process publishes it meanwhile and reports any other error unchanged ([#106](https://github.com/MichaelKinsy/PiG/issues/106), [#110](https://github.com/MichaelKinsy/PiG/pull/110)).
-- Fullscreen (alternate-screen) mode keeps the Kitty keyboard-protocol flags on the active screen, so `Shift+Enter` and `ctrl+digit` extension shortcuts work in it, and PiG no longer leaves those flags set in the shell after leaving fullscreen ([#105](https://github.com/MichaelKinsy/PiG/pull/105)).
-- The bash execution block, the compaction and branch summary label, the editor thinking-level border and the settings list cursor take their colors from the active theme, so light and custom themes apply to them ([#108](https://github.com/MichaelKinsy/PiG/pull/108)).
+- An extension keeps the terminal height after `/reload`: a packed Go extension no longer receives a height of 0 until the next resize. The host delivers width and height changes to each extension that has not seen the value, so a resize during `/reload`, a crash restart of one extension, and a packed Node extension whose ready message waits for every factory no longer leave an extension on an old height ([#115](https://github.com/Pi-in-Go/PiG/pull/115), [#116](https://github.com/Pi-in-Go/PiG/pull/116)).
+- On Windows, publishing a Node extension cell (and any other cached runtime cell) is retried with backoff for up to 10 seconds when the final directory rename fails with `Access is denied`, a sharing violation or a lock violation, instead of stopping extension loading. Anti-virus scanners and indexers hold freshly written files open for a short time. PiG adopts the cell if another PiG process publishes it meanwhile and reports any other error unchanged ([#106](https://github.com/Pi-in-Go/PiG/issues/106), [#110](https://github.com/Pi-in-Go/PiG/pull/110)).
+- Fullscreen (alternate-screen) mode keeps the Kitty keyboard-protocol flags on the active screen, so `Shift+Enter` and `ctrl+digit` extension shortcuts work in it, and PiG no longer leaves those flags set in the shell after leaving fullscreen ([#105](https://github.com/Pi-in-Go/PiG/pull/105)).
+- The bash execution block, the compaction and branch summary label, the editor thinking-level border and the settings list cursor take their colors from the active theme, so light and custom themes apply to them ([#108](https://github.com/Pi-in-Go/PiG/pull/108)).
 ### MCP, codemode and extension hosting
 
 - MCP stdio servers started through npm `.cmd` shims on Windows run through `cmd.exe` with the command line cross-spawn builds, so `npx`-style servers start.

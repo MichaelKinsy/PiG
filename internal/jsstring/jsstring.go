@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // IsSpace reports whether r is JavaScript whitespace or a line terminator (the characters String.prototype.trim removes).

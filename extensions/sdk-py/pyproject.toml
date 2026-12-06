@@ -19,8 +19,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/MichaelKinsy/PiG"
-Repository = "https://github.com/MichaelKinsy/PiG"
+Homepage = "https://github.com/Pi-in-Go/PiG"
+Repository = "https://github.com/Pi-in-Go/PiG"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // terminalWritePeer is the extension end of a tui.alt screen: it answers the screen's tui.alt.cb requests, serves one component that renders "hello world",

@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi writes every escape sequence it sends with terminal.write on its one event loop: a title, a clipboard copy or a progress keepalive is

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // pi: packages/chord/src/remote/host-link.ts

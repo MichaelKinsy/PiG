@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestDefaultProviderAuthContextMatchesPi runs Pi's defaultProviderAuthContext under Node and compares its env and fileExists answers with DefaultProviderAuthContext for the same environment and files.

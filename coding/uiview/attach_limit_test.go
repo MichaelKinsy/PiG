@@ -3,7 +3,7 @@ package uiview_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
 )
 
 // TestAttachBound: a registry holds 8 attachments, of the one-client form, of Go clients that take deliveries and of

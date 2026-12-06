@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	textm "github.com/MichaelKinsy/PiG/third_party/goldmark/text"
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/util"
+	textm "github.com/Pi-in-Go/PiG/third_party/goldmark/text"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/util"
 )
 
 // A BaseInline struct implements the Node interface partialliy.

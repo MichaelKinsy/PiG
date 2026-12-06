@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // Ports packages/coding-agent/src/core/extensions/types.ts (ToolExposure, ToolAnnotations, ToolNamespace, ToolLoadout, ToolLoadoutChanges, ExecuteToolOptions, ExtensionToolContext).

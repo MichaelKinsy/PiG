@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // The lock digest of a local Go replacement is the module's Go source set, as `go build` reads it. A checkout used as a replacement (the Porter extension replaces the whole repository) holds build output and documentation that other processes create and delete while the lock is computed; neither belongs in the digest.

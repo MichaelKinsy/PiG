@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // model-runtime.ts:828-860 generateImages awaits auth resolution and the provider, and a rejection becomes imageErrorResult(model, error, signal.aborted): a request aborted at any await is reported as `aborted`, any other failure as `error`; neither is thrown.

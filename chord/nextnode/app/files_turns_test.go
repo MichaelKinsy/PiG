@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports the contract of packages/chord/src/node/app/files-index.ts (and the `turn` of files.ts that drives it): every change of the

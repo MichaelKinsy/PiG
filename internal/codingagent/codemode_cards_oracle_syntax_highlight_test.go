@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // The codemode tool card (codemode/renderer.ts codemodeRenderers: code preview, nested call rows, model-call cost total, output preview,

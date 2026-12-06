@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // recordedRead is a read, owned by the calling goroutine, whose network-wait announcements are counted instead of suspending a read coroutine.

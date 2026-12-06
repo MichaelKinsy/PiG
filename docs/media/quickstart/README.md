@@ -57,7 +57,7 @@ A restored tool result has no live elapsed-time line. The tape therefore asserts
 | Reproduction | Observed result | Disposition |
 |---|---|---|
 | Public `curl -fsSL https://pi-in-go.dev/install.sh \| sh` | The script downloads, but release discovery ends in HTTP 404 after transient 502 responses; installer exits 1. | No successful public install is claimed. Exact output is in the guide. |
-| Public `go install github.com/MichaelKinsy/PiG/cmd/pig@latest` with a fresh HOME and Git terminal prompting disabled | GitHub requires authentication; exits 1. | Public module installation is unavailable in this verification. |
+| Public `go install github.com/Pi-in-Go/PiG/cmd/pig@latest` with a fresh HOME and Git terminal prompting disabled | GitHub requires authentication; exits 1. | Public module installation is unavailable in this verification. |
 | Source-built `pig update` | Refuses unknown installation ownership; exits 1 without changing the binary. | Expected D39 behavior, not a product bug or update success. |
 | VHS wait for a literal trailing space after `$` | VHS trims trailing spaces; the initial shell wait times out. | The tape matches the prompt with optional trailing whitespace. |
 | VHS regular-screen wait after the transcript scrolls | The visible tool completes, but VHS reads stale buffer rows and times out. | Explicit fullscreen recording; no change to PiG defaults. |

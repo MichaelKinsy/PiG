@@ -1,10 +1,10 @@
-module github.com/MichaelKinsy/PiG/piglets/porter/extensions/pig-porter
+module github.com/Pi-in-Go/PiG/piglets/porter/extensions/pig-porter
 
 go 1.27.0
 
 require (
-	github.com/MichaelKinsy/PiG v0.9.0
-	github.com/MichaelKinsy/PiG/extensions/sdk v0.9.0
+	github.com/Pi-in-Go/PiG v0.9.0
+	github.com/Pi-in-Go/PiG/extensions/sdk v0.9.0
 )
 
 require (
@@ -39,6 +39,6 @@ require (
 	modernc.org/sqlite v1.62.0 // indirect
 )
 
-replace github.com/MichaelKinsy/PiG => ../../../..
+replace github.com/Pi-in-Go/PiG => ../../../..
 
-replace github.com/MichaelKinsy/PiG/extensions/sdk => ../../../../extensions/sdk
+replace github.com/Pi-in-Go/PiG/extensions/sdk => ../../../../extensions/sdk

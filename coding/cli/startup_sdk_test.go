@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/pigsdk"
+	"github.com/Pi-in-Go/PiG/coding/extension/pigsdk"
 )
 
 // A config root this user may not write is a deployment choice, so startup stages nothing there and says nothing. This build reads only its own

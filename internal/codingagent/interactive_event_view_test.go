@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The interactive mode matches message_end to the block message_start opened by its own state (evCurrentBlock), never by the address of the message, so the message_end event of a Session that publishes the view of the message (agent.AgentMessage.EventView) finishes the block with the message as it was published, whatever a later handler does to the message the transcript holds.

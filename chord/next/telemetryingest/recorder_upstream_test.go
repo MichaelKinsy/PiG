@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/telemetryingest"
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/telemetryingest"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/test/telemetry-ingest/recorder.test.ts at Pi main c23b9ec1.

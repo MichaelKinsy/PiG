@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // image-convert.ts ensurePngTranscoder (:78-90) runs onRegistered only after setImageTranscoder, so the re-render it asks for (interactive-mode.ts and

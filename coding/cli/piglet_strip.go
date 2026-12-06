@@ -3,8 +3,8 @@ package cli
 import (
 	"slices"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // applyPigletStrip records the active Piglet's strip list in pigstrip, the

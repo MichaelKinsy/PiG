@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi 32c71a6d4 tags Wrap with kind: "tool" | "section" and GenerationHooks.onYield results with kind: "continue" | "tasks".

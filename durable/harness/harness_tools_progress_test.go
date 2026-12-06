@@ -16,13 +16,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/output"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	jsonlnode "github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/output"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	jsonlnode "github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
 )
 
 // tlLiveTool returns the first tool slot of a conversation's pi.live document.

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // The contracts below state what each provider documents and answers with HTTP 400. Pi 1.1.0 packages/ai/src/api/transform-messages.ts closes unanswered calls and holds system messages, so a request built from a transformed transcript meets the tool-flow rules; a rule here that Pi's own converter does not meet is a finding against Pi.

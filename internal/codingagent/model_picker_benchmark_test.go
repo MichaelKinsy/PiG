@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/benchalloc"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/benchalloc"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pickerScenario is a mode over a registry, the number of available models the picker lists in it and the number of models its scope holds.

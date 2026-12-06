@@ -13,7 +13,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // requestBodyOptions are encoding/json's own options without its two JavaScript-unsafe escapes, which JSON.stringify does not make.

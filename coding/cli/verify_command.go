@@ -16,15 +16,15 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // defaultVerifyRepo is the repository whose release workflow signs PiG's
 // provenance attestations.
-const defaultVerifyRepo = "MichaelKinsy/PiG"
+const defaultVerifyRepo = "Pi-in-Go/PiG"
 
 const verifyUsage = `Usage: pig verify [--json] [--checksums FILE] [--provenance] [--repo OWNER/NAME] [--signer-workflow WORKFLOW] [--packages] [path...]
 

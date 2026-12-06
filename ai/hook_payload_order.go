@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Pi hands the onPayload hook the object a provider's buildParams created, and JSON.stringify of that object writes its members in the order the code created

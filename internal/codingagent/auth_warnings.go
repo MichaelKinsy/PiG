@@ -6,7 +6,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 const anthropicSubscriptionAuthWarning = "Anthropic subscription auth is active. " +

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // An action an agent_settled handler deferred is released once the last handler returned and posts its start to the owner loop. When a quit key sets requestExit between that post and

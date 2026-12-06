@@ -52,7 +52,7 @@ func TestUpgraderLeavesAnExtensionItCannotRewrite(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "editor")
 	source := strings.Replace(oldExtensionSource, "id := ctx.GetSessionID()\n\t\treturn ctx.SendMessage(\"id\", id, true, sdk.SendMessageOptions{TriggerTurn: true})", "return ctx.SetEditorComponent(42)", 1)
 	writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), source)
-	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/ask\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 	configs := pathToExtConfigs(dir)
 	report := newExtensionUpgrader(configRoot).upgrade(t.Context(), configs[0], false)
 	if report.Status != upgradeManual || report.Ok() || report.Backup != "" || readFile(t, filepath.Join(dir, "extension.go")) != source {
@@ -74,7 +74,7 @@ func TestUpgraderKeepsTheSafeRewritesAndListsWhatItCannotChange(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "home")
 	source := `package home
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func save(cwd, home string) error { return nil }
 
@@ -97,7 +97,7 @@ func Extension() *sdk.Extension {
 }
 `
 	writeStartupFixtureFile(t, filepath.Join(dir, "extension.go"), source)
-	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/home\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.1\n")
+	writeStartupFixtureFile(t, filepath.Join(dir, "go.mod"), "module example.com/home\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.1\n")
 	configs := pathToExtConfigs(dir)
 	upgrader := newExtensionUpgrader(configRoot)
 	loopLine := 0

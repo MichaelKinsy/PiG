@@ -6,7 +6,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // The rule this census guards is the read side of marshalerCensus: encoding/json reads the escape of a lone UTF-16 surrogate (`\ud83d`) as

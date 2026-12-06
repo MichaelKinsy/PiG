@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Pi's handler edits the one parsed object the model's arguments became, so a member it leaves alone keeps a lone UTF-16 unit the model wrote: the

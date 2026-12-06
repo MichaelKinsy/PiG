@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // pig additive (D92): this Piglet Binary compiled out the bundled changelog (the root package's CHANGELOG.md embed).

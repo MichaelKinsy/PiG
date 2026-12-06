@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 func TestPackedFlagValuesAcrossSDKs(t *testing.T) {
@@ -89,13 +89,13 @@ func packedFlagFactoryIn(t testing.TB, dir, root, language, name string, value b
 	cfg := subprocess.ExtConfig{Name: name, Source: dir, Enabled: true, RuntimeKind: "subprocess", RuntimeLanguage: language, Isolation: "shared-ok", EntrypointKind: "factory", ContentHash: fmt.Sprintf("flags-%s-%t", name, value)}
 	switch language {
 	case "go":
-		cfg.SDKName = "github.com/MichaelKinsy/PiG/extensions/sdk"
+		cfg.SDKName = "github.com/Pi-in-Go/PiG/extensions/sdk"
 		cfg.ModulePath = "example.test/" + name
 		cfg.Package = cfg.ModulePath
 		cfg.Factory = "Extension"
-		write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
+		write(filepath.Join(dir, "go.mod"), fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath))
 		write(filepath.Join(dir, "extension.go"), fmt.Sprintf(`package flags
-import ("fmt"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("fmt"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension() *sdk.Extension {
  e:=sdk.New(%q)
  e.Flag("shared",sdk.FlagOptions{Type:sdk.FlagBoolean,Default:%t})

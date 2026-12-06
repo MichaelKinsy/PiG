@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // TestWidgetGoesWithTheConnectionThatSetIt: a reload runs an extension again over a new connection, which registers before the generation

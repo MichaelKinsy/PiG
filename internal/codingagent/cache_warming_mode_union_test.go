@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // settings-manager.ts CacheWarmingMode = "off" | "streaming" | "idle" (CACHE_WARMING_MODES): every member of the union is a mode the settings accept and the warmer

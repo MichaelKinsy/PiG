@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // BenchmarkBuiltinToolArgumentValidation validates the arguments models send to the built-in tools: valid as sent, and coerced (numeric strings, null optionals, one value for an array).

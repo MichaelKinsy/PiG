@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // ToolRenderContext.LastComponent is what the card's renderer of the same phase returned on its previous run: tool-execution.ts keeps one slot per

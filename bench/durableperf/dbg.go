@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite"
 )
 
 type stat struct {

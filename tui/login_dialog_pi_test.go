@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // The oracle exercises the pinned Pi (extensions/sdk-ts) showAuthPrompt with type:secret, then renders

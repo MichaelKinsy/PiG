@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Every API module's `stream` (packages/ai/src/api/<api>.ts) runs its request inside its own `(async () => { try { ... } catch (error) { ... } })()`, so a failure there,

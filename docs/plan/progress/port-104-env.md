@@ -17,7 +17,7 @@ Consumers: `RemoteExecutionEnv` is passed wherever an `ExecutionEnv` goes (Durab
 
 ## Go mapping
 
-- `env/` (package `env`, import `github.com/MichaelKinsy/PiG/env`): `Connection`, `RemoteExecutionEnv` (implements `durable/env.ExecutionEnv`), `RemoteWatcher`, `ssh.go`. TS Promises that are awaited become blocking calls with `context.Context`; in-flight pipelines use a `Call` started in order (frames go out in call order, which the daemon's write-chunk ordering needs) and awaited afterwards. `AbortSignal` is the call's context (`context.AfterFunc` sends `cancel`).
+- `env/` (package `env`, import `github.com/Pi-in-Go/PiG/env`): `Connection`, `RemoteExecutionEnv` (implements `durable/env.ExecutionEnv`), `RemoteWatcher`, `ssh.go`. TS Promises that are awaited become blocking calls with `context.Context`; in-flight pipelines use a `Call` started in order (frames go out in call order, which the daemon's write-chunk ordering needs) and awaited afterwards. `AbortSignal` is the call's context (`context.AfterFunc` sends `cancel`).
 - `env/daemon/` (package `daemon`) is the daemon as a Go library (`Serve(in, out, token)`), `env/cmd/pi-env` its `main`. The wire is Pi's byte for byte.
 - The daemon reuses `durable/env/node` where the Rust daemon re-implements `NodeExecutionEnv` (`exec`, `watch`), and stdlib plus `internal/nodeerrno` for the low-level file calls. No Rust is built.
 - Tests: Pi's suite over a pipe to the daemon. The test binary re-executes itself as the daemon (no build step, no network), or uses the binary named by `PI_ENV_DAEMON` as Pi does. The SSH bootstrap tests run against a disposable `sshd` on 127.0.0.1 when one is installed, as Pi's do; `PI_ENV_SSH_HOST` gates the external-server suite.
@@ -41,4 +41,4 @@ Pi main added interactive terminals to the daemon (`daemon/src/pty.rs`, `docs/pr
 
 ## Not generated here
 
-`make go-stubs PACKAGE=env OUT=env IMPORTS=@earendil-works/pi-durable=github.com/MichaelKinsy/PiG/durable,@earendil-works/pi-durable/env=github.com/MichaelKinsy/PiG/durable/env,@earendil-works/chord=github.com/MichaelKinsy/PiG/chord TEST_MAPPING=1`, `make interface-go` and `make generate` need the pin that contains `packages/env`; they run when this branch is merged with that pin bump. Against that tree the generator reports no missing declarations and five test rows `ported` (conformance, differential, remote, ssh, ssh-external).
+`make go-stubs PACKAGE=env OUT=env IMPORTS=@earendil-works/pi-durable=github.com/Pi-in-Go/PiG/durable,@earendil-works/pi-durable/env=github.com/Pi-in-Go/PiG/durable/env,@earendil-works/chord=github.com/Pi-in-Go/PiG/chord TEST_MAPPING=1`, `make interface-go` and `make generate` need the pin that contains `packages/env`; they run when this branch is merged with that pin bump. Against that tree the generator reports no missing declarations and five test rows `ported` (conformance, differential, remote, ssh, ssh-external).

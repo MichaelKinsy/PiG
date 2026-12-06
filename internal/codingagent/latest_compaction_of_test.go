@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // requireLatestCompactionMatchesTheBranch fails when the newest compaction read from the view differs from the one a walk of the branch finds.

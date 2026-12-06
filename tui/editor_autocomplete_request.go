@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // nativeAutocompleteRequest is a request a keystroke of the terminal read in progress made, of the local provider or, when provider is set, of the extension provider chain. Pi's requestAutocomplete only schedules startAutocompleteRequest (editor.ts:2286-2338) and the provider runs in the Promise jobs that follow the read, so a later keystroke of the same read supersedes the request before the provider sees it.

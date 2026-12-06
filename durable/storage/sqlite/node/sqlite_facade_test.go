@@ -14,13 +14,13 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	chordcloudflare "github.com/MichaelKinsy/PiG/chord/sqlite/cloudflare"
-	chordnode "github.com/MichaelKinsy/PiG/chord/sqlite/node"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	durablesqlite "github.com/MichaelKinsy/PiG/durable/storage/sqlite"
-	durablecloudflare "github.com/MichaelKinsy/PiG/durable/storage/sqlite/cloudflare"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	chordcloudflare "github.com/Pi-in-Go/PiG/chord/sqlite/cloudflare"
+	chordnode "github.com/Pi-in-Go/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	durablesqlite "github.com/Pi-in-Go/PiG/durable/storage/sqlite"
+	durablecloudflare "github.com/Pi-in-Go/PiG/durable/storage/sqlite/cloudflare"
 )
 
 var background = context.Background()

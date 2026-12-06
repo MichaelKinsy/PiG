@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // Equivalence port of packages/coding-agent/test/restore-sandbox-env.test.ts (Pi 1.0.0). Pi's restoreSandboxEnv

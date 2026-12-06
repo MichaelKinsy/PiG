@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // notFoundError is libuv's ENOENT for a program search_path does not find,

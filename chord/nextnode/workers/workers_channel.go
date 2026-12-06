@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // The IPC channel between the server and a worker process (slice 10 §3). It ports no Pi file: Node's `fork` channel with

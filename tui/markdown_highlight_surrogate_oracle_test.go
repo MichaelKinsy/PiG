@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // highlight.js works on UTF-16 units, so highlighted code can hold a lone surrogate (code with one in it, or a pair split between two scopes). Pi

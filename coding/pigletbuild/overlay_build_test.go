@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // The container builder bakes the localized Piglet inside the container, so the localized Piglet must carry

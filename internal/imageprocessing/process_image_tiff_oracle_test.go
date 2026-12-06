@@ -14,8 +14,8 @@ import (
 
 	"golang.org/x/image/tiff"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // tiffPicture is a picture of the given colour model: the TIFF writer of golang.org/x/image picks its photometric interpretation and

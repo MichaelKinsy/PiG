@@ -3,13 +3,13 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
-	bedrocktypes "github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
+	bedrocktypes "github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/types"
 )
 
 // A Bedrock model outside the catalog is still a bedrock-converse-stream model of provider amazon-bedrock, as every Pi Model is: transformMessages'

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pig additive (D18): managed release operations pin directory handles and reject symlink components. Rooted operations also prevent a concurrent replacement from escaping the opened directory.

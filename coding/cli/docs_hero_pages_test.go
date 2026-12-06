@@ -182,7 +182,7 @@ func TestDocsEventBusPage(t *testing.T) {
 	asker := docsHeroGoExtension(t, binary, env, dir, "asker", examples["asker/extension.go"])
 	// The table's Go calls of an answering extension: a listener that the factory subscribes with ext.Events(), and an
 	// emit from that listener with ctx.Events().
-	geoGo := docsHeroGoExtension(t, binary, env, dir, "geogo", "package geogo\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(\"geogo\")\n\tif _, err := ext.Events().On(\"geo:locate\", func(ctx sdk.Context, data any) error {\n\t\trequest, _ := data.(map[string]any)\n\t\treturn ctx.Events().Emit(\"geo:found\", map[string]any{\"id\": request[\"id\"], \"name\": request[\"name\"], \"lat\": 48.86, \"lon\": 2.35})\n\t}); err != nil {\n\t\tpanic(err)\n\t}\n\treturn ext\n}\n")
+	geoGo := docsHeroGoExtension(t, binary, env, dir, "geogo", "package geogo\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension {\n\text := sdk.New(\"geogo\")\n\tif _, err := ext.Events().On(\"geo:locate\", func(ctx sdk.Context, data any) error {\n\t\trequest, _ := data.(map[string]any)\n\t\treturn ctx.Events().Emit(\"geo:found\", map[string]any{\"id\": request[\"id\"], \"name\": request[\"name\"], \"lat\": 48.86, \"lon\": 2.35})\n\t}); err != nil {\n\t\tpanic(err)\n\t}\n\treturn ext\n}\n")
 	waiter := docsHeroGoExtension(t, binary, env, dir, "waiter", examples["waiter/extension.go"])
 	paths := map[string]string{"asker": asker, "geogo": geoGo, "waiter": waiter}
 	for name, source := range map[string]string{

@@ -7,7 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/signin/types"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/signin/types"
 	"github.com/aws/aws-sdk-go-v2/aws/protocol/restjson"
 	smithy "github.com/aws/smithy-go"
 	smithyio "github.com/aws/smithy-go/io"

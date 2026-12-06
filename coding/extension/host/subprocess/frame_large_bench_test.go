@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // providerPayload is a before_provider_request-shaped JSON value of about size bytes: a conversation of messages with 4 KB text blocks

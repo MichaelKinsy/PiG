@@ -4,8 +4,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	codingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	codingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // runSystemPromptMemo is the text of the run's system prompt with every input it was built from. A run's prompt is a function of those inputs alone, and the extension host reads it before each event it dispatches, so a prompt whose inputs are unchanged is not built again.

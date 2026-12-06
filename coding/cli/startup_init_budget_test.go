@@ -14,14 +14,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Every package-level regexp in a package linked into pig compiles when the process starts, whether or not the run reaches its user. internal/lazyregexp moves that work to the first use. This test walks the packages of this binary and rejects a regexp.MustCompile in a package-level variable, so a new one cannot bring the start-up cost back.
 func TestLinkedPackagesCompileNoRegexpAtInit(t *testing.T) {
 	command := exec.CommandContext(testbudget.Context(t), "go", "list", "-deps", "-f",
-		`{{if and (not .Standard) .Module}}{{if eq .Module.Path "github.com/MichaelKinsy/PiG"}}{{.Dir}}{{range .GoFiles}}|{{.}}{{end}}{{end}}{{end}}`, ".")
+		`{{if and (not .Standard) .Module}}{{if eq .Module.Path "github.com/Pi-in-Go/PiG"}}{{.Dir}}{{range .GoFiles}}|{{.}}{{end}}{{end}}{{end}}`, ".")
 	var stderr bytes.Buffer
 	command.Stderr = &stderr
 	out, err := command.Output()
@@ -117,7 +117,7 @@ func TestPackageInitWorkBudget(t *testing.T) {
 		count, _ := strconv.Atoi(match[3])
 		linkedBytes += bytes
 		linkedAllocs += count
-		if !strings.HasPrefix(match[1], "github.com/MichaelKinsy/PiG") {
+		if !strings.HasPrefix(match[1], "github.com/Pi-in-Go/PiG") {
 			continue
 		}
 		work = append(work, initWork{match[1], bytes, count})

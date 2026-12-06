@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/installchange"
+	"github.com/Pi-in-Go/PiG/internal/installchange"
 )
 
 func main() {

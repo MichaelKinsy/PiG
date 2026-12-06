@@ -3,7 +3,7 @@ package widthx
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // osc8HyperlinkPattern matches a complete OSC 8 hyperlink escape (as returned by

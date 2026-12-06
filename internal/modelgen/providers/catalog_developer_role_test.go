@@ -3,7 +3,7 @@ package providers
 import (
 	"testing"
 
-	. "github.com/MichaelKinsy/PiG/internal/modelgen"
+	. "github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 // Pi b82477b7b (#12134): every catalog provider touched by Pi b82477b7b removes

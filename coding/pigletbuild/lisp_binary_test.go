@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/MichaelKinsy/PiG/coding/extension/host/lispcell" // the build resolves and builds Lisp extensions, which the extension host alone cannot
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	_ "github.com/Pi-in-Go/PiG/coding/extension/host/lispcell" // the build resolves and builds Lisp extensions, which the extension host alone cannot
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // writeLispPiglet writes a Piglet with a Lisp ASDF system: a tool the faux model calls (echo_bridge) and a command that writes the file its
@@ -21,8 +21,8 @@ func writeLispPiglet(t *testing.T, root string, fused bool) string {
 	if fused {
 		members += "  - name: fuse-anchor\n    origins: [local:./fuse-anchor]\n"
 		writeFiles(t, map[string]string{
-			filepath.Join(root, "fuse-anchor", "go.mod"):       "module example.com/lispbin/fuse-anchor\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
-			filepath.Join(root, "fuse-anchor", "extension.go"): "package fuseanchor\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"fuse-anchor\") }\n",
+			filepath.Join(root, "fuse-anchor", "go.mod"):       "module example.com/lispbin/fuse-anchor\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
+			filepath.Join(root, "fuse-anchor", "extension.go"): "package fuseanchor\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\nfunc Extension() *sdk.Extension { return sdk.New(\"fuse-anchor\") }\n",
 		})
 	}
 	writeFiles(t, map[string]string{

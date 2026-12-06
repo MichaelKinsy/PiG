@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // deadTerminalRuns is how many terminals each setup of TestDeadTerminalEmitsSessionShutdownToExtensions kills: which of the
@@ -375,7 +375,7 @@ func writeDeadTerminalGoStandalone(t *testing.T, root, dir string) string {
 		t.Fatal("the Go fixture is no longer `package deadterm` with `func Extension() *sdk.Extension`")
 	}
 	standalone += "\nfunc main() {\n\tif err := newExtension().Run(); err != nil {\n\t\tpanic(err)\n\t}\n}\n"
-	writeDeadTerminalFile(t, dir, "standalone/deadterm/go.mod", "module example.com/deadterm\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+	writeDeadTerminalFile(t, dir, "standalone/deadterm/go.mod", "module example.com/deadterm\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 	return filepath.Dir(writeDeadTerminalFile(t, dir, "standalone/deadterm/main.go", standalone))
 }
 

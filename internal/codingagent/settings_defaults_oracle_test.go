@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // settingsDefaultsCase is one leaf of SETTINGS_DEFAULTS: the Pi getter expression that reads it on an empty settings manager and the PiG getter.

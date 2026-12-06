@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 const consoleEditorResultEnv = "PIG_CODINGAGENT_CONSOLE_EDITOR_RESULT"

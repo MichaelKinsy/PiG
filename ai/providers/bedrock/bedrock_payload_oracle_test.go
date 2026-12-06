@@ -14,8 +14,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // pi: packages/ai/src/api/bedrock-converse-stream.ts

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // upstream: packages/coding-agent/src/config.ts:444-456 getReadmePath/getDocsPath/getExamplesPath resolve README.md and docs under the package directory; PiG (D22) keeps each build's documentation bundle in its own directory under the configuration root. The login help (interactive-mode.ts:6208, auth-guidance.ts:9-10) names providers.md and models.md in that directory.

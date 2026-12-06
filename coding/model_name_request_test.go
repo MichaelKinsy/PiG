@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // D626 (the record's fourth claim): a request for a model the host built from a name takes the registry's current entry of that name, where Pi's prepareRequest sends the model it is given (model-runtime.ts:667-689). The

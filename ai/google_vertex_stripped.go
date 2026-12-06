@@ -2,7 +2,7 @@
 
 package ai
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // This build has no google-vertex provider: golang.org/x/oauth2 (Application Default Credentials) is not linked.
 func init() { pigstrip.Strip(pigstrip.ListAPIs, string(APIGoogleVertex)) }

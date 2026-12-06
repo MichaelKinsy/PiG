@@ -46,9 +46,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // aiPackage holds the built-in provider tables (ai.BuiltinProviders, ai.BuiltinModels, ai.APIKeyProviders, the catalog). Its tests run

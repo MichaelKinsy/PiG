@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // read.ts formatReadResult prints `truncation.maxLines ?? DEFAULT_MAX_LINES` and `truncation.maxBytes ?? DEFAULT_MAX_BYTES`: the read tool's own details

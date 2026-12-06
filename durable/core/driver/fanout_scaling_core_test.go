@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // iterationTB runs the cleanups of one benchmark iteration when the iteration ends, so a run of many iterations does not

@@ -11,8 +11,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/npmpublish"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish/npmtest"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish/npmtest"
 )
 
 // An npmCommand with a relative path names a file relative to the directory PiG runs in. A Package publishes in its own directory, so resolving the path there would run an npm the repository ships with the author's npm credentials.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // Pi's loadAllHighlightLanguages registers every highlight.js language, and most sessions highlight code in a few of them. The full snapshot (grammars_all.json.zst) is therefore not materialized when LoadAllLanguages runs. The first lookup that misses the eager languages inflates it once and indexes it: the byte offset of every grammar node, and each language's registration (name, aliases, root node), which is all registration order, the alias table and Languages need. A language's grammar objects are decoded when it is first looked up, together with the nodes they reach that are not decoded yet; auto-detection over every language decodes the rest.

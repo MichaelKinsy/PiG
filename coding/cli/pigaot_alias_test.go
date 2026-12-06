@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The Piglet was named pig-aot in 0.5.0 and 0.7.0 and is pig-bolt from 0.7.1. The owner approved one compatibility alias for the old name

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Ports packages/coding-agent/test/resource-loader.test.ts:499-577. The CLI resolver feeds both startup and reload; file sources are listed separately from literal prompt text.

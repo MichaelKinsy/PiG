@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488) agent-session-runtime.ts importFromJsonl: the self-check `pathsEqual(destinationPath, resolvedPath)` ignores case on Windows, so a session file

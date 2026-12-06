@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // quitDisposeRuntime records which dispose a shutdown ran: the plain one, or the one of a mode whose TUI has stopped.

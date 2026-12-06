@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // benchmarkModelsStream drives one Models.Stream of a text, thinking and tool-call response through the lazy forwarding

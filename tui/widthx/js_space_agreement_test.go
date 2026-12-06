@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // widthx keeps its own table-driven IsJSSpace for the render path. It must agree with the shared JavaScript whitespace predicate on every code point.

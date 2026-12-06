@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestSessionSearchTokensMatchPi: filterAndSortSessions (session-selector-search.ts) in both sort modes over random sessions (words, names, cwd paths with Unicode, no-name sessions, equal timestamps) and random token queries (fuzzy words that are subsequences, substrings, scrambles; quoted phrases; unbalanced quotes; mixed whitespace), against the pinned Pi: the order of every result.

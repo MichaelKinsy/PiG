@@ -5,7 +5,7 @@ package runner
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonseed"
+	"github.com/Pi-in-Go/PiG/internal/jsonseed"
 )
 
 func FuzzParseJSONRecordsMatchesV1(f *testing.F) {

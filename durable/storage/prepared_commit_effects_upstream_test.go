@@ -3,8 +3,8 @@ package storage_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage"
 )
 
 // prepareCommit (packages/durable/src/storage/memory.ts:266-288) validates and detaches one commit "without changing observable state": nothing is

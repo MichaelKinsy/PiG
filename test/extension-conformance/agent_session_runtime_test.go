@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // agentSessionRuntimeProbe is the extension every session of the agent_session_runtime row loads (testdata/agent-session-runtime.mjs is the Node script that defines the expectation).

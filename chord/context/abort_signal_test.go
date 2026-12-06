@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // countingSignal is a context whose context.AfterFunc registrations are counted, as a listener on an AbortSignal is.

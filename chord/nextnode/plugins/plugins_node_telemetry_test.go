@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Not upstream's (docs/plan/chord-plugins-node-evaluator.md, 10.6 #7): the app's `telemetry` adapter is the Node host's. Pi's host gets the adapter and

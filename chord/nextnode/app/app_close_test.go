@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // failingClose is a store whose close fails after it closed the real one: a step of the app's close that rejects.

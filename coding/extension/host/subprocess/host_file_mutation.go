@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/tools"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/tools"
 )
 
 // pig additive (D19): Pi has one process-wide withFileMutationQueue (core/tools/file-mutation-queue.ts) that the built-in edit and write tools and every

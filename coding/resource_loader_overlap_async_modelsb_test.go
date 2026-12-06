@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // reloadFixture is a loader whose skills come from the settings' skill directory and whose system prompt from agentDir/SYSTEM.md, so a test changes

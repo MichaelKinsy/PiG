@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // Ports packages/chord/test/documents/line.test.ts

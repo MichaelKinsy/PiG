@@ -3,7 +3,7 @@ package plugins
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Not upstream's: a type with an event member at the boundary between a Go host and a Node host (plugins_node_contracts.go).

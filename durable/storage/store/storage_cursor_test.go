@@ -10,8 +10,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage/internal/scan"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage/internal/scan"
 )
 
 func TestScanDocumentsCursorIsASafeIntegerAndNothingElse(t *testing.T) {

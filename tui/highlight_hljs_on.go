@@ -5,8 +5,8 @@ package tui
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
 )
 
 // pig additive (D92): this file links highlight.js; a Piglet Binary built with pig_strip_syntax_highlight uses highlight_hljs_off.go instead.

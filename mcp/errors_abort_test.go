@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // packages/mcp/src/protocol/jsonrpc.ts McpAbortError: `new McpAbortError()` has the message "MCP request aborted", an explicit message is kept, the name is

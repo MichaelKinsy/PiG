@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 var requests atomic.Int64
@@ -114,7 +114,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 var requests atomic.Int64

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // Failure is an error with a Node-style code such as ENOENT; messages are diagnostic only.

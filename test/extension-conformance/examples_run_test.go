@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/sdkscenarios"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/sdkscenarios"
 )
 
 // TestExamplesRunThroughTheHost loads every example extension in
@@ -30,7 +30,7 @@ func TestExamplesRunThroughTheHost(t *testing.T) {
 		want   string
 	}{
 		{sdkscenarios.Go, "go-factory", subprocess.ExtConfig{
-			Source: examples + "go-factory", Factory: "Extension", SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk",
+			Source: examples + "go-factory", Factory: "Extension", SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk",
 			ModulePath: "example.com/exgo", Package: "example.com/exgo",
 		}, "hello from go"},
 		{sdkscenarios.Rust, "rust-factory", subprocess.ExtConfig{

@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // The membership of the Session's record cache follows session/cached-storage.ts: conversations and written submissions in bounded recency

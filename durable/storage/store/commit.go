@@ -14,12 +14,12 @@ import (
 	"errors"
 	"fmt"
 
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/storage/internal/scan"
-	"github.com/MichaelKinsy/PiG/durable/storage/internal/writes"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/storage/internal/scan"
+	"github.com/Pi-in-Go/PiG/durable/storage/internal/writes"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // RecordType is Durable's record types, as `record_ids` names them.

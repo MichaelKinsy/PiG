@@ -3,7 +3,7 @@ package codingagent
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // messageEntryLimit bounds how many persisted messages a Session remembers; an extension process that has not asked for a pair this old no longer needs it.

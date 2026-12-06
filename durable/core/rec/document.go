@@ -3,7 +3,7 @@
 
 package rec
 
-import "github.com/MichaelKinsy/PiG/durable/core/jv"
+import "github.com/Pi-in-Go/PiG/durable/core/jv"
 
 // ScopeKind is the owner kind of a document (spec §3.2).
 type ScopeKind uint8

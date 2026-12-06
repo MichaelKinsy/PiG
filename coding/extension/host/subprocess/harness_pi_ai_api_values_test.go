@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The values the stand-ins re-export from Pi's own modules (api/openai-completions convertMessages, api/pi-messages PiMessagesResponseError, every api/google-shared value),

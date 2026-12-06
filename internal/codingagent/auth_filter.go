@@ -18,7 +18,7 @@ package codingagent
 import (
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ReachableProviders returns the set of provider IDs that ModelRuntime can

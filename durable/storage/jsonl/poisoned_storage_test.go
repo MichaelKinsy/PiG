@@ -4,10 +4,10 @@ import (
 	"errors"
 	"testing"
 
-	chorddelta "github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
+	chorddelta "github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
 )
 
 // Pi storage.ts:88-93 and 836-844: a publication failure poisons the storage with one JsonlStoragePoisonedError that carries the failure as its

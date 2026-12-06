@@ -433,7 +433,7 @@ Use `/export` instead when the session holds anything private. When the upload f
  /home/you/project/pig-bug-report-01a12bca-2b63-7109-98f6-d549300404d0.zip
  Report ID: 01a12bca-2b63-7109-98f6-d549300404d0
 To report it, open this link, drag pig-bug-report-01a12bca-2b63-7109-98f6-d549300404d0.zip into the issue and submit. The link fills in your versions and report ID, and "What happened" is the only field you need:
-https://github.com/MichaelKinsy/PiG/issues/new?template=bug.yml&title=bug%3A+the+footer+shows+the+wrong+model&version=...
+https://github.com/Pi-in-Go/PiG/issues/new?template=bug.yml&title=bug%3A+the+footer+shows+the+wrong+model&version=...
 ```
 
 The link carries the title, PiG version, platform and report ID, and none of the session's content. Pick `No` at the transcript question to leave the conversation out of the archive. The archive holds your PiG version, operating system, model and provider settings without API keys, loaded extensions, settings and provider error details.

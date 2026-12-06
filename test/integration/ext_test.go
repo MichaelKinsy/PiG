@@ -31,7 +31,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // extIsolatedHome creates a temporary PIG_HOME with an explicitly supplied Copilot bearer. It never reads the user's auth files.

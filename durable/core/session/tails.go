@@ -1,8 +1,8 @@
 package session
 
 import (
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // The newest entry and newest head marker of each recently used conversation, kept current from the Session's commits

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 func TestMkdirTempFixedWidth(t *testing.T) {

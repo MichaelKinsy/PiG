@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/test/parity/internal/ledgertarget"
+	"github.com/Pi-in-Go/PiG/test/parity/internal/ledgertarget"
 )
 
 // The shared derivation cache. Every ledger lane derives the same 12k rows from nearly the same tree, and the two expensive stages are

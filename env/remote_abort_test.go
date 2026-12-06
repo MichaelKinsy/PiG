@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/env/daemon"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/env/daemon"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // blockUntilKilled parks the fake daemon until the connection kills it, as `ssh` to a host that is down stays until it is killed. A bare `select {}` is

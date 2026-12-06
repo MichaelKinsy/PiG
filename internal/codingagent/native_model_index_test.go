@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // scanNativeModelDefaults is provider-composer.ts findModelDefaults as a scan of the list, the reference the index must agree with.

@@ -5,7 +5,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // pig divergence (D86): Pig reads stdin on a goroutine of its own, so the gate reproduces the ordering that Pi's single event loop gives for free; a settle-tail handler of a runtime that reports no window keeps it closed until the handler outlives subprocess.HandlerWaitQuantum, where Pi reads stdin as soon as the handler waits.

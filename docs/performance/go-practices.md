@@ -37,7 +37,7 @@ The Go specification allows a compiler to compute `x*y + z` with one rounding. T
 - Write an explicit conversion around the product when the result is observable: `total += float64(float64(n) * 0.1)`. The specification forbids fusion across an explicit conversion.
 - Products of integers that are exact in float64 cannot change and need no conversion.
 - `make test-fma-arm64` runs the `Fuzzy` oracle tests of the packages in `FMA_ARM64_PACKAGES` (default `./tui`) as a linux/arm64 binary under qemu. Other fusable Pi-derived sites have no oracle run on arm64.
-- To list fused operations without qemu, cross-compile with the compiler's hash debugging: `GOOS=linux GOARCH=arm64 go build -gcflags='github.com/MichaelKinsy/PiG/...=-d=fmahash=y' -o /dev/null ./cmd/pig`. Each `fmahash triggered` line is one fused operation. The count is deterministic and suits a shrink-only gate. Do not ship `-d=fmahash=n`; it is a compiler debugging flag.
+- To list fused operations without qemu, cross-compile with the compiler's hash debugging: `GOOS=linux GOARCH=arm64 go build -gcflags='github.com/Pi-in-Go/PiG/...=-d=fmahash=y' -o /dev/null ./cmd/pig`. Each `fmahash triggered` line is one fused operation. The count is deterministic and suits a shrink-only gate. Do not ship `-d=fmahash=n`; it is a compiler debugging flag.
 
 ## 2. Language and library practice by area
 

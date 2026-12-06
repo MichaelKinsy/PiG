@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Regression tests for Pi issue #12088 (core/exec.ts, a83b75a07): a command that a signal ended has no exit code, and Pi reports 128 + the

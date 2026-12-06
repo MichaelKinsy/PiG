@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
 )
 
 // .upstream/v0.87.1/packages/coding-agent/test/extensions-runner.test.ts:708 creates two distinct source factories with identity transformers and expects both. Keep that fixture separate from the order-sensitive guard.

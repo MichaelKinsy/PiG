@@ -5,9 +5,9 @@ package inproc_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // A `context` dispatch runs once per provider request, so what it costs beyond the handlers' own work must not grow with the history. Subprocess handlers that leave the conversation as it was answer with the unchanged report alone (no list), so the runner neither copies the conversation for them (they cannot edit its Go values) nor decodes an echoed list: allocations of the dispatch do not depend on the number of messages. Before, the runner deep-cloned every message and each handler's echoed list was decoded again.

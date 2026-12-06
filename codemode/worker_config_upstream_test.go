@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Equivalence port of packages/coding-agent/test/codemode-worker-config.test.ts (Pi 1.0.0, #10204).

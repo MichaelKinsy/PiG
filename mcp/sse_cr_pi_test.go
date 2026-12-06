@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Ports packages/mcp/test/streamable-http.test.ts "recognizes CR, LF, and CRLF line endings, including CRLF split across chunks" and

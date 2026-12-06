@@ -8,7 +8,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // DefaultWorkingSetBytes is the default bound on the decoded entries a SqliteStorage retains.

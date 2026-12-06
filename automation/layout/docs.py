@@ -46,8 +46,8 @@ GRAPH_OUTPUTS = (
     "internal/pigdocs/content/knowledge-graph.md",
     "internal/pigdocs/content/troubleshooting.md",
 )
-MODULE = "github.com/MichaelKinsy/PiG/"
-REPO_URL = re.compile(r"((?:https://github\.com/MichaelKinsy/PiG/(?:blob|tree)/(?:main|master|HEAD)/|https://raw\.githubusercontent\.com/MichaelKinsy/PiG/(?:main|master|HEAD)/))(.+)")
+MODULE = "github.com/Pi-in-Go/PiG/"
+REPO_URL = re.compile(r"((?:https://github\.com/Pi-in-Go/PiG/(?:blob|tree)/(?:main|master|HEAD)/|https://raw\.githubusercontent\.com/Pi-in-Go/PiG/(?:main|master|HEAD)/))(.+)")
 URL = re.compile(r"(?:https?://|mailto:)[^\s<>`\"')]+")
 # Relative Markdown destinations, including reference definitions and HTML attributes.
 DESTINATION = re.compile(r"(?P<lead>\]\(<?|^\s*\[[^\]\n]+\]:\s*<?|(?:href|src)=[\"'])(?P<target>[^\s<>\"')]+)", re.MULTILINE)

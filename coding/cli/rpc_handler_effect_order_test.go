@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // handlerEffectKinds are the host calls testdata/rpc-handler-effects.mjs makes, in the order it makes them, as RPC mode writes them (rpc-mode.ts createExtensionUIContext).

@@ -10,9 +10,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
-	"github.com/MichaelKinsy/PiG/telemetry"
-	"github.com/MichaelKinsy/PiG/telemetry/telemetrytest"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry/telemetrytest"
 )
 
 func TestInMemoryTelemetryStoreConformance(t *testing.T) {

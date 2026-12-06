@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // unmakeableAgentDirForCLI is an agent directory under a regular file: PIG_CODING_AGENT_DIR names it, and nothing can make it.

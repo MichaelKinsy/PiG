@@ -10,8 +10,8 @@ package subprocess
 // is the component's own (layoutScroll, layout.go).
 
 import (
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func init() {

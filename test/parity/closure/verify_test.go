@@ -64,14 +64,14 @@ func verificationOnlyStore(t *testing.T, targetValue int) (root, storePath, requ
 }
 
 // initializeVerifyRepository builds a git repository whose module path is
-// github.com/MichaelKinsy/PiG so that Go coverage paths normalize to repository
+// github.com/Pi-in-Go/PiG so that Go coverage paths normalize to repository
 // pins. Value returns targetValue, letting a caller force the bound test to
 // fail. It stubs the executor-source files ExecuteRequest hashes.
 func initializeVerifyRepository(t *testing.T, targetValue int) string {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
-		"go.mod":                             "module github.com/MichaelKinsy/PiG\n\ngo 1.26\n",
+		"go.mod":                             "module github.com/Pi-in-Go/PiG\n\ngo 1.26\n",
 		"target.go":                          "package target\n\nfunc Value() int { return " + strconv.Itoa(targetValue) + " }\n",
 		"target_test.go":                     "package target\n\nimport \"testing\"\n\nfunc TestValue(t *testing.T) {\n\tif got := Value(); got != 1 {\n\t\tt.Fatalf(\"Value() = %d, want 1\", got)\n\t}\n}\n",
 		"test/parity/closure/attestation.go": "package closure\n",

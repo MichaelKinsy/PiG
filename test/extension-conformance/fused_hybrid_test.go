@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/fusepack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/fusepack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 const hybridName = "hybrid"
@@ -33,7 +33,7 @@ import (
 	"fmt"
 	"os"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 const version = %q
@@ -128,12 +128,12 @@ func hybridEdit(t *testing.T, dir, name, version string) {
 func hybridConfig(t *testing.T, dir, name, version string) subprocess.ExtConfig {
 	t.Helper()
 	module := "example.test/" + strings.ReplaceAll(name, "-", "")
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module "+module+"\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module "+module+"\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	hybridEdit(t, dir, name, version)
 	return subprocess.ExtConfig{Name: name, Source: dir, Enabled: true, RuntimeKind: "subprocess", RuntimeLanguage: "go", Isolation: "isolated", EntrypointKind: "factory",
-		SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: module, Package: module, Factory: "Extension"}
+		SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: module, Package: module, Factory: "Extension"}
 }
 
 func hybridDigest(t *testing.T, dir string) string {

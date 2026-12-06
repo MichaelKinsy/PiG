@@ -22,7 +22,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // taskEnded reports whether any write of the commit is a terminal record of a task of kind.

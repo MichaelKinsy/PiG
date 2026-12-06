@@ -7,9 +7,9 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 func isNonFinite(text string) bool {

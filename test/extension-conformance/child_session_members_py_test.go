@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // childMembersPython is the child_members scenario of the Go fixture (testfixture/childsession/members.go) for the Python SDK: the same session, the same members in the same order, the same observation keys, so childMembersWant is the golden of both.

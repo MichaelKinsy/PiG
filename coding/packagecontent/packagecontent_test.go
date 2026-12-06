@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
 )
 
 func TestDiscoverPigPackageMembers(t *testing.T) {
@@ -688,7 +688,7 @@ func TestValidateConfiguredForStartupReportsEveryUnresolvableExtension(t *testin
 		writeTestFile(t, filepath.Join(dir, "extension.go"), "package "+filepath.Base(dir)+"\n\nfunc NotAFactory() {}\n")
 	}
 	writeTestFile(t, filepath.Join(good, "go.mod"), "module example.com/good\n\ngo 1.26\n")
-	writeTestFile(t, filepath.Join(good, "extension.go"), "package good\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"good\") }\n")
+	writeTestFile(t, filepath.Join(good, "extension.go"), "package good\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"good\") }\n")
 	prompt := filepath.Join(root, "prompts", "p.md")
 	writeTestFile(t, prompt, "prompt\n")
 
@@ -773,7 +773,7 @@ func TestValidateConfiguredForStartupKeepsLinkedGoExtensionDirectory(t *testing.
 			writeTestFile(t, filepath.Join(root, "package.json"), tc.manifest)
 			target := filepath.Join(root, "x", "extension")
 			writeTestFile(t, filepath.Join(target, "go.mod"), "module example.com/x\n\ngo 1.26\n")
-			writeTestFile(t, filepath.Join(target, "extension.go"), "package x\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n")
+			writeTestFile(t, filepath.Join(target, "extension.go"), "package x\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return nil }\n")
 			link := filepath.Join(root, "extensions", "x")
 			if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
 				t.Fatal(err)
@@ -798,7 +798,7 @@ func TestValidateConfiguredForStartupResolvesEachEnabledExtensionOnce(t *testing
 	for _, name := range []string{"a", "b", "off"} {
 		dir := filepath.Join(root, "extensions", name)
 		writeTestFile(t, filepath.Join(dir, "go.mod"), "module example.com/"+name+"\n\ngo 1.26\n")
-		writeTestFile(t, filepath.Join(dir, "extension.go"), "package "+name+"\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\""+name+"\") }\n")
+		writeTestFile(t, filepath.Join(dir, "extension.go"), "package "+name+"\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\""+name+"\") }\n")
 	}
 	bad := filepath.Join(root, "extensions", "bad")
 	writeTestFile(t, filepath.Join(bad, "go.mod"), "module example.com/bad\n\ngo 1.26\n")

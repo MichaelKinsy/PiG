@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // The Lisp SDK serves the pi-tui and pi-coding-agent theme helpers of tui_probe_test.go and tui_theme_test.go through the shared Lisp SDK fixture

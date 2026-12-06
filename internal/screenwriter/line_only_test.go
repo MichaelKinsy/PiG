@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // readAtOnce reads every line w keeps unread: the writer is then one that read each line when the frame wrote it.

@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	signerCrypto "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/v4a/internal/crypto"
-	v4Internal "github.com/MichaelKinsy/PiG/third_party/awssdk/internal/v4a/internal/v4"
+	signerCrypto "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/v4a/internal/crypto"
+	v4Internal "github.com/Pi-in-Go/PiG/third_party/awssdk/internal/v4a/internal/v4"
 	"github.com/aws/smithy-go/encoding/httpbinding"
 	"github.com/aws/smithy-go/logging"
 )

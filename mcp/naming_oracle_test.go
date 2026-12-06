@@ -3,8 +3,8 @@ package mcp_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Pi's mcpServerSummary (packages/mcp/src/naming.ts, Pi 3567987250) as the vendored pi-mcp runs it: the oracle carries the commit

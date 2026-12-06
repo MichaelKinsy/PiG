@@ -22,8 +22,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 const contextWindow = 272_000

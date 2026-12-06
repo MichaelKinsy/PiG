@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func (m *InteractiveMode) openExternalEditor(ctx context.Context) {

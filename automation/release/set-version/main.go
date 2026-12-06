@@ -25,8 +25,8 @@ import (
 	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 type options struct {

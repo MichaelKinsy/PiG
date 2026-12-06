@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi's DefaultResourceLoader requires agentDir (resource-loader.ts:274, 373) and its package manager resolves it to an absolute path

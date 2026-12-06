@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/evals"
+	"github.com/Pi-in-Go/PiG/internal/evals"
 )
 
 type cliOracleCase struct {

@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // TestConformance_HostHelpersAgreeAcrossSDKs: Pi exports generateDiffString, generateUnifiedPatch, sessionEntryToContextMessages, convertToPng, resizeImage,

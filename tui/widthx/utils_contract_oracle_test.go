@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // contractAtoms are the building blocks of the corpus: each exercises one branch family of the pinned functions.

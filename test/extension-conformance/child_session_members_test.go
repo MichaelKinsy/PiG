@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/childsession"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/childsession"
 )
 
 // The AgentSession members an extension reaches over the wire beyond prompt, steer and abort (C2Sessions): each is read or changed on the host's session and observed back. The scenario is the child_members tool of the Go child session fixture; every value is one the session produces and a fallback does not (a mode set to a non-default, a name only the scenario chose, the sentinel model's echo of a prompt, a command's output, Pi's refusal text for a session too small to compact).
@@ -42,7 +42,7 @@ func TestChildAgentSessionMembersGoPlacements(t *testing.T) {
 			cfg := subprocess.ExtConfig{
 				Name: childsession.Name, Source: filepath.Join(root, "test/extension-conformance/testdata/child-session-go"), Enabled: true, Isolation: isolation,
 				RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "factory", Factory: "Extension",
-				SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
+				SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/child-session-go", Package: "example.com/child-session-go",
 			}
 			configs := []subprocess.ExtConfig{cfg}
 			if isolation == "shared-ok" {

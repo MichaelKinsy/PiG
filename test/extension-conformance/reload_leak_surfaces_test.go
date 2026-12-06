@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/sdkscenarios"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/sdkscenarios"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The surfaces rows of the reload leak test reload extensions that draw: every generation registers a message, an entry and a tool
@@ -39,8 +39,8 @@ import (
 	"fmt"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 const name = %q
@@ -93,10 +93,10 @@ func reloadLeakSurfacesFactory(t *testing.T, name, isolation string) subprocess.
 	dir := t.TempDir()
 	cfg := subprocess.ExtConfig{
 		Name: name, Source: dir, Enabled: true, RuntimeKind: "subprocess", RuntimeLanguage: "go", Isolation: isolation, EntrypointKind: "factory",
-		SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.test/" + name, Package: "example.test/" + name, Factory: "Extension",
+		SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.test/" + name, Package: "example.test/" + name, Factory: "Extension",
 	}
 	for file, content := range map[string]string{
-		"go.mod":       fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath),
+		"go.mod":       fmt.Sprintf("module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", cfg.ModulePath),
 		"extension.go": fmt.Sprintf(reloadLeakSurfacesSource, name),
 	} {
 		if err := os.WriteFile(filepath.Join(dir, file), []byte(content), 0o600); err != nil {

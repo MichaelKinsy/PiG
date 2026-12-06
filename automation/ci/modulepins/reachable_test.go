@@ -38,7 +38,7 @@ func pseudo(sha string) string { return "v0.7.1-0.20261108053302-" + sha[:12] }
 func pinnedRepo(t *testing.T, version string) string {
 	t.Helper()
 	dir := t.TempDir()
-	writeModule(t, dir, ".", "module github.com/MichaelKinsy/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+version+"\n")
+	writeModule(t, dir, ".", "module github.com/Pi-in-Go/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+version+"\n")
 	return dir
 }
 
@@ -74,7 +74,7 @@ func wantProblem(t *testing.T, dir string, fragments ...string) {
 // writePin writes the root go.mod at version and commits it.
 func writePin(t *testing.T, dir, version string) {
 	t.Helper()
-	writeModule(t, dir, ".", "module github.com/MichaelKinsy/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+version+"\n")
+	writeModule(t, dir, ".", "module github.com/Pi-in-Go/PiG\n\ngo 1.27.0\n\nrequire "+sdkPath+" "+version+"\n")
 	gitIn(t, dir, "add", "go.mod")
 	commit(t, dir, "pin "+version)
 }

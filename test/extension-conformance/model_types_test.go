@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/modeltypes"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/modeltypes"
 )
 
 // The typed model operations of Pi 0.99.1 for every SDK against the real subprocess Host: ctx.modelRegistry's typed reads, getAvailableOfType, classify and registerVirtualModel (.upstream/v0.99.1/packages/coding-agent/src/core/model-registry.ts:71-79,135-177), and the image and classifier implementations of a provider config and of a Provider object (core/extensions/types.ts:1896-1898, core/provider-composer.ts:632-663).
@@ -375,7 +375,7 @@ func loadModelTypesGo(placement string) modelTypesLoader {
 		cfg := subprocess.ExtConfig{
 			Name: modeltypes.Name, Source: filepath.Join(root, "test/extension-conformance/testdata/model-types-go"), Enabled: true, Isolation: "strict",
 			RuntimeKind: "subprocess", RuntimeLanguage: "go", EntrypointKind: "factory", Factory: "Extension",
-			SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/model-types-go", Package: "example.com/model-types-go",
+			SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/model-types-go", Package: "example.com/model-types-go",
 			SourceInfo: hostSurfaceSource,
 		}
 		configs := []subprocess.ExtConfig{cfg}

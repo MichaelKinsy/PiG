@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // upstream: packages/durable/src/env/node.ts:814 spawns the shell with `detached: process.platform !== "win32"`, which makes

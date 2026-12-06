@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's wrapRegisteredTool retains the original parameter schema while replacing execute. Session context binding must likewise keep the tool's argument schema, which is its plain parameters.

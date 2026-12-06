@@ -80,7 +80,7 @@ func goMembershipFixture(t *testing.T) membershipFixture {
 	extensions := filepath.Join(f.home, "agent", "extensions")
 	sibling := filepath.Join(extensions, "sibling")
 	module := func(name string) string {
-		return fmt.Sprintf("module example.com/%s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.3.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", name, filepath.Join(fixtureSourceRoot, "extensions", "sdk"))
+		return fmt.Sprintf("module example.com/%s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.3.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", name, filepath.Join(fixtureSourceRoot, "extensions", "sdk"))
 	}
 	writeFixtureFile(t, filepath.Join(extensions, "caller", "go.mod"), module("caller"))
 	writeFixtureFile(t, filepath.Join(extensions, "caller", "extension.go"), fmt.Sprintf(`package caller
@@ -88,7 +88,7 @@ func goMembershipFixture(t *testing.T) membershipFixture {
 import (
 	"os"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -112,7 +112,7 @@ func Extension() *sdk.Extension {
 	writeFixtureFile(t, filepath.Join(sibling, "go.mod"), module("sibling"))
 	writeFixtureFile(t, filepath.Join(sibling, "extension.go"), `package sibling
 
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 
 func Extension() *sdk.Extension {
 	e := sdk.New("sibling")

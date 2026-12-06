@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // awaitRPCReport waits until the fixture's report lists event. The tests below leave stdout unread, so they cannot wait on a notification.

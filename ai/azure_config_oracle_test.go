@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // azureBaseURLProbes combine schemes, hosts (Azure and other, mixed case, trailing dots, IDN), userinfo, ports, paths that trigger and miss the /openai/v1 rewrite

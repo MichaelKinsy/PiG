@@ -3,7 +3,7 @@ package tui
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // Pi's TuiAltScreen runs on one thread: a component's render may call any member of the screen that draws it, and the call runs at once, inside the

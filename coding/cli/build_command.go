@@ -11,13 +11,13 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
-const pigModulePath = "github.com/MichaelKinsy/PiG"
+const pigModulePath = "github.com/Pi-in-Go/PiG"
 
 func runBuildCommand(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] != "build" {
@@ -29,7 +29,7 @@ func runBuildCommand(args []string, stdout, stderr io.Writer) int {
 Build the pig binary from the current source checkout and install it to
 $PIG_BIN, or ~/.local/bin/pig when PIG_BIN is unset.
 
-Run this from inside the github.com/MichaelKinsy/PiG source tree, or from a
+Run this from inside the github.com/Pi-in-Go/PiG source tree, or from a
 checkout root containing ./pig.
 Use --verbose to stream toolchain output. Progress is written to stderr.
 `)
@@ -55,7 +55,7 @@ Use --verbose to stream toolchain output. Progress is written to stderr.
 
 	root, err := findPigSourceRoot()
 	if err != nil {
-		return fail(fmt.Errorf("%w; run from the pig checkout or set PIG_SOURCE_ROOT=/path/to/github.com/MichaelKinsy/PiG", err))
+		return fail(fmt.Errorf("%w; run from the pig checkout or set PIG_SOURCE_ROOT=/path/to/github.com/Pi-in-Go/PiG", err))
 	}
 	target, err := pigBuildTarget()
 	if err != nil {
@@ -69,7 +69,7 @@ Use --verbose to stream toolchain output. Progress is written to stderr.
 	}
 
 	build := gitShortCommit(root)
-	ldflags := fmt.Sprintf("-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=%s", build)
+	ldflags := fmt.Sprintf("-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build=%s", build)
 	buildprogress.Phase(ctx, "Compiling and linking Go binary", "PiG → "+target+" (includes module resolution)")
 	buildArgs := buildprogress.ToolArgs(ctx, "go", []string{"build", "-buildvcs=false", "-trimpath", "-ldflags", ldflags, "-o", target, "./cmd/pig"})
 	goToolchain, err := toolchain.ResolveGo()
@@ -170,7 +170,7 @@ func findPigSourceRoot() (string, error) {
 			return root, nil
 		}
 	}
-	return "", errors.New("pig build must be run from inside the github.com/MichaelKinsy/PiG source checkout")
+	return "", errors.New("pig build must be run from inside the github.com/Pi-in-Go/PiG source checkout")
 }
 
 func findPigSourceRootFrom(start string) (string, bool) {

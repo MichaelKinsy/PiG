@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi's Markdown cache belongs to the component, not to an extension-wide (text, width) key. Separate identical messages invoke a stateful transformer separately. Exercise the real wire in both Node placements.

@@ -1,7 +1,7 @@
 package store
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/src/store/host-column.ts

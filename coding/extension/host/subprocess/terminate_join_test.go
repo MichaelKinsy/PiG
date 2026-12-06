@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // stalledStderr replaces PiG's stderr with a pipe that is full and has no reader, so a write of an extension's output to the terminal blocks, as a stalled terminal or log disk does at the moment pig exits. release starts the reader after stall. finish closes the write end, which is what the exit of the process does to a copy that is still blocked, and returns everything the pipe carried.

@@ -15,8 +15,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // fakeLlamaSwap serves the HTTP surface of llama-swap (github.com/mostlygeek/llama-swap, internal/server/server.go and api.go) and nothing else:
@@ -312,7 +312,7 @@ func outcomeOfRefresh(t *testing.T, controller *LlamaProviderController, url str
 // llamaSwapMessage is what /llama says when load or unload hits llama-swap (D212). Written out here so the production text cannot drift without this test noticing.
 func llamaSwapMessage(serverURL string) string {
 	return "/llama cannot load or unload models on llama-swap: it loads a model when a request names it. Add llama-swap to models.json as an openai-completions provider with baseUrl " + serverURL +
-		"/v1, then pick models with /model. See https://github.com/MichaelKinsy/PiG/blob/main/docs/site/docs/llama-cpp.md#llama-swap"
+		"/v1, then pick models with /model. See https://github.com/Pi-in-Go/PiG/blob/main/docs/site/docs/llama-cpp.md#llama-swap"
 }
 
 // /llama pointed at llama-swap: the catalog lists every configured model, and loading or unloading one fails with the llama-swap message (D212) instead of Pi's bare

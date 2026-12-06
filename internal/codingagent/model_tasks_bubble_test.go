@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A ModelRegistry owns a sync.WaitGroup for the model work it runs, and a WaitGroup belongs to one side of a synctest bubble edge: an Add made inside a

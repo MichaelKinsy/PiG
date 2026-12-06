@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/parking"
+	"github.com/Pi-in-Go/PiG/chord/internal/parking"
 )
 
 // Ports packages/chord/src/documents/line.ts

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // PiG-only: packages/mcp/test/client.test.ts drives the client through listTools, callTool and friends but never calls

@@ -7,9 +7,9 @@ import (
 	"errors"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // A transaction that outlives its commit does not keep the caller's telemetry span reachable, however the commit ends.

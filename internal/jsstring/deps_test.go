@@ -9,7 +9,7 @@ import (
 // The root-locale collation tables are 160 KB of data. Only the code that ports a Pi localeCompare call links them, through
 // internal/jsstring/localecompare; the string helpers and the ai package, which every embedder links, must not reach them.
 func TestStringHelpersAndAiLinkNoCollationTables(t *testing.T) {
-	for _, pkg := range []string{"github.com/MichaelKinsy/PiG/internal/jsstring", "github.com/MichaelKinsy/PiG/ai"} {
+	for _, pkg := range []string{"github.com/Pi-in-Go/PiG/internal/jsstring", "github.com/Pi-in-Go/PiG/ai"} {
 		out, err := exec.Command("go", "list", "-deps", pkg).Output()
 		if err != nil {
 			t.Fatalf("go list -deps %s: %v", pkg, err)

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi agent-session.ts:_rebuildSystemPrompt replaces the options object when active tools change; an older borrowed object keeps its prior selection.

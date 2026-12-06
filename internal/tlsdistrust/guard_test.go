@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	hookPackage   = "github.com/MichaelKinsy/PiG/internal/tlsdistrust"
-	helperPackage = "github.com/MichaelKinsy/PiG/internal/tlsdistrust/tlsdistrusttest"
+	hookPackage   = "github.com/Pi-in-Go/PiG/internal/tlsdistrust"
+	helperPackage = "github.com/Pi-in-Go/PiG/internal/tlsdistrust/tlsdistrusttest"
 )
 
 // Outbound TLS that takes its configuration from the default transport: a package that does this must link the hook, whose init
@@ -244,7 +244,7 @@ func TestPigletModulesCarryAnIdenticalCopy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(source), `_ "github.com/MichaelKinsy/PiG/piglets/`+module+`/internal/tlsdistrust"`) {
+		if !strings.Contains(string(source), `_ "github.com/Pi-in-Go/PiG/piglets/`+module+`/internal/tlsdistrust"`) {
 			t.Errorf("%s does not import its module's copy", user)
 		}
 	}

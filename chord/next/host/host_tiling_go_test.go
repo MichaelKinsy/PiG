@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // GO-ONLY (Pi's test/host/tiling.test.ts has no case for it; the rule is `tiling.ts` line 208, `#compare(page.after, known) >=

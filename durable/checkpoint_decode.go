@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // A document definition's typed CheckpointWhen receives the whole prepared value decoded as T, and fails the commit

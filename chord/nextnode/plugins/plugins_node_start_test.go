@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Not upstream's: the start of the Node subprocess where the test needs a process that does not connect (a script `--require`d

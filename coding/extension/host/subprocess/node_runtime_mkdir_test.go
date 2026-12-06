@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
-	"github.com/MichaelKinsy/PiG/internal/zstdblob"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess/internal/noderuntimepack"
+	"github.com/Pi-in-Go/PiG/internal/zstdblob"
 )
 
 // extractEveryFileMakesItsDirectory is extractNodeRuntime as it was before the directory set: one MkdirAll per file. The identity test compares the tree it writes with the tree extractNodeRuntime writes.

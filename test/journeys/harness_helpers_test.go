@@ -5,7 +5,7 @@ package journeys
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 // summarizing matches the context-summarization requests of compaction and branch summaries: Pi sends them with SUMMARIZATION_SYSTEM_PROMPT (core/compaction/utils.ts).

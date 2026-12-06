@@ -43,7 +43,7 @@ func sdkTuiCopies(t *testing.T) []sdkTuiCopy {
 	return copies
 }
 
-const sdkTuiModule = "github.com/MichaelKinsy/PiG/extensions/sdk/tui/internal/"
+const sdkTuiModule = "github.com/Pi-in-Go/PiG/extensions/sdk/tui/internal/"
 
 var (
 	sdkTuiShouldDeliver = regexp.MustCompile(`(?s)// ShouldDeliverKey reports.*?\n}\n\n`)
@@ -53,10 +53,10 @@ var (
 
 func sdkTuiTransform(src string, text string) string {
 	text = strings.NewReplacer(
-		"github.com/MichaelKinsy/PiG/internal/jsstring", sdkTuiModule+"jsstring",
-		"github.com/MichaelKinsy/PiG/internal/lazyregexp", sdkTuiModule+"lazyregexp",
-		"github.com/MichaelKinsy/PiG/internal/jsnumber", sdkTuiModule+"jsnumber",
-		"github.com/MichaelKinsy/PiG/tui/widthx", sdkTuiModule+"widthx",
+		"github.com/Pi-in-Go/PiG/internal/jsstring", sdkTuiModule+"jsstring",
+		"github.com/Pi-in-Go/PiG/internal/lazyregexp", sdkTuiModule+"lazyregexp",
+		"github.com/Pi-in-Go/PiG/internal/jsnumber", sdkTuiModule+"jsnumber",
+		"github.com/Pi-in-Go/PiG/tui/widthx", sdkTuiModule+"widthx",
 		"cases.Lower(language.Und).String(", "jsstring.ToLower(",
 		"JSNumberString(", "jsnumber.String(",
 	).Replace(text)

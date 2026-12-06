@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Ports .upstream/v0.99.1/packages/coding-agent/test/model-runtime-classifiers.test.ts and the three cases of

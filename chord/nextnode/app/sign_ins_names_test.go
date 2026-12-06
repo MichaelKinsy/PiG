@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
 )
 
 // Not upstream's: the names Pi ff7414d51 ("Sign-ins, not sessions") changed that a running kit shows to someone else: the

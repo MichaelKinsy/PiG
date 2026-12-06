@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/signature"
+	"github.com/Pi-in-Go/PiG/coding/piglet/signature"
 )
 
 // overlayBaseYAML is what a Piglet Binary that accepts overlays bakes: no origins, inlined prompt and skill and the strip

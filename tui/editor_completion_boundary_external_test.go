@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The owner services posted applies while workers run: an awaited query may wait for its owner apply before completing. No sleep or guessed event-loop delay substitutes for completion.

@@ -10,8 +10,8 @@ import (
 	"io"
 	"strings"
 
-	pig "github.com/MichaelKinsy/PiG"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	pig "github.com/Pi-in-Go/PiG"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // bundledChangelog is the CHANGELOG.md embedded at build time, behind

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/third_party/collate"
+	"github.com/Pi-in-Go/PiG/third_party/collate"
 )
 
 // Collator compares strings as `a.localeCompare(b)` does under the root locale (see Compare). Like the collate.Collator it wraps it keeps scratch buffers, so one Collator must not be shared by goroutines.

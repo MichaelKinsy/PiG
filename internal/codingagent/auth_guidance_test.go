@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
-	"github.com/MichaelKinsy/PiG/internal/configroot"
-	"github.com/MichaelKinsy/PiG/internal/pigdocs"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/internal/configroot"
+	"github.com/Pi-in-Go/PiG/internal/pigdocs"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // Login help names the providers and models pages of this build's materialized bundle (auth-guidance.ts:9-10 names Pi's package docs).

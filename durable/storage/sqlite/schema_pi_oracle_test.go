@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's createSqliteSchema and DEFAULT_SQLITE_SCHEMA (schema.ts, imported as-is under Node, with Chord's own

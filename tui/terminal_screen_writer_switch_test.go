@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
 )
 
 // setScreenWriterChoice makes choice what the process has been told about the screen writer until the test ends, when the process's

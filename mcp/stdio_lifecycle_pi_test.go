@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // runEnvironFixture starts the environ fixture with the given inheritEnv option and returns the environment the server reported on stderr.

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A single signal during a stdin-end shutdown is ignored. When a failing stdout then ends the mode before the shutdown does, the process exits with the signal's status, 143, and exit.log still names the signal (D102).

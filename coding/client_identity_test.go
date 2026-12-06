@@ -9,8 +9,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 type identityCaptureCase struct {
@@ -66,7 +66,7 @@ func TestSDKIdentifiesPiGWithADetailedUserAgentAndAttributionAsACLIAgent(t *test
 	if !reflect.DeepEqual(options.Identity, want) {
 		t.Fatalf("identity = %#v, want %#v", options.Identity, want)
 	}
-	wantHeaders := map[string]string{"HTTP-Referer": "https://github.com/MichaelKinsy/PiG", "X-OpenRouter-Title": "PiG", "X-OpenRouter-Categories": "cli-agent"}
+	wantHeaders := map[string]string{"HTTP-Referer": "https://github.com/Pi-in-Go/PiG", "X-OpenRouter-Title": "PiG", "X-OpenRouter-Categories": "cli-agent"}
 	if got := ai.GetAttributionHeaders(ai.ClientIdentityTarget{Provider: "openrouter", BaseURL: "https://openrouter.ai/api/v1"}, options.Identity); !reflect.DeepEqual(got, wantHeaders) {
 		t.Fatalf("attribution headers = %v, want %v", got, wantHeaders)
 	}

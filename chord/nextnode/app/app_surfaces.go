@@ -3,10 +3,10 @@ package app
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	chordhttp "github.com/MichaelKinsy/PiG/chord/nextnode/http"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins"
-	nodesurfaces "github.com/MichaelKinsy/PiG/chord/nextnode/surfaces"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	chordhttp "github.com/Pi-in-Go/PiG/chord/nextnode/http"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins"
+	nodesurfaces "github.com/Pi-in-Go/PiG/chord/nextnode/surfaces"
 )
 
 // Ports packages/chord/src/node/app/app.ts: its `web` and `tui` options and its `surfacesOf`.

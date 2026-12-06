@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // Wrong-typed values and keys outside PiG's typed Settings are not compared: Pi keeps any JSON value in memory, PiG's Settings struct keeps its typed fields.

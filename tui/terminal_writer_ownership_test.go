@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/entered"
+	"github.com/Pi-in-Go/PiG/internal/entered"
 )
 
 // ownedWriter is a terminal writer that knows how many goroutines are inside it. It can park one write there, and it keeps
@@ -118,9 +118,9 @@ func dumpShowsASecondGoroutineWaitingForALock(dump string) bool {
 // that let the second goroutine in a moment later passed: a test that could only mask a failure. The dumps are the recorded shapes
 // (synthetic frames), so the judgement is tested without waiting for a collection at that instant.
 func TestTheSecondGoroutineWaitsForALockOnlyWhenItsDumpEntryShowsALock(t *testing.T) {
-	const own = "\ngithub.com/MichaelKinsy/PiG/tui.secondGoroutine(0x1)\n\t/tui/terminal_writer_ownership_test.go:83 +0x1\n"
+	const own = "\ngithub.com/Pi-in-Go/PiG/tui.secondGoroutine(0x1)\n\t/tui/terminal_writer_ownership_test.go:83 +0x1\n"
 	const allocating = "\nruntime.mallocgc(0x10, 0x0, 0x1)\n\t/runtime/malloc.go:1 +0x1\nruntime.makeslice(0x0, 0x10, 0x10)\n\t/runtime/slice.go:1 +0x1" + own
-	const mutexWait = "\nsync.runtime_SemacquireMutex(0x1, 0x0, 0x1)\n\t/runtime/sema.go:1 +0x1\nsync.(*Mutex).Lock(...)\n\t/sync/mutex.go:1 +0x1\ngithub.com/MichaelKinsy/PiG/tui.(*tuiBase).writeOwned(0x1)\n\t/tui/tui.go:1 +0x1" + own
+	const mutexWait = "\nsync.runtime_SemacquireMutex(0x1, 0x0, 0x1)\n\t/runtime/sema.go:1 +0x1\nsync.(*Mutex).Lock(...)\n\t/sync/mutex.go:1 +0x1\ngithub.com/Pi-in-Go/PiG/tui.(*tuiBase).writeOwned(0x1)\n\t/tui/tui.go:1 +0x1" + own
 	const otherGoroutine = "goroutine 3 [running]:\nmain.other()\n\t/x.go:1 +0x1\n"
 	for _, test := range []struct {
 		name string

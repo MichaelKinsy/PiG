@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Reload stops the replaced generations one after another, so the providers they registered leave the registry in that order; a removed extension that owns a provider is not stopped.

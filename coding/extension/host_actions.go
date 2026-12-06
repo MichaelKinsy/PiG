@@ -3,7 +3,7 @@ package extension
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // ExtensionActions is the host-side injection of agent-loop callbacks

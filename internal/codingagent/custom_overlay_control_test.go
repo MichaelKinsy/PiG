@@ -4,8 +4,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi tui.ts:715-769 keeps a noncapturing overlay mounted while focus and

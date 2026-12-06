@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // Ports packages/mcp/test/sign-in.test.ts (Pi bb266bf35). Go mechanic: Pi's `signal` is the context of each call.

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi 5b5be2c316 (#12145): ToolExecutionComponent.render appended the rows of a tool that draws itself (renderShell "self") with

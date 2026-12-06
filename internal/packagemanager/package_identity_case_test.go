@@ -3,7 +3,7 @@ package packagemanager
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Pi 1be312b4 (#10488): local package matching (`pi remove c:\pkg` against a configured `C:\pkg`) and package identity across global and project settings ignore case on Windows.

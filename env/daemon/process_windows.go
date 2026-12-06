@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // programAttributes is nil: a Windows program is not started in a session of its own.

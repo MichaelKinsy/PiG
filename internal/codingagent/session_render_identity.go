@@ -3,7 +3,7 @@ package codingagent
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // entryRenderIdentities hands out the [extension.RenderIdentity] of each session entry an extension renders. Pi's session manager holds one object

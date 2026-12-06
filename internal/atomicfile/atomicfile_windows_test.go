@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/fsretry"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/fsretry"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The Windows job of CI selects the packages that have a Windows-only test file: this file makes it run internal/atomicfile, whose other tests are

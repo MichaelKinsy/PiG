@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // terminalCalls is a renderer's terminal with the title and progress calls recorded instead of written, as the fake `ui.terminal` of

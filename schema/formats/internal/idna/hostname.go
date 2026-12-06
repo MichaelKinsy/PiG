@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // wellFormed returns value with adjacent surrogate halves joined into the code point they make in JavaScript, and reports whether the result has no lone surrogate. A Go string holds a lone surrogate as three WTF-8 bytes, so it is not valid UTF-8. No hostname with a lone surrogate passes: the label that has it is checked on its own, IsPunyLabel needs an ASCII payload, IsAsciiLabel only letters, digits and hyphens, and a Unicode label needs every code point in RePermittedCategory, which a surrogate is not in.

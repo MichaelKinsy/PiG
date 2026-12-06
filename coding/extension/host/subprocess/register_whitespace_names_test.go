@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // loader.ts stores each registration under its exact name in a Map (extension.tools.set(tool.name, ...), commands.set(name, ...), flags.set(name, ...)):

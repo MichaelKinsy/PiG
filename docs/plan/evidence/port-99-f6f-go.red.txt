@@ -25,7 +25,7 @@
 --- FAIL: TestVirtualModelRouteFollowsReplacementAndUnregistration (0.00s)
 --- FAIL: TestVirtualModelRouteObservesCancellation (5.00s)
 FAIL
-FAIL	github.com/MichaelKinsy/PiG/extensions/sdk	36.632s
+FAIL	github.com/Pi-in-Go/PiG/extensions/sdk	36.632s
 FAIL
 
 ## Guards that pass on the stub (they fail under the mutation recorded in the green evidence)
@@ -67,5 +67,5 @@ FAIL
     --- FAIL: TestExtensionAPIProviderModelTypesGo/strict (0.55s)
     --- FAIL: TestExtensionAPIProviderModelTypesGo/packed (0.54s)
 FAIL
-FAIL	github.com/MichaelKinsy/PiG/test/extension-conformance	9.276s
+FAIL	github.com/Pi-in-Go/PiG/test/extension-conformance	9.276s
 FAIL

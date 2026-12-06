@@ -3,7 +3,7 @@ package sqlite_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/storage/sqlite"
+	"github.com/Pi-in-Go/PiG/durable/storage/sqlite"
 )
 
 func tableCount(t *testing.T, database sqlite.SqliteExecutor, name string) int {

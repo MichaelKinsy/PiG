@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi 7c05885bc (#12133): `pi --resume` and the other startup pickers stopped their TUI and then exited with process.exit(), which dropped the terminal mode resets

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // .upstream/v1.1.0/packages/coding-agent/test/suite/regressions/5943-session-start-notify.test.ts:221.

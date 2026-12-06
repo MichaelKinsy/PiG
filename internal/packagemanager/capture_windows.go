@@ -7,7 +7,7 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/MichaelKinsy/PiG/internal/jobgroup"
+	"github.com/Pi-in-Go/PiG/internal/jobgroup"
 )
 
 // Ports packages/coding-agent/src/core/package-manager.ts (spawnCaptureCommand, runCommandCapture child termination and exit status).

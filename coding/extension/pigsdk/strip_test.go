@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/contentdirs"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/contentdirs"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // D92: a stripped extension SDK is neither staged nor reported as an unknown

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // A state push encodes the system prompt options once per key the host reports, and again when the key changes; a host that reports no key, or a nil one, has them encoded every time.

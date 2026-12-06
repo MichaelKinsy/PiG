@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/configvalue"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/configvalue"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestMain scopes the temporary directory and the agent-directory variables (testenv.ScopeTempDir), so a test, or a Pi oracle child it starts, never

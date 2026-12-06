@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/invocation"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/invocation"
 )
 
 // uiPromptTracker is the runner-owned state behind ui_prompt_start and

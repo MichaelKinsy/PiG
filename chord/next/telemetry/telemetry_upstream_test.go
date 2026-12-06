@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	pitelemetry "github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	pitelemetry "github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/test/telemetry.test.ts at Pi main c23b9ec1: "the schema", "nothing recorded", "carriers",

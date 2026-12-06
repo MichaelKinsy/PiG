@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // reloadSourceProbe is one extension whose factory logs the version its helper source file defines and whose /rl command awaits the reload. entry is the path that -e names and version the file the test edits, both relative to the probe directory; build is the longest a cold build of the probe may take.
@@ -57,8 +57,8 @@ func reloadSourceProbes(t *testing.T) []reloadSourceProbe {
 		{
 			name: "go",
 			files: map[string]string{
-				"reloadprobego/go.mod":       "module example.test/reloadprobego\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
-				"reloadprobego/extension.go": "package reloadprobego\n\nimport (\n\t\"os\"\n\n\tsdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n)\n\nfunc Extension() *sdk.Extension {\n\tif file, err := os.OpenFile(os.Getenv(\"RELOAD_PROBE_LOG\"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {\n\t\t_, _ = file.WriteString(\"factory:\" + Version + \"\\n\")\n\t\t_ = file.Close()\n\t}\n\te := sdk.New(\"reloadprobego\")\n\te.Command(\"rl\", \"Reload\", func(ctx sdk.Context, _ string) error { return ctx.Reload() })\n\treturn e\n}\n",
+				"reloadprobego/go.mod":       "module example.test/reloadprobego\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
+				"reloadprobego/extension.go": "package reloadprobego\n\nimport (\n\t\"os\"\n\n\tsdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n)\n\nfunc Extension() *sdk.Extension {\n\tif file, err := os.OpenFile(os.Getenv(\"RELOAD_PROBE_LOG\"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {\n\t\t_, _ = file.WriteString(\"factory:\" + Version + \"\\n\")\n\t\t_ = file.Close()\n\t}\n\te := sdk.New(\"reloadprobego\")\n\te.Command(\"rl\", \"Reload\", func(ctx sdk.Context, _ string) error { return ctx.Reload() })\n\treturn e\n}\n",
 				"reloadprobego/version.go":   "package reloadprobego\n\nconst Version = \"v1\"\n",
 			},
 			entry:   "reloadprobego",

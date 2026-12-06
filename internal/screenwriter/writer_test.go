@@ -16,8 +16,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Every test of this package that gives the writer frames requires that at least one of them was translated: a comparison of what

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The host sends the whole options object, including customPrompt and forceSystemPrompt whenever they are defined (BuildSystemPromptOptions.MarshalJSON), and the SDK returns the handler's whole object. runner.ts:1411-1462 shares that object between handlers, so a handler's `delete options.forceSystemPrompt` or `delete options.customPrompt` leaves the field undefined for later handlers and the run (agent-session.ts:1724), while a collection the response omits keeps its value.

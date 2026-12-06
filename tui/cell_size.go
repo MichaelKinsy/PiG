@@ -3,7 +3,7 @@ package tui
 import (
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // cellSizeQuery asks the terminal for its cell size in pixels (CSI 16 t). The

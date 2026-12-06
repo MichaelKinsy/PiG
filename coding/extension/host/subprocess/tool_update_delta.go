@@ -7,9 +7,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/boundarywire"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/boundarywire"
 )
 
 // A tool that reports partial results hands each tool_execution_update the whole result so far, and Pi's handler receives that object by reference. A tool that prints M bytes in n chunks would send an extension process n frames that grow to M bytes: O(n*M) bytes in all. The host sends the first update of a tool call to an extension whole (a keyframe) and every later one as the operations that turn the payload the extension last received for that call into the new one, as message_update does (message_update_delta.go); the runtime applies them to its copy and hands each handler a fresh full object, so a handler sees the same partialResult it saw before. An update then costs O(what it added) on the wire and, to encode, the structure of the result around its long strings.

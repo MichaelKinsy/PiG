@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // assertStripBuildOmits checks that stock cmd/pig links pkg and a build with the feature's tag does not.
@@ -23,32 +23,32 @@ func assertStripBuildOmits(t *testing.T, feature, pkg string) {
 // A pig_strip_export_html build compiles internal/codingagent's session_export_html.go and coding/cli's export_flag.go out,
 // so it does not link internal/codingagent/export with its HTML template, CSS, JS and vendored marked/highlight.js embeds.
 func TestStripExportHTMLBuildOmitsExportPackage(t *testing.T) {
-	assertStripBuildOmits(t, pigstrip.ExportHTML, "github.com/MichaelKinsy/PiG/internal/codingagent/export")
+	assertStripBuildOmits(t, pigstrip.ExportHTML, "github.com/Pi-in-Go/PiG/internal/codingagent/export")
 }
 
 // A pig_strip_changelog build compiles internal/codingagent's changelog_bundle.go out, so it does not link the root
 // package and its CHANGELOG.md embed.
 func TestStripChangelogBuildOmitsRootPackage(t *testing.T) {
-	assertStripBuildOmits(t, pigstrip.Changelog, "github.com/MichaelKinsy/PiG")
+	assertStripBuildOmits(t, pigstrip.Changelog, "github.com/Pi-in-Go/PiG")
 }
 
 // A pig_strip_docs build compiles coding/cli's docs_command.go out, so it does not link internal/pigdocs and its
 // content/*.md bundle.
 func TestStripDocsBuildOmitsPigdocs(t *testing.T) {
-	assertStripBuildOmits(t, pigstrip.Docs, "github.com/MichaelKinsy/PiG/internal/pigdocs")
+	assertStripBuildOmits(t, pigstrip.Docs, "github.com/Pi-in-Go/PiG/internal/pigdocs")
 }
 
 // A pig_strip_piglet_builder build compiles coding/cli's piglet_builder_command.go out, so it does not link
 // coding/pigletbuild.
 func TestStripPigletBuilderBuildOmitsPigletbuild(t *testing.T) {
-	assertStripBuildOmits(t, pigstrip.PigletBuilder, "github.com/MichaelKinsy/PiG/coding/pigletbuild")
+	assertStripBuildOmits(t, pigstrip.PigletBuilder, "github.com/Pi-in-Go/PiG/coding/pigletbuild")
 }
 
 // Self-update lives in coding/cli's self_update.go on internal/codingagent's update support, which other commands share, so
 // a pig_strip_self_update build drops no package: it compiles self_update.go out for self_update_stripped.go.
 func TestStripSelfUpdateBuildOmitsSelfUpdateFile(t *testing.T) {
 	format := []string{"-f", "{{.GoFiles}}"}
-	const cli = "github.com/MichaelKinsy/PiG/coding/cli"
+	const cli = "github.com/Pi-in-Go/PiG/coding/cli"
 	stock := goListPackage(t, cli, "", format...)
 	if !slices.Contains(stock, "self_update.go") || slices.Contains(stock, "self_update_stripped.go") {
 		t.Errorf("stock coding/cli files: %v", stock)

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // TestParseSkillBlockMatchesPi runs parseSkillBlock of Pi 1.0.4 and ParseSkillBlock over texts that differ in the block's delimiters, trailing user message and JavaScript whitespace.

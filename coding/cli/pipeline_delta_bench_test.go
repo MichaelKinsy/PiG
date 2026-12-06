@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // BenchmarkPrintPipelineDeltas is coding's BenchmarkPrintPipelineDeltas through the real output modes: the faux provider streams one write tool call whose arguments arrive in 16-byte deltas, the write tool runs, and a second response ends the run. It reports ns/delta (wall), cpu-ns/delta (process CPU from getrusage), B/delta and allocs/delta over the whole run.

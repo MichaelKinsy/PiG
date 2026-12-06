@@ -18,9 +18,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/jsonvalid"
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/jsonvalid"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 )
 
 // TestStreamCustomParserMatchesValidAndPrepare checks that streamCustomParser

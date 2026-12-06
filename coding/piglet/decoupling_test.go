@@ -14,7 +14,7 @@ func TestPigletPackageDoesNotImportProductMarketplace(t *testing.T) {
 	if err != nil {
 		t.Fatalf("import piglet package: %v", err)
 	}
-	const banned = "github.com/MichaelKinsy/PiG/piglets/standard"
+	const banned = "github.com/Pi-in-Go/PiG/piglets/standard"
 	imports := slices.Concat(pkg.Imports, pkg.TestImports, pkg.XTestImports)
 	if slices.Contains(imports, banned) {
 		t.Fatalf("piglet package imports the product marketplace package %q; route through installresolver instead", banned)

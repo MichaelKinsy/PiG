@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	_ "github.com/MichaelKinsy/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
+	_ "github.com/Pi-in-Go/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
 )
 
 // requestTimeout mirrors the AbortSignal.timeout(15_000) both upstream clients

@@ -12,7 +12,7 @@ import (
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/unitchecker"
 
-	"github.com/MichaelKinsy/PiG/automation/ci/portlint/checks"
+	"github.com/Pi-in-Go/PiG/automation/ci/portlint/checks"
 )
 
 func main() {

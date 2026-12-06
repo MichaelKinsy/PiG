@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A refreshed OAuth credential is written back to auth.json, and the write can fail half way (a full file system, a quota). Pi writes the file in place, so a

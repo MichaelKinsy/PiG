@@ -131,7 +131,7 @@ jobs:
           mkdir -p "$stage" "$GITHUB_WORKSPACE/out"
           binary=pig
           if [ "$GOOS" = windows ]; then binary=pig.exe; fi
-          ldflags="-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=${BUILD_ID}"
+          ldflags="-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build=${BUILD_ID}"
           if [ "$GOOS" = android ]; then
             automation/release/android-binary.sh build -trimpath -ldflags "$ldflags" -o "$stage/$binary" ./cmd/pig
             automation/release/android-binary.sh check "$stage/$binary"

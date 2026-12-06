@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/test/package-manager.test.ts (Pi 1.2.0) "pattern filtering in top-level arrays" › "should expand ~ in

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/test/parity/knowngaps"
+	"github.com/Pi-in-Go/PiG/test/parity/knowngaps"
 )
 
 type upstreamKeybindingInventory struct {

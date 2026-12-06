@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/MichaelKinsy/PiG/internal/allocsize"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/allocsize"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // The immutable trie is generated from ICU release-78.3 cjdict.txt (dictionary_format.py documents its layout). Lookup borrows its embedded bytes; it does not build a dictionary map or decode anything on the input loop. Its labels are UTF-16 units: every dictionary word is BMP text without U+FFFD, so no supplementary or invalid text can match, as no dictionary word contains one.

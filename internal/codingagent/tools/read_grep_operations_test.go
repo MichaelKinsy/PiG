@@ -13,7 +13,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // read.ts:48-57 ReadOperations: readFile and access replace the local filesystem for text files.

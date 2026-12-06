@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // SetRuntimeHost gives the mode the runtime host that owns its Session replacement, as NewInteractiveMode's first argument does.
 func (h *TestHarness) SetRuntimeHost(rt InteractiveRuntime) { h.Do(func() { h.m.runtimeHost = rt }) }

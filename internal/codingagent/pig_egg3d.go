@@ -5,8 +5,8 @@ package codingagent
 import (
 	"math"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // egg3dStartScale is the braille dots per pixel when a model without an origin appears, growing from a speck at the center.

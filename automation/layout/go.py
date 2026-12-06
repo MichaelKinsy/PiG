@@ -12,7 +12,7 @@ import sys
 import plan
 
 HERE = Path(__file__).resolve().parent
-MODULE = "github.com/MichaelKinsy/PiG"
+MODULE = "github.com/Pi-in-Go/PiG"
 MOVES = plan.package_moves()
 # Keep fixture paths equal to the governance moves in docs.py and build.py.
 DOC_MOVES = {
@@ -47,7 +47,7 @@ SOURCE_REPLACEMENTS = {
         ('//   - examples/sdk/main.go: minimal embedding example', '//   - examples/sdk/main.go: minimal in-tree session example'),
     ],
     "coding/cli/main.go": [
-        ('// Construct the SDK Services container. Mirrors what library\n\t// consumers of github.com/MichaelKinsy/PiG/internal/coding will do;\n\t// the binary uses the same path so SDK + CLI share the same\n\t// startup semantics.', '// Construct the shared Services container for all execution modes.'),
+        ('// Construct the SDK Services container. Mirrors what library\n\t// consumers of github.com/Pi-in-Go/PiG/internal/coding will do;\n\t// the binary uses the same path so SDK + CLI share the same\n\t// startup semantics.', '// Construct the shared Services container for all execution modes.'),
     ],
     "coding/extension/doc.go": [
         ('// coding/extension/host/ and depend on this package, never the reverse.', '// internal/coding/extension/host/ and depend on this package, never the reverse.'),

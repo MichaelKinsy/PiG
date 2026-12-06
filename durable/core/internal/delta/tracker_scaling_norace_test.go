@@ -5,8 +5,8 @@ package delta
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/internal/testscaling"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/internal/testscaling"
 )
 
 // An element appended to an array, and an element read or overwritten at its end, allocate the same however long the array

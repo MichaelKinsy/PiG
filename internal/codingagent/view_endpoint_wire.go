@@ -3,8 +3,8 @@ package codingagent
 import (
 	"path/filepath"
 
-	"github.com/MichaelKinsy/PiG/internal/viewcarrier"
-	"github.com/MichaelKinsy/PiG/internal/viewendpoint"
+	"github.com/Pi-in-Go/PiG/internal/viewcarrier"
+	"github.com/Pi-in-Go/PiG/internal/viewendpoint"
 )
 
 // pig additive (D614): the wiring of the view endpoint to the interactive session. Nothing here runs unless the active

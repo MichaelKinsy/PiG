@@ -1,8 +1,8 @@
 package telemetryingest
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // The batches' JSON values (checked by their schemas already) as the stored spans and metric rows a recorder takes.

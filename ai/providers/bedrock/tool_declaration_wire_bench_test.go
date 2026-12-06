@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // BenchmarkBedrockToolDeclarationWire is the Bedrock row of ai's BenchmarkToolDeclarationWire: the tool configuration of a Converse request for

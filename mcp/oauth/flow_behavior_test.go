@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 func TestStartAuthorizationSendsTheS256ChallengeOfTheReturnedVerifier(t *testing.T) {

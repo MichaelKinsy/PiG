@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // Package-level state in a compiled or interpreted factory module persists across /reload for the same reason an .mjs module's does in Pi 0.87.1: the factory is invoked again inside the process that holds the module. The probe tool reports how many times the factory has run in its process.
@@ -100,7 +100,7 @@ func goFactoryRetainedCases(t *testing.T, name string) {
 			retainedNativeCases(t, func() ExtConfig {
 				dir := t.TempDir()
 				modulePath := "example.com/retained" + isolation
-				if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
+				if err := os.WriteFile(filepath.Join(dir, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", modulePath), 0o644); err != nil {
 					t.Fatal(err)
 				}
 				source := `package ext
@@ -109,7 +109,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 var factoryCalls int

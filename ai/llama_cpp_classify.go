@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/jsmath"
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/internal/jsmath"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 const llamaCppLabel = "llama.cpp"

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
 )
 
 func assertNoPigletOutputVersion(t *testing.T, output string) {

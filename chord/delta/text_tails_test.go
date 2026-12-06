@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // textTails.concat is jsstring.Concat that shares bytes: every string it returned keeps its content however the buffers behind it grow, and its result is Concat's, byte for byte.

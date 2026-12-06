@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync/atomic"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Go-only helper (no Pi file): the abort listener of a waiter. Pi's `signal.addEventListener("abort", ...)` runs the listener

@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
 )
 
 // FileID is a file's device and inode on Unix, or its volume serial number and file index on Windows.

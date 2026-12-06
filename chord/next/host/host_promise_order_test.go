@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Own tests of thenWithContext against Pi's `awaitWithContext(promise, context)` (packages/chord/src/context/index.ts:138-153).

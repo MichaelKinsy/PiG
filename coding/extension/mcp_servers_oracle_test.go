@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 type mcpOracleCase struct {

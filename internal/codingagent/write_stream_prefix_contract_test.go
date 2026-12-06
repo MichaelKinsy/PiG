@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pi: packages/coding-agent/src/core/tools/renderers/write.ts refreshWriteHighlightPrefix, updateWriteHighlightCacheIncremental

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // osc133ZonePrefix is upstream's OSC133_ZONE_PREFIX, the reference stripOsc133ZonePrefix is held to.

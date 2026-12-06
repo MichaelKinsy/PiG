@@ -6,8 +6,8 @@ package driver_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Ports of packages/durable/test/session-deferred-commits.test.ts through the native driver and the REAL core over SQLite (the core's own

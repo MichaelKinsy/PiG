@@ -3,7 +3,7 @@ package sqlite_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Proof of packages/chord/src/sqlite/schema.ts validateSqliteSchemaPrefix: which prefixes it refuses and with what message

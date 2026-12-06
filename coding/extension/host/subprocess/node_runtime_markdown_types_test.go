@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi eebd5d90 registerMarkdownTransformer(fn, { messageTypes }): the Node runtime's register frame carries the default surfaces without options, the listed

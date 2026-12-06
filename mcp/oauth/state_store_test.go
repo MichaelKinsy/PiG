@@ -3,7 +3,7 @@ package oauth_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/mcp/oauth"
+	"github.com/Pi-in-Go/PiG/mcp/oauth"
 )
 
 // PiG-only: packages/mcp/test/oauth.test.ts uses MemoryOAuthStateStore as a backing store but never tests its own

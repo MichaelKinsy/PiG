@@ -12,9 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 )
 
 // Pi's ModelRuntime.prepareRequest keeps the caller's onResponse in the options it hands Provider.stream and Provider.streamSimple (packages/coding-agent/src/core/model-runtime.ts:671-689);

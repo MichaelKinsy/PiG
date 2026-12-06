@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Pi packages/durable/src/testing/storage-conformance.ts createStorageConformance: the same 33 named cases (the 33rd is Pi 473515f9c), each Run returning the provider's failure when the provider fails.

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/delta"
 )
 
 // Ports packages/chord/src/store/decoded-rows.ts

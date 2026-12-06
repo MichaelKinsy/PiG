@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // treeLabelInputCases are one obligation each of LabelInput.handleInput (tree-selector.ts:1310-1320) and of TreeSelectorComponent.handleInput

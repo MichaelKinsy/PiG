@@ -3,7 +3,7 @@
 package coding
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension/factoryload"
+	"github.com/Pi-in-Go/PiG/coding/extension/factoryload"
 
 	"context"
 	"path/filepath"
@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // The harness of packages/coding-agent/test/suite/agent-session-codemode.test.ts: a Session with the native built-in

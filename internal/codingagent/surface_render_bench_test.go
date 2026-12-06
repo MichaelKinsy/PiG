@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // BenchmarkLongTranscriptSurfaceRender renders an unchanged long transcript of 500 custom messages and 500 expanded summaries, as every frame of a

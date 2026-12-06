@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // pig additive (D263): Options.Interpreter reaches the sandbox the tool runs a script in. The compiler writes its machine code under

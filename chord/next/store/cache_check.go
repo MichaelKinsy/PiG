@@ -1,8 +1,8 @@
 package store
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports packages/chord/src/store/cache-check.ts (ERNDL-1354, design §6 and §10 "Cached tables"):

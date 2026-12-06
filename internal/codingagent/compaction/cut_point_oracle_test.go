@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // Pi's findCutPoint, findTurnStartIndex, getLastAssistantUsage and estimateContextTokens (core/compaction/compaction.js) run against the vendored Pi module over seeded random session branches that mix user, assistant (usage, aborted, error, tool calls), tool-result, bash, custom, branch-summary, compaction and metadata entries.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // upstream: packages/chord/test/delta-pending.test.ts: folding is invisible to a replica, the cap, ownership of received ops.

@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/mcpext"
+	"github.com/Pi-in-Go/PiG/coding/mcpext"
 )
 
 // `pig mcp` cases that mcp-command.test.ts does not run: the help text, argument errors, and the OAuth commands. Every expected text below was also produced by upstream 0.99.1's `pi mcp` for the same input (compared with PiG's identity substituted), except where a case says otherwise.

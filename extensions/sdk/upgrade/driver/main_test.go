@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // fakeGoEnv, when set to "hang", makes this test binary act as a go command that waits in a long build, so the test needs no shell script and runs on every OS.

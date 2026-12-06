@@ -8,11 +8,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's extension context reads the live Session at every call: `ctx.model` is `getModel()` (runner.ts:906), `pi.getSettings()` reads the settings manager (loader.ts:411-414), and `pi.getSessionName()` and `pi.getThinkingLevel()` read the Session (agent-session.ts). `pi.getMcpServers()` reads the runtime's registry (loader.ts:495-497) and `ctx.ui.theme` is the global theme (interactive-mode.ts:2665). The SDKs and the Node runtime replicate that state, so a change the host makes with no extension call and no event to the extension, a user's model switch, a settings edit, the /name command, a theme selection, an MCP server another extension registers, reaches an extension that reads from a timer, a thread or a goroutine between requests only if the host pushes it when it changes.

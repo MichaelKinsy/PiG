@@ -15,10 +15,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core"
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/abi/abitest"
-	"github.com/MichaelKinsy/PiG/durable/core/contracttest/fuel"
+	"github.com/Pi-in-Go/PiG/durable/core"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/abi/abitest"
+	"github.com/Pi-in-Go/PiG/durable/core/contracttest/fuel"
 )
 
 const fixedUUID = "0190a6b2-0000-7000-8000-000000000001"

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // resolveSchemaRefJSONByTokens is the one-pass resolver as it read root through json.Decoder.Token, which boxes every token. The byte scanner must

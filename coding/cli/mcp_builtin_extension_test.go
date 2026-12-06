@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // extensions/index.ts (Pi 0.99.2) lists llama.cpp, codemode, tool-search and mcp, in that order, as the built-in

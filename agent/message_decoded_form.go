@@ -5,8 +5,8 @@ import (
 	"math"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
 )
 
 // pig additive (D112): DecodedForm is the message that decoding m's JSON encoding yields, built without encoding or decoding.

@@ -8,8 +8,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // checks.ts numberCheck: mode 1 and 2 reject a bigint (`mode !== 0 && !Number.isFinite(v)`), also when the bounds make the number group carry the type.

@@ -1,6 +1,6 @@
 package extension
 
-import "github.com/MichaelKinsy/PiG/ai"
+import "github.com/Pi-in-Go/PiG/ai"
 
 // Ports packages/coding-agent/src/core/cache-warmer.ts
 

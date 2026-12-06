@@ -1,6 +1,6 @@
 package codingagent
 
-import "github.com/MichaelKinsy/PiG/agent"
+import "github.com/Pi-in-Go/PiG/agent"
 
 // HandleAgentEventsOnOwnerLoop applies events as the owner loop applies the Session's, and paints the frame they request, or the frame already
 // requested when there are none: that frame is paced to come due some milliseconds later, and a child that wrote its ready marker before then would

@@ -12,9 +12,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	_ "github.com/MichaelKinsy/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	_ "github.com/Pi-in-Go/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // Ports packages/mcp/src/oauth/discovery.ts.

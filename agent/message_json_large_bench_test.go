@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // BenchmarkAgentMessageUnmarshalJSONLarge decodes the messages a long session holds most of: a tool result carrying a file of 20 KB and an assistant answer of 6 KB.

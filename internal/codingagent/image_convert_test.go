@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodebase64"
+	"github.com/Pi-in-Go/PiG/internal/nodebase64"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Fixtures from upstream test/image-processing.test.ts.

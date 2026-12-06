@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
 )
 
 const (

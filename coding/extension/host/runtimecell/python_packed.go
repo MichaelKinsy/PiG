@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // PythonExtension describes one factory-style Python SDK extension that can be
@@ -161,7 +161,7 @@ func findPythonSDKRoot() (string, error) {
 	}
 	for dir := wd; ; dir = filepath.Dir(dir) {
 		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-		if err == nil && strings.Contains(string(data), "module github.com/MichaelKinsy/PiG") {
+		if err == nil && strings.Contains(string(data), "module github.com/Pi-in-Go/PiG") {
 			if cand := filepath.Join(dir, "extensions", "sdk-py"); statHasFile(cand, filepath.Join("pig_sdk", "__init__.py")) {
 				return cand, nil
 			}
@@ -181,7 +181,7 @@ func findPythonSDKRoot() (string, error) {
 			return cand, nil
 		}
 	}
-	return "", fmt.Errorf("cannot locate github.com/MichaelKinsy/PiG checkout for Python SDK; set PIG_SDK_PY_ROOT")
+	return "", fmt.Errorf("cannot locate github.com/Pi-in-Go/PiG checkout for Python SDK; set PIG_SDK_PY_ROOT")
 }
 
 func renderPythonRunner(extensions []PythonExtension, sdkRoot string) string {

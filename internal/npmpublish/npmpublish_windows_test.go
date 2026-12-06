@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/npmpublish"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish/npmtest"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish/npmtest"
 )
 
 // npmCmdShim writes dir\npm.cmd, which runs target with its arguments as Node's npm.cmd runs npm-cli.js, and returns its path. npm on Windows is such a shim, and cmd.exe runs it.

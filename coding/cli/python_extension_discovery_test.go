@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A Python extension directory loads at startup and on /reload from the agent's extensions directory and from a settings entry, as `pig install DIR --validate-only` already accepts it. Discovery used to skip it, so only `pig -e DIR` loaded one.

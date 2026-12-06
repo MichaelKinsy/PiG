@@ -16,11 +16,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/jsmath"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/schemaref"
-	"github.com/MichaelKinsy/PiG/internal/searchtext"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/jsmath"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/schemaref"
+	"github.com/Pi-in-Go/PiG/internal/searchtext"
 )
 
 // ToolName is the name of the tool.

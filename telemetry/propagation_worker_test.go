@@ -16,7 +16,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // propagationWorkerEnv marks a re-executed test binary as the propagation worker.

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/third_party/collate/tablegen"
+	"github.com/Pi-in-Go/PiG/third_party/collate/tablegen"
 )
 
 func main() {

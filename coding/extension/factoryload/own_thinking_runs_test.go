@@ -3,9 +3,9 @@ package factoryload_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/factoryload"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/factoryload"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // pig additive (D214): an in-process factory declares ownership while loading and changes it later through the API it kept.

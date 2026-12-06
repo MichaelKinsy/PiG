@@ -3,7 +3,7 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"errors"
 	"net/http"
@@ -16,7 +16,7 @@ import (
 	"github.com/aws/smithy-go"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime"
 )
 
 // Pi's Bedrock client retries with @smithy/core's StandardRetryStrategy (bundle chunk bedrock-converse-stream.js): delay =

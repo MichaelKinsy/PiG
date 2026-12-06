@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/tui"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Pi bdd9f039 (38847563, #11166, #9909) interactive-mode.ts pushExtensionDialog/removeExtensionDialog/showTopExtensionDialog:
@@ -543,7 +543,7 @@ func countdownGoroutines() int {
 	buf = buf[:runtime.Stack(buf, true)]
 	count := 0
 	for block := range strings.SplitSeq(string(buf), "\n\n") {
-		if strings.Contains(block, "\ncreated by github.com/MichaelKinsy/PiG/tui.NewCountdownTimer in goroutine ") {
+		if strings.Contains(block, "\ncreated by github.com/Pi-in-Go/PiG/tui.NewCountdownTimer in goroutine ") {
 			count++
 		}
 	}

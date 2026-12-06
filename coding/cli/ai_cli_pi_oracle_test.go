@@ -15,9 +15,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Runs Pi's packages/ai/src/cli.ts as-is (Node, types stripped; testdata/ai_cli_oracle_hooks.mjs swaps its provider list for three

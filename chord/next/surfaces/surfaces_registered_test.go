@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // pi: packages/chord/test/surfaces/registered.test.ts. Tests of scripts that register themselves (slice 11 §1, §2): the served

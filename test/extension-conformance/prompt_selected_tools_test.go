@@ -11,10 +11,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // Pi runner.ts:1317-1363 awaits each before_agent_start handler and hands every handler one normalized options object, so a handler's selectedTools edit is visible to the next handler and survives a handler error; agent-session.ts:1702-1714 then makes an edited list the run's tool loadout. Each handler appends or assigns its own extension name, a value no SDK fallback can produce. Subprocess handlers wait before editing, so a runtime that answers before its handler finishes loses the edit.
@@ -217,7 +217,7 @@ func promptSelectedToolsFactory(t *testing.T, root, language, name string) subpr
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		source = fmt.Sprintf(`package selected
-import ("errors"; "time"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("errors"; "time"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension {
  e:=sdk.New(%[1]q)
  e.OnEvent("before_agent_start",func(_ sdk.Context,data map[string]any)(any,error){

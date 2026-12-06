@@ -5,8 +5,8 @@ package tui
 import (
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
+	"github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
 )
 
 const (

@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // A write through WriteFile must leave the whole security descriptor of the file as it was: the owner, the group, the DACL's entries with their flags,

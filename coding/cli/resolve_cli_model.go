@@ -2,7 +2,7 @@ package cli
 
 // Ports packages/coding-agent/src/core/model-resolver.ts
 
-import "github.com/MichaelKinsy/PiG/internal/codingagent"
+import "github.com/Pi-in-Go/PiG/internal/codingagent"
 
 // ResolveCliModelResult is the shared model-selection result used by CLI and auth commands.
 type ResolveCliModelResult = codingagent.ResolveCliModelResult

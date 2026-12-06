@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A caller that supplies its structured prompt together with the resources behind it, as interactive mode does, gets the run's prompt built whole from the run's options, as Pi builds every run's (agent-session.ts:1828-1840, 2043). A loadout without the read tool changes the skills section as well as the tools and rules (system-prompt.ts:177), so the caller's sections are not the rendering of the options any more; the handlers' edits and the new reader reach the prompt all the same.

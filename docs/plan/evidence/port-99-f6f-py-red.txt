@@ -148,5 +148,5 @@ FAILED tests/test_event_bus.py::test_on_rejects_a_handler_that_is_not_callable
     --- FAIL: TestPythonSDKToolEventsAndNewEvents/strict (6.60s)
     --- FAIL: TestPythonSDKToolEventsAndNewEvents/shared-ok (6.65s)
 FAIL
-FAIL	github.com/MichaelKinsy/PiG/test/extension-conformance	20.280s
+FAIL	github.com/Pi-in-Go/PiG/test/extension-conformance	20.280s
 FAIL

@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // The Node runtime's vendored pi-ai is what an extension imports PI_AI_VERSION from. Pi's constant is the package

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A provider object's models are what it lists (model-runtime.ts getModel over the provider's getModels); an id it does not list is no model, as for every other provider shape.

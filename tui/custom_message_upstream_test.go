@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // upstream: packages/coding-agent/test/custom-message.test.ts:10 "provides output padding to custom renderers and updates it".

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // streamedWriteTypeScript is the file of the Pi-Bolt harness's write:N scenario (bench/fake_model_stress.py): N KB of one

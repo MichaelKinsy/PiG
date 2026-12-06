@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
-const module = "github.com/MichaelKinsy/PiG/"
+const module = "github.com/Pi-in-Go/PiG/"
 
 // chordHelpers are the module packages outside chord/ that Chord may link.
 var chordHelpers = []string{

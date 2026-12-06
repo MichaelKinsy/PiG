@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // runner.ts:868-960 guards every ExtensionContext member with assertActive(), so a ctx captured before a session replacement or reload throws the stale message from cwd, mode, hasUI and model. The Host sends NotifyInvalidate to each connected extension for this (host.go:Invalidate).

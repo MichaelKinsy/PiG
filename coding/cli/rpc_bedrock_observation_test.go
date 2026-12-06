@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 var bedrockRPCRuns = flag.Int("rpc33-bedrock-runs", 200, "runs per Bedrock ConverseStream RPC observation case")

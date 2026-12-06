@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // writeStagedGoSDK writes a small Go SDK tree at sdkDir: sources in the root and in a package below it, and a file the hash skips.
 func writeStagedGoSDK(t *testing.T, sdkDir, body string) {
 	t.Helper()
 	files := map[string]string{
-		"go.mod":           "module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n",
+		"go.mod":           "module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n",
 		"sdk.go":           "package sdk\n" + body,
 		"json/encode.go":   "package json\n",
 		"README.md":        "not a source\n",
@@ -39,10 +39,10 @@ func writeStagedGoSDK(t *testing.T, sdkDir, body string) {
 func writeGoExtension(t *testing.T, name string) string {
 	t.Helper()
 	srcDir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module "+name+"\ngo 1.26\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "go.mod"), []byte("module "+name+"\ngo 1.26\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "main.go"), []byte("package main\nimport _ \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc main(){}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return srcDir
@@ -201,7 +201,7 @@ func writeBenchSDK(b *testing.B) string {
 			b.Fatal(err)
 		}
 	}
-	write("go.mod", []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\ngo 1.26\n"))
+	write("go.mod", []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\ngo 1.26\n"))
 	line := []byte("// a line of a generated SDK source\n")
 	source := bytes.Repeat(line, benchSDKSourceBytes/len(line)+1)[:benchSDKSourceBytes]
 	for _, dir := range benchSDKTree {

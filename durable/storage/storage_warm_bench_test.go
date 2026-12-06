@@ -3,7 +3,7 @@ package storage_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/durabletest"
+	"github.com/Pi-in-Go/PiG/durable/durabletest"
 )
 
 // BenchmarkStorageWriteWarm runs each write scenario repeatedly on one seeded fixture, so the statement cache, the page

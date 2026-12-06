@@ -6,8 +6,8 @@ package core
 import (
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/durable/core/abi"
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/abi"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
 )
 
 // The Session's document sweep (session/retention.go) runs as a job on the Session line, the Loop.

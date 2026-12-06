@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/crossspawn"
+	"github.com/Pi-in-Go/PiG/internal/crossspawn"
 )
 
 // ConfiguredSelfUpdateArgv is the self-update command the user configured: PI_SELF_UPDATE_COMMAND (whitespace-separated

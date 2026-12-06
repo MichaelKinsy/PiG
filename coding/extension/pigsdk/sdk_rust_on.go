@@ -3,9 +3,9 @@
 package pigsdk
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 
-	rssdk "github.com/MichaelKinsy/PiG/extensions/sdk-rs"
+	rssdk "github.com/Pi-in-Go/PiG/extensions/sdk-rs"
 )
 
 // pig additive (D92): only a build that embeds the Rust SDK registers its staged directory.

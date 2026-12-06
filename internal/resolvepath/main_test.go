@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // The oracle test points HOME at a temporary directory and starts Pi under Node, which reads the agent-directory variables from the environment, so every one of them is scoped for the whole binary.

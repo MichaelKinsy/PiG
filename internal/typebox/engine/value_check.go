@@ -27,8 +27,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/internal/typebox"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/typebox"
 )
 
 // The members of TypeBox's `Value` namespace Serve answers, and the two that continue or cancel a walk.

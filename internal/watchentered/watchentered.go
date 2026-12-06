@@ -10,7 +10,7 @@ package watchentered
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/goroutineid"
+	"github.com/Pi-in-Go/PiG/internal/goroutineid"
 )
 
 // Delivery is what a registered delivery gives: it marks itself entered.

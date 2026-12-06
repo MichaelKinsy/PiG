@@ -6,7 +6,7 @@ package sqlitetest
 import (
 	"fmt"
 
-	chordsqlite "github.com/MichaelKinsy/PiG/chord/sqlite"
+	chordsqlite "github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // RunChanges returns the rows each kind of statement changes, as RunCounted reports them: on a table with two indexes,

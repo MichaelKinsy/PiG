@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/resolvepath"
+	"github.com/Pi-in-Go/PiG/internal/resolvepath"
 )
 
 // Ports packages/coding-agent/test/source-info.test.ts (Pi 1be312b4, #10488): file paths fold case on Windows; builtin and inline identifiers keep theirs.

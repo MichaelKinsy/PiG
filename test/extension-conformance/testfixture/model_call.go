@@ -3,7 +3,7 @@ package testfixture
 import (
 	"fmt"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // ModelCall registers /model-call, which makes one model call through the host

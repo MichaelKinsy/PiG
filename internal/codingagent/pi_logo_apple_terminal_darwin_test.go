@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // interactive-mode.ts:1000-1006 and pi-logo.ts:32-34 (Pi 1.0.0): Apple Terminal (darwin with TERM_PROGRAM=Apple_Terminal) cannot render the half-block logo, so the header shows the "Pi" wordmark with the version on the first line and the key hints on the second line. Upstream has no test for it; the case asserts the layout the source defines on the platform where the source applies it.

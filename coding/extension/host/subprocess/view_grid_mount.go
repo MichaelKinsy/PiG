@@ -3,8 +3,8 @@ package subprocess
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pig additive (D614): the rules of a grid are the registry's to enforce at mount and update as well as the client's at

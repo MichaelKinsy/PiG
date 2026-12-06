@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-// Modulesize gates the root module zip that `go install github.com/MichaelKinsy/PiG/cmd/pig@<version>` downloads.
+// Modulesize gates the root module zip that `go install github.com/Pi-in-Go/PiG/cmd/pig@<version>` downloads.
 //
 // It lists the tracked files with Go's module zip rules (golang.org/x/mod/zip, as automation/release/modulehash does), sums their uncompressed bytes, and fails above the committed budget with the largest files and directories. With -install it also builds the module zip, serves it through a file:// GOPROXY, and runs `go install ./cmd/pig` from that zip, so a missing go:embed target, a replace directive, or an oversized tree fails here and not after publication.
 package main
@@ -25,7 +25,7 @@ import (
 	"golang.org/x/mod/module"
 	modzip "golang.org/x/mod/zip"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
 )
 
 const defaultBudgetFile = "automation/release/module-size-budget.txt"

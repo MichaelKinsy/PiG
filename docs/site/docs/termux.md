@@ -175,7 +175,7 @@ Termux's Go toolchain builds PiG for Android with cgo:
 
 ```bash
 pkg install git golang
-git clone https://github.com/MichaelKinsy/PiG.git
+git clone https://github.com/Pi-in-Go/PiG.git
 cd PiG
 go build -o "$PREFIX/bin/pig" ./cmd/pig
 pig --version

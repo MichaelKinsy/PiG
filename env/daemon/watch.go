@@ -12,8 +12,8 @@ import (
 	"errors"
 	"math"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
-	"github.com/MichaelKinsy/PiG/durable/env/node"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/env/node"
 )
 
 func parseWatchTargets(request Object) ([]durableenv.WatchTarget, *Failure) {

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // oracleProviderData is providers/data of the pi-ai the installed oracle runs: what Pi's own generator (packages/ai/catalog/generate.ts of the

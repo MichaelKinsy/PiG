@@ -10,12 +10,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	sandbox "github.com/MichaelKinsy/PiG/codemode"
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/toolsearch"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	sandbox "github.com/Pi-in-Go/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/toolsearch"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 func utf16Units(s string) []uint16 { return jsstring.ToUTF16(s) }

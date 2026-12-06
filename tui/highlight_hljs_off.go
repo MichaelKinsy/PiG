@@ -2,7 +2,7 @@
 
 package tui
 
-import "github.com/MichaelKinsy/PiG/internal/pigstrip"
+import "github.com/Pi-in-Go/PiG/internal/pigstrip"
 
 // pig additive (D92): a Piglet Binary built with pig_strip_syntax_highlight does not link highlight.js. Code renders as Pi renders a language highlight.js does not support.
 

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/config/internal/ini"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/config/internal/ini"
 )
 
 // updateInt stores what fits the platform's int exactly (every int64 on a 64-bit build, as upstream does) and rejects the rest: on a

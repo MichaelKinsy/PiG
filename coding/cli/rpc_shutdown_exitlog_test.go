@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pig additive (D102): exit.log names the cause that ended the process. In RPC mode a single signal during a shutdown that stdin's end started does not end the process (Pi main ace560c30), so it does not claim the line as "received SIGTERM" before an exit 0; the exit that ends the process writes a line that says the shutdown completed after the signal.

@@ -288,7 +288,7 @@ var DefaultRules = []PathRule{
 	{
 		Name:     "non-product-allowlist",
 		Kind:     RuleLanes,
-		Patterns: []string{"research/*", "plans/*", "handoffs/*", "bench/*", ".agents/*", ".devcontainer/*", "schemas/*"},
+		Patterns: []string{"bench/*", ".agents/*", ".devcontainer/*", "schemas/*"},
 		Lanes:    []string{"checks"},
 	},
 }

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // Not upstream's: Pi's hosts share one event loop, so a test awaits the other hosts' frames by hops of that loop. A link whose

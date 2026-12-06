@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Every call of newSocketPath makes a path no other call made, however many goroutines ask at once, and the longest file name the count can make is the one worstRuntimeSocketLeaf budgets, so the socket directory socketRuntimeBase keeps holds every path. A Host that has made the last path its count allows fails the next call rather than make a path again.

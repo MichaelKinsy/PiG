@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Ports packages/coding-agent/test/resource-loader-theme.test.ts (upstream 0.99.1). PiG's theme resources load in InteractiveMode.loadThemes, the counterpart of DefaultResourceLoader.loadThemes (resource-loader.ts:881-890).

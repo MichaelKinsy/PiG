@@ -6,10 +6,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
-	"github.com/MichaelKinsy/PiG/internal/latex"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/latex"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // LaTeX math rendering inside markdown. Faithful port of the latex tokenizer

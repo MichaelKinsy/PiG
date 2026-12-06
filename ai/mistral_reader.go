@@ -16,8 +16,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonparse"
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsonparse"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // mistralChunkReader is `reader.read()` on the response body's ReadableStreamDefaultReader (mistral-conversations.ts:455). A chunk is one value the stream delivers; io.EOF with no data is `{ done: true }`. A body whose reads are observed models the microtasks of the read inside ReadChunk.

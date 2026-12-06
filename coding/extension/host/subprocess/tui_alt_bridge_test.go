@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // serveOnOwner hands a call to the owner goroutine that waits for the callback its parent names; it runs there with the members the owner holds for that

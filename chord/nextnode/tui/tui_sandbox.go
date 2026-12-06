@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/surfaces/client"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/surfaces/client"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Ports packages/chord/src/node/tui/sandbox.ts. The terminal's sandbox (slice 11 §4, decision "Slice 11, P8"; fix round 2: a

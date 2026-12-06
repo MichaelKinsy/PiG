@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	codemode "github.com/MichaelKinsy/PiG/coding/extension/builtin/codemode"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	codemode "github.com/Pi-in-Go/PiG/coding/extension/builtin/codemode"
 )
 
 // mustDescription is CreateDescription for tests.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	. "github.com/MichaelKinsy/PiG/internal/modelgen"
+	. "github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 // Ports Pi fcc33744b (#12269): GPT-6 models on openai-codex set compat.supportsMidConvoEffort: true

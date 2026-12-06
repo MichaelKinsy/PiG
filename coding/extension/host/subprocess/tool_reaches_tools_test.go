@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi 1.2.0 types.ts:2122-2130 picks reachesTools into ToolInfo, and agent-session.ts:1507 copies the definition's hook onto the

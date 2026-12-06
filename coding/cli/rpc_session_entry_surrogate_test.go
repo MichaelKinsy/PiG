@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // sessionEntrySurrogateFixture holds raw Pi session lines whose non-message fields carry lone UTF-16 units. Pi session-manager.ts parses each line with JSON.parse and writes entries with JSON.stringify, so every unit survives as the same \udXXX escape.

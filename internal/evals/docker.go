@@ -17,8 +17,8 @@ import (
 	"strconv"
 	"strings"
 
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Command runs one external command and reports its exit status. Capture returns stdout and leaves stderr attached to

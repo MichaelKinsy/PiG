@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A provider registered by a command after the factory finished keeps its images, classifiers and streamSimple, through the real Session, Model Runtime and Extension Host. Pi: `pi.registerProvider` takes the whole ProviderConfig at any time and, once the runner is bound, applies it at once (.upstream/v0.99.2/packages/coding-agent/src/core/extensions/types.ts:1766-1803,1875-1903, loader.ts:449-457, runner.ts:517-523); the registry then runs the callbacks (core/model-runtime.ts:753-787, core/provider-composer.ts:632-663).

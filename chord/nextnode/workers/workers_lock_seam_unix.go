@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/internal/lockseam"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/internal/lockseam"
 )
 
 var (

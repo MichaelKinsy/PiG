@@ -7,7 +7,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // custom-entry.ts CustomEntryComponent asks the registered entry renderer for the component of the whole session entry with the

@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/perfgate"
+	"github.com/Pi-in-Go/PiG/internal/perfgate"
 )
 
 // Each delta of a long assistant turn costs a constant allocation: the marginal cost of the deltas between n and 2n stays under its ratchet ceiling, and the bytes per delta do not grow with the length of the turn (a copy of the whole block per delta would double them). The builder path is the one every provider shares.

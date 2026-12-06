@@ -6,10 +6,10 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord"
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/internal/storeseam"
-	"github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/storeseam"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // Support of host_tiling_test.go and host_list_test.go, from packages/chord/test/support.ts at Pi 0db9861ec018.

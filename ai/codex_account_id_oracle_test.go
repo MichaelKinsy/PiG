@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // codexTokenInputs wrap payloads that carry (or lack) the account claim in JWT shapes Pi's atob-based decodeJwt reads differently from a base64url

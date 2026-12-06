@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // abandonedSecretTerminal is a terminal whose secret prompt hands the terminal back only when the test lets it: a prompt goroutine that the scheduler has not run

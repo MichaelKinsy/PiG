@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode"
+	"github.com/Pi-in-Go/PiG/chord/nextnode"
 )
 
 // pi: packages/chord/src/node/compression.ts

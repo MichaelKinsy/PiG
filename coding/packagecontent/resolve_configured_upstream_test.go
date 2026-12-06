@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/packagecontent"
+	"github.com/Pi-in-Go/PiG/coding/packagecontent"
 )
 
 // The error-bearing API is additive: the original function remains assignable

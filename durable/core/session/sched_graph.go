@@ -3,8 +3,8 @@ package session
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable/core/jv"
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/jv"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // overlayOf is scheduler.ts overlayOf: the tasks and conversation edges a

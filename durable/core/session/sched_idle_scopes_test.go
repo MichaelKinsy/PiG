@@ -9,7 +9,7 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session"
+	"github.com/Pi-in-Go/PiG/durable/core/session"
 )
 
 func (f *idleFixture) expectState(contexts, idle int) {

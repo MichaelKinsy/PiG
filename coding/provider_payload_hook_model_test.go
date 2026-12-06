@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // upstream: packages/ai/src/api/*.ts call options.onPayload(params, model) with the selected model, whose api names the wire protocol. The

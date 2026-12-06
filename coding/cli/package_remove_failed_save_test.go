@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pilock"
+	"github.com/Pi-in-Go/PiG/internal/pilock"
 )
 
 // blockedInPrint reports whether some goroutine is inside runPackageCommand, blocked in a write of fmt.Print.

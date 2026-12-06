@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/requestvalidity"
+	"github.com/Pi-in-Go/PiG/internal/requestvalidity"
 )
 
 // pig divergence (D48): every real provider repairs the tool flow of its request when StreamOptions.RepairToolFlow is set, before its

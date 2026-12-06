@@ -3,7 +3,7 @@ package host
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // pi: packages/chord/src/remote/remote-object.ts

@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Command reads the npmCommand setting from the agent directory under that file's lock, so every test that publishes or resolves a package reaches the directory the environment names.

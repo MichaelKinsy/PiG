@@ -17,7 +17,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // piPin is the Pi build the reference packages come from: .upstream/pin, as pigversion records it.

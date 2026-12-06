@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	upgradeplan "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/plan"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	upgradeplan "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/plan"
 )
 
 // pig additive (D92): a Piglet Binary that compiled out the embedded Go SDK has no staged SDK to build the analysis driver from (extension_upgrade_analyze.go), so it cannot type check a Go extension against it.

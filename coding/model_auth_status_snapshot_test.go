@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi model-runtime.ts:562-577 reads stored credentials from the published snapshot, and provider-composer.ts:597-610 evaluates a configured "$VAR" key against the process environment only. A credential written after the snapshot cannot change the status, and the getter performs no credential I/O.

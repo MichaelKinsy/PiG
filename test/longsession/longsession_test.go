@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/compaction"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/compaction"
 )
 
 // The fixture's token count is what PiG's port of Pi's estimateTokens (compaction.ts:298) counts over the context the session file loads to, so a "1M-token" fixture holds a 1M-token context and not a 1M-token file.

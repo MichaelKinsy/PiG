@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // readMemberOrderCase is an auth.json whose credential members are not in the codec's struct order. Pi's read() returns the JSON.parse'd object, so a read

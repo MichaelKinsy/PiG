@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 )
 
 // Not upstream's: Pi has no test of a pick that is stored before a page opens, and its page does not apply one. D636: a page

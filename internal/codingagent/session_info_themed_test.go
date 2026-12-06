@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // interactive-mode.ts handleSessionCommand adds `new ThemedText(renderInfo, 1, 0)`: the statistics are a snapshot taken by the command, and

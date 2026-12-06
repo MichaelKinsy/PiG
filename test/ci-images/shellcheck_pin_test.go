@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // CI analyzes shell scripts with the ShellCheck that install-shellcheck.sh installs from a sha256-pinned release, not the one apt carries, and

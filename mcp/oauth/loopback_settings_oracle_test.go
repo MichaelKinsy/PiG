@@ -3,7 +3,7 @@ package oauth
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // loopbackSettings (packages/mcp/src/oauth/client-settings.ts) is not exported by Pi's package, so the oracle body transcribes it and runs it on Node's own URL implementation: the listen host, redirect host, port, path and exact redirect URI for every callbackUrl spelling and callbackPort.

@@ -11,8 +11,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/secretresolver"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/coding/secretresolver"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 var secretResolverSequence atomic.Uint64

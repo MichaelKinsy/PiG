@@ -4,9 +4,9 @@ import (
 	"context"
 	"io"
 
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/logincreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/ssocreds"
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/credentials/stscreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/logincreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/ssocreds"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/credentials/stscreds"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials/ec2rolecreds"
 	"github.com/aws/aws-sdk-go-v2/credentials/endpointcreds"

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	durableenv "github.com/MichaelKinsy/PiG/durable/env"
+	durableenv "github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // node.ts:1079-1100 renameFile / fileInfo / listDir: a failing rename names both paths, fileInfo reports modification time in milliseconds, and a file type Pi does not

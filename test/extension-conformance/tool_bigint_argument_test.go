@@ -3,9 +3,9 @@ package extensionconformance
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding"
 )
 
 // D521 (pig divergence, owner option D, 2026-11-08): a tool whose schema declares a `bigint` parameter receives it as the string `<digits>n` in every SDK, where Pi's tool receives a

@@ -26,22 +26,22 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/fspublish"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/fspublish"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
-	semver "github.com/MichaelKinsy/PiG/third_party/semver"
+	semver "github.com/Pi-in-Go/PiG/third_party/semver"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/internal/managementhttp"
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/internal/managementhttp"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 // DefaultUpdateURL is the built-in update-manifest URL. It is empty in stock
 // pig and is set at build time for a product binary via:
 //
-//	-ldflags "-X github.com/MichaelKinsy/PiG/internal/codingagent.DefaultUpdateURL=<url>"
+//	-ldflags "-X github.com/Pi-in-Go/PiG/internal/codingagent.DefaultUpdateURL=<url>"
 //
 // so a product release can configure its update source. PiG's own release
 // builds (release-candidate.yml) point it at the latest release's signed

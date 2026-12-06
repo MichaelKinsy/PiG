@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
 )
 
 // /sprite create asks the model to write the sprite extension into the global extensions directory of the agent directory

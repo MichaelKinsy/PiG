@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/codingagent/prompts"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/codingagent/prompts"
 )
 
 // Init rebuilds the system prompt the caller built from the same options. An equal text keeps the caller's string: the prompt holds the project's context files, so a second copy of it was 65 KB of the live heap at an interactive start's first frame in this repository.

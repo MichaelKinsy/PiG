@@ -10,15 +10,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/env"
-	envnode "github.com/MichaelKinsy/PiG/durable/env/node"
-	"github.com/MichaelKinsy/PiG/durable/harness"
-	"github.com/MichaelKinsy/PiG/durable/storage"
-	"github.com/MichaelKinsy/PiG/durable/storage/jsonl"
-	jsonlnode "github.com/MichaelKinsy/PiG/durable/storage/jsonl/node"
-	"github.com/MichaelKinsy/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/env"
+	envnode "github.com/Pi-in-Go/PiG/durable/env/node"
+	"github.com/Pi-in-Go/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/durable/storage"
+	"github.com/Pi-in-Go/PiG/durable/storage/jsonl"
+	jsonlnode "github.com/Pi-in-Go/PiG/durable/storage/jsonl/node"
+	"github.com/Pi-in-Go/PiG/durable/tools"
 )
 
 var fauxModel = durable.ModelRef{Provider: "faux", ModelId: "faux-1"}

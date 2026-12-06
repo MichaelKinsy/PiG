@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 func TestStoreStorageRefusesAnIDWrittenTwiceInOneCommitAsDurableDoes(t *testing.T) {

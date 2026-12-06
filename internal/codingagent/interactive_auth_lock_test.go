@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi's interactive login stores the new credential through pi-ai's Models.login, which calls credentials.modify (models.ts:593-610): FileAuthStorageBackend.withLockAsync, whose lock waits up to 30 seconds for another process's lock (auth-storage.ts:118-146). A login that finishes while another Pi or PiG briefly holds auth.json's lock therefore still stores its credential. PiG's interactive logins store through saveLoginCredential with the same lock. Pi's own Models.login runs on the same state first: the test holds the lock for 300 ms after the store is opened, longer than the ten 20 ms attempts of the synchronous lock.

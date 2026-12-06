@@ -10,8 +10,8 @@ import (
 	"image/color"
 	"math"
 
-	"github.com/MichaelKinsy/PiG/durable/tools"
-	"github.com/MichaelKinsy/PiG/internal/photonimage"
+	"github.com/Pi-in-Go/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/internal/photonimage"
 )
 
 // jpegQualities are the JPEG qualities tried in order.

@@ -3,7 +3,7 @@ package coding
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // TestRecordThinkingLevelOfAnAvailableLevelAllocatesNothing pins that an agent run's end, which asks recordThinkingLevel whether the branch's

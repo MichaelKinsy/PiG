@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
-	"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/sessiongraph"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/sessiongraph"
 )
 
 // sessionGraphPackedSDKs are the session-graph fixtures of the Go, Rust, Python and Lisp SDKs loaded into a shared cell next to a second extension of their language, so that the extension under test shares its runtime process with another. A cell is shared only by extensions of one dependency set, so the fixture and its companion are built from the same manifest.
@@ -64,13 +64,13 @@ func sessionGraphPackedSDKs() map[string]sessionGraphLoader {
 				source := filepath.Join(dir, name)
 				write(t, map[string]string{
 					filepath.Join(source, "extension.go"): body,
-					filepath.Join(source, "go.mod"): fmt.Sprintf("module example.com/%s\n\ngo %s\nrequire (\n github.com/MichaelKinsy/PiG %s\n github.com/MichaelKinsy/PiG/extensions/sdk %s\n)\nreplace github.com/MichaelKinsy/PiG => %s\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n",
+					filepath.Join(source, "go.mod"): fmt.Sprintf("module example.com/%s\n\ngo %s\nrequire (\n github.com/Pi-in-Go/PiG %s\n github.com/Pi-in-Go/PiG/extensions/sdk %s\n)\nreplace github.com/Pi-in-Go/PiG => %s\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n",
 						name, goDirective, sdkVersion, sdkVersion, filepath.ToSlash(root), filepath.ToSlash(filepath.Join(root, "extensions", "sdk"))),
 				})
-				return subprocess.ExtConfig{Name: name, Source: source, SDKName: "github.com/MichaelKinsy/PiG/extensions/sdk", ModulePath: "example.com/" + name, Package: "example.com/" + name, Factory: "Extension"}
+				return subprocess.ExtConfig{Name: name, Source: source, SDKName: "github.com/Pi-in-Go/PiG/extensions/sdk", ModulePath: "example.com/" + name, Package: "example.com/" + name, Factory: "Extension"}
 			}
-			return cfg(sessiongraph.Name, "package fixture\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nimport \"github.com/MichaelKinsy/PiG/test/extension-conformance/testfixture/sessiongraph\"\nfunc Extension() *sdk.Extension { return sessiongraph.Extension() }\n"),
-				cfg("packed-companion", "package fixture\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"packed-companion\") }\n")
+			return cfg(sessiongraph.Name, "package fixture\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nimport \"github.com/Pi-in-Go/PiG/test/extension-conformance/testfixture/sessiongraph\"\nfunc Extension() *sdk.Extension { return sessiongraph.Extension() }\n"),
+				cfg("packed-companion", "package fixture\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\nfunc Extension() *sdk.Extension { return sdk.New(\"packed-companion\") }\n")
 		}),
 		"rust-packed": pack("rust", func(t testing.TB, root string) (subprocess.ExtConfig, subprocess.ExtConfig) {
 			dir := t.TempDir()

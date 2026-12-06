@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi's message_start carries the object message_end and the transcript share (agent-loop.js); here it carries a copy (EventView), and Identity is what ties the copy back to the message, while two messages that merely look alike stay two.

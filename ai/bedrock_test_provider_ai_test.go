@@ -3,8 +3,8 @@
 package ai_test
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/ai/providers/bedrock"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai/providers/bedrock"
 )
 
 func init() {

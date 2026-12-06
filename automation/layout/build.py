@@ -80,8 +80,8 @@ def rewrite(name: str, text: str) -> str:
     text = package_path.sub(lambda m: (m["prefix"] or "") + PACKAGE_MOVES[m["name"]], text)
     text = DOCUMENT_PATH.sub(lambda m: (m["prefix"] or "") + DOCUMENT_MOVES[m["name"]], text)
     for old, new in DOCUMENT_MOVES.items():
-        text = text.replace("https://github.com/MichaelKinsy/PiG/blob/main/" + old,
-                            "https://github.com/MichaelKinsy/PiG/blob/main/" + new)
+        text = text.replace("https://github.com/Pi-in-Go/PiG/blob/main/" + old,
+                            "https://github.com/Pi-in-Go/PiG/blob/main/" + new)
     if name.endswith(".py"):
         # Match a Path division operand, not keywords such as npm's "ai".
         for old, new in PACKAGE_MOVES.items():

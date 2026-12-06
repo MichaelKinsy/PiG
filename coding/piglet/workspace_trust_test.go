@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A Piglet found by name in `<project>/.pig/piglets` is project config that can name extensions, a system prompt, a model and secrets, so it follows

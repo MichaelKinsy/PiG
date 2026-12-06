@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // A YAML sample in a Piglet page is a Piglet file or an excerpt of one. PiG's own parser reads it: unknown keys fail, and a complete file must pass the published schema as well. An excerpt has no name, so the parser's complaint about the missing name is the only error it may report.

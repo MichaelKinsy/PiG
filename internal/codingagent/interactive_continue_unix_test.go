@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // A SIGCONT that tui reports reaches rearm on the owner loop, once for a burst, and only while a renderer still owns the terminal when the owner loop gets to it.

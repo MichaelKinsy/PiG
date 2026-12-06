@@ -15,8 +15,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // globOracleTree has names that differ from the patterns below only by case, dot entries, a directory that repeats its parent's name in another case, names that minimatch's fast tests and classes treat specially, and a link (name@target) that the walk reaches twice. No two siblings differ only by case, so the tree is the same on a file system that ignores case.

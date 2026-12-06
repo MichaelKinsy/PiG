@@ -3,8 +3,8 @@ package parity
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // providerStreamFn streams through the model's own Provider, as the removed agent fallback did.

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/configvalue"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/configvalue"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 
 	// A binary that embeds the documentation bundle registers its name; the system prompt names the docs only then (D22).
-	_ "github.com/MichaelKinsy/PiG/internal/pigdocs"
+	_ "github.com/Pi-in-Go/PiG/internal/pigdocs"
 )
 
 // shellWithoutTimeout runs a `!command` credential as the default executor does (/bin/sh -c, trimmed stdout; a failed exit or no output is no value) and waits for

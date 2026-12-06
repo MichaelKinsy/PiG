@@ -6,13 +6,13 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 
-	"github.com/MichaelKinsy/PiG/third_party/goldmark/ast"
-	gmparser "github.com/MichaelKinsy/PiG/third_party/goldmark/parser"
-	gmtext "github.com/MichaelKinsy/PiG/third_party/goldmark/text"
+	"github.com/Pi-in-Go/PiG/third_party/goldmark/ast"
+	gmparser "github.com/Pi-in-Go/PiG/third_party/goldmark/parser"
+	gmtext "github.com/Pi-in-Go/PiG/third_party/goldmark/text"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Ports packages/coding-agent/src/modes/interactive/components/mermaid.ts (Marked heading ownership before top-level code-token selection).

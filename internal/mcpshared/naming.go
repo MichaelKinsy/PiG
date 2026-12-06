@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
 )
 
 // Ports packages/mcp/src/naming.ts (Pi 76c040a2a, moved from coding-agent's extensions/mcp/tools.ts and core/mcp-servers.ts; McpServerSummary, Pi 3567987250).

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/streamattachhook/attachstall"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/streamattachhook/attachstall"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The provider bridge is the transport a process with no extension runtime uses to reach PiG's provider implementations (pi-ai builtin APIs, D74): pi-subagents' detached runner,

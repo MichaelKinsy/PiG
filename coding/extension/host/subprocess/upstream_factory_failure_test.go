@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // .upstream/v0.87.1/packages/coding-agent/test/suite/regressions/8423-extension-factory-failure.test.ts:12

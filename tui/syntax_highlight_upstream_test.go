@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/internal/hljs"
+	"github.com/Pi-in-Go/PiG/tui/internal/hljs"
 )
 
 // Ports packages/coding-agent/test/syntax-highlight.test.ts:37-98 (the "syntax highlight renderer" cases).

@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A reader that closed its end fails the queued write with EPIPE: the retry writer does not loop on it, the queue reports the failure once (the exit-1 path of print, json and rpc mode) and the backpressure wait ends.

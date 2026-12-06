@@ -9,10 +9,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/extensions/sdk"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // Pi runner.ts:1411-1462 hands every before_agent_start handler one options object and returns it, and agent-session.ts:1669-1683 builds the run's prompt from it. An edit to toolSnippets, toolGuidelines or appendSystemPrompt, not only to sections and selectedTools, therefore reaches the run, also when the handler then fails. The values below are not any SDK's fallback.
@@ -141,7 +141,7 @@ func promptOptionsFactory(t *testing.T, root, language, name string) subprocess.
 	case "go":
 		path = filepath.Join(cfg.Source, "extension.go")
 		source = fmt.Sprintf(`package sections
-import ("errors"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("errors"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension()*sdk.Extension {
  e:=sdk.New(%q)
  e.OnEvent("before_agent_start",func(_ sdk.Context,data map[string]any)(any,error){

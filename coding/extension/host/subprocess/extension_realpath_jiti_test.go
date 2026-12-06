@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi's regression #8092 (test/suite/regressions/8092-extension-realpath-jiti.test.ts, Pi e6865ec7e): an extension entry is realpath'd before jiti imports it,

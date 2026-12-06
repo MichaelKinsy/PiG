@@ -3,12 +3,12 @@
 package bedrock
 
 import (
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigidentity"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigidentity"
 )
 
 // Pi adc5fa9f: bedrock-converse-stream.ts bedrockUserAgent sends the client identity as AWS SDK user agent pairs: name and

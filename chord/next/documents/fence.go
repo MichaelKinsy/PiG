@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // Ports packages/chord/src/documents/fence.ts

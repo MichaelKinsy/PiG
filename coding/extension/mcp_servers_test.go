@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/mcpshared"
+	"github.com/Pi-in-Go/PiG/internal/mcpshared"
 )
 
 // Not upstream tests: guards for packages/coding-agent/src/core/mcp-servers.ts.

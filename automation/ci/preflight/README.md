@@ -26,7 +26,7 @@ A local dry run over real PRs, read only:
 ```sh
 go build -o /tmp/preflight ./automation/ci/preflight
 /tmp/preflight install --bin /tmp/pf-bin
-GH_TOKEN=$(gh auth token) /tmp/preflight run --repo MichaelKinsy/PiG --root . \
+GH_TOKEN=$(gh auth token) /tmp/preflight run --repo Pi-in-Go/PiG --root . \
   --bin /tmp/pf-bin --work /tmp/pf-work --prs "421 422" --dry-run --force-scans
 ```
 

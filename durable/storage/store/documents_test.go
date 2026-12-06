@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/durable"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 func TestNamespaceOfIsTheScopesNamespace(t *testing.T) {

@@ -17,7 +17,7 @@ import (
 	"math/big"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Undef is JavaScript's undefined.

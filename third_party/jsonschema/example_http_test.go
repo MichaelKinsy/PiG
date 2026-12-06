@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/third_party/jsonschema"
+	"github.com/Pi-in-Go/PiG/third_party/jsonschema"
 )
 
 type HTTPURLLoader http.Client

@@ -3,9 +3,9 @@ package sdk
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/internal/kitwire"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/extensions/sdk/kit"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/internal/kitwire"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/kit"
 )
 
 // pig additive (D107): the extension component kit. A surface may describe

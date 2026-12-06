@@ -1,6 +1,6 @@
 # PiG fork of golang.org/x/text v0.43.0 (collate, root locale)
 
-This package is the algorithm of `golang.org/x/text/collate` and `golang.org/x/text/internal/colltab` v0.43.0 (CLDR 23, Unicode 6.2; BSD-3-Clause, `LICENSE`) for one configuration: the root locale (`collate.New(language.Und)`) with the default options. It is a package of the root module (`github.com/MichaelKinsy/PiG/third_party/collate`). `internal/jsstring/localecompare` uses it for `a.localeCompare(b)`, and `internal/codingagent/tools` for the collation keys of `ls`. For every string it gives the weights, the order and the keys that `collate.New(language.Und)` gives.
+This package is the algorithm of `golang.org/x/text/collate` and `golang.org/x/text/internal/colltab` v0.43.0 (CLDR 23, Unicode 6.2; BSD-3-Clause, `LICENSE`) for one configuration: the root locale (`collate.New(language.Und)`) with the default options. It is a package of the root module (`github.com/Pi-in-Go/PiG/third_party/collate`). `internal/jsstring/localecompare` uses it for `a.localeCompare(b)`, and `internal/codingagent/tools` for the collation keys of `ls`. For every string it gives the weights, the order and the keys that `collate.New(language.Und)` gives.
 
 x/text keeps the tables of every locale in one set of arrays, 1.25 MB of `uint32` and `uint16`, and links all of them into every binary that uses a collator. The root collator reads about a tenth of them. The fork keeps only what the root collator can read.
 

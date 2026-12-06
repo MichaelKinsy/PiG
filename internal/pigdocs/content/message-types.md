@@ -8,8 +8,8 @@ Every message has a `role` field that names its type. A message `timestamp` is a
 
 The Go definitions live in two packages:
 
-- `github.com/MichaelKinsy/PiG/ai` defines the content blocks, `Usage`, and the provider-facing messages.
-- `github.com/MichaelKinsy/PiG/agent` defines `AgentMessage`, the message type that sessions and events carry.
+- `github.com/Pi-in-Go/PiG/ai` defines the content blocks, `Usage`, and the provider-facing messages.
+- `github.com/Pi-in-Go/PiG/agent` defines `AgentMessage`, the message type that sessions and events carry.
 
 ## Content blocks
 

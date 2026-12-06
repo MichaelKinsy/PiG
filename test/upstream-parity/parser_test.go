@@ -1,7 +1,7 @@
 package parity
 
 import (
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 	"slices"
 	"strings"
 	"testing"

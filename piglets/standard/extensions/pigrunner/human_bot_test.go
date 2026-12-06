@@ -4,7 +4,7 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
 )
 
 // humanBot plays with human limits: it sees the game reactionFrames late,

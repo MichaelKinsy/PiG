@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/filelock"
+	"github.com/Pi-in-Go/PiG/internal/filelock"
 )
 
 const (

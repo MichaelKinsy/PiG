@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/internal/hostevents"
+	"github.com/Pi-in-Go/PiG/chord/internal/hostevents"
 )
 
 // Events across the bridge between a Go host and a Node host (node/events.mjs is the Node side). No Pi file corresponds to

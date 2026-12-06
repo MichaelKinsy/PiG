@@ -56,11 +56,11 @@ func TestBuilderUsesExplicitConfigRootInGeneratedGoMod(t *testing.T) {
 	if err := os.MkdirAll(staged, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/MichaelKinsy/PiG/extensions/sdk\n\ngo 1.26\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(staged, "go.mod"), []byte("module github.com/Pi-in-Go/PiG/extensions/sdk\n\ngo 1.26\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	source := t.TempDir()
-	if err := os.WriteFile(filepath.Join(source, "go.mod"), []byte("module example.com/mascot\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(source, "go.mod"), []byte("module example.com/mascot\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -81,7 +81,7 @@ func TestBuilderUsesExplicitConfigRootInGeneratedGoMod(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), "replace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(staged))) {
+	if !strings.Contains(string(data), "replace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(staged))) {
 		t.Fatalf("generated go.mod does not use isolated config root:\n%s", data)
 	}
 }

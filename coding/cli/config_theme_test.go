@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 0.99.1 config-selector.ts:22 calls initTheme(settingsManager.getTheme(), true). getTheme (settings-manager.ts:854-857) hides an automatic slash setting, so it and an unset theme select the system theme (theme.ts initTheme: themeName ?? SYSTEM_THEME_NAME); an explicitly empty or unknown name fails to load and falls back to the system theme. COLORFGBG no longer selects a built-in theme. Node on the pinned 0.99.1 dist: initTheme over these settings gives ["system","system","system","system","dark"].

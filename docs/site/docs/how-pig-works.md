@@ -56,7 +56,7 @@ Every interface uses the same agent loop and the same sessions:
 | Print | `pig -p "prompt"` | Runs the prompt and writes the final answer. |
 | JSON | `pig --mode json "prompt"` | Runs the prompt and writes every event as JSON Lines. |
 | RPC | `pig --mode rpc` | Reads JSON Lines commands on standard input and writes responses and events. |
-| Go SDK | `github.com/MichaelKinsy/PiG/coding` | Runs sessions inside a Go program. |
+| Go SDK | `github.com/Pi-in-Go/PiG/coding` | Runs sessions inside a Go program. |
 
 Pi's SDK is a TypeScript library. PiG's SDK is a Go module. See [CLI integration](/docs/latest/cli-integration) and [Go SDK](/docs/latest/sdk).
 

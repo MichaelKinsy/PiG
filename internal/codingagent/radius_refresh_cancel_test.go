@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi 1.5.0 Models.resolveRefreshCredential refreshes Radius through refreshStoredOAuthCredential (resolve.ts:119-155): the operation's signal cancels the caller and the wait for the lock, but the refresh itself gets AbortSignal.timeout(15 s), so a token request that has started is not cut (it may already have spent the refresh token) and the caller returns at once.

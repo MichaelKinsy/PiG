@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 func TestDocumentRowCellsAreTheDocumentsColumnsInOrder(t *testing.T) {

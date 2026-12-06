@@ -10,10 +10,10 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
-	"github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 // structuredValidators holds the compiled structuredOutputSchema of each tool (upstream's WeakMap keyed by the schema

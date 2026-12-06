@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
 )
 
 // Not upstream's tests (css-modules.ts runs the mapping module in its own process): PiG runs it in a Node subprocess

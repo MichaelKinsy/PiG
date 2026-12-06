@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi runs a TuiAltScreen on one event loop: the terminal's input and the throttled frame are tasks of it, so a component's handleInput and its render never run

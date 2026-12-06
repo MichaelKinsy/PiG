@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/upgrade"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/upgrade"
 )
 
 // The pig command installs the classification (coding/cli); the host does not link it.
@@ -27,7 +27,7 @@ func init() {
 func goDriftFixture(t *testing.T, name string) GoExtension {
 	t.Helper()
 	extension := goExtensionFixture(t, name, `sdk.New("`+name+`")`)
-	source := "package " + name + "\n\nimport sdk \"github.com/MichaelKinsy/PiG/extensions/sdk\"\n\n" +
+	source := "package " + name + "\n\nimport sdk \"github.com/Pi-in-Go/PiG/extensions/sdk\"\n\n" +
 		"func Extension() *sdk.Extension {\n\text := sdk.New(\"" + name + "\")\n" +
 		"\text.Command(\"id\", \"Show the session\", func(ctx sdk.Context, args string) error {\n" +
 		"\t\tid := ctx.GetSessionID()\n" +

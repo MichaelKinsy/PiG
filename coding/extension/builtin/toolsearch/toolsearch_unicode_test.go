@@ -8,9 +8,9 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/builtin/toolsearch"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension/builtin/toolsearch"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // stripsDictionaries reports whether this process has no ICU word dictionaries (a pig_strip_word_dictionaries build, D92), where a dictionary script's run is one word and the Pi cases that split one

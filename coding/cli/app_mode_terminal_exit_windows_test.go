@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // A Windows terminal ends when its process exits, as a Unix pseudo-terminal's master does: the output is read to its end, then Read returns an error.

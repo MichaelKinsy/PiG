@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // A grapheme wider than the width is a row of its own, wider than the width, in Pi's Markdown: wrapTextWithAnsi's breakLongWord (packages/tui/src/utils.ts) starts a

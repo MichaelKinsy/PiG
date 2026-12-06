@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // fifoRounds is the number of FIFOs each reader opens under a flood of signals. On macOS an open that is not protected loses the

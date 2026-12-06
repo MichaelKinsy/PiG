@@ -3,10 +3,10 @@ package session_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/codemode"
-	"github.com/MichaelKinsy/PiG/durable/harness"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/codemode"
+	"github.com/Pi-in-Go/PiG/durable/harness"
 )
 
 // Ports packages/durable/test/codemode-checkpoints.test.ts (Pi 5c1736f8): the checkpoint policies of the built-in documents.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // TestResolveAndLoadSkills_PigletSkillsUnionWithMarketplace is the regression

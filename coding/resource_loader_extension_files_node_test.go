@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // resource-loader.ts:747-790 loadFinalExtensionSet: across a trust reload the extensions the bootstrap pass loaded stay loaded and are not

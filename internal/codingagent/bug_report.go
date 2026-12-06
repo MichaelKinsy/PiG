@@ -20,12 +20,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonstringify"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/jsonstringify"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // BugReportCustomEntryType is the session custom-entry type recorded after a
@@ -37,7 +37,7 @@ const (
 	bugReportRedacted      = "<redacted>"
 	// BugReportIssueURL is the PiG issue form that /bug links to. PiG
 	// reports go to the PiG repository, never to Pi's report gateway (D62).
-	BugReportIssueURL = "https://github.com/MichaelKinsy/PiG/issues/new"
+	BugReportIssueURL = "https://github.com/Pi-in-Go/PiG/issues/new"
 	// bugReportIssueTemplate is .github/ISSUE_TEMPLATE/bug.yml.
 	bugReportIssueTemplate = "bug.yml"
 	// bugReportIssueTitleRunes bounds the title taken from the description.

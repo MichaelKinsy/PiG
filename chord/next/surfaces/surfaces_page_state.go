@@ -6,7 +6,7 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
 )
 
 // Ports packages/chord/src/surfaces/page-state.ts. Values a client host keeps for its UI by key, beside its plugins,

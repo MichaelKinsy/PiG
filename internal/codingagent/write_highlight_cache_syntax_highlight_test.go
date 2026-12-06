@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Upstream renderCall rebuilds the cache from the whole content once the arguments are complete (write.ts renderCall: context.argsComplete ? rebuildWriteHighlightCacheFull), so a construct past line 50 that streamed in line by line ends block-highlighted.

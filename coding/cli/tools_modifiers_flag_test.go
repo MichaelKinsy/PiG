@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // A --tools list of only +name/-name entries changes the default selection instead of replacing it (ddaa0a03, sdk.ts:280-294, cli.md "Tools").

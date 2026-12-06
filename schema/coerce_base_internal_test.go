@@ -7,7 +7,7 @@ package schema
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
 )
 
 func TestCoercerBaseOfAnUnreachedNodeFollowsItsID(t *testing.T) {

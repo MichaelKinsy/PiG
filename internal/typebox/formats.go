@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/lazyregexp"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	schemaformats "github.com/MichaelKinsy/PiG/schema/formats"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/lazyregexp"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	schemaformats "github.com/Pi-in-Go/PiG/schema/formats"
 )
 
 // The expressions of the format checks. Formats creates them with the format table on first use, so package initialization allocates

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi mermaid.ts:80-100 preserves unrecognized diagrams and streaming oversized diagrams, and appends a width note for completed oversized diagrams.

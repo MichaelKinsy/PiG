@@ -9,7 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // moduleCalls is package-level state: one per Go process, so it counts calls across every session that shares the process.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/MichaelKinsy/PiG/main/test/parity/interface-extractor/schema/mapping.schema.json",
+  "$id": "https://raw.githubusercontent.com/Pi-in-Go/PiG/main/test/parity/interface-extractor/schema/mapping.schema.json",
   "title": "Pig semantic interface mapping",
   "type": "object",
   "additionalProperties": false,

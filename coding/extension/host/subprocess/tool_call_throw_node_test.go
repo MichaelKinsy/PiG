@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // A tool_call handler's throw reaches the host as Pi's agent-session.ts _beforeToolCall words it: an Error is rethrown with its own message, even an empty one, and any other thrown value becomes `Extension failed, blocking execution: ${String(err)}`. Pi 1.1.0 print --mode json with a throwing tool_call handler reports exactly these tool result texts.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // package-manager-cli.ts styles its output with chalk: progress lines chalk.dim(`${message}\n`), results green, "No packages installed." dim, list headings bold and installed paths dim, argument errors red with a dim usage line. Under FORCE_COLOR=1 Pi 1.1.0 prints these bytes for remove, an empty list and an unknown option (APP_NAME aside).

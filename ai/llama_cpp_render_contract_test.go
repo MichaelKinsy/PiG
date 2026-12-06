@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // llamaRenderOracleBody runs Pi's renderQuestion over each doc and emits {content, labels, keys} or {error}.

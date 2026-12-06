@@ -27,7 +27,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/pigsdklock"
+	"github.com/Pi-in-Go/PiG/internal/pigsdklock"
 )
 
 // startupTrace records from process start.

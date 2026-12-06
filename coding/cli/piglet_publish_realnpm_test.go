@@ -23,9 +23,9 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet"
-	"github.com/MichaelKinsy/PiG/coding/pigletbuild"
-	"github.com/MichaelKinsy/PiG/internal/npmpublish"
+	"github.com/Pi-in-Go/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/pigletbuild"
+	"github.com/Pi-in-Go/PiG/internal/npmpublish"
 )
 
 // tarballRegistry is a read-only npm registry over tarballs made by `npm pack`. It serves the packument and tarball

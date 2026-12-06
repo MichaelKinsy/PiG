@@ -3,7 +3,7 @@ package agent
 import (
 	"encoding/json/jsontext"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // The MarshalJSONTo methods are MarshalJSON written straight into the encoder of the encoding/json that is marshaling the message, from the

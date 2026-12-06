@@ -3,7 +3,7 @@ package mcp
 import (
 	"encoding/json"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Ports packages/mcp/src/input-schema.ts (Pi 76c040a2a, moved from coding-agent's extensions/mcp/tools.ts toParameters).

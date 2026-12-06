@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
-const installLatest = "https://github.com/MichaelKinsy/PiG/releases/latest"
+const installLatest = "https://github.com/Pi-in-Go/PiG/releases/latest"
 
 // GNU wget reports the Location header but exits nonzero when --max-redirect=0 stops a redirect.
 const fakeWget = `#!/bin/sh
@@ -91,7 +91,7 @@ func TestInstallShFallsBackToLatestRedirect(t *testing.T) {
 				if api != "404" {
 					writeFile(t, filepath.Join(f.root, "fixtures", "pi-in-go.dev", "api", "latest-version"), []byte(api), 0o644)
 				}
-				f.writeRedirect(t, installLatest, "https://github.com/MichaelKinsy/PiG/releases/tag/v"+installVersion)
+				f.writeRedirect(t, installLatest, "https://github.com/Pi-in-Go/PiG/releases/tag/v"+installVersion)
 				got := f.run(t, f.downloaderEnv(t, downloader)...)
 				if got.status != 0 || !strings.Contains(got.stdout, "Verified SHA-256 "+f.archiveSHA) || !strings.Contains(got.stdout, "Installed pig "+installVersion+" to ") {
 					t.Fatalf("fallback install = %+v", got)
@@ -115,7 +115,7 @@ func TestInstallShRedirectStillRequiresVerifiedArchive(t *testing.T) {
 			t.Run(downloader+"/"+checksum, func(t *testing.T) {
 				f := newInstallFixture(t)
 				f.removeAPI(t)
-				f.writeRedirect(t, installLatest, "https://github.com/MichaelKinsy/PiG/releases/tag/v"+installVersion)
+				f.writeRedirect(t, installLatest, "https://github.com/Pi-in-Go/PiG/releases/tag/v"+installVersion)
 				var want string
 				switch checksum {
 				case "missing":
@@ -161,7 +161,7 @@ func TestInstallShReleaseLookupRouting(t *testing.T) {
 				case "override":
 					url := "https://releases.example/latest"
 					env = append(env, "PIG_LATEST_RELEASE_URL="+url)
-					f.writeRedirect(t, url, "https://github.com/MichaelKinsy/PiG/releases/tag/v"+installVersion)
+					f.writeRedirect(t, url, "https://github.com/Pi-in-Go/PiG/releases/tag/v"+installVersion)
 					requests = append(requests, url)
 				}
 				got := f.run(t, env...)

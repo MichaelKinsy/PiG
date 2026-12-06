@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // BenchmarkEventFrameEncode encodes the arguments of one event request for each event type whose own MarshalJSON writes text: the cost of an event

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	jsjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/tui"
+	jsjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 func TestUpstreamKeybindingsMigration(t *testing.T) {

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/orderedjson"
+	"github.com/Pi-in-Go/PiG/internal/orderedjson"
 )
 
 // Message threads (Pi a758f3ae4): the server keeps the conversation of a thread, so a request can continue from the previous reply and send only the new

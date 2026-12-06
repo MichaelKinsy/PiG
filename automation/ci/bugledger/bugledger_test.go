@@ -1842,7 +1842,7 @@ func TestReleaseNotesStartAfterThePreviousRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"- A 0.6.0 flag.", "since PiG 0.5.3.", "https://github.com/MichaelKinsy/PiG/releases"} {
+	for _, want := range []string{"- A 0.6.0 flag.", "since PiG 0.5.3.", "https://github.com/Pi-in-Go/PiG/releases"} {
 		if !strings.Contains(notes, want) {
 			t.Errorf("the draft lacks %q:\n%s", want, notes)
 		}

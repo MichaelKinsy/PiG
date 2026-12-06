@@ -2,7 +2,7 @@
 // enables the view widgets, and not the editor.
 package main
 
-import "github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
+import "github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
 
 func main() {
 	subprocess.EnableViewWidgets()

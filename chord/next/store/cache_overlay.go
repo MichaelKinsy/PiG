@@ -3,8 +3,8 @@ package store
 import (
 	"iter"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	"github.com/MichaelKinsy/PiG/chord/sqlite"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/sqlite"
 )
 
 // Ports packages/chord/src/store/cache-overlay.ts (ERNDL-1354, design §10 "Cached tables").

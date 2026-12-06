@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/tools"
-	"github.com/MichaelKinsy/PiG/internal/photonimage"
+	"github.com/Pi-in-Go/PiG/durable/tools"
+	"github.com/Pi-in-Go/PiG/internal/photonimage"
 )
 
 // Pi's index.ts decides, for each image, whether it passes through, how it is turned, what size it is given, which

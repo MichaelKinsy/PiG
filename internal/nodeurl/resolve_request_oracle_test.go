@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // requestTargetProbes build the request targets a callback server can receive: origin-form paths with dot segments, encoded dots and slashes, backslashes, repeated slashes and queries of every shape;

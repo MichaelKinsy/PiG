@@ -25,7 +25,7 @@ var (
 // dependencies compile once per machine. CI restores those targets from a cache and fills them with make test-warm before
 // the tests run. A package that names a target there and is missing from test-warm.sh compiles its dependencies inside the
 // go test deadline of its own run: coding/extension/host/runtimecell did, and a cold cargo build there outlasted the
-// 10-minute package timeout (https://github.com/MichaelKinsy/PiG/actions/runs/40963676052).
+// 10-minute package timeout (https://github.com/Pi-in-Go/PiG/actions/runs/40963676052).
 func TestWarmScriptBuildsEverySharedCargoTarget(t *testing.T) {
 	root := repoRoot(t)
 	used, _ := sharedCargoTargetCallers(t, root)

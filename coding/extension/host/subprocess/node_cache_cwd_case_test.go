@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi 1be312b4 (#11588) loader.ts useExtensionCacheCwd: the extension factory cache is cleared when the configured cwd changes, and "changes"

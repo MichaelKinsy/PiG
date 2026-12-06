@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/nodeerrno"
+	"github.com/Pi-in-Go/PiG/internal/nodeerrno"
 )
 
 // trust-manager.ts:122-132 (writeTrustFile) rethrows Node's writeFileSync error, so a store whose trust.json cannot be written fails Set with the

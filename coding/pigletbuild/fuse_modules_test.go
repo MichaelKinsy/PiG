@@ -112,12 +112,12 @@ func newFusedModuleFixture(t *testing.T, workspace bool) fusedModuleFixture {
 	// The Go command resolves a workspace's `use .` against the physical
 	// working directory, so the fixture uses physical paths.
 	root := physicalTempDir(t)
-	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/pig\n\ngo 1.26\n\nrequire (\n\tgithub.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\t"+fusedDepModule+" v1.0.0\n)\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(sdkRoot))+"\n")
+	writeFixtureFile(t, filepath.Join(root, "go.mod"), "module example.com/pig\n\ngo 1.26\n\nrequire (\n\tgithub.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\t"+fusedDepModule+" v1.0.0\n)\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(sdkRoot))+"\n")
 	writeFixtureFile(t, filepath.Join(root, "go.sum"), sums["v1.0.0"])
 	writeFixtureFile(t, filepath.Join(root, "pigdep", "pigdep.go"), "package pigdep\n\nimport \"example.com/dep\"\n\nconst Version = dep.Version\n")
 	fuseDir := filepath.Join(root, "coding", "extension", "host", "fusepack")
 	writeFixtureFile(t, filepath.Join(fuseDir, "base.go"), `package fusepack
-import sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+import sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 var factories = map[string]func() *sdk.Extension{}
 func registerFactory(name string, factory func() *sdk.Extension) { factories[name] = factory }
 `)
@@ -128,11 +128,11 @@ func registerFactory(name string, factory func() *sdk.Extension) { factories[nam
 	}
 
 	member := physicalTempDir(t)
-	writeFixtureFile(t, filepath.Join(member, "go.mod"), "module example.com/extensions\n\ngo 1.26\n\nrequire (\n\tgithub.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\t"+fusedDepModule+" v1.1.0\n)\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(sdkRoot))+"\n")
+	writeFixtureFile(t, filepath.Join(member, "go.mod"), "module example.com/extensions\n\ngo 1.26\n\nrequire (\n\tgithub.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\t"+fusedDepModule+" v1.1.0\n)\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => "+modfile.AutoQuote(filepath.ToSlash(sdkRoot))+"\n")
 	writeFixtureFile(t, filepath.Join(member, "go.sum"), sums["v1.1.0"])
 	writeFixtureFile(t, filepath.Join(member, "review", "extension.go"), `package review
 import (
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 	"example.com/dep"
 )
 func Extension() *sdk.Extension { return sdk.New("review-" + dep.Version) }
@@ -296,14 +296,14 @@ func fuseModuleConflict(t *testing.T, pigMod string, members map[string]string) 
 // member that requires a newer SDK than that source pins is a clear error, not
 // a silent upgrade of the host contract.
 func TestOverlayFuseRejectsMemberRequiringNewerSDK(t *testing.T) {
-	pigMod := "module example.com/pig\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.4.0\n"
+	pigMod := "module example.com/pig\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.4.0\n"
 	err := fuseModuleConflict(t, pigMod, map[string]string{
-		"review": "module example.com/review\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.5.0\n",
+		"review": "module example.com/review\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.5.0\n",
 	})
 	if err == nil {
 		t.Fatal("a member requiring a newer SDK than Pig pins was fused")
 	}
-	for _, want := range []string{`fuse "review"`, "github.com/MichaelKinsy/PiG/extensions/sdk v0.5.0", "newer than the v0.4.0 this PiG source pins"} {
+	for _, want := range []string{`fuse "review"`, "github.com/Pi-in-Go/PiG/extensions/sdk v0.5.0", "newer than the v0.4.0 this PiG source pins"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("error %q does not contain %q", err, want)
 		}

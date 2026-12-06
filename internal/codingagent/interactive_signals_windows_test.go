@@ -5,7 +5,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Upstream handleCtrlZ reports the win32 case with showStatus, which renders

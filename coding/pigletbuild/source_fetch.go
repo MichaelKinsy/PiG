@@ -15,23 +15,23 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding"
-	"github.com/MichaelKinsy/PiG/internal/buildprogress"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/fspublish"
-	"github.com/MichaelKinsy/PiG/internal/linkerexec"
-	"github.com/MichaelKinsy/PiG/internal/toolchain"
+	"github.com/Pi-in-Go/PiG/coding"
+	"github.com/Pi-in-Go/PiG/internal/buildprogress"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/fspublish"
+	"github.com/Pi-in-Go/PiG/internal/linkerexec"
+	"github.com/Pi-in-Go/PiG/internal/toolchain"
 )
 
 // pigModulePath is the Go module whose source a native Piglet Binary build compiles.
-const pigModulePath = "github.com/MichaelKinsy/PiG"
+const pigModulePath = "github.com/Pi-in-Go/PiG"
 
 // sourceUnavailableRemedy is the remedy for a native build with no Pig source to compile.
 const sourceUnavailableRemedy = "run from a PiG checkout or set PIG_SOURCE_ROOT"
 
 // releaseSourceVersion names the tagged module version a release binary was built from. A release
 // archive is built from extracted source without VCS metadata, so the release build stamps it with
-// -ldflags "-X github.com/MichaelKinsy/PiG/coding/pigletbuild.releaseSourceVersion=v<version>".
+// -ldflags "-X github.com/Pi-in-Go/PiG/coding/pigletbuild.releaseSourceVersion=v<version>".
 var releaseSourceVersion string
 
 // pigSource is the Pig source tree one native build compiles.

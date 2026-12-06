@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/Pi-in-Go/PiG/internal/nodespawn"
 )
 
 // toolProbeTimeout bounds one "<bin> --version" probe so a program that never

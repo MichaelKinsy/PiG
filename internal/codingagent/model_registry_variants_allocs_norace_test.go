@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // D199: OpenRouter's routing variants are held entries, so the metadata the model resolver reads is not rebuilt per variant. A RuntimeModels call lists

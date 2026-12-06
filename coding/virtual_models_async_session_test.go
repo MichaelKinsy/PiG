@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	icodingagent "github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/ai"
+	icodingagent "github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 func registerAsyncRouter(t *testing.T, f virtualRuntimeFixture, id string, route func(context.Context, ModelRouteRequest) (ModelRoute, error)) *ai.Model {

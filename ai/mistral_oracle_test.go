@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook/readbarrier"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook/readbarrier"
 )
 
 // D82 W5: the mistral-conversations provider against Pi 0.87.1's own tick order. The oracle is the checked-in output of

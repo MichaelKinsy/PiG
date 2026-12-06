@@ -3,9 +3,9 @@ package pigletbuild
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	extsource "github.com/MichaelKinsy/PiG/coding/extension/source"
-	piglet "github.com/MichaelKinsy/PiG/coding/piglet"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	extsource "github.com/Pi-in-Go/PiG/coding/extension/source"
+	piglet "github.com/Pi-in-Go/PiG/coding/piglet"
 )
 
 // reasonForStrategy explains, in the runtime cell planner's vocabulary, why an

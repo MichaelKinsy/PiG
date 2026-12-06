@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // TestLoginTerminalOpenURLHandsTheURLToTheBrowserLauncher runs a launcher script named as the platform's launcher (xdg-open, open) and checks it received the URL as its one argument.

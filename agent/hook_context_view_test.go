@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // Pi hands prepareRequest the live context (agent-loop.ts runLoop: config.prepareRequest({ context: currentContext, ... })): a hook that

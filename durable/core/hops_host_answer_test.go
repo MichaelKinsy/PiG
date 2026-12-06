@@ -6,7 +6,7 @@ package core
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/core/session/hopcost"
+	"github.com/Pi-in-Go/PiG/durable/core/session/hopcost"
 )
 
 // A host-driven commit answers its end hopcost.Delivery ticks before its caller would resume: the facade needs those passes from the core's

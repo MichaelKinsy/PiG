@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Interactive mode on an agent directory that cannot be made ends at startup before the terminal is drawn, as Pi does: exit 1 with Node's mkdir error, for the session directory when the default session manager is used (main.ts:744) and for the project trust store's directory with --no-session. PiG used to stop with its own "open auth storage" text, or with the trust store's text where Pi names the session directory.

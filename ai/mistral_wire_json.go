@@ -6,7 +6,7 @@ import (
 	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // mistralWireMessages are the messages of a request in the SDK's wire member names: toMistralWireMessage keeps role, prefix, name and content, then

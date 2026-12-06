@@ -3,7 +3,7 @@ package contracts_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Contracts without a `queries` member keep the fingerprints they had before Pi 92e1db6ca (slice 14 §3.1; fingerprint.ts adds a

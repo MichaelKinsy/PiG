@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's applyPackageFilter matches each member's absolute path with the Package root as the base (package-manager.ts:2280-2306, 661-685), so a configured filter can name a member by its absolute path.

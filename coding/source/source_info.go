@@ -1,6 +1,6 @@
 package source
 
-import "github.com/MichaelKinsy/PiG/internal/jsstring"
+import "github.com/Pi-in-Go/PiG/internal/jsstring"
 
 // SourceInfo mirrors core/source-info.ts SourceInfo: where a resource, tool or command came from.
 type SourceInfo struct {

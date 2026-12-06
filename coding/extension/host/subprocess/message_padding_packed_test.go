@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 func TestPackedMessageOutputPadAcrossSDKs(t *testing.T) {
@@ -71,11 +71,11 @@ func paddingFactory(t *testing.T, language, name string) ExtConfig {
 			t.Fatal("SDK go.mod has no language floor")
 		}
 		floor, _, _ := strings.Cut(directive, "\n")
-		write("go.mod", "module "+module+"\n\ngo "+floor+"\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n")
+		write("go.mod", "module "+module+"\n\ngo "+floor+"\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n")
 		write("ext.go", fmt.Sprintf(`package ext
 import (
     "encoding/json"
-    "github.com/MichaelKinsy/PiG/extensions/sdk"
+    "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 func Extension() *sdk.Extension {
     ext := sdk.New(%q)

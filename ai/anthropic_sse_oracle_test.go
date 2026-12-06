@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // anthropicSSEStreams returns seeded response bodies for Pi's iterateAnthropicEvents, split into chunks at arbitrary bytes.

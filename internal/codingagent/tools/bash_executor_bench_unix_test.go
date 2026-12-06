@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // tenMegabyteCommand writes 10 MiB of 41-byte lines as fast as the pipe takes them.

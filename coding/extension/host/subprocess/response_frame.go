@@ -6,7 +6,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/jsonwire"
+	"github.com/Pi-in-Go/PiG/internal/jsonwire"
 )
 
 // responseFrame is the Envelope of a response frame the read loop decoded by itself (parseResponseFrame), with its payload and room for a short result. The frames of an event round trip are one per event and carry no more than a result, so they are reused: the dispatcher of the request that received one returns it with releaseResponse once it holds nothing of it, and one that is not returned is simply collected.

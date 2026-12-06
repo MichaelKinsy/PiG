@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	sdkjson "github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	sdkjson "github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // The members of pi-ai's `Type` that compute a schema (Pick, Omit, Partial, Required, KeyOf, Index, Mapped, Conditional, Extends, Evaluate, Instantiate, Cyclic, Module, Script, ...) are

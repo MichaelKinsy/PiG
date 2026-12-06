@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // A BOM that completes after earlier calls produced no output is left out of the corpus: Node's TextDecoder (ICU) then drops further U+FEFF code points

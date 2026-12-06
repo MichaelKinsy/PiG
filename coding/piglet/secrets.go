@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/secretresolver"
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/coding/secretresolver"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 const maxSecretFileBytes = 1024 * 1024

@@ -7,7 +7,7 @@ package main
 import (
 	"os"
 
-	"github.com/MichaelKinsy/PiG/durable/core/history"
+	"github.com/Pi-in-Go/PiG/durable/core/history"
 )
 
 func main() {

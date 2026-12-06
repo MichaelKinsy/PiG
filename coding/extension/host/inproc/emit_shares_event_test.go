@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // pig divergence (D657): the in-process Go runner is the one realization that does not copy an event for a handler. Emit passes the one event to every handler

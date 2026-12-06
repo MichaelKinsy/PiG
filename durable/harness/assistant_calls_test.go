@@ -3,8 +3,8 @@ package harness
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // A read of a cached call returns the caller's own copy: changing what one read returned changes neither the cache

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter"
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // The terminal-engine corpus is what test/term-engines replays through real terminal emulators (D205): every scenario below is played

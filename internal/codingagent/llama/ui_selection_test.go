@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // Ports packages/coding-agent/test/llama-ui.test.ts (Pi df0d88aac, #11810): the Hugging Face search keeps the browsed model selected when the next search lands.

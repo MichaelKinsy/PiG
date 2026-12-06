@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/internal/jsclock"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/internal/jsclock"
 )
 
 // Ports packages/chord/test/node/app/sign-ins.test.ts (Pi main c23b9ec1; the names of Pi ff7414d51): tests of sign-ins (slice 13 §2): issue, revoke and list

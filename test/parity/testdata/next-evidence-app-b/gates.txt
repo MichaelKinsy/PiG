@@ -21,20 +21,20 @@ PASS final supplemental commands:
   make lint
 
 Full package before:
-  ok github.com/MichaelKinsy/PiG/internal/codingagent 9.717s coverage: 65.7% of statements
-  ok github.com/MichaelKinsy/PiG/tui 12.110s coverage: 88.3% of statements
+  ok github.com/Pi-in-Go/PiG/internal/codingagent 9.717s coverage: 65.7% of statements
+  ok github.com/Pi-in-Go/PiG/tui 12.110s coverage: 88.3% of statements
 Full package after:
-  ok github.com/MichaelKinsy/PiG/internal/codingagent 9.821s coverage: 65.7% of statements
-  ok github.com/MichaelKinsy/PiG/tui 12.036s coverage: 88.3% of statements
+  ok github.com/Pi-in-Go/PiG/internal/codingagent 9.821s coverage: 65.7% of statements
+  ok github.com/Pi-in-Go/PiG/tui 12.036s coverage: 88.3% of statements
 Full package race:
-  ok github.com/MichaelKinsy/PiG/tui 19.125s
-  ok github.com/MichaelKinsy/PiG/internal/codingagent 42.722s
+  ok github.com/Pi-in-Go/PiG/tui 19.125s
+  ok github.com/Pi-in-Go/PiG/internal/codingagent 42.722s
 Lint:
   0 issues.
 Drift:
   coverage-drift: test/parity/coverage.md, .github/badges/parity-coverage.svg, and the README.md porting block are current
   port-map-drift: clean (616 upstream source files accounted for)
-  ok github.com/MichaelKinsy/PiG/test/docs-drift 1.843s
+  ok github.com/Pi-in-Go/PiG/test/docs-drift 1.843s
 
 Expected red probes (not gate failures):
   base-tests.jsonl: TestClipboardImageUnsupportedFormats, TestShowImagesUpstreamRender, TestShowImagesUpstreamCallbacks fail on unchanged production.

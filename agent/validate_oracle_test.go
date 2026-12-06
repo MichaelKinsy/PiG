@@ -9,8 +9,8 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // agentValidationSchemas are the shapes of the built-in tools' parameters (read, bash, edit, write, grep) and of plain JSON Schema tools (an MCP server's, an extension's).

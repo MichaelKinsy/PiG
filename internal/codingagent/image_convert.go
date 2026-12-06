@@ -10,9 +10,9 @@ package codingagent
 import (
 	"encoding/base64"
 
-	"github.com/MichaelKinsy/PiG/internal/imageprocessing"
-	"github.com/MichaelKinsy/PiG/internal/nodebase64"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/imageprocessing"
+	"github.com/Pi-in-Go/PiG/internal/nodebase64"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // ConvertImageBytesToPng mirrors upstream convertImageBytesToPng: it decodes

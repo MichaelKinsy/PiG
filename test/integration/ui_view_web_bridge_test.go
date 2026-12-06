@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/browsertest"
+	"github.com/Pi-in-Go/PiG/internal/browsertest"
 )
 
 // pig additive (D614): the reference web client (examples/ui-view-web) as a client of a real interactive session. The

@@ -4,9 +4,9 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
-	chordtelemetry "github.com/MichaelKinsy/PiG/chord/next/telemetry"
-	pitelemetry "github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
+	chordtelemetry "github.com/Pi-in-Go/PiG/chord/next/telemetry"
+	pitelemetry "github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports telemetry.test.ts `describe("metrics")` > `it("keeps no adapter alive (its instruments are cached by its

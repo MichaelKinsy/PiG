@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/profiling"
+	"github.com/Pi-in-Go/PiG/internal/profiling"
 )
 
 const (

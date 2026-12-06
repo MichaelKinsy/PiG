@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // /model <term> resolves the term with findExactModelReferenceMatch (interactive-mode.ts findExactModelMatch, core/model-resolver.ts:88). The rows are

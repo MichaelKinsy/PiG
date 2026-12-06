@@ -3,7 +3,7 @@ package state_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
 )
 
 type linkstateDependent struct{ invalidated int }

@@ -13,8 +13,8 @@ import (
 
 	"github.com/evanw/esbuild/pkg/api"
 
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/build"
-	"github.com/MichaelKinsy/PiG/chord/nextnode/plugins/model"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/build"
+	"github.com/Pi-in-Go/PiG/chord/nextnode/plugins/model"
 )
 
 // Ports packages/chord/test/node/plugins/base-inputs.test.ts (p3 step 0a): the hash a record keeps, the one read that

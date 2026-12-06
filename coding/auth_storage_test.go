@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // auth-storage.ts:496-506 readStoredCredential: parse stripBom(readFileSync(authPath)), return data[providerId], and undefined for any failure.

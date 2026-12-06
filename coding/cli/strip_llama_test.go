@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A pig_strip_llama_cpp build of cmd/pig compiles coding/cli's llama.go out, so it does not link internal/codingagent/llama; stock links it.
@@ -17,9 +17,9 @@ func TestStripLlamaBuildOmitsTheLlamaPackage(t *testing.T) {
 	if testing.Short() {
 		t.Skip("go list of cmd/pig in -short mode")
 	}
-	const pkg = "github.com/MichaelKinsy/PiG/internal/codingagent/llama"
+	const pkg = "github.com/Pi-in-Go/PiG/internal/codingagent/llama"
 	deps := func(tags ...string) []string {
-		args := append(append([]string{"list"}, tags...), "-deps", "github.com/MichaelKinsy/PiG/cmd/pig")
+		args := append(append([]string{"list"}, tags...), "-deps", "github.com/Pi-in-Go/PiG/cmd/pig")
 		out, err := exec.Command("go", args...).Output()
 		if err != nil {
 			t.Fatalf("go %s: %v", strings.Join(args, " "), err)

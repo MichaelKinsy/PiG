@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // The read loop passes a request's reply to its arrival callback (withRequestArrived) before the reply reaches the request's goroutine, and the callbacks of the

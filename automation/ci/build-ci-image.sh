@@ -60,7 +60,7 @@ build_image() {
   if [ -n "$resolve_lock" ]; then
     result_args=(--target apk-resolved --output "type=local,dest=$resolved_dir")
   else
-    result_args=(--label "org.opencontainers.image.revision=$revision" --label "org.opencontainers.image.source=https://github.com/MichaelKinsy/PiG" -t "$ref")
+    result_args=(--label "org.opencontainers.image.revision=$revision" --label "org.opencontainers.image.source=https://github.com/Pi-in-Go/PiG" -t "$ref")
     load_args=(--load)
   fi
   if [ -n "${CI_BASE_DIR:-}" ]; then

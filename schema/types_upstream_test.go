@@ -5,7 +5,7 @@ package schema_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // types.ts:10 `FormatCheck = (value: string) => boolean`: compile options map a format name to one, and `format` asserts it.

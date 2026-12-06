@@ -13,7 +13,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // pricedModel builds a models.json model priced at 3/15/0.3/3.75 per million

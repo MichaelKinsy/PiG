@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable/env"
+	"github.com/Pi-in-Go/PiG/durable/env"
 )
 
 // image.ts detectSupportedImageMimeTypeOf / isAnimatedPngOf await each positional read, so a read that rejects ends the detection with that error, and

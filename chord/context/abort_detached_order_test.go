@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	chordctx "github.com/MichaelKinsy/PiG/chord/context"
+	chordctx "github.com/Pi-in-Go/PiG/chord/context"
 )
 
 // A WithoutAbortSignal context keeps nothing of its parent's cancellation (Pi's withoutAbortSignal gives the context no abort

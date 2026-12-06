@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // BenchmarkRuntimeNewSession includes cwd-bound Services construction and joins the outgoing Session's event consumer before constructing the next one.

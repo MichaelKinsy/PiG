@@ -17,8 +17,8 @@ import (
 	"context"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/durable"
-	"github.com/MichaelKinsy/PiG/durable/session"
+	"github.com/Pi-in-Go/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable/session"
 )
 
 // regionLocked runs decide as a decision region (group commit §6): synchronous, reading scheduler memory and recording the

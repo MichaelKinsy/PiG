@@ -96,7 +96,7 @@ buildGo127Module {
   ldflags = [
     "-s"
     "-w"
-    "-X github.com/MichaelKinsy/PiG/coding/cli.Build=${rev}"
+    "-X github.com/Pi-in-Go/PiG/coding/cli.Build=${rev}"
   ];
 
   doCheck = false;
@@ -124,7 +124,7 @@ buildGo127Module {
 
   meta = {
     description = "Go implementation of the Pi coding agent";
-    homepage = "https://github.com/MichaelKinsy/PiG";
+    homepage = "https://github.com/Pi-in-Go/PiG";
     # PiG is MIT. The binary also carries the third-party works listed in THIRD_PARTY_NOTICES.md; all license texts, including
     # PSF-2.0 and the ICU data terms that have no identifier here, are installed in share/licenses/pig.
     license = with lib.licenses; [

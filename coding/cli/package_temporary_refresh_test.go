@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/source"
-	"github.com/MichaelKinsy/PiG/internal/packagemanager"
+	"github.com/Pi-in-Go/PiG/coding/source"
+	"github.com/Pi-in-Go/PiG/internal/packagemanager"
 )
 
 // temporaryNpmPackageFixture installs npm:example 1.0.0 as a cached temporary package and returns the root a resolution must return.

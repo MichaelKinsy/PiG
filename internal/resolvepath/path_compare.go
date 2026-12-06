@@ -7,7 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/Pi-in-Go/PiG/internal/nodepath"
 )
 
 // platform is the operating system the comparison helpers behave as; nil is the host's. Pi's helpers read process.platform at call time, so its tests

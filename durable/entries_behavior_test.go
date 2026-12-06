@@ -8,7 +8,7 @@ package durable_test
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // mutation-checked: zeroing the results of Entry.Is fails it

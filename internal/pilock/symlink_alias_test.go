@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestAuthLocksShareOneLockAcrossSymlinkedPaths ports Pi 081a6e87f's test (packages/coding-agent/test/auth-storage.test.ts "a symlinked auth.json path waits for the lock held on the real file", #11655): a lock held on the real file blocks the cancellable and the synchronous auth loops reached through a symlink alias of it. Without the fix the alias had its own lock directory and both loops entered.

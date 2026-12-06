@@ -1,7 +1,7 @@
 package telemetry
 
 import (
-	pitelemetry "github.com/MichaelKinsy/PiG/telemetry"
+	pitelemetry "github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Ports packages/chord/src/telemetry.ts (Pi main c23b9ec1), the schema part: every span, event and metric Chord records,

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi main ace560c30 (#11752, print-mode.ts): the signal handlers stay until the final disposal is done, a signal during it waits for that disposal, and a repeated signal exits at once with the code of the signal that repeated (SIGTERM 143, SIGHUP 129: each handler closes over its own exitCode). Pi 1.5.0 removed the handlers before the final disposeRuntime(), so a signal during it killed the process mid-dispose.

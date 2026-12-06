@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // pi: packages/coding-agent/src/core/package-manager.ts DefaultPackageManager.resolve. Random fixture trees (local packages with manifests, conventional directories and ignore files, top-level settings entries with globs and +/-/! overrides in both scopes, auto-discovered

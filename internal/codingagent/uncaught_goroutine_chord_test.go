@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // A failure no Chord error reporter handled reaches the interactive uncaught handler, as Pi's rethrow of such a failure

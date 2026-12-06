@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // The owner's turn: input 2, cacheRead 294000, cacheWrite 1400, output 860. Pi sums every usage field (calculateContextTokens, compaction.ts:135), so a turn dominated

@@ -2,7 +2,7 @@
 
 package cli
 
-import "github.com/MichaelKinsy/PiG/internal/gcpolicy"
+import "github.com/Pi-in-Go/PiG/internal/gcpolicy"
 
 // gcPolicyFor is the GC policy of a run: print, json and rpc runs use D175's, an interactive run D621's, and a --listen server none (D232).
 func gcPolicyFor(mode appMode, listen string) (gcpolicy.Policy, bool) {

@@ -3,7 +3,7 @@ package tui
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+	"github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 )
 
 // MarkdownSurface is the display-only Markdown transform of a message component whose body Pi renders from a Markdown source with a header of its own

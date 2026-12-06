@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // D92: a SAVED default model of a stripped provider is not available, so a new session starts on the first available model, and says nothing about it: the selection adds no warning, error or fallback message. That is Pi's path for a saved default that is unavailable for another reason (model-resolver.ts findInitialModel step 2 requires the model found and its provider authenticated, step 3 takes the first available model, and fallbackMessage stays undefined), so the stripped default and an unknown one end the same way.

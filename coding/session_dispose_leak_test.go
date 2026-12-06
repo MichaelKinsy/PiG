@@ -9,7 +9,7 @@ import (
 	"time"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // newDisposableSession builds a Session whose test keeps no reference to it, so the test can observe what still holds it

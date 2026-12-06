@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/installresolver"
+	"github.com/Pi-in-Go/PiG/coding/extension/installresolver"
 )
 
 // npmFixture is an authored Piglet directory: one local Package with a

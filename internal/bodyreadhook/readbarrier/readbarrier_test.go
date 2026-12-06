@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/bodyreadhook"
+	"github.com/Pi-in-Go/PiG/internal/bodyreadhook"
 )
 
 type addressConn struct {

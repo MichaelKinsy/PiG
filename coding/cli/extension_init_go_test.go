@@ -62,10 +62,10 @@ func TestRunExtensionInitScaffoldsAndStagesSDK(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read go.mod: %v", err)
 	}
-	if !strings.Contains(string(goMod), "require github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0") {
+	if !strings.Contains(string(goMod), "require github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0") {
 		t.Fatalf("go.mod missing SDK requirement:\n%s", goMod)
 	}
-	if strings.Contains(string(goMod), "replace github.com/MichaelKinsy/PiG/extensions/sdk") || strings.Contains(string(goMod), filepath.ToSlash(stagedSDK)) {
+	if strings.Contains(string(goMod), "replace github.com/Pi-in-Go/PiG/extensions/sdk") || strings.Contains(string(goMod), filepath.ToSlash(stagedSDK)) {
 		t.Fatalf("go.mod committed a machine-specific SDK path:\n%s", goMod)
 	}
 

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // grep.ts:194-198: an abort that arrives while ripgrep is running kills the child, and the call fails with "Operation aborted" once the child is gone.

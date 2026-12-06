@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // print-mode.ts:146 console.error(assistantMsg.errorMessage) and :151 writeRawStdout(`${content.text}\n`) write a JavaScript string, so Node sends a lone

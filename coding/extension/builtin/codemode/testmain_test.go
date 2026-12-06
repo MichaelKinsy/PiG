@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // TestMain scopes the temporary directory to one directory the run removes. codemode saves output too large for a reply to

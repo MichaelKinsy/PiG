@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/terminalquestion"
+	"github.com/Pi-in-Go/PiG/internal/terminalquestion"
 )
 
 func TestSecretEntryHandlesTypedInput(t *testing.T) {

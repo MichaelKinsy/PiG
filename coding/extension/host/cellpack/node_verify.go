@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/MichaelKinsy/PiG/internal/archivepath"
+	"github.com/Pi-in-Go/PiG/internal/archivepath"
 )
 
 // moduleLookupNames are the names that change what a module loads when they sit in a folder above it, which Node

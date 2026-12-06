@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // An unsubscribe forgets its subscription: the API keeps only live ones, so a long-lived extension that subscribes and unsubscribes does not grow the list its reload would walk.

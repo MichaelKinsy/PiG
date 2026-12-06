@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/piglogin"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/coding/piglogin"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // D2: an extension or Piglet adds a sprite to /sprite with ctx.ui.registerSprite. These tests run the real binary in a
@@ -45,7 +45,7 @@ func spriteProbeSources() (goSource, pySource, rsSource string) {
 import (
 	"encoding/json"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -115,7 +115,7 @@ func writeSpriteProbe(t *testing.T, language string) string {
 	goSource, pySource, rsSource := spriteProbeSources()
 	switch language {
 	case "go":
-		write("go.mod", fmt.Sprintf("module example.com/spriteprobe\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.3.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk")))
+		write("go.mod", fmt.Sprintf("module example.com/spriteprobe\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.3.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => %s\n", filepath.Join(fixtureSourceRoot, "extensions", "sdk")))
 		write("extension.go", goSource)
 	case "py":
 		write("spriteprobe.py", pySource)

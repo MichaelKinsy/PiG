@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // renderToolPathBoundaryProbes are the renderToolPath boundaries the corpus of TestRenderToolPathMatchesPi leaves out: the home directory itself, with and

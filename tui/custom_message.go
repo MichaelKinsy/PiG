@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/coding/extension/markdowntransform"
+	"github.com/Pi-in-Go/PiG/coding/extension/markdowntransform"
 )
 
 // MessageRenderOptions is upstream MessageRenderOptions: the state a custom message renderer lays out for.

@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // types.ts:1159-1163 declares sendMessage's first parameter as Pick<CustomMessage, "customType" | "content" | "display" |

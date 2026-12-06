@@ -3,7 +3,7 @@ package session
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // The Session's waits.

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // #11264 (Pi b513b64d8ac8): interactive mode runs installs while the TUI draws on the terminal, so their output is captured.

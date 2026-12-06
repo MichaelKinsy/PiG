@@ -32,7 +32,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/test/longsession"
+	"github.com/Pi-in-Go/PiG/test/longsession"
 )
 
 func main() {

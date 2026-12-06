@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	json "github.com/MichaelKinsy/PiG/extensions/sdk/json"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	json "github.com/Pi-in-Go/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Pi rpc-mode.ts:64-77,385-387 copies command.id and command.type into each response, and serializeJsonLine emits JSON.stringify(JSON.parse(line)) values: any JSON id is echoed in its JavaScript form, member names match exactly, and an absent member stays absent. A malformed line answers with error(undefined, "parse", ...), and a non-object command has neither member (rpc-mode.ts:716-717). AgentSession.executeBash forwards the same id to bash_execution_update (agent-session.ts:3479). Expected lines are pinned Pi 0.87.1 output for the same input.

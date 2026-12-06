@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 var oracleHeaderNames = []string{"X-Foo", "x-foo", "X-FOO", "Set-Cookie", "set-cookie", "SET-COOKIE", "Content-Type", "content-type", "Authorization", "authorization", "Empty", "x-api-key", "X-Api-Key", "Accept", "ACCEPT"}

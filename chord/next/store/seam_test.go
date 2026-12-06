@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/storeseam"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/storeseam"
 )
 
 // The test seam storeseam.WrapAdopt: the adoption of every commit that takes its place in the commit queue passes through

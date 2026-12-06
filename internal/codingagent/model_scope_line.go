@@ -4,7 +4,7 @@ package codingagent
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // getModelScopeNotice is the "Model scope: ..." notice: the scoped model ids with their thinking levels in dim, and the cycle key in muted. It is empty when no model is scoped or the startup details are hidden. The main-screen renderer prints it before the terminal UI starts; fullscreen shows it in the header.

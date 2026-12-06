@@ -6,8 +6,8 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/host/revocation.ts. Revocation keys (§4, R10, R11): what `revokedBy` says revokes a

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A pig_strip_syntax_highlight build of cmd/pig compiles highlight_hljs_on.go out, so it links neither highlight.js nor
@@ -19,7 +19,7 @@ func TestStripSyntaxHighlightBuildOmitsHljs(t *testing.T) {
 		t.Skip("go list of cmd/pig in -short mode")
 	}
 	deps := func(tags ...string) []string {
-		args := append(append([]string{"list"}, tags...), "-deps", "github.com/MichaelKinsy/PiG/cmd/pig")
+		args := append(append([]string{"list"}, tags...), "-deps", "github.com/Pi-in-Go/PiG/cmd/pig")
 		out, err := exec.Command("go", args...).Output()
 		if err != nil {
 			t.Fatalf("go %s: %v", strings.Join(args, " "), err)
@@ -28,7 +28,7 @@ func TestStripSyntaxHighlightBuildOmitsHljs(t *testing.T) {
 	}
 	stock := deps()
 	stripped := deps("-tags", pigstrip.Tag(pigstrip.SyntaxHighlight))
-	for _, pkg := range []string{"github.com/MichaelKinsy/PiG/tui/internal/hljs", "github.com/MichaelKinsy/PiG/internal/jsarray"} {
+	for _, pkg := range []string{"github.com/Pi-in-Go/PiG/tui/internal/hljs", "github.com/Pi-in-Go/PiG/internal/jsarray"} {
 		if !slices.Contains(stock, pkg) {
 			t.Errorf("the stock cmd/pig does not link %s", pkg)
 		}

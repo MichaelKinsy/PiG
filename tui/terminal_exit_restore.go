@@ -26,7 +26,7 @@ package tui
 import (
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // exitRestoreRegistry is what Pi's registered 'exit' handlers are: the terminals whose raw mode is on (started and not

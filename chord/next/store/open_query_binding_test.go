@@ -3,8 +3,8 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	"github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	"github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // Mine (the lists lane's finding; Pi has no case: its one thread runs a constructor to its end, so no binding changes while

@@ -5,7 +5,7 @@ package journeys
 import (
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/test/journeys/harness"
+	"github.com/Pi-in-Go/PiG/test/journeys/harness"
 )
 
 const markdownReply = "# Release notes\n\nThis reply streams **bold**, _italic_ and `inline code` through the markdown renderer.\n\n" +

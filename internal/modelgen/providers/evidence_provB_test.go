@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	. "github.com/MichaelKinsy/PiG/internal/modelgen"
+	. "github.com/Pi-in-Go/PiG/internal/modelgen"
 )
 
 // provBSpec is one models.dev v2 model entry.

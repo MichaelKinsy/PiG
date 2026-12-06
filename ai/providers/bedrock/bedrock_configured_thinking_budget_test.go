@@ -5,7 +5,7 @@ package bedrock
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // A configured budget wins over the default whatever its value (bedrock-converse-stream.ts:1301 uses ??), so zero is a real setting in the Bedrock path.

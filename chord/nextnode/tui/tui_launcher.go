@@ -18,10 +18,10 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	next "github.com/MichaelKinsy/PiG/chord/next/surfaces"
-	"github.com/MichaelKinsy/PiG/internal/nodeurl"
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	next "github.com/Pi-in-Go/PiG/chord/next/surfaces"
+	"github.com/Pi-in-Go/PiG/internal/nodeurl"
+	"github.com/Pi-in-Go/PiG/internal/tlsdistrust"
 )
 
 // Ports packages/chord/src/node/tui/launcher.ts. `StartTerminal` (slice 11 §4, decision "Slice 11, P8"): the trusted launcher of

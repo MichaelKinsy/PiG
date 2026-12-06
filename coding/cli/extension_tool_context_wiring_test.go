@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // pi.getSettings(), ctx.tools and ctx.executeTool() (.upstream/v0.99.1/packages/coding-agent/src/core/agent-session.ts:3339, 3382-3383 bind them to every extension runner in every mode) reach a subprocess extension only through the mode's bridge wiring. These tests run the real binary in each mode with a Node and a Go extension and read what the extension saw from inside its tool: the settings value the agent directory holds, the tools the session lets a tool call, and the outcome of a nested call.
@@ -90,7 +90,7 @@ import (
 	"strings"
 	"sync"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 func Extension() *sdk.Extension {
@@ -230,7 +230,7 @@ func writeWiredExtension(t *testing.T, language string) string {
 			t.Fatal(err)
 		}
 		for name, content := range map[string]string{
-			"go.mod":       "module example.test/wired\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n",
+			"go.mod":       "module example.test/wired\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n",
 			"extension.go": wiredProbeGo,
 		} {
 			if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o600); err != nil {

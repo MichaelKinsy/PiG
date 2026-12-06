@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui/widthx"
+	"github.com/Pi-in-Go/PiG/tui/widthx"
 )
 
 // markdownRowIsOneOverWideGrapheme reports whether a row wider than width is the one case Pi's Markdown emits it: the row's text is a single grapheme whose own

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // Ports packages/codemode/test/portable.test.ts, describe("InlineCodemodeSandbox") (Pi 1.2.0), with its scripts and

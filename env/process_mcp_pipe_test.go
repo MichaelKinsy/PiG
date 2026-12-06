@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/mcp"
+	"github.com/Pi-in-Go/PiG/mcp"
 )
 
 // mcpServerProgram answers initialize and tools/list, and ends when its stdin ends (keepAlive false) or stays running after it (keepAlive true).

@@ -7,7 +7,7 @@ package builtin
 import (
 	"fmt"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // PathPrefix starts the path of a built-in extension, as in `builtin:codemode`.

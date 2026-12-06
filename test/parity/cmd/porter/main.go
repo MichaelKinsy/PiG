@@ -7,7 +7,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/test/parity/porter"
+	"github.com/Pi-in-Go/PiG/test/parity/porter"
 )
 
 func main() {

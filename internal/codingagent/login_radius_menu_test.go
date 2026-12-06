@@ -12,7 +12,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 1.0.0 interactive-mode.ts:5809-5925: the top-level /login menu offers Radius as its last option, and cancelling a

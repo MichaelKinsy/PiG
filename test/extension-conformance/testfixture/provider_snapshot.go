@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // ProviderSnapshotBurst is how many text_delta events the snapshot provider pushes, each after one more "x" was appended to the shared partial message.

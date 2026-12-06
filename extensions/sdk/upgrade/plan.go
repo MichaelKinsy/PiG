@@ -19,7 +19,7 @@ import (
 	"sort"
 	"strings"
 
-	impl "github.com/MichaelKinsy/PiG/extensions/sdk/upgrade/internal/upgrade"
+	impl "github.com/Pi-in-Go/PiG/extensions/sdk/upgrade/internal/upgrade"
 )
 
 // maxPasses bounds the plan-apply-recheck loop. A rewrite can reveal a use the

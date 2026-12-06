@@ -2,7 +2,7 @@ package extension
 
 // Ports packages/coding-agent/src/core/extensions/types.ts (CustomFactory, OverlayOptionsSource and the ctx.ui.custom options).
 
-import "github.com/MichaelKinsy/PiG/tui"
+import "github.com/Pi-in-Go/PiG/tui"
 
 // CustomFactory builds the component [UIContext.Custom] shows, for an extension that runs in the host process
 // (upstream `ctx.ui.custom(factory)`). theme is the active theme and keybindings the merged keybinding table of the

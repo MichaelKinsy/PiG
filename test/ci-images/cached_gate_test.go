@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // cached-gate.sh replays a gate's passing run while every tracked, modified and untracked file is unchanged, restores the gate's output directory, and runs the gate again after any change, after a failure, and under CI.

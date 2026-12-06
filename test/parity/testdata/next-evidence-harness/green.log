@@ -269,8 +269,8 @@ PASS
 --- PASS: TestHarnessJSONLInvalidHeaderRepositoryOpen/nonstring-legacy-parent (0.00s)
 --- PASS: TestHarnessJSONLInvalidHeaderRepositoryOpen (0.01s)
 PASS
-ok  	github.com/MichaelKinsy/PiG/internal/codingagent/tools	0.057s
-ok  	github.com/MichaelKinsy/PiG/agent/harness/session	0.061s
+ok  	github.com/Pi-in-Go/PiG/internal/codingagent/tools	0.057s
+ok  	github.com/Pi-in-Go/PiG/agent/harness/session	0.061s
 === RUN   TestHarnessPicoJSONLPublicationRecovery
 === PAUSE TestHarnessPicoJSONLPublicationRecovery
 === RUN   TestHarnessPicoJSONLRetirementAndHighWater
@@ -294,12 +294,12 @@ ok  	github.com/MichaelKinsy/PiG/agent/harness/session	0.061s
 --- PASS: TestHarnessPicoJSONLPublicationRecovery/torn-sticky-tail (0.00s)
 --- PASS: TestHarnessPicoJSONLPublicationRecovery (0.01s)
 PASS
-ok  	github.com/MichaelKinsy/PiG/agent/harness/pico3	0.038s
+ok  	github.com/Pi-in-Go/PiG/agent/harness/pico3	0.038s
 
 Top-level completion events:
-{"Time": "2026-09-24T21:59:53.338758806-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/internal/codingagent/tools", "Test": "TestHarnessImageMagicBoundaries", "Elapsed": 0}
-{"Time": "2026-09-24T21:59:53.340346212-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/internal/codingagent/tools", "Test": "TestHarnessImageBMPPlanesAndBitDepth", "Elapsed": 0}
-{"Time": "2026-09-24T21:59:53.34313399-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/agent/harness/session", "Test": "TestHarnessJSONLHeaderRepositoryRoundTrip", "Elapsed": 0}
-{"Time": "2026-09-24T21:59:53.350307413-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/agent/harness/session", "Test": "TestHarnessJSONLInvalidHeaderRepositoryOpen", "Elapsed": 0.01}
-{"Time": "2026-09-24T21:59:54.456078924-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/agent/harness/pico3", "Test": "TestHarnessPicoJSONLRetirementAndHighWater", "Elapsed": 0}
-{"Time": "2026-09-24T21:59:54.463250961-07:00", "Action": "pass", "Package": "github.com/MichaelKinsy/PiG/agent/harness/pico3", "Test": "TestHarnessPicoJSONLPublicationRecovery", "Elapsed": 0.01}
+{"Time": "2026-09-24T21:59:53.338758806-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/internal/codingagent/tools", "Test": "TestHarnessImageMagicBoundaries", "Elapsed": 0}
+{"Time": "2026-09-24T21:59:53.340346212-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/internal/codingagent/tools", "Test": "TestHarnessImageBMPPlanesAndBitDepth", "Elapsed": 0}
+{"Time": "2026-09-24T21:59:53.34313399-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/agent/harness/session", "Test": "TestHarnessJSONLHeaderRepositoryRoundTrip", "Elapsed": 0}
+{"Time": "2026-09-24T21:59:53.350307413-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/agent/harness/session", "Test": "TestHarnessJSONLInvalidHeaderRepositoryOpen", "Elapsed": 0.01}
+{"Time": "2026-09-24T21:59:54.456078924-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/agent/harness/pico3", "Test": "TestHarnessPicoJSONLRetirementAndHighWater", "Elapsed": 0}
+{"Time": "2026-09-24T21:59:54.463250961-07:00", "Action": "pass", "Package": "github.com/Pi-in-Go/PiG/agent/harness/pico3", "Test": "TestHarnessPicoJSONLPublicationRecovery", "Elapsed": 0.01}

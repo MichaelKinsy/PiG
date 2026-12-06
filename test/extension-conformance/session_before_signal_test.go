@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // Pi awaits every handler of session_before_compact and session_before_tree with event.signal aborted and keeps their results (runner.ts emit; agent-session.ts:2867-2870, 2878-2890, 3206-3218, 4107-4135; navigateTree checks no abort after the emit). The abort fires event.signal and nothing else: the handler's host calls are in-process and never fail with it. Every SDK's handler therefore sees

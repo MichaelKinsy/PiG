@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/store/refusal.ts

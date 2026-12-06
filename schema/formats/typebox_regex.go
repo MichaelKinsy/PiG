@@ -30,7 +30,7 @@ THE SOFTWARE.
 
 package formats
 
-import "github.com/MichaelKinsy/PiG/schema/internal/ecmaregex"
+import "github.com/Pi-in-Go/PiG/schema/internal/ecmaregex"
 
 // IsRegex returns true if the value is a regular expression string pattern, that is, `new RegExp(value, "u")` does not throw.
 // Specification: https://ecma-international.org/ecma-262.

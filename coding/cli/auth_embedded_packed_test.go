@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/cellpack"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/runtimecell"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/subprocess"
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/cellpack"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/runtimecell"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/subprocess"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 type packedAuthFixture struct {
@@ -166,7 +166,7 @@ func buildGoPackedAuthFixture(t *testing.T) packedAuthFixture {
 import (
  "os"
  "time"
- sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+ sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 func mark(env, text string) { if path := os.Getenv(env); path != "" { f, _ := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600); if f != nil { _, _ = f.WriteString(text+"\n"); _ = f.Close() } } }
 func Extension() *sdk.Extension {
@@ -179,7 +179,7 @@ func Extension() *sdk.Extension {
 }
 `, owner, provider, provider, provider))
 	writeGoModule(t, siblingRoot, "example.com/sibling/goauth", fmt.Sprintf(`package sibling
-import ("os"; sdk "github.com/MichaelKinsy/PiG/extensions/sdk")
+import ("os"; sdk "github.com/Pi-in-Go/PiG/extensions/sdk")
 func Extension() *sdk.Extension { if path:=os.Getenv("PIG_TEST_AUTH_SIBLING_FACTORY"); path!="" { f,_:=os.OpenFile(path,os.O_CREATE|os.O_WRONLY|os.O_APPEND,0600); if f!=nil { _,_=f.WriteString("factory\n"); _=f.Close() } }; panic("sibling factory failure"); return sdk.New(%q) }
 `, sibling))
 	cell, err := runtimecell.BuildGoPackedCell(t.Context(), t.TempDir(), "go-auth-cell", []runtimecell.GoExtension{
@@ -194,7 +194,7 @@ func Extension() *sdk.Extension { if path:=os.Getenv("PIG_TEST_AUTH_SIBLING_FACT
 
 func writeGoModule(t *testing.T, root, module, source string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(root, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n", module), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), fmt.Appendf(nil, "module %s\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n", module), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "extension.go"), []byte(source), 0o644); err != nil {

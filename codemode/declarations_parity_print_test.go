@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/codemode"
+	"github.com/Pi-in-Go/PiG/codemode"
 )
 
 // outcomeLine is ["ok", text] as one JSON line: the rendered text. Pi names a failure "error"; none is left since 6d3e342b2.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Publishes the pinned CI tool tarballs as blobs of ghcr.io/michaelkinsy/pig-ci-tools, the second source of fetch-pinned.sh. A blob is addressed by its
+# Publishes the pinned CI tool tarballs as blobs of ghcr.io/pi-in-go/pig-ci-tools, the second source of fetch-pinned.sh. A blob is addressed by its
 # sha256, which is the pin, so a consumer never trusts the registry. Each asset is fetched from upstream, verified against its pin, uploaded, and the
 # set is tied together by a manifest tagged "tools" so the registry keeps the blobs. Needs GHCR_TOKEN (a token with packages:write), GHCR_USER, and curl.
 #   mirror-ci-tools.sh            push every pinned asset

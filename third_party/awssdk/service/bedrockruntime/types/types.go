@@ -3,7 +3,7 @@
 package types
 
 import (
-	"github.com/MichaelKinsy/PiG/third_party/awssdk/service/bedrockruntime/document"
+	"github.com/Pi-in-Go/PiG/third_party/awssdk/service/bedrockruntime/document"
 	smithydocument "github.com/aws/smithy-go/document"
 	"time"
 )

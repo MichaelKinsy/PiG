@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pig divergence (D39): only a note that is exactly one http or https URL without whitespace is the changelog link.
@@ -18,7 +18,7 @@ func TestBinaryUpdateNoteIsAChangelogLinkOnlyForOneHTTPOrHTTPSURL(t *testing.T) 
 		link  string
 		note  string
 	}{
-		{"https URL", "https://github.com/MichaelKinsy/PiG/releases/tag/v1.2.3", "https://github.com/MichaelKinsy/PiG/releases/tag/v1.2.3", ""},
+		{"https URL", "https://github.com/Pi-in-Go/PiG/releases/tag/v1.2.3", "https://github.com/Pi-in-Go/PiG/releases/tag/v1.2.3", ""},
 		{"http URL", "http://updates.example/notes", "http://updates.example/notes", ""},
 		{"URL with surrounding whitespace", "\n  https://updates.example/notes \t", "https://updates.example/notes", ""},
 		{"javascript scheme", "javascript:alert(1)", "", "javascript:alert(1)"},
@@ -46,7 +46,7 @@ func TestBinaryUpdateNoteIsAChangelogLinkOnlyForOneHTTPOrHTTPSURL(t *testing.T) 
 // pig divergence (D39): the rendered update notice carries a `Changelog:` row only for a release page URL (shown once, as
 // an OSC 8 link on a terminal that has them), and no row, and never an OSC 8 link, for a note of any other kind or none.
 func TestNewVersionNotificationRendersAChangelogRowOnlyForAReleasePageURL(t *testing.T) {
-	const page = "https://github.com/MichaelKinsy/PiG/releases/tag/v1.2.3"
+	const page = "https://github.com/Pi-in-Go/PiG/releases/tag/v1.2.3"
 	for _, tc := range []struct {
 		name      string
 		note      *string

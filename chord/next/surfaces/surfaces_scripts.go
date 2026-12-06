@@ -1,8 +1,8 @@
 package surfaces
 
 import (
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
 )
 
 // Ports packages/chord/src/surfaces/scripts.ts (ERNDL-1294). The current plugin scripts of a client kind (slice 11 §1,

@@ -5,7 +5,7 @@ package coding
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // GetModel of a plain bundled provider builds the one model it returns: the allocations of a lookup do not grow with the number of models the

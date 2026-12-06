@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/codingagent"
+	"github.com/Pi-in-Go/PiG/internal/codingagent"
 )
 
 // Pi's resource loader resolves its packages on every load (resource-loader.ts reload: resolve() installs each configured npm or git Package that is

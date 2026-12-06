@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi's setupAutocompleteProvider hands the rebuilt provider to the installed editor on every rebuild, with no wrapper registered

@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // hookPayloadJSON is the payload a provider hands its onPayload hook as the extension host writes it to an extension in another process: a payload the provider

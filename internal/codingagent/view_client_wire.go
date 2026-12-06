@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pig additive (D614): the wiring of the terminal view client to the interactive loop. Nothing here runs unless the

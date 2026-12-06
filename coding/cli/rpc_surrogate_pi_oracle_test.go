@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
-	"github.com/MichaelKinsy/PiG/coding/rpcclient"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/ai"
+	"github.com/Pi-in-Go/PiG/coding/rpcclient"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Pi parses each RPC line with JSON.parse and writes each frame with JSON.stringify, so a lone UTF-16 unit in a command, a dialog answer or a model's tool arguments keeps its unit end to end. The expected values come from the qualified Node.

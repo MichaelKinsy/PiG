@@ -222,7 +222,7 @@ pig piglet pull 'github:MichaelKinsy/pigpen/pig-with-batteries@<version>'
 
 The signed index records the GitHub repository and tag prefix independently of the source ref. A named pull rejects a different Piglet name, version, repository, or prefix. Its receipt retains that signed identity. For independently addable monorepo source, provide `--source-ref 'git:https://github.com/MichaelKinsy/pigpen.git@<full-commit-sha>#subdirectory=piglets%2Fpig-with-batteries'`. Without `--source-ref`, the source ref identifies the repository's commit or namespaced tag, not a selected subdirectory.
 
-The reusable workflow [`docs/examples/piglet-release.yml`](https://github.com/MichaelKinsy/PiG/blob/main/docs/examples/piglet-release.yml) builds each target on a native GitHub runner, attests the build provenance of each Binary, and publishes the release with `--artifacts`. Copy it to `.github/workflows/piglet-release.yml` in the Piglet's repository. Its header shows the workflow that calls it.
+The reusable workflow [`docs/examples/piglet-release.yml`](https://github.com/Pi-in-Go/PiG/blob/main/docs/examples/piglet-release.yml) builds each target on a native GitHub runner, attests the build provenance of each Binary, and publishes the release with `--artifacts`. Copy it to `.github/workflows/piglet-release.yml` in the Piglet's repository. Its header shows the workflow that calls it.
 
 ## Pull a published Binary
 
@@ -460,7 +460,7 @@ slots:
 func Frontend() frontend.Frontend
 ```
 
-The `frontend` package is `github.com/MichaelKinsy/PiG/extensions/sdk/frontend`. A frontend member depends on PiG only through the Go SDK module; it may require other Go modules, as described in [Fused members with external Go modules](#fused-members-with-external-go-modules). It is not an extension: it has no wire protocol and runs only fused, and only the native builder fuses it. A Piglet may have a frontend member and no extensions, as a Piglet may have neither (see [Build a Binary](#build-a-binary)).
+The `frontend` package is `github.com/Pi-in-Go/PiG/extensions/sdk/frontend`. A frontend member depends on PiG only through the Go SDK module; it may require other Go modules, as described in [Fused members with external Go modules](#fused-members-with-external-go-modules). It is not an extension: it has no wire protocol and runs only fused, and only the native builder fuses it. A Piglet may have a frontend member and no extensions, as a Piglet may have neither (see [Build a Binary](#build-a-binary)).
 
 A Piglet that extends another inherits its frontend member, which still resolves against the base Piglet's directory. The child replaces it by naming its own `slots.frontend`, or removes it so PiG's terminal renderer applies again:
 

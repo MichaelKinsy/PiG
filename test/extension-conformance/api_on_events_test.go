@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/extensiontest"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/extensiontest"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // bridgeVoid turns the typed handlers an extension registered through extension.API.On* into the runner's handler form: the event and the handler context are the two arguments the runner passes (runner.ts emit calls handler(event, ctx)).

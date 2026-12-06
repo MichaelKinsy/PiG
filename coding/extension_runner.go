@@ -1,8 +1,8 @@
 package coding
 
 import (
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // NewExtensionRunner is Pi's ExtensionRunner constructor (extensions, runtime, cwd, sessionManager, modelRegistry): the runner over the loader's extensions and its shared runtime, with the SessionManager ctx.sessionManager exposes and the registry ctx.modelRegistry reads. A nil runtime gives it a fresh one; a nil sessionManager or registry waits for the binding that supplies it.

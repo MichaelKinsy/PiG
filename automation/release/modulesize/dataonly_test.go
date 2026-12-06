@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
 )
 
 // dataOnlyMark opens the go.mod of a directory that holds data only: the file keeps the directory out of the root module zip.

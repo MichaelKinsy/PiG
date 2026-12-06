@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Upstream tree-selector.ts:getEntryCopyText preserves full content, uses the assistant error only for empty content, and treats whitespace-only text as absent.

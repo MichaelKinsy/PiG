@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/test/parity/correspondence"
+	"github.com/Pi-in-Go/PiG/test/parity/correspondence"
 )
 
 // footprintGraph hosts one production pin at sharedPath belonging to a target

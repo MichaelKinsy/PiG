@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	_ "github.com/MichaelKinsy/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
+	_ "github.com/Pi-in-Go/PiG/internal/tlsdistrust" // hardens http.DefaultClient (pig additive (D191))
 )
 
 // NvidiaBaseURL is the NVIDIA NIM endpoint.

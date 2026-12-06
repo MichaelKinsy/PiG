@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // idleSchedulerOf is a bare scheduler whose idle order holds contexts idle since 0, 1, ... in that order.

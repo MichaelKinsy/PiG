@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
-	"github.com/MichaelKinsy/PiG/coding/extension/host/inproc"
+	"github.com/Pi-in-Go/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension/host/inproc"
 )
 
 // Pi imports an ES module extension through Node's own import, which keeps the module for the life of the process, so its /reload runs an edited ES module extension's old code (Pi 1.0.2, jiti 2.7.0). PiG evaluates an ES module extension again when a local module it imported was edited, its local imports included, and otherwise keeps the module and its state as Pi does; an installed package keeps its module either way (D93).

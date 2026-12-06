@@ -21,9 +21,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/chord/next/data"
-	pitelemetry "github.com/MichaelKinsy/PiG/telemetry"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
+	pitelemetry "github.com/Pi-in-Go/PiG/telemetry"
 )
 
 // MaxMessage is the longest message a span's error or event carries (decision "Errors in telemetry").

@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Android refuses hard links in Termux's prefix, so the rollback backup is a copy there; under Android's common umask 077 the restored pig must keep its 0755 mode.

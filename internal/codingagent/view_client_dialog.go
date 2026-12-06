@@ -3,8 +3,8 @@ package codingagent
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/coding/uiview"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/coding/uiview"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // pig additive (D614): the mounts of a float slot (viewSlot.float, the slot dialog) in the terminal.

@@ -1,8 +1,8 @@
 package codingagent
 
 import (
-	"github.com/MichaelKinsy/PiG/agent"
-	"github.com/MichaelKinsy/PiG/internal/imageprocessing"
+	"github.com/Pi-in-Go/PiG/agent"
+	"github.com/Pi-in-Go/PiG/internal/imageprocessing"
 )
 
 func NormalizeToolResultImages(result agent.AgentToolResult, autoResize bool) agent.AgentToolResult {

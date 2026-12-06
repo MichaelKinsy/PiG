@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/pigstrip"
+	"github.com/Pi-in-Go/PiG/internal/pigstrip"
 )
 
 // A Piglet's strip.apis disables an API the way a pig_strip_<api> Binary compiles it out: building a provider for one of its models reports the strip, and the built-in registry omits it. Other APIs still build.

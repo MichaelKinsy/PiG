@@ -2,7 +2,7 @@
 
 package cli
 
-import "github.com/MichaelKinsy/PiG/coding/extension"
+import "github.com/Pi-in-Go/PiG/coding/extension"
 
 // pig additive (D92): this build has no built-in llama.cpp extension (internal/codingagent/llama is not linked). It is not in
 // the built-in extension list, no llama host starts, and `/llama` is not a command; internal/codingagent's OFF shim records the

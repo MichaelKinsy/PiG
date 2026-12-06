@@ -1,6 +1,6 @@
 # PiG fork of the modernc.org/sqlite v1.62.0 driver layer
 
-This directory is the Go driver layer of `modernc.org/sqlite` v1.62.0 (BSD-3-Clause, `LICENSE`): the non-test Go files of the module's root package (the `database/sql/driver` implementation: connection, statements, rows, transactions, DSN handling, hooks, page-cache and virtual-table glue). It is a package of the root module, `github.com/MichaelKinsy/PiG/third_party/sqlite` (a `replace` directive would make `go install github.com/MichaelKinsy/PiG/cmd/pig@latest` fail). The transpiled SQLite library is not copied: the package still imports `modernc.org/sqlite/lib` (and `modernc.org/sqlite/vtab`, `modernc.org/libc`) from the module versions in `go.mod`. Only `chord/sqlite/node` imports this package.
+This directory is the Go driver layer of `modernc.org/sqlite` v1.62.0 (BSD-3-Clause, `LICENSE`): the non-test Go files of the module's root package (the `database/sql/driver` implementation: connection, statements, rows, transactions, DSN handling, hooks, page-cache and virtual-table glue). It is a package of the root module, `github.com/Pi-in-Go/PiG/third_party/sqlite` (a `replace` directive would make `go install github.com/Pi-in-Go/PiG/cmd/pig@latest` fail). The transpiled SQLite library is not copied: the package still imports `modernc.org/sqlite/lib` (and `modernc.org/sqlite/vtab`, `modernc.org/libc`) from the module versions in `go.mod`. Only `chord/sqlite/node` imports this package.
 
 ## Why
 

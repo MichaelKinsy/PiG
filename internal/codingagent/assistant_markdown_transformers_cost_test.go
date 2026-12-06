@@ -5,7 +5,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // The assistant Markdown transform runs on every Markdown render of a changed assistant block, which is every streaming

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/sqlite/node"
+	"github.com/Pi-in-Go/PiG/chord/sqlite/node"
 )
 
 // TestListTextERNDL1406 verifies that a lone surrogate in an inArray list is normalized to U+FFFD

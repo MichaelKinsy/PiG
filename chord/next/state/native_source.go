@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/chord"
+	"github.com/Pi-in-Go/PiG/chord"
 )
 
 // Ports packages/chord/src/state/native-source.ts (NativeObserver, NativeObservation, NativeStart, NativeSource,

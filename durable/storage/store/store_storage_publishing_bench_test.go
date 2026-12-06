@@ -3,8 +3,8 @@ package store
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/state"
-	chordstore "github.com/MichaelKinsy/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/chord/next/state"
+	chordstore "github.com/Pi-in-Go/PiG/chord/next/store"
 )
 
 // BenchmarkStoreStoragePublishing is the cost of one commit's publication: plainly (no host), and in the attached host's batch

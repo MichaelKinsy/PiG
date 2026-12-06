@@ -3,7 +3,7 @@ package pigrunner
 import (
 	"image/color"
 
-	standardlogin "github.com/MichaelKinsy/PiG/piglets/standard/extensions/piglogin"
+	standardlogin "github.com/Pi-in-Go/PiG/piglets/standard/extensions/piglogin"
 )
 
 // pigPaletteForVariant returns the login mascot's colors for the selected

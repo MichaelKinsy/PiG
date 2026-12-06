@@ -13,8 +13,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // The probes of editor_typed_race.mjs type keys without letting them settle, as a fast typist or a slow provider does: Pi's editor.ts touches no request when a key triggers nothing, so a request still waiting out its 20 ms

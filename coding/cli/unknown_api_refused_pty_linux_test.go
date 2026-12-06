@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testbudget"
+	"github.com/Pi-in-Go/PiG/internal/testbudget"
 )
 
 // Interactive mode shows the refusal as the turn's error ("Error: No API provider registered for api: nosuchapi" in Pi 1.5.2 under tmux,

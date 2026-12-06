@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/coding/piglet/artifact"
+	"github.com/Pi-in-Go/PiG/coding/piglet/artifact"
 )
 
 // TestParse pins the fallback contract: only a baked piglet with a model or a

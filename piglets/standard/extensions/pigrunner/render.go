@@ -1,8 +1,8 @@
 package pigrunner
 
 import (
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/arcade"
-	"github.com/MichaelKinsy/PiG/piglets/standard/internal/pixel"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/arcade"
+	"github.com/Pi-in-Go/PiG/piglets/standard/internal/pixel"
 )
 
 const (

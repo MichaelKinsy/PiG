@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/MichaelKinsy/PiG/chord/next/host"
-	"github.com/MichaelKinsy/PiG/chord/next/link"
+	"github.com/Pi-in-Go/PiG/chord/next/host"
+	"github.com/Pi-in-Go/PiG/chord/next/link"
 )
 
 // No Pi file corresponds to this one: the Go side of how a Node host's parent link is attached (docs/plan/

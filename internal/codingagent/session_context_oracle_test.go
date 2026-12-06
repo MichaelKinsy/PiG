@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
 
-	"github.com/MichaelKinsy/PiG/internal/pioracle"
+	"github.com/Pi-in-Go/PiG/internal/pioracle"
 )
 
 // contextTrees are session entry trees (JSON entries, parent links) that exercise what buildSessionContext decides: branch walking, compaction and the entries it keeps, branch summaries, custom messages, context edits, and the model and thinking settings on the path.

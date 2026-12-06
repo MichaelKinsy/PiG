@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // Without SGR mode 1006 a terminal reports a column or row from 95 up as a byte of 0x80 or more. Pi's stdin.setEncoding("utf8")

@@ -8,7 +8,7 @@ package screenwriter
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/screenwriter/gridterm"
+	"github.com/Pi-in-Go/PiG/internal/screenwriter/gridterm"
 )
 
 // A frame is translated without an allocation once the rows have their buffers: the terminal's write path allocates for a frame what

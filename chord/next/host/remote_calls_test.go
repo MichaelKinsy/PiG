@@ -7,7 +7,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
+	"github.com/Pi-in-Go/PiG/chord/next/internal/nexttest"
 )
 
 // pi: packages/chord/src/remote/calls.ts

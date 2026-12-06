@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
 )
 
 func writeTree(t *testing.T, root string, files map[string]int) {

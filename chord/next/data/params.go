@@ -4,9 +4,9 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/MichaelKinsy/PiG/chord/delta"
-	"github.com/MichaelKinsy/PiG/chord/next/contracts"
-	"github.com/MichaelKinsy/PiG/internal/jsnumber"
+	"github.com/Pi-in-Go/PiG/chord/delta"
+	"github.com/Pi-in-Go/PiG/chord/next/contracts"
+	"github.com/Pi-in-Go/PiG/internal/jsnumber"
 )
 
 // Ports packages/chord/src/data/params.ts: the checked params of a get, their key, and the in-process identity of

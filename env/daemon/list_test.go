@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/testenv"
+	"github.com/Pi-in-Go/PiG/internal/testenv"
 )
 
 // Pi test: packages/env/daemon/src/list.rs (mod tests). Pi source: list.rs list, Options::from_json, run.

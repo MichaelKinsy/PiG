@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 // eventViewCase is one kind of message, built twice (the message an event carries and the message that replaces it in place) with the text its JSON must show before and after the replacement.

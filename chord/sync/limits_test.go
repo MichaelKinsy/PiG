@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/chord/next/store"
-	"github.com/MichaelKinsy/PiG/internal/jsstring"
+	"github.com/Pi-in-Go/PiG/chord/next/store"
+	"github.com/Pi-in-Go/PiG/internal/jsstring"
 )
 
 // bigCommit is the outbox commit of one row whose pad is pad copies of "é" (two bytes, one UTF-16 unit each).

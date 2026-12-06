@@ -73,7 +73,7 @@ func goExtensionSources(tb testing.TB, count int) []ExtConfig {
 		name := fmt.Sprintf("hashed%d", i)
 		dir := tb.TempDir()
 		files := map[string]string{
-			"go.mod":  "module " + name + "\n\ngo 1.26\n\nrequire github.com/MichaelKinsy/PiG/extensions/sdk v0.0.0\n\nreplace github.com/MichaelKinsy/PiG/extensions/sdk => " + sdk + "\n",
+			"go.mod":  "module " + name + "\n\ngo 1.26\n\nrequire github.com/Pi-in-Go/PiG/extensions/sdk v0.0.0\n\nreplace github.com/Pi-in-Go/PiG/extensions/sdk => " + sdk + "\n",
 			"main.go": "package main\n\nfunc main() {}\n",
 		}
 		for file, content := range files {

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/sessionentry"
-	"github.com/MichaelKinsy/PiG/test/longsession"
+	"github.com/Pi-in-Go/PiG/internal/sessionentry"
+	"github.com/Pi-in-Go/PiG/test/longsession"
 )
 
 // holdsItsRecord reports whether entry keeps a record: Raw returns that record's bytes on every call, while an entry without one encodes its

@@ -13,7 +13,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/MichaelKinsy/PiG/internal/ownerfile"
+	"github.com/Pi-in-Go/PiG/internal/ownerfile"
 )
 
 // KeyID is the stable display and revocation identity of a public key.

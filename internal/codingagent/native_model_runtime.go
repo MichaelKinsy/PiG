@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/ai"
+	"github.com/Pi-in-Go/PiG/ai"
 )
 
 type registryModelsStore struct{ registry *ModelRegistry }

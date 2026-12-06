@@ -4,7 +4,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MichaelKinsy/PiG/agent"
+	"github.com/Pi-in-Go/PiG/agent"
 )
 
 // A callback running on the event executor, or on a producer that executes it inline while the executor waits for execMu, cannot wait for the executor to consume its publications. Overflow retains a reentrant publication burst beyond the raw-event mailbox, and every event published after it, until the executor drains it once the events sent before it executed.

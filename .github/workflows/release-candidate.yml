@@ -111,13 +111,13 @@ jobs:
           if [ "$GOOS" = windows ]; then binary=pig.exe; fi
           # Release binaries know where their signed update manifest lives and
           # which key signs it, so `pig update` works for script installs.
-          codingagent=github.com/MichaelKinsy/PiG/internal/codingagent
+          codingagent=github.com/Pi-in-Go/PiG/internal/codingagent
           # The archive source has no VCS metadata, so the binary records which tagged module
           # source it is; `pig piglet build` fetches exactly that source without a checkout.
-          pigletbuild=github.com/MichaelKinsy/PiG/coding/pigletbuild
+          pigletbuild=github.com/Pi-in-Go/PiG/coding/pigletbuild
           update_url="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update.json"
           trust_root=$(base64 < "$source_root/automation/release/update-trust.pem" | tr -d '\n')
-          ldflags="-s -w -X github.com/MichaelKinsy/PiG/coding/cli.Build=$GITHUB_SHA -X $codingagent.DefaultUpdateURL=$update_url -X $codingagent.DefaultUpdateTrustRoot=$trust_root -X $pigletbuild.releaseSourceVersion=v$VERSION"
+          ldflags="-s -w -X github.com/Pi-in-Go/PiG/coding/cli.Build=$GITHUB_SHA -X $codingagent.DefaultUpdateURL=$update_url -X $codingagent.DefaultUpdateTrustRoot=$trust_root -X $pigletbuild.releaseSourceVersion=v$VERSION"
           (
             cd "$source_root"
             if [ "$GOOS" = android ]; then
@@ -857,7 +857,7 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]
           source_version=$(sed -nE 's/^const PigVersion = "([^"]+)"$/\1/p' internal/coding/pigversion/pigversion.go)
           test "$VERSION" = "$source_version"
-          # go install github.com/MichaelKinsy/PiG/cmd/pig@v<version> needs a
+          # go install github.com/Pi-in-Go/PiG/cmd/pig@v<version> needs a
           # go.mod with no replace or exclude directive that requires every
           # nested PiG module at v<version>; publish tags each one.
           automation/release/module-tags.sh "$VERSION" go.mod
@@ -1025,7 +1025,7 @@ jobs:
           automation/release/sign-update-manifest.sh release/update.json "$keys" \
             automation/release/update-trust.pem > release/update.json.sig
       - name: Tag the nested Go modules on the release commit
-        # go install github.com/MichaelKinsy/PiG/cmd/pig@v<version> resolves
+        # go install github.com/Pi-in-Go/PiG/cmd/pig@v<version> resolves
         # each nested module the root go.mod requires (extensions/sdk) through
         # its own <dir>/v<version> tag, which must name the same commit as the
         # root tag v<version> that publishing the draft below creates.

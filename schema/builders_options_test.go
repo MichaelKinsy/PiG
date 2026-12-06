@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/internal/chord/chordjson"
-	"github.com/MichaelKinsy/PiG/schema"
+	"github.com/Pi-in-Go/PiG/internal/chord/chordjson"
+	"github.com/Pi-in-Go/PiG/schema"
 )
 
 // Options are applied in call order, so the members of a schema follow the order the caller wrote them, as the members of the options object Pi's builders spread do.

@@ -3,7 +3,7 @@ package codingagent
 import (
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/tui"
+	"github.com/Pi-in-Go/PiG/tui"
 )
 
 // Pi 0.87.1 honors PI_CLEAR_ON_SHRINK only in SettingsManager.getClearOnShrink

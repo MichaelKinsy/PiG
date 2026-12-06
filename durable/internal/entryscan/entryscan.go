@@ -5,7 +5,7 @@ package entryscan
 import (
 	"context"
 
-	"github.com/MichaelKinsy/PiG/durable"
+	"github.com/Pi-in-Go/PiG/durable"
 )
 
 // Ranger is implemented by a storage that serves a conversation's visible entry range from decoded entries it retains.

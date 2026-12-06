@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/extensions/sdk/json"
+	"github.com/Pi-in-Go/PiG/extensions/sdk/json"
 )
 
 // D31: the host never writes the Args of a request after it has sent them (RequestPayload.encodedArgs). A fused extension reads the caller's bytes by reference, not a copy, and releasing the frame (its buffer goes back to the pool) and encoding other frames over that buffer leave the Args as they were. Under -race, a reader that goes over the Args while the host sends and releases frames reports any write to them.

@@ -3,7 +3,7 @@ package host
 import (
 	"slices"
 
-	"github.com/MichaelKinsy/PiG/chord/next/data"
+	"github.com/Pi-in-Go/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/host/unbound.ts. The unbound index (dependency model §1, §4): the requests a host decided

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/automation/release/modulehash"
-	"github.com/MichaelKinsy/PiG/internal/coding/pigversion"
+	"github.com/Pi-in-Go/PiG/automation/release/modulehash"
+	"github.com/Pi-in-Go/PiG/internal/coding/pigversion"
 )
 
 // The Python and TypeScript SDK packages publish at the PiG release version, which `make set-version` writes: a reader of `pip show pig-sdk` or the npm
@@ -115,7 +115,7 @@ func TestRustSDKAcceptsEveryPinnedRequirement(t *testing.T) {
 // exists next to the manifest. `cargo package` fails when the readme the manifest names is missing and warns about a missing repository; the Python manifest
 // already carried these.
 func TestSDKPackageManifestsCarryPublicationMetadata(t *testing.T) {
-	const project = "https://github.com/MichaelKinsy/PiG"
+	const project = "https://github.com/Pi-in-Go/PiG"
 	root := repoRoot(t)
 	for _, manifest := range []struct {
 		path       string

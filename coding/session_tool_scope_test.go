@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MichaelKinsy/PiG/coding/extension"
+	"github.com/Pi-in-Go/PiG/coding/extension"
 )
 
 // scopeProbeTools registers an ordinary tool and two tools of one MCP-like namespace, one of them late (at session_start).
