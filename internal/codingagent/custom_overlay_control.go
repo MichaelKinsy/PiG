@@ -71,15 +71,11 @@ func (u *ExtUIContext) bindOverlayControls(c *customOverlay, handle *tui.Overlay
 	removed := false
 	c.mu.Lock()
 	c.control = func(ctx context.Context, action string, hidden bool, target *extension.RemoteOverlayFocusTarget) (extension.RemoteOverlayState, error) {
-		type outcome struct {
-			state extension.RemoteOverlayState
-			err   error
-		}
-		result := make(chan outcome, 1)
-		runOnOwner(ctx, func() {
+		var state extension.RemoteOverlayState
+		apply := func() error {
 			if removed {
-				result <- outcome{state: extension.RemoteOverlayState{FocusOwner: u.m.tuiInst.GetFocusedComponent()}}
-				return
+				state = extension.RemoteOverlayState{FocusOwner: u.m.tuiInst.GetFocusedComponent()}
+				return nil
 			}
 			switch action {
 			case "":
@@ -98,28 +94,37 @@ func (u *ExtUIContext) bindOverlayControls(c *customOverlay, handle *tui.Overlay
 				// upstream: packages/tui/src/tui.ts:unfocus focuses exactly the explicit target, including null.
 				handle.UnfocusWith(tui.OverlayUnfocusOptions{Target: u.focusTargetComponent(*target)})
 			default:
-				result <- outcome{err: fmt.Errorf("unknown overlay control: %s", action)}
-				return
+				return fmt.Errorf("unknown overlay control: %s", action)
 			}
-			state := extension.RemoteOverlayState{Hidden: handle.IsHidden(), Focused: handle.IsFocused(), Visible: !removed && !handle.IsHidden(), FocusOwner: u.m.tuiInst.GetFocusedComponent()}
+			state = extension.RemoteOverlayState{Hidden: handle.IsHidden(), Focused: handle.IsFocused(), Visible: !removed && !handle.IsHidden(), FocusOwner: u.m.tuiInst.GetFocusedComponent()}
 			if bounds, ok := handle.GetBounds(); ok {
 				state.Bounds = &extension.RemoteOverlayBounds{Row: bounds.Row, Col: bounds.Col, Width: bounds.Width, Height: bounds.Height}
 			}
 			if action != "" {
 				u.m.requestRender()
 			}
-			result <- outcome{state: state}
-		})
-		select {
-		case value := <-result:
-			// A raw overlay (ShowRemoteOverlay) has no ui.custom call to end it: its handle's hide is its end.
-			if action == "hide" && value.err == nil && c.endOnHide {
+			return nil
+		}
+		var err error
+		if u.m.runCtx == nil {
+			err = apply()
+		} else {
+			err = u.m.runOnMainAndWait(ctx, apply)
+		}
+		if errors.Is(err, errOwnerLoopUnavailable) || errors.Is(err, errOwnerLoopLeft) {
+			if action == "hide" && c.endOnHide {
 				c.Close(nil)
 			}
-			return value.state, value.err
-		case <-ctx.Done():
-			return extension.RemoteOverlayState{}, ctx.Err()
+			return extension.RemoteOverlayState{Hidden: true, Visible: false, Focused: false}, nil
 		}
+		if err != nil {
+			return extension.RemoteOverlayState{}, err
+		}
+		// A raw overlay (ShowRemoteOverlay) has no ui.custom call to end it: its handle's hide is its end.
+		if action == "hide" && c.endOnHide {
+			c.Close(nil)
+		}
+		return state, nil
 	}
 	c.mu.Unlock()
 }

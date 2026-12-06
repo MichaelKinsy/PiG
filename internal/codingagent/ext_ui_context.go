@@ -16,6 +16,7 @@ package codingagent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"reflect"
@@ -757,9 +758,15 @@ func (u *ExtUIContext) RunRemoteOverlay(opts extension.RemoteOverlayOptions, hos
 		mountedFocused = route != nil
 		setup <- cleanup
 	})
+	quitCh := u.m.quitEnteredChan()
+	endedCh := u.m.runEnded.endedCh()
 	var cleanup func()
 	select {
 	case cleanup = <-setup:
+	case <-quitCh:
+		return nil, false
+	case <-endedCh:
+		return nil, false
 	case <-ctx.Done():
 		return nil, false
 	}
@@ -780,6 +787,8 @@ func (u *ExtUIContext) RunRemoteOverlay(opts extension.RemoteOverlayOptions, hos
 		})
 		select {
 		case <-done:
+		case <-quitCh:
+		case <-endedCh:
 		case <-ctx.Done():
 		}
 	}()
@@ -816,6 +825,12 @@ func (u *ExtUIContext) ShowRemoteOverlay(opts extension.RemoteOverlayOptions, ho
 	var focused bool
 	select {
 	case focused = <-mounted:
+	case <-u.m.quitEnteredChan():
+		overlay.retireInput(u.m)
+		return nil, nil, false
+	case <-u.m.runEnded.endedCh():
+		overlay.retireInput(u.m)
+		return nil, nil, false
 	case <-ctx.Done():
 		overlay.retireInput(u.m)
 		return nil, nil, false
@@ -853,18 +868,24 @@ func (u *ExtUIContext) onRemoteOwner(ctx context.Context, fn func()) (any, error
 	if u.m.tuiInst == nil {
 		return nil, nil
 	}
-	_, runOnOwner := u.remoteOwnerLoop()
-	focused := make(chan any, 1)
-	runOnOwner(ctx, func() {
+	var focused any
+	apply := func() error {
 		fn()
-		focused <- u.m.tuiInst.GetFocusedComponent()
-	})
-	select {
-	case value := <-focused:
-		return value, nil
-	case <-ctx.Done():
-		return nil, ctx.Err()
+		focused = u.m.tuiInst.GetFocusedComponent()
+		return nil
 	}
+	if u.m.runCtx == nil {
+		_ = apply()
+		return focused, nil
+	}
+	err := u.m.runOnMainAndWait(ctx, apply)
+	if errors.Is(err, errOwnerLoopUnavailable) || errors.Is(err, errOwnerLoopLeft) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return focused, nil
 }
 
 // newRemoteOverlay is the host side of a remote component: its frames repaint the TUI, its keys and mouse events go to host, and it
