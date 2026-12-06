@@ -48,7 +48,7 @@ func runPR(ctx context.Context, cfg config, env *ruleEnv, o runOptions, version 
 	if p.err != nil {
 		return resultError, "", fmt.Errorf("its pre-flight comment could not be read: %w", p.err)
 	}
-	d, err := fetch(ctx, cfg, fetchOptions{apiBase: o.apiBase, token: o.token, repo: o.repo, pr: p.pr, version: version, previous: p.comment.State, admit: admit, tips: t, pull: p.pull, pulledAt: p.pulledAt}, log)
+	d, err := fetch(ctx, cfg, fetchOptions{apiBase: o.apiBase, token: o.token, gitBase: o.gitBase, work: filepath.Join(o.work, strconv.Itoa(p.pr)), repo: o.repo, pr: p.pr, version: version, previous: p.comment.State, admit: admit, tips: t, pull: p.pull, pulledAt: p.pulledAt}, log)
 	if err != nil {
 		return resultError, "", err
 	}
