@@ -104,6 +104,16 @@ ALLOWED: list[tuple[str, str, str]] = [
         "for the forbidden phrase 'same requests'",
         "the root cause of BF-8a25539 is the commit message of the change that removed that phrase from a changelog fragment; it quotes the phrase and makes no claim",
     ),
+    (
+        "docs/release/0.8.0-release-notes-draft.md",
+        "1,046 ported entries (`✅`, 99.7%)",
+        "historical 0.8.0 release-notes snapshot recording the Pi 1.6.0 porting figure at the time of that release",
+    ),
+    (
+        "docs/release/0.9.0-release-notes-draft.md",
+        "Parity inventories at Pi 1.7.0: 1,064 / 1,067 intended-portable monorepo files ported (99.7%; 544 / 545 across the four core packages, 99.8%)",
+        "historical 0.9.0 release-notes snapshot recording the Pi 1.7.0 porting figures at the time of that release",
+    ),
 ]
 
 # Point-in-time records keep the Pi release they were written against. The list
