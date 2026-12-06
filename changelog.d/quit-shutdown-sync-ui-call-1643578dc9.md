@@ -1,0 +1,2 @@
+### Fixed
+- Avoid `/quit` hanging when a `session_shutdown` extension handler makes synchronous UI host calls (such as hiding an overlay or updating the editor) after the owner loop has entered shutdown (fixes #624). <!-- fix: 1643578dc9 --> <!-- cause: finishInteractiveShutdown stops draining uiTaskCh on the owner loop before emitQuitShutdownAfterStop waits for session_shutdown handlers, deadlocking synchronous host UI calls queued back to the owner loop --> <!-- tests: TestFinishInteractiveShutdownDoesNotDeadlockOnSyncHostUICalls -->
