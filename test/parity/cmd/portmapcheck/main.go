@@ -97,6 +97,8 @@ func main() {
 	doFixCells := flag.Bool("fix-cells", false, "rewrite the cited-file cell of every row whose only failures are WRONG-FILE or ZERO-SYMBOL")
 	cleanReplays := flag.Bool("clean-replays", false, "remove the replay directories killed runs left (owner gone, or older than 12h) and the legacy .portmap-gocache-* clones beside the build cache older than 12h, then exit")
 	shardFlag := flag.String("shard", "", "check only shard `N/M` of the ✅ rows (1 <= N <= M); every shard must pass, and together they check every row once")
+	packagesFile := flag.String("packages", "", "check only ✅ rows intersecting newline-separated Go packages/dirs in `file`")
+	diffPortMap := flag.String("diff-portmap", "", "also check ✅ rows added or modified in PORT_MAP.md relative to git `base`")
 	noCache := flag.Bool("no-cache", false, "ignore build/portmap-coverage and run every proven row's evidence tests (green results are still written)")
 	flag.Parse()
 	if *cleanReplays {
@@ -111,11 +113,16 @@ func main() {
 		fmt.Fprintln(os.Stderr, "portmapcheck:", err)
 		os.Exit(2)
 	}
-	if shard.total > 0 && (*updateBaseline || *generate || *doFixCells) {
-		fmt.Fprintln(os.Stderr, "portmapcheck: -shard judges part of the rows; -update-baseline, -generate and -fix-cells need all of them")
+	filter, err := loadRowFilter(*root, *packagesFile, *diffPortMap)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "portmapcheck:", err)
 		os.Exit(2)
 	}
-	res, err := checkShardWith(*root, true, shard, *noCache)
+	if (shard.total > 0 || filter.active()) && (*updateBaseline || *generate || *doFixCells) {
+		fmt.Fprintln(os.Stderr, "portmapcheck: -shard/-packages/-diff-portmap judge part of the rows; -update-baseline, -generate and -fix-cells need all of them")
+		os.Exit(2)
+	}
+	res, err := checkShardFiltered(*root, true, shard, filter, *noCache)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "portmapcheck:", err)
 		os.Exit(2)
@@ -197,6 +204,10 @@ func checkShard(root string, needCoverage bool, shard shardSpec) ([]result, erro
 
 // checkShardWith is checkShard with an explicit noCache flag that bypasses reading build/portmap-coverage so every row runs.
 func checkShardWith(root string, needCoverage bool, shard shardSpec, noCache bool) ([]result, error) {
+	return checkShardFiltered(root, needCoverage, shard, rowFilter{}, noCache)
+}
+
+func checkShardFiltered(root string, needCoverage bool, shard shardSpec, filter rowFilter, noCache bool) ([]result, error) {
 	rows, err := readRows(root)
 	if err != nil {
 		return nil, err
@@ -234,6 +245,13 @@ func checkShardWith(root string, needCoverage bool, shard shardSpec, noCache boo
 	if shard.total > 0 {
 		for i, s := range partition(slots, shard.total) {
 			slots[i].Skipped = s != shard.index
+		}
+	}
+	if filter.active() {
+		for i := range slots {
+			if !slots[i].Skipped && !filter.matches(slots[i]) {
+				slots[i].Skipped = true
+			}
 		}
 	}
 	if needCoverage {
