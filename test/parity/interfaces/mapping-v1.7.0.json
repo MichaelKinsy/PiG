@@ -175862,8 +175862,8 @@
       ],
       "evidence": [
         "test:coding/services_accessors_test.go#TestServicesReturnTheCallerSuppliedSettingsManager",
-        "test:coding/session_settings_write_failure_test.go#TestSessionSettingsWriteFailureDoesNotFailTheChange",
-        "test:coding/settings_memory_test.go#TestServicesUsesInMemorySettingsThroughSession"
+        "test:coding/session_custom_context_test.go#TestResumeAndContextUsageSkipOpaqueCustomBodies",
+        "test:coding/session_settings_write_failure_test.go#TestSessionSettingsWriteFailureDoesNotFailTheChange"
       ]
     },
     {
@@ -210904,8 +210904,8 @@
       ],
       "evidence": [
         "test:internal/codingagent/session_restore_upstream_test.go#TestSessionPreloadedEntriesUpstream",
-        "test:internal/codingagent/session_bash_entry_test.go#TestBashMessageEntryDiscriminatorSurvivesAppendAndRestore",
-        "test:internal/codingagent/session_build_projection_test.go#TestBuildSessionProjectionFollowsTheLeafBranch"
+        "test:coding/session_custom_context_test.go#TestResumeAndContextUsageSkipOpaqueCustomBodies",
+        "test:internal/codingagent/session_bash_entry_test.go#TestBashMessageEntryDiscriminatorSurvivesAppendAndRestore"
       ]
     },
     {
@@ -210948,8 +210948,8 @@
       ],
       "evidence": [
         "test:internal/codingagent/session_restore_upstream_test.go#TestSessionPreloadedEntriesUpstream",
-        "test:internal/codingagent/session_bash_entry_test.go#TestBashMessageEntryDiscriminatorSurvivesAppendAndRestore",
-        "test:internal/codingagent/session_build_projection_test.go#TestBuildSessionProjectionFollowsTheLeafBranch"
+        "test:coding/session_custom_context_test.go#TestResumeAndContextUsageSkipOpaqueCustomBodies",
+        "test:internal/codingagent/session_bash_entry_test.go#TestBashMessageEntryDiscriminatorSurvivesAppendAndRestore"
       ]
     },
     {
@@ -221341,7 +221341,7 @@
       "evidence": [
         "test:internal/codingagent/session_restore_upstream_test.go#TestSessionPreloadedEntriesUpstream",
         "test:coding/session_boundary_projection_test.go#TestBoundaryProjectionWithoutDraftsIsTheCopiedPreviewProjection",
-        "test:coding/session_readonly_manager_test.go#TestExtensionContextSessionManagerReadsTheSessionsOwnLog"
+        "test:coding/session_custom_context_test.go#TestResumeAndContextUsageSkipOpaqueCustomBodies"
       ]
     },
     {

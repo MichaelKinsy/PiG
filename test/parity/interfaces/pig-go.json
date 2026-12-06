@@ -89189,6 +89189,17 @@
       "shapeHash": "sha256:3da13408b0c8acf950cc382111873a4506e0628a17a04788b07ab28d48643153"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/coding#recordRestoredSessionSettings",
+      "package": "github.com/MichaelKinsy/PiG/coding",
+      "name": "recordRestoredSessionSettings",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(log *github.com/MichaelKinsy/PiG/internal/codingagent.Session, model *github.com/MichaelKinsy/PiG/ai.Model, level string, empty bool) error"
+      },
+      "shapeHash": "sha256:562919cde7c00a3ac830d95bb1e18f5e88848e8d54bdf729b0e2949170f4fca1"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/coding#recordedThinkingLevel",
       "package": "github.com/MichaelKinsy/PiG/coding",
       "name": "recordedThinkingLevel",
@@ -265563,6 +265574,17 @@
       "shapeHash": "sha256:1d41b16ae61a396b85a45299e20274f68d84ff4fd9924c10f9fefe6e6ba934c1"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#ContextBranchWithoutCustomData",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "ContextBranchWithoutCustomData",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(s *Session) []SessionEntry"
+      },
+      "shapeHash": "sha256:eaae290357e495f4981378031dc7a88324888807b7f399ede06a45fb64522ae2"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#ContextEditEntry",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "ContextEditEntry",
@@ -265616,6 +265638,17 @@
         "type": "func(paths []string) string"
       },
       "shapeHash": "sha256:b8c53f2da8328555b0e67f5392e7922ab7608e7bff766059fe0516b1f7091723"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#ContextProjectionWithoutCustomData",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "ContextProjectionWithoutCustomData",
+      "kind": "function",
+      "exported": true,
+      "shape": {
+        "type": "func(s *Session) SessionProjection"
+      },
+      "shapeHash": "sha256:39e276689cc744330f952cd1f4824f05b6e4d611e45f0000c59ff6c3eb07afe4"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#ConvertImageBytesToPng",
@@ -274055,6 +274088,17 @@
       "shapeHash": "sha256:ae6fedbee6faafea167982728945d846080161e1dbccef7cb64c590d03c81906"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.buildSessionProjection",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.buildSessionProjection",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) SessionProjection"
+      },
+      "shapeHash": "sha256:743603f07e6a5be246824ebb80d40ad0299e98776d14afe9704e20d9962255ee"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.coldLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "HandleReads.coldLocked",
@@ -274099,6 +274143,17 @@
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextBranch",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.contextBranch",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:c37a0adfd76fb3f508b7c03bab2a7af29208938eefc93014be0daa2898be620d"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextIndexesLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "HandleReads.contextIndexesLocked",
@@ -274108,6 +274163,17 @@
         "type": "func(leafID string) []int32"
       },
       "shapeHash": "sha256:b9039526eb26c27b2efd6cb40ade89a0cd91129de726b763e57b4855c8219d19"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextPathEntriesLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.contextPathEntriesLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(leafID string, deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:84184145b1cc3f78af644af3795a20b9006ab461c0be0b70deeebbbf2c95c2ad"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextPathIn",
@@ -274130,6 +274196,17 @@
         "type": "func(leafID string) []SessionEntry"
       },
       "shapeHash": "sha256:7bcf0a563161afe5c6e70ae1fb70dbe5657405b02afe86611bc5edc3a4a9e287"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextProjectionView",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.contextProjectionView",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) SessionProjection"
+      },
+      "shapeHash": "sha256:743603f07e6a5be246824ebb80d40ad0299e98776d14afe9704e20d9962255ee"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.contextReplacedLocked",
@@ -274374,6 +274451,17 @@
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.isCachedLeafLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.isCachedLeafLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(leafID string) bool"
+      },
+      "shapeHash": "sha256:4fabc1942b15a2cd67141ac397c5f3010c4f263752cc3e0a0069ff1abc91535f"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.lazyAtLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "HandleReads.lazyAtLocked",
@@ -274594,6 +274682,28 @@
       "shapeHash": "sha256:c82f55896b61a4900d3e034b9eee041b4e0bf0f2f2a1ea5a46a4cf2a2a03dfdc"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.readContextCustomLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.readContextCustomLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(branch []SessionEntry, projected []ProjectedSessionEntry) []ProjectedSessionEntry"
+      },
+      "shapeHash": "sha256:0f05ff9ba467d173e600a7b128404eff50dc263f12c78a2c74868ef9252b4039"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.readEntriesAtLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "HandleReads.readEntriesAtLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(indexes []int32, deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:30edfc6d54aa548143b53ae4646800946f0116c2926df5dc732d47408cea23db"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.readSlotsLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "HandleReads.readSlotsLocked",
@@ -274611,9 +274721,9 @@
       "kind": "function",
       "exported": false,
       "shape": {
-        "type": "func(indexes []int32, stale *sync/atomic.Int64) []SessionEntry"
+        "type": "func(indexes []int32, stale *sync/atomic.Int64, deferCustom bool) []SessionEntry"
       },
-      "shapeHash": "sha256:f0a4f11e1c5e171129dfbe794a873fbb5df8a79ee7596befdd52199459dd3e3f"
+      "shapeHash": "sha256:3bf12e5e416199e41a489992c195d6900f9574ee361ac8b0113fdf534749b004"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#HandleReads.replaceSessionLog",
@@ -290918,6 +291028,17 @@
       "shapeHash": "sha256:ae6fedbee6faafea167982728945d846080161e1dbccef7cb64c590d03c81906"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.buildSessionProjection",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.buildSessionProjection",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) SessionProjection"
+      },
+      "shapeHash": "sha256:743603f07e6a5be246824ebb80d40ad0299e98776d14afe9704e20d9962255ee"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.coldLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "Session.coldLocked",
@@ -290962,6 +291083,17 @@
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextBranch",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.contextBranch",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:c37a0adfd76fb3f508b7c03bab2a7af29208938eefc93014be0daa2898be620d"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextIndexesLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "Session.contextIndexesLocked",
@@ -290971,6 +291103,17 @@
         "type": "func(leafID string) []int32"
       },
       "shapeHash": "sha256:b9039526eb26c27b2efd6cb40ade89a0cd91129de726b763e57b4855c8219d19"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextPathEntriesLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.contextPathEntriesLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(leafID string, deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:84184145b1cc3f78af644af3795a20b9006ab461c0be0b70deeebbbf2c95c2ad"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextPathIn",
@@ -290993,6 +291136,17 @@
         "type": "func(leafID string) []SessionEntry"
       },
       "shapeHash": "sha256:7bcf0a563161afe5c6e70ae1fb70dbe5657405b02afe86611bc5edc3a4a9e287"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextProjectionView",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.contextProjectionView",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(deferCustom bool) SessionProjection"
+      },
+      "shapeHash": "sha256:743603f07e6a5be246824ebb80d40ad0299e98776d14afe9704e20d9962255ee"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.contextReplacedLocked",
@@ -291237,6 +291391,17 @@
       "shapeHash": "sha256:032e891204f123caf14d3d421fa9728efc3f31299c17e98859c219dccddd74fb"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.isCachedLeafLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.isCachedLeafLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(leafID string) bool"
+      },
+      "shapeHash": "sha256:4fabc1942b15a2cd67141ac397c5f3010c4f263752cc3e0a0069ff1abc91535f"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.lazyAtLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "Session.lazyAtLocked",
@@ -291457,6 +291622,28 @@
       "shapeHash": "sha256:c82f55896b61a4900d3e034b9eee041b4e0bf0f2f2a1ea5a46a4cf2a2a03dfdc"
     },
     {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.readContextCustomLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.readContextCustomLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(branch []SessionEntry, projected []ProjectedSessionEntry) []ProjectedSessionEntry"
+      },
+      "shapeHash": "sha256:0f05ff9ba467d173e600a7b128404eff50dc263f12c78a2c74868ef9252b4039"
+    },
+    {
+      "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.readEntriesAtLocked",
+      "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
+      "name": "Session.readEntriesAtLocked",
+      "kind": "function",
+      "exported": false,
+      "shape": {
+        "type": "func(indexes []int32, deferCustom bool) []SessionEntry"
+      },
+      "shapeHash": "sha256:30edfc6d54aa548143b53ae4646800946f0116c2926df5dc732d47408cea23db"
+    },
+    {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.readSlotsLocked",
       "package": "github.com/MichaelKinsy/PiG/internal/codingagent",
       "name": "Session.readSlotsLocked",
@@ -291474,9 +291661,9 @@
       "kind": "function",
       "exported": false,
       "shape": {
-        "type": "func(indexes []int32, stale *sync/atomic.Int64) []SessionEntry"
+        "type": "func(indexes []int32, stale *sync/atomic.Int64, deferCustom bool) []SessionEntry"
       },
-      "shapeHash": "sha256:f0a4f11e1c5e171129dfbe794a873fbb5df8a79ee7596befdd52199459dd3e3f"
+      "shapeHash": "sha256:3bf12e5e416199e41a489992c195d6900f9574ee361ac8b0113fdf534749b004"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#Session.replaceSessionLog",
@@ -320525,9 +320712,9 @@
       "kind": "function",
       "exported": false,
       "shape": {
-        "type": "func(path []SessionEntry, decode messageDecoder, clone bool, spare int) *sessionProjector"
+        "type": "func(path []SessionEntry, decode messageDecoder, clone bool) *sessionProjector"
       },
-      "shapeHash": "sha256:4ea44406ff844a31d16d068a0eb083bd1d7939f62cfd039d9837085cc6390335"
+      "shapeHash": "sha256:371f05c20368015f6304995bf9698eb15ea09007a4fd7a595c56e548a5579a88"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#newSessionReadLog",
@@ -328555,9 +328742,9 @@
       "kind": "function",
       "exported": false,
       "shape": {
-        "type": "func(file io.ReaderAt, s *Session, indexes []int32, order []int, k int)"
+        "type": "func(file io.ReaderAt, s *Session, indexes []int32, order []int, pos int)"
       },
-      "shapeHash": "sha256:c8c6aa4a229f91aff106b652bd25bc16b4414debb6b44bff366e18d36ab2141b"
+      "shapeHash": "sha256:3bdd8e35f93f75051c453c9cc48029c5374fbbed38bb8f2bf20721dc5070026c"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#runBuffer.record",
@@ -328566,9 +328753,9 @@
       "kind": "function",
       "exported": false,
       "shape": {
-        "type": "func(file io.ReaderAt, s *Session, indexes []int32, order []int, k int) ([]byte, bool)"
+        "type": "func(file io.ReaderAt, s *Session, indexes []int32, order []int, pos int) ([]byte, bool)"
       },
-      "shapeHash": "sha256:0051bbf5e0d328410b9e8f67b5a40c016bc4e967e2161fb9f679804affa3aa30"
+      "shapeHash": "sha256:e5acd632d2b95668426acbd81ae1b2c9478b1848b8433f8a97c1410ca99ecdc0"
     },
     {
       "id": "go:github.com/MichaelKinsy/PiG/internal/codingagent#runClipboardCommand",
