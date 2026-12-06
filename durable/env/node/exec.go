@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"sync"
@@ -14,6 +15,7 @@ import (
 	durableenv "github.com/MichaelKinsy/PiG/durable/env"
 
 	"github.com/MichaelKinsy/PiG/internal/nodespawn"
+	"github.com/MichaelKinsy/PiG/internal/shellconfig"
 )
 
 // Ports packages/durable/src/env/node.ts (NodeExecutionEnv.exec).
@@ -75,6 +77,9 @@ type spawnSpec struct {
 	// stdinCommand is written to the program's stdin when hasStdin is set.
 	stdinCommand string
 	hasStdin     bool
+	// envCommand is passed in PI_BASH_COMMAND when hasEnvCommand is set (Pi 4b9d057f0, #12369).
+	envCommand    string
+	hasEnvCommand bool
 }
 
 // spawnSpec resolves a string command through the shell configuration and an argv command to its program.
@@ -85,10 +90,7 @@ func (env *NodeExecutionEnv) spawnSpec(ctx context.Context, command any) (spawnS
 		if err != nil {
 			return spawnSpec{}, err
 		}
-		if config.commandFromStdin {
-			return spawnSpec{program: config.shell, args: config.args, stdinCommand: typed, hasStdin: true}, nil
-		}
-		return spawnSpec{program: config.shell, args: append(append([]string(nil), config.args...), typed)}, nil
+		return spawnSpecForShell(config, typed), nil
 	case []string:
 		if len(typed) == 0 {
 			return spawnSpec{}, durableenv.NewExecutionError(durableenv.ExecutionErrorSpawnError, "Empty argv: no program to run", nil)
@@ -182,7 +184,15 @@ func (run *shellRun) start(spec spawnSpec, cwd string) (*exec.Cmd, *os.File, *os
 	//nolint:gosec // G204 (class d): program and args come from the env exec caller: the configured shell with the command string for a bash tool call (model-supplied, as Pi's bash executor), or the typed argv an extension passes.
 	cmd := exec.Command(spec.program, spec.args...)
 	cmd.Dir = cwd
-	nodespawn.SetEnvProperties(cmd, getShellEnv(run.env.shellEnv, run.options.Env, run.options.InheritEnv))
+	extraEnv := run.options.Env
+	if spec.hasEnvCommand {
+		extraEnv = maps.Clone(extraEnv)
+		if extraEnv == nil {
+			extraEnv = map[string]string{}
+		}
+		extraEnv[shellconfig.CommandEnvVar] = spec.envCommand
+	}
+	nodespawn.SetEnvProperties(cmd, getShellEnv(run.env.shellEnv, extraEnv, run.options.InheritEnv))
 	cmd.Stdout = stdoutWrite
 	cmd.Stderr = stderrWrite
 	cmd.SysProcAttr = detachedProcessAttributes()
@@ -509,4 +519,15 @@ func exitCode(state *os.ProcessState) int {
 		}
 	}
 	return 1
+}
+
+func spawnSpecForShell(config shellConfig, command string) spawnSpec {
+	switch config.commandTransport {
+	case "stdin":
+		return spawnSpec{program: config.shell, args: config.args, stdinCommand: command, hasStdin: true}
+	case "env":
+		return spawnSpec{program: config.shell, args: config.args, envCommand: command, hasEnvCommand: true}
+	default:
+		return spawnSpec{program: config.shell, args: append(append([]string(nil), config.args...), command)}
+	}
 }

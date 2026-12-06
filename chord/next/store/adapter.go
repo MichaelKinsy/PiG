@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"errors"
-	"strings"
 
 	"github.com/MichaelKinsy/PiG/chord/delta"
 	"github.com/MichaelKinsy/PiG/chord/next/contracts"
@@ -126,14 +125,9 @@ func (table *OwnerTable) Prepare(columns []string, where *WhereNode, order Order
 	return table.Sql.Select(where, order, nil, 0, columns).SQL
 }
 
-// PrepareFirst is Prepare for the first row only: the limit is a literal `1` (a bound one costs SQLite a plan step per
-// call).
+// PrepareFirst is Prepare for the first row only: the caller binds no limit (`LIMIT 1` is in the text).
 func (table *OwnerTable) PrepareFirst(columns []string, where *WhereNode, order Order) string {
-	sql := table.Sql.Select(where, order, nil, 1, columns).SQL
-	if before, ok := strings.CutSuffix(sql, "LIMIT ?"); ok {
-		sql = before + "LIMIT 1"
-	}
-	return sql
+	return table.Sql.First(where, order, columns).SQL
 }
 
 // JsonVersion is the version of `json(...)` column column: at 1 every stored cell is at 1 (none is older, a newer one

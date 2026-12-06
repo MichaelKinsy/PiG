@@ -23,14 +23,14 @@ func TestTheBaseMarkComparesARecordedFileWhoseAttributesChangedAnUnreadableOneDi
 	write(t, file, "as built")
 	f.recordBase(model.BaseInputs{file: hashOf("as built")})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set at the record")
 	}
 	if err := os.Chtimes(file, time.Unix(1, 0), time.Unix(1, 0)); err != nil {
 		t.Fatal(err)
 	}
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a change of times")
 	}
 	if err := os.Chmod(file, 0); err != nil {

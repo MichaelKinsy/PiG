@@ -71,8 +71,8 @@ func TestResolveStartupSessionSelectionOpensMissingSessionPath(t *testing.T) {
 		if got.runtimeCWD != base {
 			t.Fatalf("--session %s: runtimeCWD = %q, want %q", tc.arg, got.runtimeCWD, base)
 		}
-		if got.sessionDir != filepath.Dir(tc.want) {
-			t.Fatalf("--session %s: sessionDir = %q, want %q", tc.arg, got.sessionDir, filepath.Dir(tc.want))
+		if got.sessionDir != "" {
+			t.Fatalf("--session %s: sessionDir = %q, want empty (default sessionDir)", tc.arg, got.sessionDir)
 		}
 		if _, err := os.Stat(tc.want); !os.IsNotExist(err) {
 			t.Fatalf("--session %s: selection created the file early: %v", tc.arg, err)

@@ -36,7 +36,7 @@ func run() (resultErr error) {
 			return err
 		}
 		services.Registry().SetRuntimeAPIKey("anthropic", "test-key")
-		sonnet, err := coding.BuildModel("anthropic/claude-sonnet-4-5", services)
+		sonnet, err := coding.BuildModel("anthropic/claude-sonnet-4-6", services)
 		if err != nil {
 			return err
 		}
@@ -47,7 +47,7 @@ func run() (resultErr error) {
 		opts := coding.SessionOptions{Model: sonnet, NoSession: true, SystemPrompt: "test", SkipBuiltinTools: true}
 		if tc.scoped {
 			opts.ScopedModels = []coding.ScopedModel{{Model: sonnet}}
-			if err := services.SettingsManager().UpdateGlobal(func(s *coding.Settings) { s.EnabledModels = []string{"anthropic/claude-sonnet-4-5"} }); err != nil {
+			if err := services.SettingsManager().UpdateGlobal(func(s *coding.Settings) { s.EnabledModels = []string{"anthropic/claude-sonnet-4-6"} }); err != nil {
 				return err
 			}
 		}

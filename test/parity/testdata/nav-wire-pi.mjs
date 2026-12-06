@@ -19,7 +19,7 @@ const { SettingsManager } = await load('core/settings-manager.js');
 const { DefaultResourceLoader } = await load('core/resource-loader.js');
 
 const sse = [
-	['message_start', { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-sonnet-4-5', content: [], usage: { input_tokens: 1, output_tokens: 1 } } }],
+	['message_start', { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-sonnet-4-6', content: [], usage: { input_tokens: 1, output_tokens: 1 } } }],
 	['content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }],
 	['content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'abandoned branch summary' } }],
 	['content_block_stop', { type: 'content_block_stop', index: 0 }],
@@ -115,7 +115,7 @@ function flow(body) {
 	return [out.join(' '), problem || 'valid'];
 }
 
-const model = { ...ai.getModel('anthropic', 'claude-sonnet-4-5'), baseUrl };
+const model = { ...ai.getModel('anthropic', 'claude-sonnet-4-6'), baseUrl };
 const dir = mkdtempSync(join(tmpdir(), 'nav-wire-pi-'));
 const settingsManager = SettingsManager.inMemory();
 const modelRuntime = await ModelRuntime.create({ credentials: AuthStorage.inMemory({ anthropic: { type: 'api_key', key: 'test-key' } }), modelsPath: null });

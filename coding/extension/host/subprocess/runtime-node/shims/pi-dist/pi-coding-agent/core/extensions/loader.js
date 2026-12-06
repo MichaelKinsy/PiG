@@ -123,6 +123,7 @@ export function createExtensionRuntime() {
         sendMessage: notInitialized,
         sendUserMessage: notInitialized,
         appendEntry: notInitialized,
+        appendUsage: notInitialized,
         setSessionName: notInitialized,
         getSessionName: notInitialized,
         setLabel: notInitialized,
@@ -321,6 +322,10 @@ function createExtensionAPI(extension, runtime, cwd, eventBus) {
         appendEntry(customType, data) {
             assertActive();
             runtime.appendEntry(customType, data);
+        },
+        appendUsage(record) {
+            assertActive();
+            runtime.appendUsage(record);
         },
         setSessionName(name) {
             assertActive();

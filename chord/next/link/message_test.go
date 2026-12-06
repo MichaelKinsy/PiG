@@ -564,11 +564,11 @@ func TestTheTextCodec(t *testing.T) {
 
 	t.Run("refuses a tuple of the wrong arity and segments without a payload carrying them", func(t *testing.T) {
 		for tuple, want := range map[string]string{
-			`["R",1,2]`:              `a "R" message with 2 fields`,
-			`["s",[[0,[],[],[],9]]]`: "a state entry with 5 fields",
-			`["s",[[0]]]`:            "a state entry with 1 fields",
-			`["@",1,["@",2,["a"]]]`:  "wraps one message",
-			`["@",1]`:                "wraps one message",
+			`["R",1,2]`:                 `a "R" message with 2 fields`,
+			`["s",[[0,[],[],[],[],9]]]`: "a state entry with 6 fields",
+			`["s",[[0]]]`:               "a state entry with 1 fields",
+			`["@",1,["@",2,["a"]]]`:     "wraps one message",
+			`["@",1]`:                   "wraps one message",
 		} {
 			_, err := decodeText(tuple)
 			requireErrorContains(t, err, want)

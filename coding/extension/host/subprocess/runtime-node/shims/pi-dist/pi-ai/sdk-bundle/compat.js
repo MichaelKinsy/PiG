@@ -32,7 +32,7 @@ import {
   uuidv7,
   validateToolArguments,
   validateToolCall
-} from "./chunk-47INTSR7.js";
+} from "./chunk-PWJAB4F4.js";
 import {
   StreamingJsonParser,
   ToolCallArgumentsStream,
@@ -64,11 +64,11 @@ import {
   openAICodexResponsesApi,
   openAIResponsesApi,
   piMessagesApi
-} from "./chunk-N5PALSLV.js";
+} from "./chunk-RANL6OBO.js";
 import {
   anthropicMessagesApi,
   openAICompletionsApi
-} from "./chunk-CYTXXLQK.js";
+} from "./chunk-JOFJBGVY.js";
 import {
   envApiKeyAuth,
   lazyOAuth
@@ -104,7 +104,7 @@ import {
   resolveTranscriptTools,
   toToolDeclaration,
   withoutInitialSystemMessage
-} from "./chunk-5FR3CSGH.js";
+} from "./chunk-NQ7EYY2E.js";
 import {
   PI_AI_VERSION,
   PI_ATTRIBUTION,
@@ -122,7 +122,7 @@ import {
   mergeClientIdentity,
   renderSystemMessageUpdate,
   withClientIdentity
-} from "./chunk-5ASU6EDP.js";
+} from "./chunk-IEGGHQOK.js";
 import {
   __name
 } from "./chunk-SHUYVCID.js";
@@ -181,6 +181,7 @@ function getImagesApiProvider(api) {
 __name(getImagesApiProvider, "getImagesApiProvider");
 
 // pi-dist/pi-ai/providers/images/register-builtins.js
+var openRouterChatImagesProviderModulePromise;
 var openRouterImagesProviderModulePromise;
 function createLazyLoadErrorImages(model, error) {
   return {
@@ -194,11 +195,24 @@ function createLazyLoadErrorImages(model, error) {
   };
 }
 __name(createLazyLoadErrorImages, "createLazyLoadErrorImages");
+function loadOpenRouterChatImagesProviderModule() {
+  openRouterChatImagesProviderModulePromise ||= import("./chunk-KX2SZXLN.js").then((module) => module);
+  return openRouterChatImagesProviderModulePromise;
+}
+__name(loadOpenRouterChatImagesProviderModule, "loadOpenRouterChatImagesProviderModule");
 function loadOpenRouterImagesProviderModule() {
   openRouterImagesProviderModulePromise ||= import("./chunk-U2B7BJMX.js").then((module) => module);
   return openRouterImagesProviderModulePromise;
 }
 __name(loadOpenRouterImagesProviderModule, "loadOpenRouterImagesProviderModule");
+var generateChatImagesOpenRouter = /* @__PURE__ */ __name(async (model, context, options) => {
+  try {
+    const module = await loadOpenRouterChatImagesProviderModule();
+    return await module.generateImages(model, context, options);
+  } catch (error) {
+    return createLazyLoadErrorImages(model, error);
+  }
+}, "generateChatImagesOpenRouter");
 var generateImagesOpenRouter = /* @__PURE__ */ __name(async (model, context, options) => {
   try {
     const module = await loadOpenRouterImagesProviderModule();
@@ -208,6 +222,10 @@ var generateImagesOpenRouter = /* @__PURE__ */ __name(async (model, context, opt
   }
 }, "generateImagesOpenRouter");
 function registerBuiltInImagesApiProviders() {
+  registerImagesApiProvider({
+    api: "openrouter-chat-images",
+    generateImages: generateChatImagesOpenRouter
+  });
   registerImagesApiProvider({
     api: "openrouter-images",
     generateImages: generateImagesOpenRouter
@@ -484,6 +502,7 @@ export {
   findEnvKeys,
   formatThrownValue,
   formatUserAgent,
+  generateChatImagesOpenRouter,
   generateImages,
   generateImagesOpenRouter,
   getApiProvider,

@@ -16,7 +16,7 @@ import (
 
 func TestExample21PersistedDocuments(t *testing.T) {
 	// A persisted singleton: loaded once when its object activates; every 20th stored change is a new base.
-	tags := exDefineState("tags", documents.StateOptions{
+	tags := exDefineState("tags", documents.DocumentOptions{
 		Schema:  exObj(exProp("tags", exArr(exStr()))),
 		Initial: func() *delta.JsonObject { return jsonObject("tags", []any{}) },
 		Persist: true,
@@ -25,7 +25,7 @@ func TestExample21PersistedDocuments(t *testing.T) {
 		},
 	})
 	// A persisted keyed document: each key loaded on its first read, then cached until idle for ten minutes.
-	notes := exDefineState("notes", documents.StateOptions{
+	notes := exDefineState("notes", documents.DocumentOptions{
 		Schema:         exObj(exProp("body", exStr())),
 		Initial:        func() *delta.JsonObject { return jsonObject("body", "") },
 		Keyed:          true,
@@ -40,7 +40,7 @@ func TestExample21PersistedDocuments(t *testing.T) {
 		// Persisted documents need a stable identity, as tables do: a local type with empty params.
 		return h.Serve(notebook, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			tagsDoc := stateOf(self, tags)
-			notesDoc := self.State(notes).(*documents.Keyed)
+			notesDoc := self.Document(notes).(*documents.Keyed)
 			return exImpl(map[string]chord.Watchable[delta.JsonValue]{"tags": tagsDoc.Member()}, map[string]contracts.MethodFunction{
 				"write": exMethod(func(args *delta.JsonObject, ctx context.Context) (delta.JsonValue, error) {
 					// Both documents commit in one store step, or neither does.

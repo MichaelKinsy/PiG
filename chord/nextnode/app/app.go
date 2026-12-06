@@ -201,6 +201,9 @@ type AppTelemetry interface {
 	telemetryingest.IngestTarget
 }
 
+// AppliedChanges is what ApplyChanges answers (ERNDL-1294): its rollout and the base files changed since start.
+type AppliedChanges = plugins.AppliedChanges
+
 // AppOptions is what StartServer takes.
 type AppOptions struct {
 	// Name is the app's name: its default data directory is `~/.<name>`, its archives carry it.
@@ -209,6 +212,8 @@ type AppOptions struct {
 	DataDir string
 	// Root is the app's built-in plugins root (required): `plugins/` of the working directory by default.
 	Root string
+	// RootInstalled marks Root as shipped with the app (listed once, never watched or read at an apply, D26/D210).
+	RootInstalled bool
 	// Listen is where the server listens: `127.0.0.1`, a free port by default.
 	Listen *chordhttp.ListenAddress
 	API    AppAPI
@@ -378,7 +383,9 @@ type App struct {
 	close  sync.Once
 	closed error
 	// closing is set when the close starts: what runs after the start (the bases' builds, the scan) stops reporting there.
-	closing atomic.Bool
+	closing   atomic.Bool
+	ownCtx    context.Context
+	ownCancel context.CancelCauseFunc
 	// basesStarted is set once startBases started the goroutine basesBuilt and baseWatched are closed by: Wait joins it.
 	basesStarted atomic.Bool
 	// basesBuilt and baseWatched are BasesBuilt's and BaseWatched's channels, closed by the build after the listen (startBases).
@@ -554,7 +561,7 @@ func (a *App) start(opened openedServer, ctx context.Context) error {
 	// The web surface serves a browser build's assets under its prefix (Pi's `publicPath: ${WEB_PREFIX}assets/`).
 	assetsPath := nodesurfaces.WebPrefix + "assets/"
 	component := plugins.CreatePlugins(plugins.PluginsOptions{
-		Build: build.BuildFacet, Roots: []model.PluginRoot{{Path: root, Required: true}, {Path: opened.layout.Plugins}}, Kinds: kinds, Install: options.Install, Base: base,
+		Build: build.BuildFacet, Roots: []model.PluginRoot{{Path: root, Required: true, Installed: options.RootInstalled}, {Path: opened.layout.Plugins}}, Kinds: kinds, Install: options.Install, Base: base,
 		Api:        &model.AppApi{Name: options.API.Name, Versions: options.API.Versions},
 		PublicPath: &assetsPath,
 		OnError:    func(err plugins.PluginsError) { a.report(AppErrorPlugins, err) }, Node: options.Node,
@@ -633,7 +640,8 @@ func (a *App) start(opened openedServer, ctx context.Context) error {
 	}, ctx); err != nil {
 		return err
 	}
-	for _, each := range surfacesOf(h, options, a.Plugins.Component) {
+	a.ownCtx, a.ownCancel = context.WithCancelCause(context.WithoutCancel(ctx))
+	for _, each := range surfacesOf(options, a.Plugins.Component, a.ownCtx) {
 		a.surfaces = append(a.surfaces, each)
 		core = append(core, each.facets...)
 		switch each.name {
@@ -947,10 +955,25 @@ func (a *App) installPlugin(ctx context.Context, source plugins.PluginSource) ([
 // ApplyChanges builds the dirty plugins and rolls them out: the server, every worker kind, then the web and terminal surfaces;
 // never by itself. Calls run one after another (a later one builds after the earlier one rolled out); one whose context aborts
 // while it waits stops waiting and builds nothing (Plugins.Apply).
-func (a *App) ApplyChanges(ctx context.Context) (plugins.RolloutResult, error) {
+func (a *App) ApplyChanges(ctx context.Context) (AppliedChanges, error) {
+	// Wait for the start's base recording once the initial base builds are done so RestartNeeded covers all base files (ERNDL-1294)
+	// without blocking an apply that needs to reach (and potentially cancel at) the web step while bases are still building.
+	if a.baseWatched != nil && a.basesBuilt != nil {
+		select {
+		case <-a.basesBuilt:
+			select {
+			case <-a.baseWatched:
+			case <-ctx.Done():
+				return AppliedChanges{}, context.Cause(ctx)
+			case <-a.ownCtx.Done():
+				return AppliedChanges{}, context.Cause(a.ownCtx)
+			}
+		default:
+		}
+	}
 	server, err := a.Plugins.Component.Step("server", a.Node)
 	if err != nil {
-		return plugins.RolloutResult{}, err
+		return AppliedChanges{}, err
 	}
 	steps := []plugins.RolloutStep{server}
 	for _, kind := range a.options.Workers {
@@ -1336,6 +1359,9 @@ func (a *App) Wait(ctx context.Context) error {
 
 // closeSteps is Pi's `#close`: each step awaited, the first failure returned, the lock released last.
 func (a *App) closeSteps(ctx context.Context) error {
+	if a.ownCancel != nil {
+		a.ownCancel(errors.New("app: closed"))
+	}
 	for _, each := range a.surfaces {
 		each.close()
 	}

@@ -17,10 +17,15 @@ func TestFingerprintStability(t *testing.T) {
 	if c1.Fingerprint != c2.Fingerprint {
 		t.Fatalf("member order changed fingerprint: %s vs %s", c1.Fingerprint, c2.Fingerprint)
 	}
-	c3 := remote(t, "fp", 1, props(contracts.Prop("id", contracts.Str())),
-		rstate(contracts.StateEntry("a", contracts.NewGrantable(contracts.Str())), contracts.StateEntry("b", contracts.Int())),
-	)
+	c3, err := contracts.Remote("fp", contracts.RemoteDeclaration{
+		Version:     1,
+		Params:      props(contracts.Prop("id", contracts.Str())),
+		HostAddress: serverAddress,
+		State:       rstate(contracts.StateEntry("a", contracts.Str()), contracts.StateEntry("b", contracts.Int())),
+		Ticks:       []contracts.TickEntry{contracts.Tick("readA", contracts.TickDeclaration{Gives: []string{"a"}})},
+	})
+	wantNoError(t, err)
 	if c1.Fingerprint == c3.Fingerprint {
-		t.Fatal("grantable should change fingerprint")
+		t.Fatal("ticks should change fingerprint")
 	}
 }

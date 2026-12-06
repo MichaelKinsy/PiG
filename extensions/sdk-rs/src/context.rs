@@ -3499,6 +3499,11 @@ impl Context {
         call_result_to_io(self.call_wire("appendEntry", Some(serde_json::Value::Object(args)))?)
     }
 
+    /// Record model usage that the session's own messages do not carry (upstream `pi.appendUsage`).
+    pub fn append_usage(&self, record: serde_json::Value) -> io::Result<()> {
+        call_result_to_io(self.call_wire("appendUsage", Some(record))?)
+    }
+
     // ─── Editor access ───────────────────────────────────────────────────
 
     /// Get the current editor text without replacing lone UTF-16 units. A host failure is an error, never empty text.

@@ -28,7 +28,7 @@ func TestOpenRouterImagesUsesTheImagesAPIWhenChatCompletionsRefusesTheModel(t *t
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/api/v1/images" {
 			_ = json.Unmarshal(body, &imagesBody)
-			_, _ = io.WriteString(w, `{"created":1,"data":[{"b64_json":"aGk=","media_type":"image/webp"},{"b64_json":"eW8="}],"usage":{"prompt_tokens":10,"completion_tokens":1000}}`)
+			_, _ = io.WriteString(w, `{"created":1,"data":[{"b64_json":"aGk=","media_type":"image/webp"},{"b64_json":"data:image/png;base64,eW8="}],"usage":{"prompt_tokens":10,"completion_tokens":1000}}`)
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
@@ -118,7 +118,7 @@ func TestOpenRouterImagesAPIRequestRunsTheHooksAndJoinsTheTextInput(t *testing.T
 	if result.StopReason != ImagesStopReasonStop || len(result.Output) != 1 {
 		t.Fatalf("stop=%s error=%q output=%#v", result.StopReason, result.ErrorMessage, result.Output)
 	}
-	if len(payloads) != 2 || payloads[0]["messages"] == nil || payloads[1]["prompt"] != "A red circle\non white" {
+	if len(payloads) != 2 || payloads[0]["messages"] == nil || payloads[1]["prompt"] != "A red circle\n\non white" {
 		t.Fatalf("payloads = %v", payloads)
 	}
 	references, _ := payloads[1]["input_references"].([]map[string]any)
@@ -178,4 +178,108 @@ func TestOpenRouterImagesAPIFallbackIsNarrowAndRunsOnce(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Ports packages/ai/test/openrouter-images.test.ts (Pi c80b089fb2):
+// direct POST /api/v1/images requests via GenerateImagesOpenRouterEndpoint.
+func TestOpenRouterImagesDedicatedEndpointUpstream(t *testing.T) {
+	fluxModel := ImageModel{
+		ID:       "black-forest-labs/flux-3-image",
+		Name:     "Black Forest Labs: FLUX 3 Image",
+		API:      APIImagesOpenRouter,
+		Provider: ProviderImagesOpenRouter,
+		BaseURL:  "https://openrouter.ai/api/v1",
+		Input:    []string{"text", "image"},
+		Output:   []string{"image"},
+		Cost:     ModelCost{Input: 0, Output: 0, ImageOutput: new(9.82)},
+	}
+
+	t.Run("posts prompt, options, and input_references to POST /api/v1/images and parses inline images and usage", func(t *testing.T) {
+		var gotURL string
+		var gotBody map[string]any
+		client := &http.Client{Transport: fetchOptionTransport(func(r *http.Request) (*http.Response, error) {
+			gotURL = r.URL.String()
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": {"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(`{"created":1790885807,"data":[{"b64_json":"ZmFrZS1wbmc=","media_type":"image/png"}],"usage":{"prompt_tokens":12,"completion_tokens":4175,"total_tokens":4187,"cost":0.041}}`)),
+				Request:    r,
+			}, nil
+		})}
+		out := GenerateImagesOpenRouterEndpoint(t.Context(), fluxModel, ImagesContext{
+			Input: []ContentBlock{
+				TextContent{Text: "Generate a dog"},
+				ImageContent{MimeType: "image/jpeg", Data: "/9j/4AAQ"},
+			},
+		}, ProviderImagesOptions{
+			APIKey:      "test",
+			AspectRatio: "16:9",
+			Size:        "2K",
+			Fetch:       client,
+			OnPayload: func(payload any, _ ImageModel) (any, bool, error) {
+				m := payload.(map[string]any)
+				m["provider"] = map[string]any{"data_collection": "deny"}
+				return m, true, nil
+			},
+		})
+		if out.StopReason != ImagesStopReasonStop {
+			t.Fatalf("stop=%s err=%q", out.StopReason, out.ErrorMessage)
+		}
+		if len(out.Output) != 1 || out.Output[0] != (ImageContent{MimeType: "image/png", Data: "ZmFrZS1wbmc="}) {
+			t.Fatalf("output=%#v", out.Output)
+		}
+		if out.Usage == nil || out.Usage.Input != 12 || out.Usage.Output != 4175 || out.Usage.TotalTokens != 4187 || out.Usage.Cost.Total != 0.041 || out.Usage.Cost.TotalFromProvider == nil || !*out.Usage.Cost.TotalFromProvider || out.Usage.ImageOutput != nil {
+			t.Fatalf("usage=%+v", out.Usage)
+		}
+		if gotURL != "https://openrouter.ai/api/v1/images" {
+			t.Fatalf("url=%q", gotURL)
+		}
+		if gotBody["model"] != fluxModel.ID || gotBody["prompt"] != "Generate a dog" || gotBody["response_format"] != "b64_json" || gotBody["aspect_ratio"] != "16:9" || gotBody["resolution"] != "2K" {
+			t.Fatalf("body=%#v", gotBody)
+		}
+	})
+
+	t.Run("returns stopReason error on HTTP failure without retrying, on empty data, and on a missing media type", func(t *testing.T) {
+		var calls int
+		failingClient := &http.Client{Transport: fetchOptionTransport(func(r *http.Request) (*http.Response, error) {
+			calls++
+			return &http.Response{
+				StatusCode: http.StatusInternalServerError,
+				Header:     http.Header{"Content-Type": {"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(`{"error":{"message":"Resolution not supported"}}`)),
+				Request:    r,
+			}, nil
+		})}
+		httpFail := GenerateImagesOpenRouterEndpoint(t.Context(), fluxModel, ImagesContext{Input: []ContentBlock{TextContent{Text: "A compass"}}}, ProviderImagesOptions{APIKey: "test", Fetch: failingClient})
+		if httpFail.StopReason != ImagesStopReasonError || !strings.Contains(httpFail.ErrorMessage, "500") || !strings.Contains(httpFail.ErrorMessage, "Resolution not supported") || calls != 1 {
+			t.Fatalf("httpFail=%+v calls=%d", httpFail, calls)
+		}
+
+		emptyClient := &http.Client{Transport: fetchOptionTransport(func(r *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": {"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(`{"data":[]}`)),
+				Request:    r,
+			}, nil
+		})}
+		emptyData := GenerateImagesOpenRouterEndpoint(t.Context(), fluxModel, ImagesContext{Input: []ContentBlock{TextContent{Text: "A compass"}}}, ProviderImagesOptions{APIKey: "test", Fetch: emptyClient})
+		if emptyData.StopReason != ImagesStopReasonError || emptyData.ErrorMessage != "Provider returned no images" {
+			t.Fatalf("emptyData=%+v", emptyData)
+		}
+
+		missingMediaClient := &http.Client{Transport: fetchOptionTransport(func(r *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": {"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(`{"created":1,"data":[{"b64_json":"ZmFrZS1wbmc=","media_type":"image/png"},{"b64_json":"ZmFrZS1wbmc="}]}`)),
+				Request:    r,
+			}, nil
+		})}
+		missingMedia := GenerateImagesOpenRouterEndpoint(t.Context(), fluxModel, ImagesContext{Input: []ContentBlock{TextContent{Text: "A compass"}}}, ProviderImagesOptions{APIKey: "test", Fetch: missingMediaClient})
+		if missingMedia.StopReason != ImagesStopReasonError || len(missingMedia.Output) != 0 || missingMedia.ErrorMessage != "Provider returned an image without a media type" {
+			t.Fatalf("missingMedia=%+v", missingMedia)
+		}
+	})
 }

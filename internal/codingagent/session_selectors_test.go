@@ -167,9 +167,12 @@ func TestSlashHandlerTreeLeafIsNoOp(t *testing.T) {
 	// "Already at this point" (interactive-mode.ts:4083-4090).
 	sc, out := newFakeSlashCtx()
 	sess := NewSession("sess-leaf-test", "")
-	leafID, err := sess.AppendMessage(mkUserMsg("hello"))
+	if _, err := sess.AppendMessage(mkUserMsg("hello")); err != nil {
+		t.Fatalf("append user: %v", err)
+	}
+	leafID, err := sess.AppendMessage(assistantMsg("", ai.TextContent{Text: "hi"}))
 	if err != nil {
-		t.Fatalf("append: %v", err)
+		t.Fatalf("append assistant: %v", err)
 	}
 	sc.CurrentSession = func() *Session { return sess }
 	sc.PickTreeEntry = func(string) (string, bool) { return leafID, true }
@@ -196,9 +199,12 @@ func TestSlashHandlerTreePrefersFlashOverAppend(t *testing.T) {
 	flashed := ""
 	sc.ShowStatus = func(msg string) { flashed = msg }
 	sess := NewSession("sess-flash", "")
-	leafID, err := sess.AppendMessage(mkUserMsg("hi"))
+	if _, err := sess.AppendMessage(mkUserMsg("hi")); err != nil {
+		t.Fatalf("append user: %v", err)
+	}
+	leafID, err := sess.AppendMessage(assistantMsg("", ai.TextContent{Text: "hello"}))
 	if err != nil {
-		t.Fatalf("append: %v", err)
+		t.Fatalf("append assistant: %v", err)
 	}
 	sc.CurrentSession = func() *Session { return sess }
 	sc.PickTreeEntry = func(string) (string, bool) { return leafID, true }
@@ -416,5 +422,31 @@ func TestSettingsFrameDrawsBordersAroundContent(t *testing.T) {
 	}
 	if got := strings.TrimRight(stripANSI(lines[1]), " "); got != ">" {
 		t.Fatalf("first framed row = %q, want the search input", got)
+	}
+}
+
+// Regression test for Pi 12a7ca7ee5 (#12577): selecting a user message at the current leaf
+// navigates to its parent instead of showing "Already at this point".
+func TestSlashHandlerTreeUserLeafNavigatesToParent(t *testing.T) {
+	sc, out := newFakeSlashCtx()
+	flashed := ""
+	sc.ShowStatus = func(msg string) { flashed = msg }
+	sess := NewSession("sess-user-leaf", "")
+	leafID, err := sess.AppendMessage(mkUserMsg("retry me"))
+	if err != nil {
+		t.Fatalf("append: %v", err)
+	}
+	sc.CurrentSession = func() *Session { return sess }
+	sc.PickTreeEntry = func(string) (string, bool) { return leafID, true }
+	forkedID := ""
+	sc.ForkAtEntry = func(id string) error { forkedID = id; return nil }
+	if err := treeHandler(sc); err != nil {
+		t.Fatal(err)
+	}
+	if flashed == "Already at this point" || strings.Contains(out.String(), "Already at this point") {
+		t.Fatalf("user leaf was treated as no-op: flash=%q out=%q", flashed, out.String())
+	}
+	if forkedID != leafID {
+		t.Fatalf("ForkAtEntry got %q, want %q", forkedID, leafID)
 	}
 }

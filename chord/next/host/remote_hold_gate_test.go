@@ -29,8 +29,8 @@ var gateProvider = mustContract(declareLocal("app.gate-provider", contracts.Loca
 }))
 
 // gateEntries is `Entries`; with persist, `PersistedEntries`.
-func gateEntries(persist bool) *documents.StateDefinition {
-	options := documents.StateOptions{
+func gateEntries(persist bool) *documents.DocumentDefinition {
+	options := documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Keyed: true,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	}
@@ -38,7 +38,7 @@ func gateEntries(persist bool) *documents.StateDefinition {
 		options.Persist = true
 		options.CheckpointWhen = func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false }
 	}
-	definition, err := documents.DefineState("entries", options)
+	definition, err := documents.DefineDocument("entries", options)
 	if err != nil {
 		panic(err)
 	}
@@ -83,7 +83,7 @@ func gateServeProvider(h FacetHost, name string, slow, persisted bool) error {
 		if persisted {
 			definition = gatePersistedEntriesDoc
 		}
-		entries := self.State(definition).(*documents.Keyed)
+		entries := self.Document(definition).(*documents.Keyed)
 		return contracts.MembersImplementation{
 			State: map[string]chord.Watchable[delta.JsonValue]{"name": constant(name)},
 			Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"entries": ExposeKeyed(entries)},

@@ -628,11 +628,15 @@ func rhParentDown(t testing.TB, host Host) {
 var rhShifting = mustContract(contracts.Remote("app.shifting", contracts.RemoteDeclaration{Params: contracts.Params{},
 	Version: 1, HostAddress: exServerAddress,
 	State: []contracts.RemoteStateEntry{
-		contracts.StateEntry("x", contracts.NewGrantable(contracts.Int())),
+		contracts.StateEntry("x", contracts.Int()),
 		contracts.StateEntry("y", contracts.Int()),
-		contracts.StateEntry("z", contracts.NewGrantable(contracts.Int())),
+		contracts.StateEntry("z", contracts.Int()),
 	},
-	Methods: []contracts.RemoteMethodEntry{contracts.Meth("m", contracts.NewGrantable(contracts.NewMethod()))},
+	Methods: []contracts.RemoteMethodEntry{contracts.Meth("m", contracts.NewMethod())},
+	Ticks: []contracts.TickEntry{
+		contracts.Tick("a", contracts.TickDeclaration{Gives: []string{"x", "m"}}),
+		contracts.Tick("b", contracts.TickDeclaration{Gives: []string{"z"}}),
+	},
 }))
 
 type rhShiftingRig struct {
@@ -677,7 +681,7 @@ func rhShiftingClient(t testing.TB) *rhShiftingRig {
 	loading := rhGo(func() (struct{}, error) {
 		return struct{}{}, rhLoadErr(client, []HostFacet{{Name: "@test/view", Facet: facet}}, background)
 	})
-	a := wireNames(t, rhShifting, "x", "m")
+	a := wireNames(t, rhShifting, "a")
 	hold := peer.Next("hold").(*link.HoldMessage).Hold
 	peer.Send(&link.BoundMessage{Holds: []link.BoundEntry{{
 		Hold: hold, Granted: a.Granted, Failed: []link.FailedMember{},
@@ -695,9 +699,9 @@ func rhBindShifting(t testing.TB, peer *RawPeer, variant string, values map[stri
 	hold := peer.Next("hold").(*link.HoldMessage).Hold
 	var names wireIndexes
 	if variant == "a" {
-		names = wireNames(t, rhShifting, "x", "m")
+		names = wireNames(t, rhShifting, "a")
 	} else {
-		names = wireNames(t, rhShifting, "z")
+		names = wireNames(t, rhShifting, "b")
 	}
 	var members []link.BoundMember
 	for _, name := range []string{"x", "y", "z"} {

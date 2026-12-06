@@ -61,6 +61,7 @@ libs  ./durable/env/node
 libs  ./durable/session
 libs  ./env
 libs  ./env/daemon
+libs  ./env/daemon/agent
 libs  ./internal/buildprogress
 libs  ./internal/childwait
 libs  ./internal/codingagent/llama
@@ -86,6 +87,7 @@ libs  ./piglets/pig-bolt
 libs  ./piglets/porter/extensions/pig-porter
 libs  ./piglets/standard
 libs  ./durable/images
+libs  ./durable/images/piimages
 libs  ./internal/nodefs
 libs  ./internal/nativeplatform
 libs  ./internal/benchalloc

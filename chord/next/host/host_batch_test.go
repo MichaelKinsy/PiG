@@ -24,8 +24,8 @@ import (
 // that throws is reported and the later frames of the commit are still delivered).
 
 var (
-	batchNum = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("num", documents.StateOptions{
+	batchNum = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("num", documents.DocumentOptions{
 			Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 			Version: 1,
 			Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
@@ -191,7 +191,7 @@ func TestReentrancyClearsTheFlagAfterAThrowingCompute(t *testing.T) {
 func TestDeliveryReportsADeliveryThatThrowsAndStillDeliversTheLaterFramesOfTheCommit(t *testing.T) {
 	// Pi's `{ a: undefined }` is no JSON, so diffing it throws and the delivery is reported `delivery_failed`; the Go
 	// derive returns a value no JSON has (a channel), which diffing refuses the same way.
-	other, err := documents.DefineState("other", documents.StateOptions{
+	other, err := documents.DefineDocument("other", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },

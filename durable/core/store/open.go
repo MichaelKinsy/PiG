@@ -171,18 +171,27 @@ func (s *Store) onSchema(b *abi.Builder, rows [][]abi.Value) error {
 		if version == 0 && !s.opts.EmptyNew {
 			return errors.New("SQLite schema metadata is missing")
 		}
-		list := make([]abi.Stmt, 0, len(sqlSchemaV1)+len(sqlSchemaV2)+3)
+		list := make([]abi.Stmt, 0, len(sqlSchemaV1)+len(sqlSchemaV2)+len(sqlSchemaV3)+4)
+		setVer := func(v int64) {
+			list = append(list, abi.Stmt{SQL: stmtSchemaVersionSet, Params: []abi.Value{abi.Int(v)}})
+		}
 		if version == 0 {
 			list = append(list, abi.Stmt{SQL: stmtSchemaSeed})
 			for i := range sqlSchemaV1 {
 				list = append(list, abi.Stmt{SQL: stmtMigrationFirst + uint16(i)})
 			}
-			list = append(list, abi.Stmt{SQL: stmtSchemaVersionSet, Params: []abi.Value{abi.Int(1)}})
+			setVer(1)
 		}
-		for i := range sqlSchemaV2 {
-			list = append(list, abi.Stmt{SQL: stmtMigrationFirst + uint16(len(sqlSchemaV1)+i)})
+		if version < 2 {
+			for i := range sqlSchemaV2 {
+				list = append(list, abi.Stmt{SQL: stmtMigrationFirst + uint16(len(sqlSchemaV1)+i)})
+			}
+			setVer(2)
 		}
-		list = append(list, abi.Stmt{SQL: stmtSchemaVersionSet, Params: []abi.Value{abi.Int(SupportedSchemaVersion)}})
+		for i := range sqlSchemaV3 {
+			list = append(list, abi.Stmt{SQL: stmtMigrationFirst + uint16(len(sqlSchemaV1)+len(sqlSchemaV2)+i)})
+		}
+		setVer(SupportedSchemaVersion)
 		b.Commit(-1, list)
 		if version != 0 {
 			// A migrated store keeps its rows: the open goes on to read them.

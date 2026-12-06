@@ -47,8 +47,8 @@ var adaptedNotesV2 = func() *contracts.Contract {
 	return evolved
 }()
 
-var adaptedItems = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("items", documents.StateOptions{
+var adaptedItems = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("items", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Obj(contracts.Prop("text", contracts.Str()), contracts.Prop("tag", contracts.Str()))))),
 		Version: 1, Initial: func() *delta.JsonObject { return jsonObject("items", []any{}) },
 	})
@@ -58,8 +58,8 @@ var adaptedItems = func() *documents.StateDefinition {
 	return definition
 }()
 
-var adaptedNotes = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("notes", documents.StateOptions{
+var adaptedNotes = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("notes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("title", contracts.Str()), contracts.Prop("body", contracts.Str())),
 		Version: 1, Keyed: true, Initial: func() *delta.JsonObject { return jsonObject("title", "", "body", "") },
 	})
@@ -73,7 +73,7 @@ var adaptedNotes = func() *documents.StateDefinition {
 func serveAdaptedV2(h FacetHost, refuse bool) error {
 	return h.Serve(adaptedNotesV2, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 		items := stateOf(self, adaptedItems)
-		notes := self.State(adaptedNotes).(*documents.Keyed)
+		notes := self.Document(adaptedNotes).(*documents.Keyed)
 		return contracts.MembersImplementation{
 			State: map[string]chord.Watchable[delta.JsonValue]{
 				"items": self.Derive([]any{items.s}, func(values []any) (delta.JsonValue, error) {
@@ -125,7 +125,9 @@ func adaptedClear(refuse bool) contracts.MethodMapping {
 	if refuse {
 		return contracts.MethodMapping{Refuse: true}
 	}
-	return contracts.MethodMapping{Call: func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return nil, nil }}
+	return contracts.MethodMapping{Call: func(delta.JsonValue, context.Context, contracts.ReplacementMembers) (delta.JsonValue, error) {
+		return nil, nil
+	}}
 }
 
 func adaptedKeyed(refuse bool) contracts.KeyedMapping {
@@ -417,8 +419,8 @@ func TestReloadAnOlderConsumerAcrossARemovalKeepsAnOlderWatchOpenAndHealsItAfter
 // --- keyed members of an older version follow the provider (adapted.test.ts: reload describes, fix rounds 1 and 2) --------
 
 // adaptedRowsDoc is `defineState("rows", { keyed: true, schema: obj({ n }), initial: n 0 })`.
-var adaptedRowsDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("rows", documents.StateOptions{
+var adaptedRowsDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("rows", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Keyed: true,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
@@ -449,7 +451,7 @@ func adaptedEvolve(previous *contracts.Contract, edit func(e *contracts.LocalEdi
 func adaptedKeyedFacet(contract *contracts.Contract, member, key string, extra bool, accepts contracts.AcceptsTable) Facet {
 	return DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(contract, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			docs := self.State(adaptedRowsDoc).(*documents.Keyed)
+			docs := self.Document(adaptedRowsDoc).(*documents.Keyed)
 			implementation := contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{member: ExposeKeyed(docs)},
 				Methods: map[string]contracts.MethodFunction{"set": func(args delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
@@ -1471,8 +1473,8 @@ func TestAnOlderConsumerKeepsNothingOfItsInstancesMappingLetsAnEndedInstancesMap
 // --- an instance's mapping detaches only what it made (final review) -----------------------------------------------------------
 
 // adaptedCounter is `defineState("counter", { version: 1, schema: obj({ n }), initial: () => ({ n: 1 }) })`.
-var adaptedCounter = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("counter", documents.StateOptions{
+var adaptedCounter = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("counter", documents.DocumentOptions{
 		Schema: adaptedObjOf("n"), Version: 1, Initial: func() *delta.JsonObject { return jsonObject("n", 1.0) },
 	})
 	if err != nil {
@@ -1532,7 +1534,7 @@ func TestKeyedMappingsPerMemberMapsOneDocumentExposedAsTwoKeyedMembersThroughEac
 	})
 	facet := DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(k2, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			rows := self.State(adaptedRowsDoc).(*documents.Keyed)
+			rows := self.Document(adaptedRowsDoc).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"first": ExposeKeyed(rows), "second": ExposeKeyed(rows)},
 				Methods: map[string]contracts.MethodFunction{"set": func(args delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {

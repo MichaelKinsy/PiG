@@ -137,7 +137,7 @@ func TestSqlStatements(t *testing.T) {
 		a := sql.Select(small, order, []sqlite.SqliteValue{int64(1), "x"}, 10, nil)
 		b := sql.Select(large, order, []sqlite.SqliteValue{int64(2), "y"}, 99, nil)
 		sqlEqual(t, a.SQL, b.SQL)
-		sqlEqual(t, a.SQL, `SELECT "id", "at", "x", "b", "note", "meta", "meta$v" FROM "t" WHERE "id" IN (SELECT value FROM json_each(?)) AND ("at", "id") < (?, ?) ORDER BY "at" DESC, "id" DESC LIMIT ?`)
+		sqlEqual(t, a.SQL, `SELECT "id", "at", "x", "b", "note", "meta", "meta$v" FROM "t" WHERE "id" IN (SELECT value FROM json_each(?)) AND ("at", "id") < (?, ?) ORDER BY "at" DESC, "id" DESC LIMIT +?`)
 		sqlEqual(t, a.Params, []sqlite.SqliteValue{`["a","b"]`, int64(1), "x", int64(10)})
 		sqlEqual(t, sql.Count(&WhereNode{Op: WherePrefix, Column: "id", Value: "\U0010FFFF"}), Statement{
 			SQL:    `SELECT count(*) AS count FROM "t" WHERE "id" >= ?`,

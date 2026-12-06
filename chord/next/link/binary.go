@@ -39,6 +39,7 @@ const (
 	kindPong
 	kindRevoke
 	kindEvent
+	kindFollow
 	kindCount
 )
 
@@ -58,6 +59,7 @@ const (
 	holdIncarnation = 2
 	holdChain       = 4
 	holdLimit       = 8
+	holdFollows     = 16
 	// deflatedFlag: a part's length prefix is its length doubled, plus one when the part is deflated.
 	deflatedFlag = 1
 )
@@ -196,6 +198,8 @@ func kindOf(message Message) int {
 		return kindRevoke
 	case *EventMessage:
 		return kindEvent
+	case *FollowMessage:
+		return kindFollow
 	}
 	fail("binary: an unknown message type %T", message)
 	return 0
@@ -261,6 +265,8 @@ func setOrigin(message Message, origin int) bool {
 	switch typed := message.(type) {
 	case *HoldMessage:
 		typed.Origin = Some(origin)
+	case *FollowMessage:
+		typed.Origin = Some(origin)
 	case *ReleaseMessage:
 		typed.Origin = Some(origin)
 	case *CallMessage:
@@ -322,6 +328,9 @@ func encodeFields(message Message, writer *writer) {
 		if typed.Limit.Ok {
 			flags |= holdLimit
 		}
+		if typed.Follows != nil {
+			flags |= holdFollows
+		}
 		writer.byte(int(flags))
 		if typed.Principal != nil {
 			writer.json(typed.Principal)
@@ -335,6 +344,14 @@ func encodeFields(message Message, writer *writer) {
 		if typed.Limit.Ok {
 			writer.varint(typed.Limit.Value)
 		}
+		if typed.Follows != nil {
+			writer.indexes(typed.Follows.Members)
+			writer.varint(typed.Follows.N)
+		}
+	case *FollowMessage:
+		writer.varint(typed.Hold)
+		writer.indexes(typed.Members)
+		writer.varint(typed.N)
 	case *ReleaseMessage:
 		writer.varint(typed.Hold)
 	case *LoadingMessage:
@@ -362,7 +379,7 @@ func encodeFields(message Message, writer *writer) {
 				writer.varint(member.Member)
 				writer.part(member.Value)
 			}
-			writer.failed(entry.Failed)
+			writer.failedAndFollows(entry.Failed, entry.Follows)
 		}
 	case *StateMessage:
 		writer.varint(len(typed.Holds))
@@ -373,7 +390,7 @@ func encodeFields(message Message, writer *writer) {
 				writer.varint(member.Member)
 				writer.part(member.Ops)
 			}
-			writer.failedAndRetired(entry.Failed, entry.Retired)
+			writer.failedRetiredAndFresh(entry.Failed, entry.Retired, entry.Fresh)
 		}
 	case *FailedMessage:
 		writer.varint(typed.Hold)
@@ -457,7 +474,7 @@ func decodeFields(kind int, reader *reader) Message {
 		message.Address = WireAddress{Kind: reader.string()}
 		message.Address.Params = reader.json()
 		flags := reader.byte()
-		if flags > holdPrincipal|holdIncarnation|holdChain|holdLimit {
+		if flags > holdPrincipal|holdIncarnation|holdChain|holdLimit|holdFollows {
 			fail("binary: unknown hold flags")
 		}
 		if flags&holdPrincipal != 0 {
@@ -472,7 +489,17 @@ func decodeFields(kind int, reader *reader) Message {
 		if flags&holdLimit != 0 {
 			message.Limit = Some(reader.varint())
 		}
+		if flags&holdFollows != 0 {
+			members := reader.indexes()
+			n := reader.varint()
+			message.Follows = &FollowSet{Members: members, N: n}
+		}
 		return message
+	case kindFollow:
+		hold := reader.varint()
+		members := reader.indexes()
+		n := reader.varint()
+		return &FollowMessage{Hold: hold, Members: members, N: n}
 	case kindRelease:
 		return &ReleaseMessage{Hold: reader.varint()}
 	case kindLoading:
@@ -506,7 +533,13 @@ func decodeFields(kind int, reader *reader) Message {
 					entry.Members[at] = BoundMember{Member: reader.varint(), Value: reader.part()}
 				}
 			}
-			entry.Failed = reader.failed()
+			// The failure count times two, plus one when a follow set's number follows (ERNDL-1242).
+			flags := reader.varint()
+			//portlint:allow numbers flags is a non-negative varint, so integer division equals Math.floor(flags / 2)
+			entry.Failed = reader.failedEntries(flags / 2)
+			if flags&1 != 0 {
+				entry.Follows = Some(reader.varint())
+			}
 		}
 		return &BoundMessage{Holds: holds}
 	case kindState:
@@ -521,18 +554,23 @@ func decodeFields(kind int, reader *reader) Message {
 					entry.Members[at] = StateMember{Member: reader.varint(), Ops: reader.part()}
 				}
 			}
-			// The failure count times two, plus one when retirements follow.
+			// The failure count times four, plus one when retirements follow, plus two when fresh members follow.
 			flags := reader.varint()
-			//portlint:allow numbers flags is a non-negative varint, so integer division equals Math.floor(flags / 2) at binary.ts:255
-			entry.Failed = reader.failedEntries(flags / 2)
-			if flags%2 == 0 {
+			//portlint:allow numbers flags is a non-negative varint, so integer division equals Math.floor(flags / 4)
+			entry.Failed = reader.failedEntries(flags / 4)
+			if flags&1 == 0 {
 				entry.Retired = NoRetired
 			} else {
-				retired := make([]int, reader.count())
-				for at := range retired {
-					retired[at] = reader.varint()
+				entry.Retired = reader.indexes()
+			}
+			if flags&2 == 0 {
+				entry.Fresh = NoFresh
+			} else {
+				fresh := make([]FreshMember, reader.count())
+				for at := range fresh {
+					fresh[at] = FreshMember{Member: reader.varint(), N: reader.varint()}
 				}
-				entry.Retired = retired
+				entry.Fresh = fresh
 			}
 		}
 		return &StateMessage{Holds: holds}
@@ -755,26 +793,45 @@ func (w *writer) payload(part Part, segments [][]byte) {
 	}
 }
 
-func (w *writer) failed(failed []FailedMember) {
-	w.varint(len(failed))
-	w.failedEntries(failed)
-}
-
-// failedAndRetired is a state entry's failures and retirements: the failure count times two, plus one when retirements
-// follow, so an entry without retirements costs no byte more than its failures.
-func (w *writer) failedAndRetired(failed []FailedMember, retired []int) {
+func (w *writer) failedAndFollows(failed []FailedMember, follows Optional[int]) {
 	flag := 0
-	if len(retired) > 0 {
+	if follows.Ok {
 		flag = 1
 	}
 	w.varint(len(failed)*2 + flag)
 	w.failedEntries(failed)
-	if len(retired) == 0 {
+	if follows.Ok {
+		w.varint(follows.Value)
+	}
+}
+
+func (w *writer) failedRetiredAndFresh(failed []FailedMember, retired []int, fresh []FreshMember) {
+	flags := 0
+	if len(retired) > 0 {
+		flags |= 1
+	}
+	if len(fresh) > 0 {
+		flags |= 2
+	}
+	w.varint(len(failed)*4 + flags)
+	w.failedEntries(failed)
+	if len(retired) > 0 {
+		w.indexes(retired)
+	}
+	if len(fresh) == 0 {
 		return
 	}
-	w.varint(len(retired))
-	for _, member := range retired {
-		w.varint(member)
+	w.varint(len(fresh))
+	for _, entry := range fresh {
+		w.varint(entry.Member)
+		w.varint(entry.N)
+	}
+}
+
+func (w *writer) indexes(indexes []int) {
+	w.varint(len(indexes))
+	for _, index := range indexes {
+		w.varint(index)
 	}
 }
 
@@ -933,7 +990,17 @@ func (r *reader) payload() (Part, [][]byte) {
 	return part, segments
 }
 
-func (r *reader) failed() []FailedMember { return r.failedEntries(r.varint()) }
+func (r *reader) indexes() []int {
+	n := r.count()
+	if n == 0 {
+		return []int{}
+	}
+	out := make([]int, n)
+	for at := range out {
+		out[at] = r.varint()
+	}
+	return out
+}
 
 // failedEntries is count failed members, as writer.failed writes them after their count.
 func (r *reader) failedEntries(count int) []FailedMember {

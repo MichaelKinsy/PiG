@@ -83,11 +83,10 @@ func stateOf(t testing.TB, object *delta.JsonObject) PluginsState {
 		return out
 	}
 	set, setOK := object.Value("set").(bool)
-	base, baseOK := object.Value("base").(bool)
-	if !setOK || !baseOK {
-		t.Fatalf("set and base = %#v, %#v, want booleans", object.Value("set"), object.Value("base"))
+	if !setOK {
+		t.Fatalf("set = %#v, want bool", object.Value("set"))
 	}
-	return PluginsState{Dirty: names("dirty"), Install: names("install"), Set: set, Base: base}
+	return PluginsState{Dirty: names("dirty"), Install: names("install"), Set: set, Base: names("base")}
 }
 
 // watcherOn is a watcher of root and base on a fresh loop, closed and joined when the test ends.
@@ -112,8 +111,12 @@ func watcherOverNotifier(t *testing.T, roots []string, base string, makeNotifier
 	}
 	f := &watcherFixture{t: t, root: root, base: base, loop: host.NewLoop(), scheduler: chord.NewDeliveryScheduler()}
 	batch := state.NewBatch(func(state.BatchError) {}, nil).UseScheduler(f.scheduler).UseMicrotasks(f.loop.Queue).UseSection(f.loop.Run, f.loop.InSection)
+	pluginRoots := make([]model.PluginRoot, len(roots))
+	for i, r := range roots {
+		pluginRoots[i] = model.PluginRoot{Path: r}
+	}
 	f.watcher = newPluginWatcher(watcherOptions{
-		Roots: roots, Base: []string{base}, Kinds: kinds, Notifier: makeNotifier,
+		Roots: pluginRoots, Base: []string{base}, Kinds: kinds, Notifier: makeNotifier,
 		Failed: func(err error) {
 			f.mu.Lock()
 			defer f.mu.Unlock()
@@ -150,10 +153,13 @@ func watched(t *testing.T) *watcherFixture {
 		return model.BuiltFacet{Kind: model.BuiltFacetScript, Plugin: plugin, Facet: facet, Inputs: inputs, Copied: []string{contract}, Assets: []model.Asset{}}
 	}
 	f.run(func() {
-		f.watcher.used([]model.BuiltFacet{
+		for _, facet := range []model.BuiltFacet{
 			used("@test/a", "worker", filepath.Join(root, "a", "worker.ts"), contract),
 			used("@test/b", "server", filepath.Join(root, "b", "server.ts"), contract),
-		})
+		} {
+			since := f.watcher.building()
+			f.watcher.built(&facet, since)
+		}
 	})
 	// The fixture's own files were written, and discovery read them, as the watcher started: what the file system reports
 	// of that arrives on its own time (Windows reports a directory's last-write time, and a file's, lazily), and must not
@@ -246,6 +252,12 @@ func (f *watcherFixture) close() { f.run(f.watcher.close) }
 
 func expectMarks(t *testing.T, got, want PluginsState) {
 	t.Helper()
+	if want.Base == nil {
+		want.Base = []string{}
+	}
+	if got.Base == nil {
+		got.Base = []string{}
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("marks = %+v, want %+v", got, want)
 	}
@@ -291,7 +303,7 @@ func TestTheWatchersMarksDirtiesThePluginOfAFileNoFacetReadYetAsksForAnInstallFo
 	f.mark(filepath.Join(f.root, "b", "package.json"))
 	expectMarks(t, f.marks(), PluginsState{Dirty: list("@test/a"), Install: list("@test/b")})
 	// Installed: the mark clears, and the plugin is dirty (its packages changed).
-	f.run(func() { f.watcher.installed("@test/b") })
+	f.run(func() { f.watcher.installed("@test/b", "") })
 	expectMarks(t, f.marks(), PluginsState{Dirty: list("@test/a", "@test/b"), Install: list()})
 	f.close()
 }
@@ -313,7 +325,7 @@ func TestTheWatchersMarksAsksForDiscoveryForADirectoryUnderARootAndAFacetFileAtA
 	}
 	writeFiles(t, f.base, map[string]string{"core.ts": "export {};"})
 	f.mark(filepath.Join(f.base, "core.ts"))
-	eventually(t, 5*time.Second, "base", func() bool { return f.marks().Base })
+	eventually(t, 5*time.Second, "base", func() bool { return len(f.marks().Base) > 0 })
 	f.close()
 }
 
@@ -485,13 +497,13 @@ func TestTheWatcherRemovingAWatchedRootOrBaseDirectoryMarksSetAndBaseAsFsWatchRe
 		t.Fatal(err)
 	}
 	eventually(t, 5*time.Second, "set", func() bool { return f.marks().Set })
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a root's removal")
 	}
 	if err := os.RemoveAll(base); err != nil {
 		t.Fatal(err)
 	}
-	eventually(t, 5*time.Second, "base", func() bool { return f.marks().Base })
+	eventually(t, 5*time.Second, "base", func() bool { return len(f.marks().Base) > 0 })
 }
 
 func TestTheWatcherAfterCloseOnlyAPluginLinkedFromOutsideGetsItsWatchAgain(t *testing.T) {

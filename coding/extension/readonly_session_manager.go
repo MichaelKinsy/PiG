@@ -62,6 +62,7 @@ type SessionManager interface {
 	SetSessionFile(sessionFile string) error
 	NewSession(options *SessionManagerNewSessionOptions) (string, error)
 	IsPersisted() bool
+	GetCustomSessionDir() string
 	UsesDefaultSessionDir() bool
 	AppendMessage(message SessionMessage) (string, error)
 	AppendThinkingLevelChange(thinkingLevel string) (string, error)

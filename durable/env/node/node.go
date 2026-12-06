@@ -300,6 +300,23 @@ func (env *NodeExecutionEnv) FlushFile(ctx context.Context, path string) error {
 	return abortedFileError(ctx, resolved)
 }
 
+// FlushDir flushes a directory's list of names to stable storage (Pi 1e0cc0cc03, #12683).
+func (env *NodeExecutionEnv) FlushDir(ctx context.Context, path string) error {
+	resolved := resolvePath(env.Cwd(), path)
+	if err := abortedFileError(ctx, resolved); err != nil {
+		return err
+	}
+	directory, err := openDirectoryForFlush(resolved)
+	if err != nil {
+		return toFileError(err, fsCall{syscall: "open", path: resolved})
+	}
+	defer closeQuietly(directory)
+	if err := syncFile(directory); err != nil {
+		return toFileError(err, fsCall{syscall: "fsync", path: resolved, fd: true})
+	}
+	return abortedFileError(ctx, resolved)
+}
+
 // closeQuietly closes a file whose outcome was already decided; closing is
 // best-effort.
 func closeQuietly(file *os.File) { _ = file.Close() }

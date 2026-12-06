@@ -15,7 +15,7 @@ import { getSystemMessageText, renderSystemMessageUpdate } from "../utils/text.j
 import { getDeclaredTools, resolveTranscript, resolveTranscriptTools, } from "../utils/transcript.js";
 import { appendGrammarToolInputJsonDelta, closeGrammarToolInputJson, createGrammarToolInputProperties, getGrammarToolInput, getJsonSchemaToolParameters, resolveGrammarConstrainedSampling, resolveJsonSchemaStrictSampling, } from "./constrained-sampling.js";
 import { buildCopilotDynamicHeaders, hasCopilotVisionInput } from "./github-copilot-headers.js";
-import { appendOpenAIReasoningDetail, decodeLegacyToolCallReasoningDetail, decodeThinkingSignature, encodeThinkingSignature, isOpenAIReasoningDetail, OPENAI_COMPLETIONS_REASONING_FIELDS, } from "./openai-completions-reasoning.js";
+import { appendOpenAIReasoningDetail, decodeLegacyToolCallReasoningDetail, decodeThinkingSignature, encodeThinkingSignature, OPENAI_COMPLETIONS_REASONING_FIELDS, parseOpenAIReasoningDetail, } from "./openai-completions-reasoning.js";
 import { clampOpenAIPromptCacheKey } from "./openai-prompt-cache.js";
 import { buildBaseOptions, clampThinkingBudgetToAnswerRoom, resolveSamplingParams, thinkingBudgetForLevel, } from "./simple-options.js";
 import { transformMessages } from "./transform-messages.js";
@@ -356,8 +356,9 @@ export const stream = (model, context, options) => {
                     }
                     const reasoningDetails = choice.delta.reasoning_details;
                     if (Array.isArray(reasoningDetails)) {
-                        for (const detail of reasoningDetails) {
-                            if (!isOpenAIReasoningDetail(detail))
+                        for (const rawDetail of reasoningDetails) {
+                            const detail = parseOpenAIReasoningDetail(rawDetail);
+                            if (!detail)
                                 continue;
                             ensureThinkingBlock("");
                             streamedReasoningDetails ??= [];

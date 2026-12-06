@@ -609,11 +609,13 @@ func (request codexRequest) member(key string) (json.RawMessage, bool) {
 	return nil, false
 }
 
-// rest is requestBodyWithoutInput: the members other than input and previous_response_id.
+// rest is requestBodyWithoutInput: the members other than input, previous_response_id, and max_output_tokens.
+// max_output_tokens only limits the new response: clamping it to the context window changes it as input grows,
+// and OpenAI applies a changed limit to a continued response (Pi b9aae35961, #12444).
 func (request codexRequest) rest() []jsonMember {
 	rest := make([]jsonMember, 0, len(request.members))
 	for _, member := range request.members {
-		if member.key != "input" && member.key != "previous_response_id" {
+		if member.key != "input" && member.key != "previous_response_id" && member.key != "max_output_tokens" {
 			rest = append(rest, member)
 		}
 	}

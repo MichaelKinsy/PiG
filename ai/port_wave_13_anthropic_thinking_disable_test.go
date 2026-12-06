@@ -14,7 +14,7 @@ func TestPortWave13AnthropicThinkingDisablePayload(t *testing.T) {
 		level                         ModelThinkingLevel
 	}{
 		// upstream: packages/ai/test/anthropic-thinking-disable.test.ts:113
-		{"sends thinking.type=disabled for budget-based reasoning models when thinking is off", "claude-sonnet-4-5", `{"type":"disabled"}`, "", ""},
+		{"sends thinking.type=disabled for budget-based reasoning models when thinking is off", "claude-haiku-4-5", `{"type":"disabled"}`, "", ""},
 		// upstream: packages/ai/test/anthropic-thinking-disable.test.ts:120
 		{"sends thinking.type=disabled for adaptive reasoning models when thinking is off", "claude-opus-4-6", `{"type":"disabled"}`, "", ""},
 		// upstream: packages/ai/test/anthropic-thinking-disable.test.ts:127

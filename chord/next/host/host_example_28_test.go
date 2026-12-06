@@ -20,7 +20,7 @@ import (
 // --- 28-persisted-jobs.ts ------------------------------------------------------------------------------------------
 
 func TestExample28PersistedJobs(t *testing.T) {
-	importState := exDefineState("notes.import.state", documents.StateOptions{
+	importState := exDefineState("notes.import.state", documents.DocumentOptions{
 		Schema:  exObj(exProp("done", exInt())),
 		Initial: func() *delta.JsonObject { return jsonObject("done", float64(0)) },
 		Persist: true,

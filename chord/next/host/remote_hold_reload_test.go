@@ -301,9 +301,10 @@ func TestHoldsAcrossAReload(t *testing.T) {
 			Version: 1, Params: contracts.Params{}, HostAddress: exServerAddress,
 			State: []contracts.RemoteStateEntry{contracts.StateEntry("label", contracts.Str())},
 			Methods: []contracts.RemoteMethodEntry{
-				contracts.Meth("bump", contracts.NewGrantable(contracts.NewMethod(contracts.Schema{}, contracts.Int()))),
+				contracts.Meth("bump", contracts.NewMethod(contracts.Schema{}, contracts.Int())),
 				contracts.Meth("ping", contracts.NewMethod(contracts.Schema{}, contracts.Int())),
 			},
+			Ticks: []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"bump"}})},
 		}))
 		ping := func(delta.JsonValue, context.Context) (delta.JsonValue, error) { return 7.0, nil }
 		serveTwo := func(variant, label string) func(FacetHost) error {
@@ -323,14 +324,14 @@ func TestHoldsAcrossAReload(t *testing.T) {
 					}, nil
 				}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
 					if variant == "a" {
-						return rhConst(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+						return rhConst(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 					}
 					return rhConst(Allow(delta.NewJsonObject(0))), nil
 				}})
 			}
 		}
 		server, peer := rhRawServer(t, serveTwo("a", "v1"), rawPeerOptions{NoAck: true})
-		a := wireNames(t, two, "bump")
+		a := wireNames(t, two, "edit")
 		b := wireNames(t, two, "none")
 		rhHold(peer, 0, two)
 		peer.Next("bound")
@@ -349,7 +350,7 @@ func TestHoldsAcrossAReload(t *testing.T) {
 					},
 				}, nil
 			}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-				return rhConst(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+				return rhConst(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 			}})
 		}
 		rhReload(t, server, changed)
@@ -470,7 +471,7 @@ func TestHoldsAcrossMoreThanOneSwapKeepsARealSubscriberWhenAChangedConstantLater
 		State:       []contracts.RemoteStateEntry{contracts.StateEntry("x", contracts.Int())},
 		Methods:     []contracts.RemoteMethodEntry{contracts.Meth("set", contracts.NewMethod(contracts.Int()))},
 	}))
-	doc, err := documents.DefineState("wire", documents.StateOptions{
+	doc, err := documents.DefineDocument("wire", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})

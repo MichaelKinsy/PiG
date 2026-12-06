@@ -25,7 +25,7 @@ func TestExample25ExportImport(t *testing.T) {
 		Version: 1, Columns: []store.ColumnProp{store.Col("page", store.Str()), store.Col("count", store.Int())}, Key: []string{"page"},
 	})
 	must(t, err)
-	title := exDefineState("title", documents.StateOptions{
+	title := exDefineState("title", documents.DocumentOptions{
 		Schema:         exObj(exProp("text", exStr())),
 		Initial:        func() *delta.JsonObject { return jsonObject("text", "untitled") },
 		Persist:        true,

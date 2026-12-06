@@ -1105,8 +1105,11 @@ func decodeOpenAIReasoningDetail(raw json.RawMessage) (*openAIReasoningDetail, b
 	}
 	var requiredValue string
 	requiredRaw, hasRequired := values[required]
-	// pig divergence (D122): OpenRouter streams the signature of a reasoning.text block in a delta without text (pi-mono #9534); Pi drops it.
-	signatureOnly := typ == "reasoning.text" && !hasRequired && isJSONString(values["signature"])
+	// pig divergence (D122): normalize signature-only reasoning.text deltas (text omitted or null, non-empty string signature; Pi a9ee7a3580, #9534).
+	var sigVal string
+	signatureOnly := typ == "reasoning.text" &&
+		(!hasRequired || bytes.Equal(requiredRaw, []byte("null"))) &&
+		isJSONString(values["signature"]) && json.Unmarshal(values["signature"], &sigVal) == nil && sigVal != ""
 	if !signatureOnly && (bytes.Equal(requiredRaw, []byte("null")) || json.Unmarshal(requiredRaw, &requiredValue) != nil) {
 		return nil, false
 	}
@@ -1133,6 +1136,9 @@ func decodeOpenAIReasoningDetail(raw json.RawMessage) (*openAIReasoningDetail, b
 		}
 		positions[name] = len(detail.fields)
 		detail.fields = append(detail.fields, openAIReasoningDetailField{name: jsonopts.ValidName(name), value: value})
+	}
+	if signatureOnly {
+		detail.setField("text", json.RawMessage(`""`))
 	}
 	return detail, true
 }
@@ -1184,12 +1190,28 @@ func (detail *openAIReasoningDetail) nullishField(name string) bool {
 	return !ok || bytes.Equal(value, []byte("null"))
 }
 
+func sameOpenAIReasoningDetailEntry(last, detail *openAIReasoningDetail) bool {
+	if last.typ != detail.typ {
+		return false
+	}
+	lastIdx, hasLastIdx := last.field("index")
+	detailIdx, hasDetailIdx := detail.field("index")
+	if !hasLastIdx || !hasDetailIdx || bytes.Equal(lastIdx, []byte("null")) || bytes.Equal(detailIdx, []byte("null")) {
+		return true
+	}
+	var a, b float64
+	if json.Unmarshal(lastIdx, &a) != nil || json.Unmarshal(detailIdx, &b) != nil {
+		return true
+	}
+	return a == b
+}
+
 func appendOpenAIReasoningDetail(details []*openAIReasoningDetail, raw json.RawMessage) ([]*openAIReasoningDetail, bool) {
 	detail, ok := decodeOpenAIReasoningDetail(raw)
 	if !ok {
 		return details, false
 	}
-	if len(details) == 0 || details[len(details)-1].typ != detail.typ || (detail.typ != "reasoning.text" && detail.typ != "reasoning.summary") {
+	if len(details) == 0 || !sameOpenAIReasoningDetailEntry(details[len(details)-1], detail) || (detail.typ != "reasoning.text" && detail.typ != "reasoning.summary") {
 		return append(details, detail), true
 	}
 	last := details[len(details)-1]
@@ -1203,8 +1225,10 @@ func appendOpenAIReasoningDetail(details []*openAIReasoningDetail, raw json.RawM
 	}
 	last.mergedContent.WriteString(detail.stringField(contentField))
 	if detail.typ == "reasoning.text" && last.stringField("signature") == "" {
-		if value, exists := detail.field("signature"); exists {
-			last.setField("signature", value)
+		if detail.stringField("signature") != "" {
+			if value, exists := detail.field("signature"); exists {
+				last.setField("signature", value)
+			}
 		}
 	}
 	for _, name := range []string{"id", "format", "index"} {

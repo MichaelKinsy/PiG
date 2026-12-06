@@ -79,6 +79,11 @@ func (g *GraphExtensionRunner) extensionActions(ids callbackIDs) extension.Exten
 			return g.runVoid(bg(), ids, "appendEntry", customType, data)
 		}
 	}
+	if has("appendUsage") {
+		actions.AppendUsage = func(record extension.UsageRecord) error {
+			return g.runVoid(bg(), ids, "appendUsage", record)
+		}
+	}
 	if has("setSessionName") {
 		actions.SetSessionName = func(name string) error { return g.runVoid(bg(), ids, "setSessionName", name) }
 	}
@@ -417,6 +422,14 @@ func (g *GraphExtensionRunner) bindBridges(actionIDs, contextIDs callbackIDs) {
 					return err
 				}
 				return actions.AppendEntry(customType, data)
+			})
+		}
+		if actions.AppendUsage != nil {
+			bridge.SetHostAction("appendUsage", func(record extension.UsageRecord) error {
+				if err := live(); err != nil {
+					return err
+				}
+				return actions.AppendUsage(record)
 			})
 		}
 		if actions.SetSessionName != nil {

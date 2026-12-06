@@ -235,6 +235,11 @@ func (view *TaskGraphView) Watch(ctx context.Context) (TaskGraphWatch, error) {
 	return watch, nil
 }
 
+// graphObserverSlot holds the registered observer for its release closure; nil until registered.
+type graphObserverSlot struct {
+	observer taskGraphObserver
+}
+
 // attach registers an observer created from the current revision, atomically on the Session line.
 func (view *TaskGraphView) attach(ctx context.Context, create func(value TaskGraph, release func()) taskGraphObserver) (func(), error) {
 	result, err := view.session.ReadOnLineCtx(ctx, func(storage durable.Storage) (any, error) {
@@ -254,16 +259,9 @@ func (view *TaskGraphView) attach(ctx context.Context, create func(value TaskGra
 			initial = mount.value
 			mount.mu.Unlock()
 		}
-		var observer taskGraphObserver
-		detach := func() {
-			view.mu.Lock()
-			defer view.mu.Unlock()
-			mount.observers = slices.DeleteFunc(mount.observers, func(candidate taskGraphObserver) bool { return candidate == observer })
-			if len(mount.observers) == 0 && view.mount == mount {
-				view.mount = nil
-			}
-		}
-		observer = create(initial, detach)
+		slot := &graphObserverSlot{}
+		detach := view.release(mount, slot)
+		observer := create(initial, detach)
 		view.mu.Lock()
 		defer view.mu.Unlock()
 		// Close or cancellation may begin while the mount builds; register nothing then.
@@ -273,6 +271,7 @@ func (view *TaskGraphView) attach(ctx context.Context, create func(value TaskGra
 		if ctx.Err() != nil {
 			return nil, context.Cause(ctx)
 		}
+		slot.observer = observer
 		view.mount = mount
 		mount.observers = append(mount.observers, observer)
 		return detach, nil
@@ -281,6 +280,20 @@ func (view *TaskGraphView) attach(ctx context.Context, create func(value TaskGra
 		return nil, err
 	}
 	return result.(func()), nil
+}
+
+// release returns the observer's detach closure without capturing attach's scope (context, create, first value) (ERNDL-1289).
+func (view *TaskGraphView) release(mount *taskGraphMount, slot *graphObserverSlot) func() {
+	return func() {
+		view.mu.Lock()
+		defer view.mu.Unlock()
+		if slot.observer != nil {
+			mount.observers = slices.DeleteFunc(mount.observers, func(candidate taskGraphObserver) bool { return candidate == slot.observer })
+		}
+		if len(mount.observers) == 0 && view.mount == mount {
+			view.mount = nil
+		}
+	}
 }
 
 // refreshBlocked derives every node's blocked reason again on the Session line, and publishes the ones that changed.

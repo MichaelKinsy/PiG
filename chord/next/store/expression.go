@@ -678,6 +678,27 @@ func ColumnsOf(node WhereNode) []string {
 	return []string{node.Column}
 }
 
+// ListedValues returns the total number of values bound by inArray lists in node (including inside exists; ERNDL-1403).
+func ListedValues(node WhereNode) int64 {
+	switch node.Op {
+	case WhereAnd, WhereOr, WhereNot:
+		var total int64
+		for _, each := range node.Nodes {
+			total += ListedValues(each)
+		}
+		return total
+	case WhereInArray:
+		return int64(len(node.Values))
+	case WhereExists:
+		if node.Exists == nil || node.Exists.Inner == nil {
+			return 0
+		}
+		return ListedValues(*node.Exists.Inner)
+	default:
+		return 0
+	}
+}
+
 // ExistsIn is the `exists` a condition tests on its own side (not the ones nested inside them).
 func ExistsIn(node WhereNode) []*ExistsNode {
 	switch node.Op {

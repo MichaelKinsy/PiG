@@ -184,7 +184,7 @@
 	"memory": {
 		"count": 1,
 		"cwd": "\u003croot\u003e/project",
-		"defaultDir": false,
+		"defaultDir": true,
 		"dir": "",
 		"file": null,
 		"id": "mem-1",
@@ -194,7 +194,7 @@
 	"opened": {
 		"count": 11,
 		"cwd": "\u003croot\u003e/project",
-		"dirIsFileDir": true,
+		"dirIsFileDir": false,
 		"file": true,
 		"headerCwd": "\u003croot\u003e/project",
 		"id": "fixed-session-1",

@@ -498,19 +498,20 @@ func TestModelTypesUpstream(t *testing.T) {
 		}
 		for _, model := range images {
 			image, ok := model.(*ImageModel)
-			if !ok || GetModelType(image) != ModelTypeImage || image.API != APIImagesOpenRouter {
+			if !ok || GetModelType(image) != ModelTypeImage || (image.API != APIImagesOpenRouterChat && image.API != APIImagesOpenRouter) {
 				t.Fatalf("image model %#v", model)
 			}
 		}
 		for _, model := range models.GetModelsOfType(ModelTypeImage) {
-			if model.ProviderID() != "openrouter" {
+			image, ok := model.(*ImageModel)
+			if ok && (image.API == APIImagesOpenRouterChat || image.API == APIImagesOpenRouter) && model.ProviderID() != "openrouter" {
 				t.Fatalf("image model of provider %s", model.ProviderID())
 			}
 		}
 		// One upstream id can expose separate chat and image operations.
 		chat := models.GetModel("openrouter", "google/gemini-3-pro-image")
 		image, _ := models.GetModelOfType(ModelTypeImage, "openrouter", "google/gemini-3-pro-image").(*ImageModel)
-		if chat == nil || image == nil || chat.ProviderMeta.API != APIOpenAICompletions || image.API != APIImagesOpenRouter {
+		if chat == nil || image == nil || chat.ProviderMeta.API != APIOpenAICompletions || image.API != APIImagesOpenRouterChat {
 			t.Fatalf("chat=%+v image=%+v", chat, image)
 		}
 		// One credential covers both.

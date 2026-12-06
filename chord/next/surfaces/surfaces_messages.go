@@ -42,13 +42,20 @@ type MessageData = contracts.MessageData
 // MessageSchema is re-exported from contracts (Pi v1.7.0 surfaces/index.ts).
 var MessageSchema = contracts.MessageSchema
 
+// MessagesSource is a namespace's declaration as DefineMessages made it: its own catalogs by canonical locale, and its
+// first, which defines the keys. What its Messages and RenderMessage render from (ERNDL-1320).
+type MessagesSource struct {
+	Namespace string
+	Own       map[string]Catalog
+	First     Catalog
+}
+
 // Messages is a plugin's messages: its namespace, its catalogs as contributions, and the renderings.
 type Messages struct {
 	Namespace string
 	// Translations are its catalogs as `Translations` entries: a facet that renders contributes them.
 	Translations []Translation
-	own          map[string]Catalog
-	first        Catalog
+	source       *MessagesSource
 }
 
 // DefineMessages is the messages of namespace (a name like a type's, `[a-z0-9@/._~-]`) in catalogs by locale; the first
@@ -58,31 +65,37 @@ func DefineMessages(namespace string, catalogs ...LocaleCatalog) (*Messages, err
 	if err := contracts.CheckName(namespace, "A messages namespace"); err != nil {
 		return nil, err
 	}
-	m := &Messages{Namespace: namespace, own: map[string]Catalog{}}
+	own := map[string]Catalog{}
 	var order []string
 	for _, entry := range catalogs {
 		canonical, ok := CanonicalLocale(entry.Locale)
 		if !ok {
 			return nil, fmt.Errorf("%s: %q is no language tag", namespace, entry.Locale)
 		}
-		if _, seen := m.own[canonical]; !seen {
+		if _, seen := own[canonical]; !seen {
 			order = append(order, canonical)
 		}
-		m.own[canonical] = entry.Catalog
+		own[canonical] = entry.Catalog
 	}
 	if len(order) == 0 {
 		return nil, fmt.Errorf("%s: defineMessages needs a catalog", namespace)
 	}
-	m.first = m.own[order[0]]
+	first := own[order[0]]
 	// Pi types every catalog by the first (CatalogShape, a compile error): the same intention at the declaration, where a
 	// catalog with another key set, or a text where the first has a function, is refused.
 	for _, locale := range order[1:] {
-		if err := matchesFirst(m.first, m.own[locale]); err != nil {
+		if err := matchesFirst(first, own[locale]); err != nil {
 			return nil, fmt.Errorf("%s: the %s catalog %w", namespace, locale, err)
 		}
 	}
-	for _, locale := range order {
-		m.Translations = append(m.Translations, Translation{Namespace: namespace, Locale: locale, Messages: m.own[locale]})
+	source := &MessagesSource{Namespace: namespace, Own: own, First: first}
+	m := &Messages{Namespace: namespace, source: source}
+	for index, locale := range order {
+		tr := Translation{Namespace: namespace, Locale: locale, Messages: own[locale]}
+		if index == 0 {
+			tr.Declaration = source
+		}
+		m.Translations = append(m.Translations, tr)
 	}
 	return m, nil
 }
@@ -129,7 +142,7 @@ func isMessageParam(value any) bool {
 // argument that is no plain data (a time.Time would not cross a link), panics, as a constructor does where TypeScript rejects
 // the call at compile time.
 func (m *Messages) Message(key string, params ...any) MessageData {
-	if _, ok := m.first[key]; !ok {
+	if _, ok := m.source.First[key]; !ok {
 		panic(fmt.Sprintf("%s: %q is not a message", m.Namespace, key))
 	}
 	for i, param := range params {
@@ -158,73 +171,88 @@ func (m *Messages) InScope(ctx context.Context) *Translator { return m.In(Curren
 // T renders the message key with its arguments: down the language's chain, at each locale the host's contributed
 // catalog, then the plugin's own; else the first catalog. A key the first catalog lacks is an error.
 func (t *Translator) T(key string, args ...any) (string, error) {
-	return t.messages.renderKey(t.language, key, args)
+	return renderKey(t.messages.source, t.language, key, args)
 }
 
 // Render renders a message as data. Checked first (wire input: the message crossed a link as state): another
 // namespace, a key the first catalog lacks or params that fit no message show the key, reported.
 func (t *Translator) Render(message MessageData) string {
-	return t.messages.renderData(t.language, message)
+	return renderData(t.messages.source, t.language, message)
 }
 
-func (m *Messages) renderKey(language *Language, key string, args []any) (string, error) {
+// RenderMessage renders a message of any namespace as data in language, as its plugin's t.Render renders it: from the
+// declaration its DefineMessages contributed to the host (TranslationIndex.Own); a namespace the host has none of
+// shows the key, reported (ERNDL-1320).
+func RenderMessage(message MessageData, language *Language) string {
+	if language != nil && language.Translations != nil {
+		if own, ok := language.Translations.Own[message.Namespace]; ok && own.Value != nil {
+			return renderData(own.Value, language, message)
+		}
+	}
+	if language != nil {
+		language.Report(MessagesReport{Kind: ReportUnknown, Namespace: message.Namespace, Key: message.Key, Expected: message.Namespace})
+	}
+	return message.Key
+}
+
+func renderKey(source *MessagesSource, language *Language, key string, args []any) (string, error) {
 	if language == nil {
-		return call(nil, m.first, key, args)
+		return call(nil, source.First, key, args)
 	}
 	for index, locale := range language.Chain {
-		contributed, hasContributed := language.Translations.Catalogs[m.Namespace][locale]
+		contributed, hasContributed := language.Translations.Catalogs[source.Namespace][locale]
 		if hasContributed {
 			if _, ok := contributed.Value.Messages[key]; ok {
 				text, err := call(language, contributed.Value.Messages, key, args)
 				if err == nil {
-					return m.found(language, key, index, text), nil
+					return foundMessage(language, source, key, index, text), nil
 				}
 				// A contributed catalog is a plugin's code: reported, and the chain goes on (design §17).
 				language.Report(MessagesReport{
-					Kind: ReportFailed, Namespace: m.Namespace, Locale: locale, Key: key, Plugin: contributed.Plugin, Error: err,
+					Kind: ReportFailed, Namespace: source.Namespace, Locale: locale, Key: key, Plugin: contributed.Plugin, Error: err,
 				})
 			}
 		}
-		own, hasOwn := m.own[locale]
+		own, hasOwn := source.Own[locale]
 		if hasOwn && (!hasContributed || !sameCatalog(own, contributed.Value.Messages)) {
 			if _, ok := own[key]; ok {
 				text, err := call(language, own, key, args)
 				if err != nil {
 					return "", err
 				}
-				return m.found(language, key, index, text), nil
+				return foundMessage(language, source, key, index, text), nil
 			}
 		}
 	}
-	text, err := call(language, m.first, key, args)
+	text, err := call(language, source.First, key, args)
 	if err != nil {
 		return "", err
 	}
-	return m.found(language, key, len(language.Chain), text), nil
+	return foundMessage(language, source, key, len(language.Chain), text), nil
 }
 
-// found is text, found at index in language's chain (its length: the first catalog), a fallback reported past the
+// foundMessage is text, found at index in language's chain (its length: the first catalog), a fallback reported past the
 // first.
-func (m *Messages) found(language *Language, key string, index int, text string) string {
+func foundMessage(language *Language, source *MessagesSource, key string, index int, text string) string {
 	if index > 0 {
 		used := ""
 		if index < len(language.Chain) {
 			used = language.Chain[index]
 		}
-		language.Report(MessagesReport{Kind: ReportFallback, Namespace: m.Namespace, Locale: language.Locale, Key: key, Used: used})
+		language.Report(MessagesReport{Kind: ReportFallback, Namespace: source.Namespace, Locale: language.Locale, Key: key, Used: used})
 	}
 	return text
 }
 
-func (m *Messages) renderData(language *Language, message MessageData) string {
-	_, known := m.first[message.Key]
-	if message.Namespace != m.Namespace || !known || message.Params == nil {
+func renderData(source *MessagesSource, language *Language, message MessageData) string {
+	_, known := source.First[message.Key]
+	if message.Namespace != source.Namespace || !known || message.Params == nil {
 		if language != nil {
-			language.Report(MessagesReport{Kind: ReportUnknown, Namespace: message.Namespace, Key: message.Key, Expected: m.Namespace})
+			language.Report(MessagesReport{Kind: ReportUnknown, Namespace: message.Namespace, Key: message.Key, Expected: source.Namespace})
 		}
 		return message.Key
 	}
-	text, err := m.renderKey(language, message.Key, message.Params)
+	text, err := renderKey(source, language, message.Key, message.Params)
 	if err != nil {
 		if language != nil {
 			language.Report(MessagesReport{Kind: ReportFailed, Namespace: message.Namespace, Locale: language.Locale, Key: message.Key, Error: err})

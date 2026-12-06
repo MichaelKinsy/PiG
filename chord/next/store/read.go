@@ -176,8 +176,11 @@ func (read *RegisteredRead) Fetch(reader ReadExecutor, ctx context.Context) (Rea
 		return ReadRun{Kind: "count", Count: count}, nil
 	}
 	// One row more than asked for: whether a further row exists, and where the range ends.
+	// A negative Limit (e.g. -1 for a whole list, ERNDL-1411) reads all rows with no limit.
 	rng := read.What.Range
-	rng.Limit++
+	if rng.Limit >= 0 {
+		rng.Limit++
+	}
 	statement := read.Plan.Select(rng)
 	stored, err := reader.All(statement.SQL, statement.Params...)
 	if err != nil {
@@ -262,7 +265,7 @@ func (read *RegisteredRead) result(stored []StoredRead, rng Range) *ReadResult {
 			values[Identity(use.Pairs, row)] = true
 		}
 	}
-	more := len(stored) > rng.Limit
+	more := rng.Limit >= 0 && len(stored) > rng.Limit
 	result := &ReadResult{Rows: stored, More: more, Keys: keys, Paired: paired, IDs: ids}
 	if more {
 		result.Rows = stored[:rng.Limit]

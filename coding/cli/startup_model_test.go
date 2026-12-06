@@ -21,7 +21,7 @@ import (
 // Upstream model-resolver.test.ts mock models.
 var (
 	resolverMockModels = []codingagent.RuntimeModel{
-		{Provider: "anthropic", ID: "claude-sonnet-4-5", Name: "Claude Sonnet 4.5"},
+		{Provider: "anthropic", ID: "claude-sonnet-4-6", Name: "Claude Sonnet 4.5"},
 		{Provider: "openai", ID: "gpt-4o", Name: "GPT-4o"},
 	}
 	resolverMockOpenRouterModels = []codingagent.RuntimeModel{
@@ -57,7 +57,7 @@ func TestResolveModelScopeFromModelsMatchesUpstream(t *testing.T) {
 			name:     "returns scoped models and structured diagnostics",
 			patterns: []string{"sonnet:high", "gpt-4o:invalid", "missing"},
 			models:   resolverAllModels,
-			want:     []string{"anthropic/claude-sonnet-4-5:high", "openai/gpt-4o:"},
+			want:     []string{"anthropic/claude-sonnet-4-6:high", "openai/gpt-4o:"},
 			warnings: []string{
 				`Invalid thinking level "invalid" in pattern "gpt-4o:invalid". Using default instead.`,
 				`No models match pattern "missing"`,
@@ -79,7 +79,7 @@ func TestResolveModelScopeFromModelsMatchesUpstream(t *testing.T) {
 			name:     "glob matches provider/id or bare id and applies the thinking suffix",
 			patterns: []string{"*gpt-4o*:low", "anthropic/*"},
 			models:   resolverAllModels,
-			want:     []string{"openai/gpt-4o:low", "anthropic/claude-sonnet-4-5:"},
+			want:     []string{"openai/gpt-4o:low", "anthropic/claude-sonnet-4-6:"},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -203,17 +203,17 @@ func TestSelectStartupModelMatchesUpstream(t *testing.T) {
 		warnContains string
 	}{
 		{name: "built-in env key picks the provider default", want: "anthropic/claude-opus-5-5"},
-		{name: "bare --model resolves the provider from the registry", options: startupModelOptions{CLIModel: "claude-sonnet-4-5"}, settings: codingagent.Settings{DefaultProvider: "openai"}, want: "anthropic/claude-sonnet-4-5"},
-		{name: "bare --model with a thinking suffix", options: startupModelOptions{CLIModel: "anthropic/claude-sonnet-4-5:high"}, want: "anthropic/claude-sonnet-4-5", thinking: "high"},
+		{name: "bare --model resolves the provider from the registry", options: startupModelOptions{CLIModel: "claude-sonnet-4-6"}, settings: codingagent.Settings{DefaultProvider: "openai"}, want: "anthropic/claude-sonnet-4-6"},
+		{name: "bare --model with a thinking suffix", options: startupModelOptions{CLIModel: "anthropic/claude-sonnet-4-6:high"}, want: "anthropic/claude-sonnet-4-6", thinking: "high"},
 		{name: "unknown bare --model is an error", options: startupModelOptions{CLIModel: "no-such-model-xyz"}, errContains: `Model "no-such-model-xyz" not found`},
 		{name: "unknown --provider is an error", options: startupModelOptions{CLIProvider: "no-such-provider", CLIModel: "x"}, errContains: `Unknown provider "no-such-provider"`},
 		// Pi 1.0.0 main.ts:469-474 (#10236) rejects --provider without --model instead of running another provider's default model.
 		{name: "--provider without --model is an error", options: startupModelOptions{CLIProvider: "openai"}, errContains: "--provider requires --model (for example: --provider openai --model <pattern>)"},
 		{name: "saved default without auth falls back", settings: codingagent.Settings{DefaultProvider: "openai", DefaultModel: "gpt-4o-mini"}, want: "anthropic/claude-opus-5-5"},
-		{name: "saved default with auth is used", settings: codingagent.Settings{DefaultProvider: "anthropic", DefaultModel: "claude-sonnet-4-5"}, want: "anthropic/claude-sonnet-4-5"},
-		{name: "scope picks a new session's model and thinking", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-5:low", "anthropic/claude-haiku-4-5"}}, want: "anthropic/claude-sonnet-4-5", thinking: "low"},
-		{name: "scope prefers the saved default in scope", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-5", "anthropic/claude-haiku-4-5:high"}}, settings: codingagent.Settings{DefaultProvider: "anthropic", DefaultModel: "claude-haiku-4-5"}, want: "anthropic/claude-haiku-4-5", thinking: "high"},
-		{name: "scope is skipped for a continuing session", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-5"}, Continuing: true}, want: "anthropic/claude-opus-5-5"},
+		{name: "saved default with auth is used", settings: codingagent.Settings{DefaultProvider: "anthropic", DefaultModel: "claude-sonnet-4-6"}, want: "anthropic/claude-sonnet-4-6"},
+		{name: "scope picks a new session's model and thinking", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-6:low", "anthropic/claude-haiku-4-5"}}, want: "anthropic/claude-sonnet-4-6", thinking: "low"},
+		{name: "scope prefers the saved default in scope", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-6", "anthropic/claude-haiku-4-5:high"}}, settings: codingagent.Settings{DefaultProvider: "anthropic", DefaultModel: "claude-haiku-4-5"}, want: "anthropic/claude-haiku-4-5", thinking: "high"},
+		{name: "scope is skipped for a continuing session", options: startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-6"}, Continuing: true}, want: "anthropic/claude-opus-5-5"},
 		{name: "scope pattern without a match warns", options: startupModelOptions{ScopePatterns: []string{"missing-model-xyz"}}, want: "anthropic/claude-opus-5-5", warnContains: `No models match pattern "missing-model-xyz"`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -317,7 +317,7 @@ func TestSelectStartupModelAPIKey(t *testing.T) {
 		dir := isolateProviderAuthEnv(t)
 		t.Setenv("ANTHROPIC_API_KEY", "sk-ant-test")
 		services := testServices(t, dir)
-		if _, err := selectStartupModel(context.Background(), startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-5"}, APIKey: "cli-key"}, codingagent.Settings{}, services); err != nil {
+		if _, err := selectStartupModel(context.Background(), startupModelOptions{ScopePatterns: []string{"anthropic/claude-sonnet-4-6"}, APIKey: "cli-key"}, codingagent.Settings{}, services); err != nil {
 			t.Fatal(err)
 		}
 		if key, ok := services.Registry().RuntimeAPIKey("anthropic"); !ok || key != "cli-key" {
@@ -335,7 +335,7 @@ func TestSelectStartupModelCollectsDiagnostics(t *testing.T) {
 			options := startupModelOptions{CLIModel: "missing-model-rv-rpc", APIKey: "runtime-key", ScopePatterns: []string{"missing-scope-rv-rpc"}}
 			wantErrors := []string{`Model "missing-model-rv-rpc" not found. Use --list-models to see available models.`}
 			if withScope {
-				options.ScopePatterns = append(options.ScopePatterns, "anthropic/claude-sonnet-4-5")
+				options.ScopePatterns = append(options.ScopePatterns, "anthropic/claude-sonnet-4-6")
 			} else {
 				wantErrors = append(wantErrors, "--api-key requires a model to be specified via --model, --provider/--model, or --models")
 			}

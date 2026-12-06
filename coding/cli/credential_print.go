@@ -129,7 +129,7 @@ func printableProviders(target AuthCommandTarget, runtime *codingagent.RequestAu
 	var providers []printableProvider
 	models := runtime.GetModels("")
 	for _, provider := range runtime.GetProviders() {
-		if _, stored := credentialTypes[provider.ID]; !stored {
+		if _, stored := credentialTypes[provider.ID]; !stored && !runtime.HasConfiguredAuth(provider.ID) {
 			continue
 		}
 		resolved := codingagent.ResolveModelReference(

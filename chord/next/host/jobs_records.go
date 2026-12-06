@@ -215,7 +215,7 @@ func newJobRecords(definition *JobDefinition, owner jobRecordsOwner) *jobRecords
 }
 
 // runStates are the run state documents of state, reporting their changes to `running` and their held deadlines.
-func (records *jobRecords) runStates(state *documents.StateDefinition) *runStates {
+func (records *jobRecords) runStates(state *documents.DocumentDefinition) *runStates {
 	owned := runStatesOwner{
 		documents: records.owner.documents,
 		changed:   records.stateChanged,

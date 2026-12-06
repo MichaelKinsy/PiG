@@ -82,8 +82,28 @@ var EntryHeads = define("entry_heads", chordstore.TableOptions{
 	Indexes: chordstore.IndexRecords{{Name: "by_conversation", Columns: []string{"conversation_id"}}},
 })
 
-// Tasks are the task records.
-var Tasks = define("tasks", chordstore.TableOptions{
+func evolve(previous *chordstore.TableDefinition, edit func(t *chordstore.TableEditor) chordstore.TableTailEditor) *chordstore.TableDefinition {
+	definition, err := chordstore.EvolveTable(previous, edit)
+	if err != nil {
+		panic(err)
+	}
+	return definition
+}
+
+func decodeLegacyIndexedString(raw any) (string, error) {
+	text, ok := raw.(string)
+	if !ok {
+		return "", fmt.Errorf("expected string column, got %T", raw)
+	}
+	var decoded string
+	if err := jsstring.UnmarshalKeepingSurrogates([]byte(text), &decoded); err != nil {
+		return "", err
+	}
+	return decoded, nil
+}
+
+// TasksV1 is version 1 of tasks, which kept kind as its JSON string literal.
+var TasksV1 = define("tasks", chordstore.TableOptions{
 	Version: 1,
 	Columns: []chordstore.ColumnProp{
 		chordstore.Col("id", chordstore.Int()),
@@ -104,8 +124,19 @@ var Tasks = define("tasks", chordstore.TableOptions{
 	},
 })
 
-// Submissions are the submission records.
-var Submissions = define("submissions", chordstore.TableOptions{
+// Tasks is version 2: kind as plain text.
+var Tasks = evolve(TasksV1, func(t *chordstore.TableEditor) chordstore.TableTailEditor {
+	return t.Rows(func(row chordstore.Row) (any, error) {
+		kind, err := decodeLegacyIndexedString(row["kind"])
+		if err != nil {
+			return nil, err
+		}
+		return chordstore.Row{"kind": kind}, nil
+	})
+})
+
+// SubmissionsV1 is version 1 of submissions, which kept request_id as its JSON string literal.
+var SubmissionsV1 = define("submissions", chordstore.TableOptions{
 	Version: 1,
 	Columns: []chordstore.ColumnProp{
 		chordstore.Col("id", chordstore.Int()),
@@ -122,15 +153,19 @@ var Submissions = define("submissions", chordstore.TableOptions{
 	},
 })
 
-// EncodeIndexed is Durable's JSON encoding of an indexed string: lossless whatever the string (lone surrogates,
-// NUL).
-func EncodeIndexed(value string) string {
-	encoded, err := jsstring.MarshalJSON(value)
-	if err != nil {
-		panic(fmt.Sprintf("durable store: string is not JSON encodable: %v", err))
-	}
-	return string(encoded)
-}
+// Submissions is version 2: request_id as plain text ("" for none, as in version 1).
+var Submissions = evolve(SubmissionsV1, func(t *chordstore.TableEditor) chordstore.TableTailEditor {
+	return t.Rows(func(row chordstore.Row) (any, error) {
+		if text, ok := row["request_id"].(string); ok && text == "" {
+			return chordstore.Row{}, nil
+		}
+		requestID, err := decodeLegacyIndexedString(row["request_id"])
+		if err != nil {
+			return nil, err
+		}
+		return chordstore.Row{"request_id": requestID}, nil
+	})
+})
 
 // recordCell is value as the `json(...)` cell a row holds: the record's JSON text and the tree it parses to, which the store's
 // columns check and record.
@@ -209,7 +244,7 @@ func TaskRow(value durable.TaskRecord[durable.JsonValue, durable.JsonValue, dura
 	return chordstore.Row{
 		"id":              int64(value.Id),
 		"conversation_id": int64(value.ConversationId),
-		"kind":            EncodeIndexed(value.Kind),
+		"kind":            value.Kind,
 		"status":          string(value.State.Status),
 		"abort_requested": boolInt(value.AbortRequested),
 		"background":      boolInt(value.Background),
@@ -225,7 +260,7 @@ func SubmissionRow(value durable.SubmissionRecord) (chordstore.Row, error) {
 	}
 	requestID := ""
 	if value.RequestId != nil {
-		requestID = EncodeIndexed(*value.RequestId)
+		requestID = *value.RequestId
 	}
 	return chordstore.Row{
 		"id":              int64(value.Id),

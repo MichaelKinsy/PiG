@@ -2904,6 +2904,18 @@ func Extension() *sdk.Extension {
 	ext.Command("append_entry", "Append a custom entry", func(ctx sdk.Context, args string) error {
 		return ctx.AppendEntry("conformance-entry", "hello-entry")
 	})
+	ext.Command("append_usage", "Append a usage entry", func(ctx sdk.Context, args string) error {
+		return ctx.AppendUsage(sdk.UsageRecord{
+			Kind:     "subagent",
+			Provider: "anthropic",
+			Model:    "claude-sonnet-4-6",
+			Usage: map[string]any{
+				"input": 10, "output": 5, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 15,
+				"cost": map[string]any{"input": 0.001, "output": 0.002, "cacheRead": 0, "cacheWrite": 0, "total": 0.003},
+			},
+			Note: "conformance-usage",
+		})
+	})
 	// entry_null_members appends an entry and sends a message with the optional member left out, then with it written as null: Go's nil is Pi's omitted
 	// argument and json.RawMessage("null") is its null.
 	ext.Command("entry_null_members", "Append entries and send messages with an omitted and a null member", func(ctx sdk.Context, args string) error {

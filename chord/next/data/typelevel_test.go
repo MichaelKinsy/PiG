@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/MichaelKinsy/PiG/chord/next/contracts"
 	"github.com/MichaelKinsy/PiG/chord/next/data"
 )
 
@@ -14,8 +15,10 @@ import (
 
 func TestCallReplacementArgumentsAreValues(t *testing.T) {
 	var checked data.CheckedArgs
-	want := reflect.TypeOf(func(args data.Value, ctx context.Context) (data.Value, error) { return nil, nil })
-	if got := reflect.TypeOf(checked.Call); !got.ConvertibleTo(want) || got.Kind() != reflect.Func || got.NumIn() != 2 || got.In(0) != want.In(0) || got.In(1) != want.In(1) || got.NumOut() != 2 || got.Out(0) != want.Out(0) || got.Out(1) != want.Out(1) {
+	want := reflect.TypeOf(func(args data.Value, ctx context.Context, current contracts.ReplacementMembers) (data.Value, error) {
+		return nil, nil
+	})
+	if got := reflect.TypeOf(checked.Call); !got.ConvertibleTo(want) || got.Kind() != reflect.Func || got.NumIn() != 3 || got.In(0) != want.In(0) || got.In(1) != want.In(1) || got.In(2) != want.In(2) || got.NumOut() != 2 || got.Out(0) != want.Out(0) || got.Out(1) != want.Out(1) {
 		t.Fatalf("CheckedArgs.Call has type %v, want %v", got, want)
 	}
 }

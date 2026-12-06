@@ -26,6 +26,7 @@ const providerWindow = 2
 type providerEntry interface {
 	// caller is whom the hold acts for.
 	caller() caller
+	follow(members []int, n int)
 	retry(message *link.RetryMessage)
 	drop()
 }
@@ -157,6 +158,10 @@ func (p *providerSide) message(message link.ProviderMessage) (*link.Handling, er
 	case *link.RetryMessage:
 		if entry, found := p.entries.get(typed.Hold); found {
 			entry.retry(typed)
+		}
+	case *link.FollowMessage:
+		if entry, found := p.entries.get(typed.Hold); found {
+			entry.follow(typed.Members, typed.N)
 		}
 	case *link.AckMessage:
 		if !typed.Events.Ok {
@@ -574,7 +579,11 @@ func (p *providerSide) hold(message *link.HoldMessage) error {
 	if limit != l.limits.Decoded {
 		limits = link.Limits{Part: l.limits.Part, Decoded: limit}
 	}
-	h := newHold(message.Hold, p, p.callerOf(message), limits)
+	follows := link.NoFollowSet
+	if message.Follows != nil {
+		follows = *message.Follows
+	}
+	h := newHold(message.Hold, p, p.callerOf(message), limits, follows)
 	p.entries.set(message.Hold, h)
 	h.start(request)
 	return nil
@@ -898,11 +907,16 @@ func (p *providerSide) sendWaiting(ctx context.Context) {
 	p.waiting.clear()
 	p.waited()
 	p.bindingTurn = p.binding.len() > 0
-	entries := make([]link.StateEntry, len(holds))
-	for index, h := range holds {
-		entries[index] = h.pendingEntry(ctx)
+	entries := make([]link.StateEntry, 0, len(holds))
+	for _, h := range holds {
+		entry := h.pendingEntry(ctx)
+		if len(entry.Members) > 0 || len(entry.Failed) > 0 || len(entry.Retired) > 0 {
+			entries = append(entries, entry)
+		}
 	}
-	p.sendOwn(&link.StateMessage{Holds: entries})
+	if len(entries) > 0 {
+		p.sendOwn(&link.StateMessage{Holds: entries})
+	}
 }
 
 // waited: the waiting state went out (or its holds left): how long it waited for its slot is recorded.

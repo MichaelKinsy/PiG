@@ -33,8 +33,8 @@ const (
 )
 
 var (
-	shdMeta = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("meta", documents.StateOptions{
+	shdMeta = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("meta", documents.DocumentOptions{
 			Schema: contracts.Obj(contracts.Prop("title", contracts.Str())), Version: 1,
 			Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 			Keyed:   Session, Persist: true,
@@ -46,8 +46,8 @@ var (
 		return definition
 	}()
 	// shdPlain is a string-keyed document whose key looks like an address: it never belongs to a host.
-	shdPlain = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("plain", documents.StateOptions{
+	shdPlain = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("plain", documents.DocumentOptions{
 			Schema: contracts.Obj(contracts.Prop("text", contracts.Str())), Version: 1,
 			Initial: func() *delta.JsonObject { return jsonObject("text", "") },
 			Keyed:   true, Persist: true,
@@ -93,8 +93,8 @@ var (
 func shdSessionsFacet(t testing.TB) func(FacetHost, FacetSelf) error {
 	return func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(shdSessions, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			meta := self.State(shdMeta).(*documents.Keyed)
-			plain := self.State(shdPlain).(*documents.Keyed)
+			meta := self.Document(shdMeta).(*documents.Keyed)
+			plain := self.Document(shdPlain).(*documents.Keyed)
 			rows := self.(StoreSelf).Table(shdLabelsTable)
 			pins := self.(StoreSelf).Table(shdPinsTable)
 			return exImpl(nil, map[string]contracts.MethodFunction{

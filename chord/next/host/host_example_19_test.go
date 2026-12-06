@@ -25,7 +25,7 @@ import (
 
 // Cites packages/chord/src/host/attempt.ts:142 (Self.job: a job declared in the factory).
 func TestExample19Jobs(t *testing.T) {
-	shellState := exDefineState("example.shell.state", documents.StateOptions{
+	shellState := exDefineState("example.shell.state", documents.DocumentOptions{
 		Schema:  exObj(exProp("output", exStr())),
 		Initial: func() *delta.JsonObject { return jsonObject("output", "") },
 	})
@@ -54,9 +54,10 @@ func TestExample19Jobs(t *testing.T) {
 	chat := exRemote("example.chat", contracts.Params{}, exServerAddress, contracts.RemoteDeclaration{
 		State: []contracts.RemoteStateEntry{contracts.StateEntry("entries", exArr(exStr())), contracts.StateEntry("shells", exArr(shell))},
 		Methods: []contracts.RemoteMethodEntry{
-			contracts.Meth("runShell", contracts.NewGrantable(contracts.NewMethod(runArgs, exStr()))),
-			contracts.Meth("abortShell", contracts.NewGrantable(contracts.NewMethod(exObj(exProp("id", exStr()))))),
+			contracts.Meth("runShell", contracts.NewMethod(runArgs, exStr())),
+			contracts.Meth("abortShell", contracts.NewMethod(exObj(exProp("id", exStr())))),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("shell", contracts.TickDeclaration{Gives: []string{"runShell", "abortShell"}})},
 	})
 	// A fake process: one line every 30 ms; `Sleep` returns when the run is aborted.
 	runProcess := func(lines int, ctx context.Context, onLine func(string)) (int, error) {
@@ -212,7 +213,7 @@ func TestExample19Jobs(t *testing.T) {
 			if principalKind(principal) == "guest" {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"runShell", "abortShell"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"shell"})))), nil
 		}})
 	})
 	// 2. A server and two tabs, the owner's and a guest's.

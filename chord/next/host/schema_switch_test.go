@@ -47,8 +47,8 @@ type ssDeclarations struct {
 	everything contracts.Schema
 	Everything *contracts.Contract
 	Account    *contracts.Contract
-	Profile    *documents.StateDefinition
-	Notes      *documents.StateDefinition
+	Profile    *documents.DocumentDefinition
+	Notes      *documents.DocumentDefinition
 	Rows       *store.TableDefinition
 	EditsV1    *store.TableDefinition
 	EditsV2    *store.TableDefinition
@@ -56,7 +56,7 @@ type ssDeclarations struct {
 	ImportJob  *JobDefinition
 	Owner      *contracts.Contract
 
-	importState *documents.StateDefinition
+	importState *documents.DocumentDefinition
 }
 
 var (
@@ -117,11 +117,12 @@ func declareSchemaSwitch() *ssDeclarations {
 		},
 		contracts.RemoteDeclaration{
 			State:   []contracts.RemoteStateEntry{contracts.StateEntry("balance", num())},
-			Methods: []contracts.RemoteMethodEntry{contracts.Meth("pay", contracts.NewGrantable(contracts.NewMethod(contracts.Obj(c("amount", num(contracts.Min(0)))), boolS())))},
+			Methods: []contracts.RemoteMethodEntry{contracts.Meth("pay", contracts.NewMethod(contracts.Obj(c("amount", num(contracts.Min(0)))), boolS()))},
+			Ticks:   []contracts.TickEntry{contracts.Tick("payTick", contracts.TickDeclaration{Gives: []string{"pay"}})},
 		},
 	)
 	// A persisted singleton document of `everything`.
-	d.Profile = exDefineState("fixture.switch.profile", documents.StateOptions{
+	d.Profile = exDefineState("fixture.switch.profile", documents.DocumentOptions{
 		Schema: d.everything,
 		Initial: func() *delta.JsonObject {
 			return jsonObject(
@@ -135,7 +136,7 @@ func declareSchemaSwitch() *ssDeclarations {
 		},
 	})
 	// A persisted keyed document.
-	d.Notes = exDefineState("fixture.switch.notes", documents.StateOptions{
+	d.Notes = exDefineState("fixture.switch.notes", documents.DocumentOptions{
 		Schema:         contracts.Obj(c("body", str()), c("tags", contracts.Opt(contracts.Arr(str())))),
 		Initial:        func() *delta.JsonObject { return jsonObject("body", "") },
 		Keyed:          true,
@@ -172,7 +173,7 @@ func declareSchemaSwitch() *ssDeclarations {
 		return e.Drop("dir").Index("by_path", []string{"path", "at"})
 	}))
 	// A persisted job with a state document.
-	importState := exDefineState("fixture.switch.import.state", documents.StateOptions{
+	importState := exDefineState("fixture.switch.import.state", documents.DocumentOptions{
 		Schema:         contracts.Obj(c("done", intS())),
 		Initial:        func() *delta.JsonObject { return jsonObject("done", 0.0) },
 		Persist:        true,
@@ -236,7 +237,7 @@ func ssOwnerFacet(t testing.TB, d *ssDeclarations, edits *store.TableDefinition,
 	return func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(d.Owner, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			profile := stateOf(self, d.Profile)
-			notes := self.State(d.Notes).(*documents.Keyed)
+			notes := self.Document(d.Notes).(*documents.Keyed)
 			rows := self.(StoreSelf).Table(d.Rows)
 			editsTable := self.(StoreSelf).Table(edits)
 			imports := self.Job(d.ImportJob, JobImplementation{

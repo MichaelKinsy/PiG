@@ -1,6 +1,6 @@
 {
 	"source": "durable/contract/scenarios/storage-ticks.mjs",
-	"pin": "fb0fe823539f6d04850f6e34748c01f01f212e1f",
+	"pin": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
 	"profiles": {
 		"gate": {
 			"mintId": 4,

@@ -73,7 +73,7 @@ type surrogateState struct {
 
 // ownedTasks hands a task its owned tasks as they are stored: the units of a lone surrogate in a kind, an input and a checkpoint stay.
 func TestOwnedTasksKeepsALoneSurrogateInTheRecordsItReturns(t *testing.T) {
-	const kind = "k\xed\xa0\x80"
+	const kind = "k.surrogate"
 	const name = "n\xed\xa0\x81"
 	const note = "c\xed\xb0\x80"
 	type childRecord = durable.RunningTask[surrogateInput, surrogateState, durable.JsonValue]

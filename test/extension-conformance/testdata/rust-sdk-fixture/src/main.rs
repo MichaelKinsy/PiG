@@ -6442,6 +6442,23 @@ fn main() {
             Err(err) => CommandResult::Error(err.to_string()),
         },
     );
+    ext.command(
+        "append_usage",
+        "Append a usage entry",
+        |ctx, _args| match ctx.append_usage(json!({
+            "kind": "subagent",
+            "provider": "anthropic",
+            "model": "claude-sonnet-4-6",
+            "usage": {
+                "input": 10, "output": 5, "cacheRead": 0, "cacheWrite": 0, "totalTokens": 15,
+                "cost": { "input": 0.001, "output": 0.002, "cacheRead": 0, "cacheWrite": 0, "total": 0.003 }
+            },
+            "note": "conformance-usage"
+        })) {
+            Ok(_) => CommandResult::Ok,
+            Err(err) => CommandResult::Error(err.to_string()),
+        },
+    );
     // An entry and a message with the optional member left out, then with it written as null: Value::Null is Pi's omitted argument in append_entry, and
     // the siblings that take an Option write Some(Value::Null) as null.
     ext.command(

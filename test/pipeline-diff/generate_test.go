@@ -15,7 +15,7 @@ type target struct {
 }
 
 var targets = []target{
-	{"anthropic", "anthropic", "claude-sonnet-4-5", "anthropic-messages"},
+	{"anthropic", "anthropic", "claude-sonnet-4-6", "anthropic-messages"},
 	{"openai-responses", "openai", "gpt-5", "openai-responses"},
 	{"azure-responses", "azure", "gpt-4.1", "azure-openai-responses"},
 	{"completions-groq", "groq", "openai/gpt-oss-120b", "openai-completions"},

@@ -16,27 +16,27 @@ import (
 	"github.com/MichaelKinsy/PiG/chord/next/internal/nexttest"
 )
 
-func mustDefine(t *testing.T, name string, options StateOptions) *StateDefinition {
+func mustDefine(t *testing.T, name string, options DocumentOptions) *DocumentDefinition {
 	t.Helper()
-	definition, err := DefineState(name, options)
+	definition, err := DefineDocument(name, options)
 	if err != nil {
-		t.Fatalf("DefineState(%q): %v", name, err)
+		t.Fatalf("DefineDocument(%q): %v", name, err)
 	}
 	return definition
 }
 
-// Designed out: expectTypeOf(Notes).toEqualTypeOf<StateDefinition<{ list: string[] }, false>> (the value type and
+// Designed out: expectTypeOf(Notes).toEqualTypeOf<DocumentDefinition<{ list: string[] }, false>> (the value type and
 // the keyedness as type parameters). The Go mechanism: every document value is *JsonObject (DocumentOf<S>), the
-// definition is the one *StateDefinition type, and keyedness is the runtime Keyed field asserted below.
+// definition is the one *DocumentDefinition type, and keyedness is the runtime Keyed field asserted below.
 var _ *JsonObject = (*delta.JsonObject)(nil)
 
 func TestDefineStateTypesTheValueAndWhetherItIsKeyed(t *testing.T) {
-	notes := mustDefine(t, "notes", StateOptions{
+	notes := mustDefine(t, "notes", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("list", contracts.Arr(contracts.Str()))),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("list", []any{}) },
 	})
-	drafts := mustDefine(t, "drafts", StateOptions{
+	drafts := mustDefine(t, "drafts", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -49,14 +49,14 @@ func TestDefineStateTypesTheValueAndWhetherItIsKeyed(t *testing.T) {
 
 // TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclaredKindIsRefused runs `it("keys by a declared
 // host kind: keyed, with the kind as its host; an undeclared kind is refused")` of
-// packages/chord/test/documents/definition.test.ts. The expectTypeOf(Meta).toEqualTypeOf<StateDefinition<{ n: number },
+// packages/chord/test/documents/definition.test.ts. The expectTypeOf(Meta).toEqualTypeOf<DocumentDefinition<{ n: number },
 // typeof Session>> line is designed out as above.
 func TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclaredKindIsRefused(t *testing.T) {
 	session, err := contracts.NewHostKind("session", contracts.Prop("id", contracts.Str()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	meta := mustDefine(t, "meta", StateOptions{
+	meta := mustDefine(t, "meta", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -65,7 +65,7 @@ func TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclared
 	if !meta.Keyed || meta.Host != session {
 		t.Fatalf("keyed, host = %v, %v; want true, the session kind", meta.Keyed, meta.Host)
 	}
-	options := StateOptions{
+	options := DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -75,13 +75,13 @@ func TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclared
 		t.Fatalf("a string-keyed definition has host %v", plain.Host)
 	}
 	options.Keyed = &contracts.HostKind{Kind: "session"}
-	if _, err := DefineState("meta", options); err == nil || err.Error() != "session: not a declared host kind" {
+	if _, err := DefineDocument("meta", options); err == nil || err.Error() != "session: not a declared host kind" {
 		t.Fatalf("an undeclared kind: error = %v", err)
 	}
 }
 
 func TestDefineStateTakesARestrictedNameOnly(t *testing.T) {
-	options := StateOptions{
+	options := DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -101,20 +101,20 @@ func TestDefineStateTakesARestrictedNameOnly(t *testing.T) {
 		{"a\xed\xa0\x80", `"a\ud800"`},
 		{"é", `"é"`},
 	} {
-		_, err := DefineState(c.name, options)
-		want := "A state name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]"
+		_, err := DefineDocument(c.name, options)
+		want := "A document name " + c.quoted + ": expected lowercase [a-z0-9@/._~-]"
 		if err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("DefineState(%q) = %v, want an error containing %q", c.name, err, want)
+			t.Errorf("DefineDocument(%q) = %v, want an error containing %q", c.name, err, want)
 		}
 	}
-	// "Plugin code, not type-checked": defineState(42 as never, options) throws "A state name 42". A Go name is a
+	// "Plugin code, not type-checked": defineState(42 as never, options) throws "A document name 42". A Go name is a
 	// string, so a non-string name is designed out (the compiler refuses it).
 }
 
 func TestInitialIsCheckedAgainstTheSchemaOnceTheFirstTimeItIsUsed(t *testing.T) {
 	meter := nexttest.Metered(t)
 	calls := 0
-	doc := mustDefine(t, "doc", StateOptions{
+	doc := mustDefine(t, "doc", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { calls++; return obj("n", 0.0) },
@@ -139,7 +139,7 @@ func TestInitialIsCheckedAgainstTheSchemaOnceTheFirstTimeItIsUsed(t *testing.T) 
 
 func TestInitialRefusesAValueThatDoesNotMatchEveryTimeUntilOneDoes(t *testing.T) {
 	value := obj("n", "x")
-	doc := mustDefine(t, "doc", StateOptions{
+	doc := mustDefine(t, "doc", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return value },
@@ -161,7 +161,7 @@ func TestInitialRefusesAValueThatDoesNotMatchEveryTimeUntilOneDoes(t *testing.T)
 
 func TestFingerprintsAreComputedOnceFromTheSchemasStructure(t *testing.T) {
 	make := func(schema contracts.Schema) string {
-		return mustDefine(t, "doc", StateOptions{
+		return mustDefine(t, "doc", DocumentOptions{
 			Schema: schema, Version: 1, Initial: func() *JsonObject { return obj("n", 0.0) },
 		}).Fingerprint
 	}
@@ -181,7 +181,7 @@ func TestFingerprintsAreComputedOnceFromTheSchemasStructure(t *testing.T) {
 
 func TestMigrateMapsAnOlderValueAndChecksTheResultEachTimeItProducesOne(t *testing.T) {
 	meter := nexttest.Metered(t)
-	doc := mustDefine(t, "doc", StateOptions{
+	doc := mustDefine(t, "doc", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 2,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -211,7 +211,7 @@ func TestMigrateMapsAnOlderValueAndChecksTheResultEachTimeItProducesOne(t *testi
 }
 
 func TestMigrateRefusesAnOlderValueWithoutAMigrate(t *testing.T) {
-	doc := mustDefine(t, "doc", StateOptions{
+	doc := mustDefine(t, "doc", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 2,
 		Initial: func() *JsonObject { return obj("n", 0.0) },
@@ -225,13 +225,13 @@ func TestMigrateRefusesAnOlderValueWithoutAMigrate(t *testing.T) {
 // A definition is a package-level value shared by every host of a process (the Go hosts run on their own goroutines, Pi's on
 // one thread): Initial's first check must be safe to race.
 func TestStateDefinitionInitialIsSafeToShareBetweenHosts(t *testing.T) {
-	definition, err := DefineState("race.doc", StateOptions{
+	definition, err := DefineDocument("race.doc", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *JsonObject { return delta.JsonObjectOf("n", float64(0)) },
 	})
 	if err != nil {
-		t.Fatalf("DefineState: %v", err)
+		t.Fatalf("DefineDocument: %v", err)
 	}
 	var group sync.WaitGroup
 	for range 8 {
@@ -247,12 +247,12 @@ func TestStateDefinitionInitialIsSafeToShareBetweenHosts(t *testing.T) {
 	group.Wait()
 }
 
-// A StateDefinition keeps every option it was declared with: Keyed, Persist, and the Initial, Migrate and CheckpointWhen
+// A DocumentDefinition keeps every option it was declared with: Keyed, Persist, and the Initial, Migrate and CheckpointWhen
 // functions it was given are the ones its methods call (Pi's `defineState` returns them on the definition).
 func TestStateDefinitionKeepsItsKeyedPersistInitialMigrateAndCheckpointWhenOptions(t *testing.T) {
-	var _ *StateDefinition // the type whose options these are
+	var _ *DocumentDefinition // the type whose options these are
 	checkpointed := 0
-	definition := mustDefine(t, "kept", StateOptions{
+	definition := mustDefine(t, "kept", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 2,
 		Initial: func() *JsonObject { return obj("n", 7.0) },
@@ -280,7 +280,7 @@ func TestStateDefinitionKeepsItsKeyedPersistInitialMigrateAndCheckpointWhenOptio
 	if !definition.CheckpointWhen(obj("n", 0.0), nil, CheckpointInfo{DeltasSinceBase: 3}) || checkpointed != 3 || definition.CheckpointWhen(obj("n", 0.0), nil, CheckpointInfo{DeltasSinceBase: 1}) {
 		t.Fatalf("CheckpointWhen did not call the declared function (last info %d)", checkpointed)
 	}
-	plain := mustDefine(t, "plain", StateOptions{Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Initial: func() *JsonObject { return obj("n", 0.0) }})
+	plain := mustDefine(t, "plain", DocumentOptions{Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1, Initial: func() *JsonObject { return obj("n", 0.0) }})
 	if plain.Keyed || plain.Persist || plain.CheckpointWhen(obj("n", 0.0), nil, CheckpointInfo{DeltasSinceBase: 100}) {
 		t.Fatalf("a definition declared with none is keyed %v, persisted %v, or checkpoints", plain.Keyed, plain.Persist)
 	}

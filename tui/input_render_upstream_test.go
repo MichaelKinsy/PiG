@@ -50,8 +50,9 @@ func TestUpstreamInputRender(t *testing.T) {
 				label string
 				move  func(*TextInput)
 			}{
-				{"start", func(*TextInput) {}},
+				{"start", func(input *TextInput) { input.HandleInput("\x01") }},
 				{"middle", func(input *TextInput) {
+					input.HandleInput("\x01")
 					for range 10 {
 						input.HandleInput("\x1b[C")
 					}

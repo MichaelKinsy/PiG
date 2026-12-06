@@ -4,6 +4,7 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
 )
 
@@ -15,8 +16,16 @@ import (
 // its members). A thrown Error is a returned error.
 type Mapping func(value delta.JsonValue) (delta.JsonValue, error)
 
-// CallFunc is a removed or changed method served by the provider's own function, with the old arguments.
-type CallFunc func(args delta.JsonValue, ctx context.Context) (delta.JsonValue, error)
+// ReplacementMembers is what a method replacement gets as current: the object's current methods and state members
+// as its factory returned them for the caller (grantable members absent when not granted; ERNDL-1358).
+type ReplacementMembers struct {
+	Methods map[string]MethodFunction
+	State   map[string]chord.Watchable[delta.JsonValue]
+}
+
+// CallFunc is a removed or changed method served by the provider's own function, with the old arguments,
+// the call's context, and the object's current members (ERNDL-1358).
+type CallFunc func(args delta.JsonValue, ctx context.Context, current ReplacementMembers) (delta.JsonValue, error)
 
 // StateMapping is a state mapping: a function, or "refuse" (only for a removed member).
 type StateMapping struct {

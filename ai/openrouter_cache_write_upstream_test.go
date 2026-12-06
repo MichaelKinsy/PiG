@@ -57,7 +57,7 @@ func TestOpenRouterCacheWriteReproUpstream(t *testing.T) {
 		_, _ = fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":\"OK\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":100,\"completion_tokens\":1,\"prompt_tokens_details\":{\"cache_write_tokens\":%d}}}\n\ndata: [DONE]\n\n", writeTokens)
 	}))
 	t.Cleanup(server.Close)
-	model, ok := LookupModelExact("openrouter/google/gemini-2.5-flash")
+	model, ok := LookupModelExact("openrouter/google/gemini-3.8-flash")
 	if !ok {
 		t.Fatal("missing upstream model")
 	}

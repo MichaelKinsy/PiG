@@ -248,13 +248,12 @@ func modelIsSelectable(model LlamaModelInfo, routerAutoload bool) bool {
 		// llama.cpp reports idle-slept models as "sleeping"; requests wake them automatically.
 		return true
 	}
-	// Unloaded presets are routable only when llama.cpp router autoload can load them on first use.
-	return routerAutoload && model.Status.Value == LlamaModelStatusUnloaded && !model.Status.Failed && model.Source == "preset"
+	return routerAutoload && model.Status.Value == LlamaModelStatusUnloaded && !model.Status.Failed
 }
 
 func routerAutoloadEnabled(ctx context.Context, client *LlamaClient, catalog []LlamaModelInfo) bool {
 	if !slices.ContainsFunc(catalog, func(model LlamaModelInfo) bool {
-		return model.Status.Value == LlamaModelStatusUnloaded && model.Source == "preset"
+		return model.Status.Value == LlamaModelStatusUnloaded
 	}) {
 		return false
 	}
@@ -314,7 +313,7 @@ func positiveSafeInt(value float64, limit int) (int, bool) {
 // contextWindowOf is the context window of a model: the loaded size, the configured size, the cached size, the training size, then 128000 (provider.ts contextWindowOf).
 func contextWindowOf(model LlamaModelInfo, cachedContextWindow int) int {
 	if model.Meta != nil && model.Meta.NCtx != nil && *model.Meta.NCtx > 0 {
-		return int(*model.Meta.NCtx)
+		return int(*model.Meta.NCtx) //portlint:allow numbers llama model n_ctx integer context window
 	}
 	if configured := configuredContextWindow(model); configured > 0 {
 		return configured
@@ -322,8 +321,15 @@ func contextWindowOf(model LlamaModelInfo, cachedContextWindow int) int {
 	if cachedContextWindow > 0 {
 		return cachedContextWindow
 	}
-	if model.Meta != nil && model.Meta.NCtxTrain != nil && *model.Meta.NCtxTrain > 0 {
-		return int(*model.Meta.NCtxTrain)
+	// Unloaded models have no `meta`; the router reports their trained context as `context_length`.
+	var trainingContextWindow *float64
+	if model.Meta != nil && model.Meta.NCtxTrain != nil {
+		trainingContextWindow = model.Meta.NCtxTrain
+	} else {
+		trainingContextWindow = model.ContextLength
+	}
+	if trainingContextWindow != nil && *trainingContextWindow > 0 {
+		return int(*trainingContextWindow) //portlint:allow numbers llama model training context window integer
 	}
 	return 128000
 }

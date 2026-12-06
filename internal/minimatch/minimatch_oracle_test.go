@@ -83,7 +83,7 @@ func TestMatchAgainstNodeMinimatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.CommandContext(t.Context(), "node", "testdata/minimatch.mjs", "11.0.3")
+	cmd := exec.CommandContext(t.Context(), "node", "testdata/minimatch.mjs", "11.0.9")
 	cmd.Stdin = bytes.NewReader(input)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

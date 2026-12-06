@@ -124,7 +124,7 @@ func (m *Markdown) renderToken(out []string, token *markedBlock, width int, next
 			block = renderBlockLatex(latexToken{raw: token.raw, text: token.text, pending: token.pending}, width)
 		}
 		for line := range strings.SplitSeq(block, "\n") {
-			out = append(out, m.applyDefaultStyle(line))
+			out = append(out, m.applyBlockTextStyle(line, ctx))
 		}
 		if spaced {
 			out = append(out, "")
@@ -151,7 +151,7 @@ func (m *Markdown) renderToken(out []string, token *markedBlock, width int, next
 		}
 	case "html":
 		// HTML renders as plain text without its comments, as in Pi main 54280c4ff.
-		out = append(out, m.applyDefaultStyle(widthx.JSTrim(stripHTMLComments(token.raw))))
+		out = append(out, m.applyBlockTextStyle(widthx.JSTrim(stripHTMLComments(token.raw)), ctx))
 	case "space":
 		// Space tokens represent blank lines in markdown.
 		out = append(out, "")
@@ -273,7 +273,11 @@ func (m *Markdown) renderList(out []string, list *markedBlock, depth, width int,
 			}
 		}
 		marker := bullet + task
-		first := indent + theme.ListBullet(marker)
+		stylePrefix := ""
+		if ctx != nil {
+			stylePrefix = ctx.stylePrefix
+		}
+		first := indent + theme.ListBullet(marker) + stylePrefix
 		continuation := indent + strings.Repeat(" ", widthx.VisibleWidth(marker))
 		itemWidth := max(1, width-widthx.VisibleWidth(first))
 		rendered := false

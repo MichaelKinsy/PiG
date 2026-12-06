@@ -355,7 +355,7 @@ func (e *TableEditor) Index(name string, columns []string) TableTailEditor {
 	for _, column := range described {
 		byName[column.Name] = column
 	}
-	checked, err := OrderColumns(byName, columns, what)
+	checked, err := IndexColumns(byName, columns, what)
 	if err != nil {
 		return e.fail(err)
 	}

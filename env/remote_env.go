@@ -834,6 +834,27 @@ func (e *RemoteExecutionEnv) FlushFile(ctx context.Context, path string) error {
 	return err
 }
 
+// FlushDir flushes a directory's list of names through the daemon; not_supported with a daemon released before fsyncdir (Pi 1e0cc0cc03).
+func (e *RemoteExecutionEnv) FlushDir(ctx context.Context, path string) error {
+	_, err := fileOp(ctx, e, path, true, func(resolved string) (struct{}, error) {
+		info, err := e.Connection.Info(ctx)
+		if err != nil {
+			return struct{}{}, err
+		}
+		if !slices.Contains(info.Features, "fsyncdir") {
+			return struct{}{}, durableenv.NewFileError(
+				durableenv.FileErrorNotSupported,
+				"The pi-env daemon does not flush directories; update it",
+				resolved,
+				nil,
+			)
+		}
+		_, err = e.Connection.Request(ctx, "fsyncdir", Json{"path": resolved}, RequestOptions{})
+		return struct{}{}, err
+	})
+	return err
+}
+
 // RenameFile atomically renames sourcePath over destinationPath.
 func (e *RemoteExecutionEnv) RenameFile(ctx context.Context, sourcePath, destinationPath string) error {
 	source, err := e.resolvePath(ctx, sourcePath)

@@ -5,12 +5,10 @@ package images
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"image"
 	"image/color"
 	"math"
-	"slices"
 
 	"github.com/MichaelKinsy/PiG/durable/tools"
 	"github.com/MichaelKinsy/PiG/internal/photonimage"
@@ -24,7 +22,7 @@ type photon struct{}
 
 // CreatePhotonImages is the tools.ImageProcessor for tools.CreateCodingTools and tools.CreateReadTool.
 //
-// An image already upright, in a format providers take inline, and within the limits is returned as it is, once it decodes.
+// An image already upright, in a format providers take inline that its bytes are, and within the limits is returned as it is, once it decodes.
 // Otherwise it is turned upright by its EXIF orientation, scaled to the maximum width and height, and encoded as PNG or JPEG
 // at falling qualities (JPEG first for JPEG sources), then at smaller dimensions, 3/4 at a time, until the base64 fits.
 // Formats providers do not take inline (BMP) become PNG.
@@ -36,14 +34,13 @@ func CreatePhotonImages() tools.ImageProcessor { return newSequential(photon{}) 
 // Prepare is the image prepared to fit limits, or nil when it cannot be decoded or made to fit.
 func (photon) Prepare(ctx context.Context, data []byte, mimeType string, limits tools.ImageLimits) (*tools.PreparedImage, error) {
 	orientation := ExifOrientation(data)
-	inline := tools.INLINE_IMAGE_TYPES[mimeType]
 	// Decoded even when it is returned as it is: a damaged file is an error, not an image the provider rejects.
 	decoded, err := photonimage.Decode(data)
 	if err != nil {
 		return nil, nil
 	}
-	if bounds := decoded.Bounds(); inline && orientation == 1 && bounds.Dx() <= limits.MaxWidth && bounds.Dy() <= limits.MaxHeight &&
-		tools.Base64Length(int64(len(data))) <= int64(limits.MaxBytes) {
+	stored := tools.ImageSize{Width: decoded.Bounds().Dx(), Height: decoded.Bounds().Dy()}
+	if MayReturnAsIs(data, mimeType, orientation, limits) && WithinLimits(stored, limits) {
 		return &tools.PreparedImage{Data: tools.ToBase64(data), MimeType: mimeType}, nil
 	}
 	// An image with no pixels is not given up: the target size is at least 1x1, so the resize makes pixels of it (Photon's `resize` of an image of
@@ -54,77 +51,64 @@ func (photon) Prepare(ctx context.Context, data []byte, mimeType string, limits 
 	}
 	upright := orient(toNRGBA(decoded), orientation)
 	bounds := upright.Bounds()
-	width, height := bounds.Dx(), bounds.Dy()
-	scale := math.Min(1, math.Min(float64(limits.MaxWidth)/float64(width), float64(limits.MaxHeight)/float64(height)))
-	target := tools.ImageSize{Width: max(1, jsRound(float64(width)*scale)), Height: max(1, jsRound(float64(height)*scale))}
-	for {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		encoded, err := encodeWithin(ctx, upright, target, limits.MaxBytes, mimeType == "image/jpeg")
-		if errors.Is(err, errPhotonThrew) {
-			// An exception of the encoder leaves `prepare` through its catch (index.ts:84-86): no image.
-			return nil, nil
-		}
-		if err != nil {
-			return nil, err
-		}
-		if encoded != nil {
-			if encoded.MimeType != mimeType {
-				encoded.ConvertedFrom = mimeType
-			}
-			if target.Width != width || target.Height != height {
-				encoded.Resized = &tools.ImageResize{From: tools.ImageSize{Width: width, Height: height}, To: target}
-			}
-			return encoded, nil
-		}
-		if target.Width == 1 && target.Height == 1 {
-			return nil, nil
-		}
-		//portlint:allow numbers Math.floor of a positive finite size (index.ts:79-80): truncation is the floor and the size fits an int
-		target = tools.ImageSize{Width: max(1, int(float64(target.Width)*0.75)), Height: max(1, int(float64(target.Height)*0.75))}
+	from := tools.ImageSize{Width: bounds.Dx(), Height: bounds.Dy()}
+	first := FittedSize(from, limits)
+	encoder := newPhotonEncoder(upright, first)
+	prepared, err := EncodeToFit(ctx, encoder, from, first, mimeType, limits.MaxBytes)
+	if errors.Is(err, errPhotonThrew) {
+		// An exception of the encoder leaves `prepare` through its catch (index.ts:84-86): no image.
+		return nil, nil
 	}
+	return prepared, err
 }
 
 // errPhotonThrew is an exception of Photon's encoders (an image with no pixels for PNG, a side over 65535 for JPEG).
 var errPhotonThrew = errors.New("images: photon threw")
 
 // jsRound is Math.round: halves round up.
-func jsRound(x float64) int { return int(math.Floor(x + 0.5)) } //portlint:allow numbers callers pass a finite image size (index.ts:66), so the floored value is an integer that fits an int
+func jsRound(x float64) int { return int(math.Floor(x + 0.5)) } //portlint:allow numbers callers pass a finite image size (encode.ts:46), so the floored value is an integer that fits an int
 
-// encodeWithin is image at size in the first encoding whose base64 fits maxBytes: PNG, then JPEG at falling qualities, or the
-// JPEG qualities first when jpegFirst; nil if none fits.
-func encodeWithin(ctx context.Context, img *image.NRGBA, size tools.ImageSize, maxBytes int, jpegFirst bool) (*tools.PreparedImage, error) {
-	scaled := img
-	if bounds := img.Bounds(); size.Width != bounds.Dx() || size.Height != bounds.Dy() {
-		scaled = photonimage.ResizeLanczos3(img, size.Width, size.Height)
+type photonEncoder struct {
+	image  *image.NRGBA
+	scaled *image.NRGBA
+}
+
+func newPhotonEncoder(img *image.NRGBA, first tools.ImageSize) *photonEncoder {
+	e := &photonEncoder{image: img}
+	e.Shrink(first)
+	return e
+}
+
+func (e *photonEncoder) Shrink(size tools.ImageSize) {
+	bounds := e.image.Bounds()
+	if size.Width == bounds.Dx() && size.Height == bounds.Dy() {
+		e.scaled = nil
+		return
 	}
-	type candidate struct {
-		mimeType string
-		encode   func() ([]byte, error)
+	e.scaled = photonimage.ResizeLanczos3(e.image, size.Width, size.Height)
+}
+
+func (e *photonEncoder) current() *image.NRGBA {
+	if e.scaled != nil {
+		return e.scaled
 	}
-	pngCandidate := candidate{"image/png", func() ([]byte, error) { return photonimage.EncodePNG(scaled) }}
-	var jpegs []candidate
-	for _, quality := range jpegQualities {
-		jpegs = append(jpegs, candidate{"image/jpeg", func() ([]byte, error) { return photonimage.EncodeJPEG(scaled, uint8(quality)) }})
+	return e.image
+}
+
+func (e *photonEncoder) PNG() ([]byte, error) {
+	b, err := photonimage.EncodePNG(e.current())
+	if err != nil {
+		return nil, errPhotonThrew
 	}
-	order := slices.Concat([]candidate{pngCandidate}, jpegs)
-	if jpegFirst {
-		order = slices.Concat(jpegs, []candidate{pngCandidate})
+	return b, nil
+}
+
+func (e *photonEncoder) JPEG(quality uint8) ([]byte, error) {
+	b, err := photonimage.EncodeJPEG(e.current(), quality)
+	if err != nil {
+		return nil, errPhotonThrew
 	}
-	for _, c := range order {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		encoded, err := c.encode()
-		if err != nil {
-			return nil, errPhotonThrew
-		}
-		if tools.Base64Length(int64(len(encoded))) <= int64(maxBytes) {
-			return &tools.PreparedImage{Data: base64.StdEncoding.EncodeToString(encoded), MimeType: c.mimeType}, nil
-		}
-	}
-	return nil, nil
+	return b, nil
 }
 
 func toNRGBA(img image.Image) *image.NRGBA {

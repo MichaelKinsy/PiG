@@ -30,21 +30,25 @@ func TestPostLoginModelSelectionRules(t *testing.T) {
 		{"missing default", "openai", []string{"other"}, "", `, but its default model "` + providerDefault("openai") + `" is not available. Use /model to select a model.`},
 		{"radius default", "radius", []string{"fast", "balanced"}, "balanced", ""},
 		{"radius catalog order", "radius", []string{"powerful", "fast"}, "powerful", ""},
-		{"llama empty", "llama.cpp", nil, "", ". No llama.cpp models are loaded. Use /llama to load a model, then /model to select it."},
-		{"llama loaded", "llama.cpp", []string{"local"}, "", ". Use /model to select a loaded llama.cpp model, or /llama to manage models."},
+		{"llama empty", "llama.cpp", nil, "", ". No llama.cpp models are available. Use /llama to download or load a model, then /model to select it."},
+		{"llama loaded", "llama.cpp", []string{"local"}, "", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			models := []tui.ModelSelectorItem{{Provider: "other", ID: DefaultModelPerProvider()[tc.provider]}}
 			for _, id := range tc.ids {
 				models = append(models, tui.ModelSelectorItem{Provider: tc.provider, ID: id})
 			}
-			selected, problem := postLoginModel(tc.provider, action, DefaultModelPerProvider()[tc.provider], models)
+			selected, status, problem := postLoginModel(tc.provider, action, DefaultModelPerProvider()[tc.provider], models)
 			wantProblem := tc.problem
 			if wantProblem != "" {
 				wantProblem = action + wantProblem
 			}
-			if selected != tc.selected || problem != wantProblem {
-				t.Fatalf("selection = %q, %q; want %q, %q", selected, problem, tc.selected, wantProblem)
+			wantStatus := ""
+			if tc.name == "llama loaded" {
+				wantStatus = action + ". Use /model to select a llama.cpp model."
+			}
+			if selected != tc.selected || status != wantStatus || problem != wantProblem {
+				t.Fatalf("selection = %q, %q, %q; want %q, %q, %q", selected, status, problem, tc.selected, wantStatus, wantProblem)
 			}
 		})
 	}
@@ -244,7 +248,7 @@ func BenchmarkPostLoginModelSelection(b *testing.B) {
 	want := providerDefault("openai")
 	b.ReportAllocs()
 	for b.Loop() {
-		selected, problem := postLoginModel("openai", "Saved API key for OpenAI", want, models)
+		selected, _, problem := postLoginModel("openai", "Saved API key for OpenAI", want, models)
 		if selected != want || problem != "" {
 			b.Fatalf("selection = %s, %s", selected, problem)
 		}

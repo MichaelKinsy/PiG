@@ -2,6 +2,8 @@ package sync
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
@@ -29,6 +31,8 @@ const (
 	outboxPage = 100
 	// pageBytes is about how much one outbox page holds: the count of the next page follows the size of the commits read.
 	pageBytes = 1024 * 1024
+	// firstPage is how many commits an outbox read takes before it knows their size (ERNDL-1156, Pi 5162b01056).
+	firstPage = 10
 	// BatchBytes is where an upload ends a batch: once its lines (before compression) reach this size. One commit larger
 	// than this is a batch of its own.
 	BatchBytes = 8 * 1024 * 1024
@@ -42,6 +46,10 @@ const (
 type SyncState struct {
 	// SyncedHead is the last sequence the copy shares with the remote; nil when unknown.
 	SyncedHead *Seq
+	// SyncedHash is the SHA-256 hex fingerprint of the commit at SyncedHead as uploaded, when the outbox still held it
+	// (ERNDL-1155, Pi 686064bd0). A copy that lost uploaded commits and committed again past SyncedHead holds another
+	// commit there, so UploadSession compares the two and answers Behind.
+	SyncedHash string
 	// Pulling is set while a pull applies a batch or snapshot ending here: a local head up to it holds the remote's commits,
 	// not the copy's own, even when the pull stopped partway.
 	Pulling *Seq
@@ -159,6 +167,23 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 		return UploadResult{}, err
 	}
 	synced := sharedHead(saved, StoreHead(options.Source))
+	// The commit at the bookmark is in the outbox again only after the store lost uploaded commits (the trim through it
+	// was lost too); one that differs from the one uploaded was made since, on top of a gap the remote does not know.
+	if saved != nil && saved.SyncedHash != "" && saved.SyncedHead != nil && *saved.SyncedHead == synced {
+		commit, found, err := commitAt(ctx, options.Source, synced)
+		if err != nil {
+			return UploadResult{}, err
+		}
+		if found {
+			hash, err := commitFingerprint(commit)
+			if err != nil {
+				return UploadResult{}, err
+			}
+			if hash != saved.SyncedHash {
+				return UploadResult{Type: Behind, Head: StoreHead(options.Source), SyncedHead: synced}, nil
+			}
+		}
+	}
 	var uploaded *Seq
 	for {
 		// Read again on every pass: a slot this device already holds may end past what the copy still has.
@@ -176,7 +201,7 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 			}
 			to, body, archive = snapshot.to, snapshot.body, true
 		} else {
-			end, ok, err := outboxRange(ctx, options.Source, synced)
+			rng, ok, err := outboxRange(ctx, options.Source, synced)
 			if err != nil {
 				return UploadResult{}, err
 			}
@@ -186,8 +211,8 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 				}
 				return UploadResult{Type: Uploaded, Head: *uploaded}, nil
 			}
-			to = end
-			body = EncodeBatch(newOutboxCommits(options.Source, synced, to))
+			to = rng.to
+			body = EncodeLogLines(SliceLogLines(rng.lines))
 		}
 		after := synced
 		result, err := options.Store.PutBatch(ctx, options.SessionID, after, to, options.Device, body, PutBatchOptions{Archive: archive})
@@ -214,7 +239,18 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 			synced = result.To
 		}
 		shared := synced
-		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &shared}); err != nil {
+		var syncedHash string
+		commit, found, err := commitAt(ctx, options.Source, synced)
+		if err != nil {
+			return UploadResult{}, err
+		}
+		if found {
+			syncedHash, err = commitFingerprint(commit)
+			if err != nil {
+				return UploadResult{}, err
+			}
+		}
+		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &shared, SyncedHash: syncedHash}); err != nil {
 			return UploadResult{}, err
 		}
 		if trimmable := min(synced, options.Source.LastSeq()); trimmable > outbox.Floor() {
@@ -229,87 +265,85 @@ func UploadSession(ctx context.Context, options UploadOptions) (UploadResult, er
 	}
 }
 
-// outboxRange is where the next batch after `after` ends: the outbox read a page at a time, holding one page, until the
-// lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`.
-func outboxRange(ctx context.Context, s store.Store, after Seq) (to Seq, ok bool, err error) {
-	pages := &outboxPages{store: s, after: after, limit: outboxPage}
+// commitAt returns the outbox's commit at seq, or found=false when the outbox no longer (or never) held it.
+func commitAt(ctx context.Context, s store.Store, seq Seq) (store.OutboxCommit, bool, error) {
+	outbox, err := outboxOf(s)
+	if err != nil {
+		return store.OutboxCommit{}, false, err
+	}
+	if seq <= outbox.Floor() || seq > s.LastSeq() {
+		return store.OutboxCommit{}, false, nil
+	}
+	commits, err := outbox.Read(seq-1, 1, ctx)
+	if err != nil {
+		return store.OutboxCommit{}, false, err
+	}
+	if len(commits) > 0 && commits[0].Seq == seq {
+		return commits[0], true, nil
+	}
+	return store.OutboxCommit{}, false, nil
+}
+
+// commitFingerprint is the SHA-256 hex digest of the commit's encoded log line.
+func commitFingerprint(commit store.OutboxCommit) (string, error) {
+	line, err := EncodeLogLine(commit)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256([]byte(line))
+	return hex.EncodeToString(sum[:]), nil
+}
+
+type outboxRangeResult struct {
+	to    Seq
+	lines []string
+}
+
+type encodedOutboxLine struct {
+	commit store.OutboxCommit
+	line   string
+	units  int
+}
+
+// outboxRange is the next batch after `after`: where it ends and its encoded lines, the outbox read a page at a time
+// until the lines reach BatchBytes (one commit at least). ok is false when the outbox has nothing after `after`.
+// Keeping the batch's lines avoids reading each multi-page batch twice (ERNDL-1156, Pi 5162b01056).
+func outboxRange(ctx context.Context, s store.Store, after Seq) (outboxRangeResult, bool, error) {
+	pages := &outboxPages{store: s, after: after, limit: firstPage}
+	var to Seq
+	ok := false
 	bytes := 0
+	var lines []string
+scan:
 	for {
 		page, err := pages.next(ctx)
 		if err != nil {
-			return 0, false, err
+			return outboxRangeResult{}, false, err
 		}
 		if len(page) == 0 {
-			return to, ok, nil
+			break
 		}
-		for _, commit := range page {
-			size, err := encodedSize(commit)
-			if err != nil {
-				return 0, false, err
+		for _, item := range page {
+			if ok && bytes+item.units > BatchBytes {
+				break scan
 			}
-			if ok && bytes+size > BatchBytes {
-				return to, true, nil
-			}
-			bytes += size
-			to, ok = commit.Seq, true
+			bytes += item.units
+			lines = append(lines, item.line)
+			to, ok = item.commit.Seq, true
 		}
 		if bytes >= BatchBytes {
-			return to, ok, nil
+			break
 		}
 	}
-}
-
-// outboxCommits is the outbox commits after `after` through `to`, a page at a time, as the body is read.
-type outboxCommits struct {
-	pages *outboxPages
-	at    Seq
-	to    Seq
-	page  []store.OutboxCommit
-	done  bool
-}
-
-func newOutboxCommits(s store.Store, after, to Seq) *outboxCommits {
-	return &outboxCommits{pages: &outboxPages{store: s, after: after, limit: outboxPage}, at: after, to: to}
-}
-
-func (source *outboxCommits) Next(ctx context.Context) (store.OutboxCommit, bool, error) {
-	if source.done {
-		return store.OutboxCommit{}, false, nil
+	if !ok {
+		return outboxRangeResult{}, false, nil
 	}
-	if len(source.page) == 0 {
-		if source.at >= source.to {
-			source.done = true
-			return store.OutboxCommit{}, false, nil
-		}
-		page, err := source.pages.next(ctx)
-		if err != nil {
-			source.done = true
-			return store.OutboxCommit{}, false, err
-		}
-		if len(page) == 0 {
-			source.done = true
-			return store.OutboxCommit{}, false, &OutboxUnavailableError{fmt.Sprintf("The outbox ends at %d, before %d", source.at, source.to)}
-		}
-		source.page = page
-	}
-	commit := source.page[0]
-	source.page = source.page[1:]
-	if commit.Seq > source.to {
-		source.done = true
-		return store.OutboxCommit{}, false, nil
-	}
-	source.at = commit.Seq
-	return commit, true, nil
+	return outboxRangeResult{to: to, lines: lines}, true, nil
 }
 
-func (source *outboxCommits) Close() error {
-	source.done = true
-	return nil
-}
-
-// outboxPages is pages of the outbox after a sequence, each about pageBytes: the outbox reads by count, so the next page's
-// count follows the commits read so far (outboxPage to start, one commit at least). A run of large commits reads one at a
-// time instead of outboxPage of them at once.
+// outboxPages is pages of the outbox after a sequence, each about pageBytes, each commit encoded once into its log
+// line: the outbox reads by count, so the next page's count follows the lines read so far (outboxPage to start, one
+// commit at least). A run of large commits reads one at a time instead of outboxPage of them at once.
 type outboxPages struct {
 	store store.Store
 	after Seq
@@ -317,28 +351,31 @@ type outboxPages struct {
 	done  bool
 }
 
-func (pages *outboxPages) next(ctx context.Context) ([]store.OutboxCommit, error) {
+func (pages *outboxPages) next(ctx context.Context) ([]encodedOutboxLine, error) {
 	if pages.done {
 		return nil, nil
 	}
-	page, err := ReadOutbox(ctx, pages.store, pages.after, pages.limit)
+	commits, err := ReadOutbox(ctx, pages.store, pages.after, pages.limit)
 	if err != nil {
 		return nil, err
 	}
-	if int64(len(page)) < pages.limit {
+	if int64(len(commits)) < pages.limit {
 		pages.done = true
 	}
-	if len(page) == 0 {
-		return page, nil
+	if len(commits) == 0 {
+		return nil, nil
 	}
-	pages.after = page[len(page)-1].Seq
+	pages.after = commits[len(commits)-1].Seq
+	page := make([]encodedOutboxLine, len(commits))
 	total := 0
-	for _, commit := range page {
-		size, err := encodedSize(commit)
+	for i, commit := range commits {
+		line, err := EncodeLogLine(commit)
 		if err != nil {
 			return nil, err
 		}
-		total += size
+		units := jsstring.Length(line)
+		page[i] = encodedOutboxLine{commit: commit, line: line, units: units}
+		total += units
 	}
 	average := float64(total) / float64(len(page))
 	pages.limit = outboxPage
@@ -347,16 +384,6 @@ func (pages *outboxPages) next(ctx context.Context) ([]store.OutboxCommit, error
 		pages.limit = max(1, min(outboxPage, int64(math.Floor(pageBytes/average))))
 	}
 	return page, nil
-}
-
-// encodedSize is a commit's line size before compression, as BatchBytes counts it.
-func encodedSize(commit store.OutboxCommit) (int, error) {
-	text, err := appendWrites(nil, commit)
-	if err != nil {
-		return 0, err
-	}
-	// Pi: `JSON.stringify(commit.writes).length + 64`, in UTF-16 units.
-	return jsstring.LengthBytes(text) + 64, nil
 }
 
 // exportedSnapshot is a snapshot of a store being exported: where it ends, its body, and closing it for when the body is
@@ -407,7 +434,7 @@ type applyFunc func(target *store.ChordStore, commits []store.OutboxCommit, ctx 
 // applyBody applies a batch body to s as it streams, in chunks of about ApplyBytes, skipping the commits the store has (a
 // pull resuming inside a batch). Each chunk is one ApplyBatch transaction; a pull stopped between chunks resumes after the
 // last applied one.
-func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply applyFunc) error {
+func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, to Seq, apply applyFunc) error {
 	lines := DecodeBatchLines(body)
 	defer func() { _ = lines.Close() }()
 	var chunk []store.OutboxCommit
@@ -419,6 +446,9 @@ func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply ap
 		}
 		if !ok {
 			break
+		}
+		if line.Commit.Seq > to {
+			return NewLogFormatError(fmt.Sprintf("A batch ending at %d holds commit %d", to, line.Commit.Seq), nil)
 		}
 		if line.Commit.Seq <= s.LastSeq() {
 			continue
@@ -433,7 +463,12 @@ func applyBody(ctx context.Context, s *store.ChordStore, body SyncBody, apply ap
 		}
 	}
 	if len(chunk) > 0 {
-		return apply(s, chunk, ctx)
+		if err := apply(s, chunk, ctx); err != nil {
+			return err
+		}
+	}
+	if s.LastSeq() != to {
+		return NewLogFormatError(fmt.Sprintf("A batch ending at %d stops at %d", to, s.LastSeq()), nil)
 	}
 	return nil
 }
@@ -527,7 +562,15 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 	}
 	from := at()
 	history := RemoteHistoryOf(listing, &from)
+	marked := false
 	defer func() {
+		// `pulling` covers a pull a crash stopped; one that failed while this process runs ends here (ERNDL-1155).
+		// What the copy has now is the remote's, and a commit of its own after this must not count as the remote's.
+		// The original error is the one to report, also when this write fails.
+		if err != nil && marked {
+			syncedHead := at()
+			_ = options.State.Set(context.WithoutCancel(ctx), options.SessionID, SyncState{SyncedHead: &syncedHead})
+		}
 		// A store this pull opened is the caller's only on success.
 		if err != nil && !local && target != nil {
 			_ = target.Close(context.WithoutCancel(ctx))
@@ -556,6 +599,7 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 		if body == nil {
 			return PullResult{}, &HistoryUnavailableError{Head: at()}
 		}
+		marked = true
 		pulling, syncedHead := each.to, at()
 		if err := options.State.Set(ctx, options.SessionID, SyncState{SyncedHead: &syncedHead, Pulling: &pulling}); err != nil {
 			return PullResult{}, errors.Join(err, body.Close())
@@ -571,6 +615,9 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 				target = nil
 				return PullResult{}, errors.Join(err, body.Close())
 			}
+			if target.LastSeq() != each.to {
+				return PullResult{}, errors.Join(NewLogFormatError(fmt.Sprintf("A store archive ending at %d holds %d", each.to, target.LastSeq()), nil), body.Close())
+			}
 		} else {
 			if target == nil {
 				opened, err := openWithOutbox(ctx, options.Local.Backend)
@@ -583,7 +630,7 @@ func PullSession(ctx context.Context, options PullOptions) (result PullResult, e
 			if !ok {
 				return PullResult{}, errors.Join(fmt.Errorf("sync: a pull applies to a *store.ChordStore, got %T", target), body.Close())
 			}
-			if err := applyBody(ctx, chord, body, apply); err != nil {
+			if err := applyBody(ctx, chord, body, each.to, apply); err != nil {
 				return PullResult{}, err
 			}
 		}

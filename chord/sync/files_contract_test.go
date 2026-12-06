@@ -85,6 +85,11 @@ func (files recordingFiles) FlushFile(ctx context.Context, path string) error {
 	return files.osFiles.FlushFile(ctx, path)
 }
 
+func (files recordingFiles) FlushDir(ctx context.Context, path string) error {
+	files.note("FlushDir", path, "")
+	return files.osFiles.FlushDir(ctx, path)
+}
+
 func (files recordingFiles) RenameFile(ctx context.Context, source, destination string) error {
 	files.note("RenameFile", source, "-> "+strings.TrimPrefix(destination, files.root))
 	return files.osFiles.RenameFile(ctx, source, destination)
@@ -120,19 +125,25 @@ func TestFileSystemSyncRemoteCallsTheFileSystemOperationsInPisOrderWithPisArgume
 	remote := NewFileSystemSyncRemote(files, root)
 	const s = "/s1"
 
-	// write: the directory is created recursively, a temporary file is emptied, the body is appended chunk by chunk, and the
-	// temporary file is renamed over the name, so a reader never sees half a file (filesystem.ts write).
+	if err := os.MkdirAll(filepath.Join(root, "s1"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// write: the session directory is checked, snapshots/ is created and flushed, a temporary file is emptied, the body is
+	// appended chunk by chunk, flushed, renamed over the name, and its directory flushed (filesystem.ts write).
 	if err := remote.PutSnapshot(ctx, "s1", 7, chunked([]byte("abcdefgh"), 3)); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
+		"ListDir " + s,
 		"CreateDir " + s + "/snapshots recursive=true",
+		"FlushDir " + s,
 		"WriteFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=0",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=3",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=3",
 		"AppendFile " + s + "/snapshots/0000000000000007.batch.tmp bytes=2",
 		"FlushFile " + s + "/snapshots/0000000000000007.batch.tmp",
 		"RenameFile " + s + "/snapshots/0000000000000007.batch.tmp -> " + s + "/snapshots/0000000000000007.batch",
+		"FlushDir " + s + "/snapshots",
 	}
 	if got := operations(&log); !slices.Equal(got, want) {
 		t.Fatalf("PutSnapshot called\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -211,7 +222,7 @@ func TestFileSystemSyncRemoteCallsTheFileSystemOperationsInPisOrderWithPisArgume
 	if _, err := NewFileSyncStateStore(files, filepath.Join(root, "state")).Get(ctx, "s1"); err != nil {
 		t.Fatal(err)
 	}
-	for _, operation := range []string{"JoinPath", "ReadTextFile", "ReadBinaryFile", "OpenBinaryReader", "Read", "WriteFile", "AppendFile", "FlushFile", "RenameFile", "ListDir", "CreateDir", "Remove"} {
+	for _, operation := range []string{"JoinPath", "ReadTextFile", "ReadBinaryFile", "OpenBinaryReader", "Read", "WriteFile", "AppendFile", "FlushFile", "FlushDir", "RenameFile", "ListDir", "CreateDir", "Remove"} {
 		if !files.seen[operation] {
 			t.Errorf("no production path called %s", operation)
 		}
@@ -230,10 +241,12 @@ func TestFileSyncStateStoreReadsATextFileAndWritesAThroughATemporaryOne(t *testi
 	want := []string{
 		"CreateDir /state recursive=true",
 		"WriteFile /state/s1.json.tmp bytes=",
+		"FlushFile /state/s1.json.tmp",
 		"RenameFile /state/s1.json.tmp -> /state/s1.json",
+		"FlushDir /state",
 	}
 	got := operations(&log)
-	if len(got) != 3 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] {
+	if len(got) != 5 || got[0] != want[0] || !strings.HasPrefix(got[1], want[1]) || got[2] != want[2] || got[3] != want[3] || got[4] != want[4] {
 		t.Fatalf("Set called %v, want %v", got, want)
 	}
 	state, err := store.Get(ctx, "s1")

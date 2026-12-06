@@ -360,6 +360,11 @@ type API interface {
 	// upstream: types.ts:1174
 	AppendEntry(customType string, data any)
 
+	// AppendUsage records model usage that the session's own messages do not carry, such as a subagent's run in its
+	// own session. Session totals and the footer count it; it is not sent to the LLM.
+	// upstream: types.ts:1811 (Pi 49e0b00656, #12654)
+	AppendUsage(record UsageRecord)
+
 	// =====================================================================
 	// Session Metadata
 	// =====================================================================

@@ -29,6 +29,9 @@ import (
 type PluginRoot struct {
 	Path     string
 	Required bool
+	// Installed marks a root shipped with the app (changed only by an upgrade that restarts): listed once,
+	// never watched, never read at an apply (D26, D210).
+	Installed bool
 }
 
 // PluginLayout is how a plugin is laid out on disk: "directory" (a directory with a `package.json`) or "file" (files at a
@@ -58,6 +61,8 @@ type Plugin struct {
 	Dependencies []string
 	// External are the packages in its `chord.external`: kept external in Node builds, loaded from its `node_modules`.
 	External []string
+	// Manifest is the ContentHash of the bytes of package.json parsed by discovery (directory plugins only; ERNDL-1294).
+	Manifest string
 }
 
 // DiscoveryProblem is a root, directory or file that is not a plugin, a plugin left out, or a required root missing, and
@@ -97,8 +102,8 @@ type RootContext struct {
 // package), and the error of a directory it cannot read.
 func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.Context) (Discovery, error) {
 	plugins := map[string]Plugin{}
-	paths := map[string]string{}
 	problems := []DiscoveryProblem{}
+	owners := newPathOwners()
 	for _, each := range roots {
 		listed, err := listRoot(each.Path, each.Required, options.Kinds, ctx)
 		if err != nil {
@@ -106,14 +111,14 @@ func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.C
 		}
 		problems = append(problems, listed.problems...)
 		for i, plugin := range listed.plugins {
-			if other, ok := plugins[plugin.Name]; ok {
+			if msg := duplicatePlugin(plugin, plugins, owners); msg != "" {
 				problems = append(problems, DiscoveryProblem{
-					Path: listed.paths[i], Error: `plugin "` + plugin.Name + `" is in ` + other.Dir + " already", Root: plugin.Root, Required: plugin.Required,
+					Path: listed.paths[i], Error: msg, Root: plugin.Root, Required: plugin.Required,
 				})
 				continue
 			}
 			plugins[plugin.Name] = plugin
-			paths[plugin.Name] = listed.paths[i]
+			owners.add(plugin)
 		}
 	}
 	sorted := make([]Plugin, 0, len(plugins))
@@ -122,6 +127,109 @@ func DiscoverPlugins(roots []PluginRoot, options DiscoveryOptions, ctx context.C
 	}
 	slices.SortFunc(sorted, func(a, b Plugin) int { return CompareUTF16(a.Name, b.Name) })
 	return Discovery{Plugins: sorted, Problems: problems}, nil
+}
+
+// FacetKey is the key of plugin's facet of kind: `plugin\x00kind`, how builds and their records of a facet are keyed (ERNDL-1292/1305).
+func FacetKey(plugin, kind string) string {
+	return plugin + "\x00" + kind
+}
+
+// FacetKeys returns the set of all FacetKeys discovered in discovery.
+func FacetKeys(discovery Discovery) map[string]struct{} {
+	keys := make(map[string]struct{})
+	for _, plugin := range discovery.Plugins {
+		for kind := range plugin.Facets {
+			keys[FacetKey(plugin.Name, kind)] = struct{}{}
+		}
+	}
+	return keys
+}
+
+// duplicatePlugin reports why plugin loses to an already kept plugin (duplicate name or overlapping paths), or "".
+func duplicatePlugin(plugin Plugin, plugins map[string]Plugin, owners *pathOwners) string {
+	if other, ok := plugins[plugin.Name]; ok {
+		return `plugin "` + plugin.Name + `" is in ` + other.Dir + " already"
+	}
+	if overlapped, ok := owners.overlapping(plugin); ok {
+		return `plugin "` + plugin.Name + `" overlaps plugin "` + overlapped.Name + `" (` + pluginPathOf(overlapped) + "): plugins never lie inside one another"
+	}
+	return ""
+}
+
+// pathOwners tracks the paths of kept plugins: a directory plugin's Dir, a single-file plugin's facet files.
+type pathOwners struct {
+	directories map[string]Plugin
+	above       map[string]Plugin
+}
+
+func newPathOwners() *pathOwners {
+	return &pathOwners{
+		directories: map[string]Plugin{},
+		above:       map[string]Plugin{},
+	}
+}
+
+func (o *pathOwners) overlapping(plugin Plugin) (Plugin, bool) {
+	for _, p := range pluginPathsOf(plugin) {
+		if plugin.Layout == LayoutDirectory {
+			if below, ok := o.above[p]; ok {
+				return below, true
+			}
+		}
+		for at := p; ; {
+			if owner, ok := o.directories[at]; ok {
+				return owner, true
+			}
+			parent := filepath.Dir(at)
+			if parent == at {
+				break
+			}
+			at = parent
+		}
+	}
+	return Plugin{}, false
+}
+
+func (o *pathOwners) add(plugin Plugin) {
+	if plugin.Layout == LayoutDirectory {
+		o.directories[plugin.Dir] = plugin
+	}
+	for _, p := range pluginPathsOf(plugin) {
+		for at := filepath.Dir(p); ; {
+			if _, exists := o.above[at]; exists {
+				break
+			}
+			o.above[at] = plugin
+			parent := filepath.Dir(at)
+			if parent == at {
+				break
+			}
+			at = parent
+		}
+	}
+}
+
+func pluginPathsOf(plugin Plugin) []string {
+	if plugin.Layout == LayoutDirectory {
+		return []string{plugin.Dir}
+	}
+	files := make([]string, 0, len(plugin.Facets))
+	for _, file := range plugin.Facets {
+		files = append(files, file)
+	}
+	slices.Sort(files)
+	return files
+}
+
+func pluginPathOf(plugin Plugin) string {
+	if plugin.Layout == LayoutDirectory {
+		return plugin.Dir
+	}
+	files := pluginPathsOf(plugin)
+	if len(files) > 0 {
+		return files[0]
+	}
+	return plugin.Dir
 }
 
 // DiscoverPackage is the plugins of the package in dir (its manifest's folders, or by convention) and its problems,
@@ -154,6 +262,55 @@ func DiscoverPackage(dir string, at RootContext, ctx context.Context) (Discovery
 // SameFiles is whether two records of one plugin name the same directory, layout and facet files (else its code moved).
 func SameFiles(before, after Plugin) bool {
 	return before.Dir == after.Dir && before.Layout == after.Layout && maps.Equal(before.Facets, after.Facets)
+}
+
+// SamePlugin is whether two records of one plugin build the same: the same root and requiredness (D207),
+// directory, layout and facet files (ERNDL-1294).
+func SamePlugin(before, after Plugin) bool {
+	return before.Root == after.Root && before.Required == after.Required && SameFiles(before, after)
+}
+
+// ListPluginRoot discovers one root's plugins and problems (what every build lists again except installed roots, D191/D210).
+func ListPluginRoot(root PluginRoot, options DiscoveryOptions, ctx context.Context) (Discovery, error) {
+	listed, err := listRoot(root.Path, root.Required, options.Kinds, ctx)
+	if err != nil {
+		return Discovery{}, err
+	}
+	return Discovery{Plugins: listed.plugins, Problems: listed.problems}, nil
+}
+
+// MergeRootListings merges per-root discoveries in order with DiscoverPlugins' duplicate and overlap rules.
+func MergeRootListings(listings []Discovery) Discovery {
+	plugins := map[string]Plugin{}
+	problems := []DiscoveryProblem{}
+	owners := newPathOwners()
+	for _, listed := range listings {
+		problems = append(problems, listed.Problems...)
+		for _, plugin := range listed.Plugins {
+			path := plugin.Dir
+			if plugin.Layout == LayoutFile {
+				for _, f := range plugin.Facets {
+					if path == plugin.Dir || CompareUTF16(f, path) < 0 {
+						path = f
+					}
+				}
+			}
+			if msg := duplicatePlugin(plugin, plugins, owners); msg != "" {
+				problems = append(problems, DiscoveryProblem{
+					Path: path, Error: msg, Root: plugin.Root, Required: plugin.Required,
+				})
+				continue
+			}
+			plugins[plugin.Name] = plugin
+			owners.add(plugin)
+		}
+	}
+	sorted := make([]Plugin, 0, len(plugins))
+	for _, plugin := range plugins {
+		sorted = append(sorted, plugin)
+	}
+	slices.SortFunc(sorted, func(a, b Plugin) int { return CompareUTF16(a.Name, b.Name) })
+	return Discovery{Plugins: sorted, Problems: problems}
 }
 
 // FacetExtensions are the facet files' extensions, in no order of preference: two files of one kind are reported.
@@ -281,6 +438,7 @@ type manifest struct {
 	kind  manifestState
 	error string
 	value delta.JsonValue
+	hash  string
 }
 
 type manifestState int
@@ -304,7 +462,7 @@ func manifestOf(dir string) manifest {
 		}
 		return manifest{kind: manifestInvalid, error: "package.json: " + err.Error()}
 	}
-	return manifest{kind: manifestRead, value: value}
+	return manifest{kind: manifestRead, value: value, hash: ContentHash(text)}
 }
 
 // Member is `object[key]` of a `package.json` value that may be no object: present false is `undefined`.
@@ -671,7 +829,7 @@ func pluginAt(dir string, read manifest, at RootContext) (found, error) {
 	dependencies, _ := Member(object, "dependencies")
 	return found{plugin: &Plugin{
 		Name: nameText, Dir: dir, Root: at.Root, Required: at.Required, Layout: LayoutDirectory,
-		Facets: facets, Dependencies: keysOf(dependencies), External: external,
+		Facets: facets, Dependencies: keysOf(dependencies), External: external, Manifest: read.hash,
 	}}, nil
 }
 

@@ -75,7 +75,7 @@ func (noneOwner) none() error { return notReady("test: not live yet") }
 
 // member makes a reference source of the harness's batch bound to source (inside a batch, as a binding places one).
 func (h *memberHarness) member(source state.DeriveSource) *referenceSource {
-	m := newReferenceSource(h.batch, h.scheduler, noneOwner{})
+	m := newReferenceSource(h.batch, h.scheduler, noneOwner{}, nil)
 	h.loop.Run(func() { _ = h.batch.Within(func() error { m.bind(source); return nil }, memberBackground) })
 	return m
 }
@@ -464,8 +464,8 @@ func TestReferenceSourceAWatchEndsAbortedWithItsContextAndStopsFollowing(t *test
 
 var (
 	msItems = contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Str())))
-	msList  = func() *documents.StateDefinition {
-		definition, err := documents.DefineState("list", documents.StateOptions{
+	msList  = func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("list", documents.DocumentOptions{
 			Schema: msItems, Version: 1, Initial: func() *delta.JsonObject { return jsonObject("items", []any{}) },
 		})
 		if err != nil {
@@ -530,7 +530,7 @@ func (s *msServed) fail() {
 // msStoreFactory is the Store's factory: its attempts and lists recorded in s.
 func (s *msServed) factory(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 	s.Attempts.add(self)
-	list := self.State(msList).(*documents.Singleton)
+	list := self.Document(msList).(*documents.Singleton)
 	s.mu.Lock()
 	s.lists = append(s.lists, list)
 	s.mu.Unlock()
@@ -701,11 +701,11 @@ func TestHostReferenceSourceAFailedObjectsMembersKeepTheirLastValuesAndGetTheFai
 // the provider's source goes on.
 func TestHostReferenceSourceReExposedFromAnotherObjectHoldWithTheReExposingObjectTheProvidersSourceGoesOn(t *testing.T) {
 	note := contracts.Obj(contracts.Prop("title", contracts.Str()))
-	memo, err := documents.DefineState("memo", documents.StateOptions{
+	memo, err := documents.DefineDocument("memo", documents.DocumentOptions{
 		Schema: note, Version: 1, Keyed: true, Initial: func() *delta.JsonObject { return jsonObject("title", "") },
 	})
 	must(t, err)
-	own := kmDefine("own", documents.StateOptions{})
+	own := kmDefine("own", documents.DocumentOptions{})
 	provider := mustContract(contracts.Local("app.provider", contracts.LocalDeclaration{
 		Params:  contracts.Params{},
 		Version: 1,
@@ -720,7 +720,7 @@ func TestHostReferenceSourceReExposedFromAnotherObjectHoldWithTheReExposingObjec
 	registry := newKmRegistry("")
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(provider, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			memos := self.State(memo).(*documents.Keyed)
+			memos := self.Document(memo).(*documents.Keyed)
 			at, err := memos.At("a")
 			if err != nil {
 				return contracts.MembersImplementation{}, err
@@ -743,7 +743,7 @@ func TestHostReferenceSourceReExposedFromAnotherObjectHoldWithTheReExposingObjec
 		}
 		return h.Serve(exposerType, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			registry.addExposer(self)
-			self.State(own)
+			self.Document(own)
 			held := self.Get(provider, jsonObject())
 			noteAt, err := held.Keyed("notes").At("a")
 			return contracts.MembersImplementation{
@@ -780,8 +780,8 @@ func TestHostReferenceSourceReExposedFromAnotherObjectHoldWithTheReExposingObjec
 // reference-source.test.ts › the window of a live failure › every member follows on while an admitted commit of the object
 // runs, then all hold (audit A10).
 func TestHostReferenceSourceTheWindowOfALiveFailureEveryMemberFollowsOnWhileAnAdmittedCommitOfTheObjectRunsThenAllHold(t *testing.T) {
-	counter := kmDefine("counter", documents.StateOptions{})
-	persisted := kmDefine("own", documents.StateOptions{
+	counter := kmDefine("counter", documents.DocumentOptions{})
+	persisted := kmDefine("own", documents.DocumentOptions{
 		Persist: true, CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})
 	provider := mustContract(contracts.Local("app.provider", contracts.LocalDeclaration{
@@ -797,7 +797,7 @@ func TestHostReferenceSourceTheWindowOfALiveFailureEveryMemberFollowsOnWhileAnAd
 	var own atomic.Pointer[documents.Singleton]
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(provider, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			doc := self.State(counter).(*documents.Singleton)
+			doc := self.Document(counter).(*documents.Singleton)
 			n := self.Derive([]any{doc}, func(values []any) (delta.JsonValue, error) { return values[0].(*delta.JsonObject).Value("n"), nil })
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"n": n},
@@ -811,7 +811,7 @@ func TestHostReferenceSourceTheWindowOfALiveFailureEveryMemberFollowsOnWhileAnAd
 		}
 		return h.Serve(exposerType, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			registry.addExposer(self)
-			doc := self.State(persisted).(*documents.Singleton)
+			doc := self.Document(persisted).(*documents.Singleton)
 			own.Store(doc)
 			return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{
 				"n": Expose(self.Get(provider, jsonObject()).Member("n")), "own": Expose(doc),
@@ -866,7 +866,7 @@ func TestHostReferenceSourceRebindingRecoversAConsumersDeriveThatFailedOnTheProv
 		if err := h.Serve(counted, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			attempts.add(self)
 			first := attempts.len() == 1
-			list := self.State(msList).(*documents.Singleton)
+			list := self.Document(msList).(*documents.Singleton)
 			count := self.Derive([]any{list}, func(values []any) (delta.JsonValue, error) {
 				if first && msItemCount(values[0]) == 1 {
 					return nil, errors.New("count broke")
@@ -953,7 +953,7 @@ func TestHostReferenceSourceRebindingSendsOneFrameFromTheLastValueWhenTheNewAtte
 		return h.Serve(shown, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			label := labels[attempts.len()]
 			attempts.add(self)
-			self.State(msList)
+			self.Document(msList)
 			return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{
 				"label": self.Derive(nil, func([]any) (delta.JsonValue, error) { return label, nil }),
 			}}, nil
@@ -982,12 +982,12 @@ func TestHostReferenceSourceSubscribersAHoldOverALinkOnARemoteObjectReExposingAL
 			HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return serverAddress(), nil },
 			State:       []contracts.RemoteStateEntry{contracts.StateEntry("n", kmSchema)},
 		}))
-		counter := kmDefine("counter", documents.StateOptions{})
+		counter := kmDefine("counter", documents.DocumentOptions{})
 		attempts := &attemptList{}
 		hosts := linked(t, func(h FacetHost) error {
 			if err := h.Serve(count, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 				attempts.add(self)
-				doc := self.State(counter).(*documents.Singleton)
+				doc := self.Document(counter).(*documents.Singleton)
 				n := self.Derive([]any{doc}, func(values []any) (delta.JsonValue, error) {
 					return jsonObject("n", values[0].(*delta.JsonObject).Value("n").(float64)*10), nil
 				})
@@ -1079,7 +1079,7 @@ func TestHostReferenceSourceSubscribersDirectlyAreFedTheMembersCallsAFailureThen
 		return h.Serve(counted, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			attempts.add(self)
 			first := attempts.len() == 1
-			list := self.State(msList).(*documents.Singleton)
+			list := self.Document(msList).(*documents.Singleton)
 			count := self.Derive([]any{list}, func(values []any) (delta.JsonValue, error) {
 				if first && msItemCount(values[0]) == 2 {
 					return nil, errors.New("count broke")
@@ -1129,16 +1129,17 @@ func TestHostReferenceSourceAMemberTheNewAttemptsVariantLacksFailsItsWatchGetsOn
 		Version: 1, Params: contracts.Params{},
 		HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return serverAddress(), nil },
 		State: []contracts.RemoteStateEntry{
-			contracts.StateEntry("n", contracts.NewGrantable(contracts.Int())),
+			contracts.StateEntry("n", contracts.Int()),
 			contracts.StateEntry("m", contracts.Int()),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("seeN", contracts.TickDeclaration{Gives: []string{"n"}})},
 	}))
 	host := newHost(t, HostOptions{Address: new(Server.Address(nil)), Principal: ownerPrincipal(), OnError: func(HostError) {}})
 	attempts := &attemptList{}
 	mustLoad(t)(host.Load([]HostFacet{{Name: "@test/app", Facet: DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(two, func(_ *delta.JsonObject, _ data.Principal, _ AdmittedValue, self Self) (contracts.MembersImplementation, error) {
 			attempts.add(self)
-			self.State(msList)
+			self.Document(msList)
 			attemptNum := float64(attempts.len())
 			return contracts.MembersImplementation{
 				State:      map[string]chord.Watchable[delta.JsonValue]{"m": Expose(state.NewConstant(float64(2)))},
@@ -1148,7 +1149,7 @@ func TestHostReferenceSourceAMemberTheNewAttemptsVariantLacksFailsItsWatchGetsOn
 			if attempts.len() == 1 {
 				return Expose(state.NewConstant(Allow(delta.NewJsonObject(0)))), nil
 			}
-			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"n"})))), nil
+			return Expose(state.NewConstant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"seeN"})))), nil
 		}})
 	})}}, background))
 	ref, err := host.Get(background, two, jsonObject(), GetOptions{})
@@ -1241,7 +1242,7 @@ func TestHostReferenceSourceAFailedAttemptIsCollectedAfterARetryWhileTheObjectIt
 			mu.Lock()
 			attempts = append(attempts, weak.Make(self.(*attempt)))
 			mu.Unlock()
-			list := self.State(msList).(*documents.Singleton)
+			list := self.Document(msList).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{
 					"list": Expose(list),
@@ -1296,7 +1297,7 @@ func TestHostReferenceSourceWhatAReferenceKeepsKeepsNothingOfAnEndedInstanceWhil
 	count := mustContract(contracts.Local("app.kept", contracts.LocalDeclaration{
 		Params: contracts.Params{}, Version: 1, Members: []contracts.LocalEntry{contracts.Mem("n", contracts.Int())},
 	}))
-	doc, err := documents.DefineState("kept", documents.StateOptions{
+	doc, err := documents.DefineDocument("kept", documents.DocumentOptions{
 		Schema: kmSchema, Version: 1, Initial: func() *delta.JsonObject { return jsonObject("n", float64(5)) },
 	})
 	must(t, err)
@@ -1307,7 +1308,7 @@ func TestHostReferenceSourceWhatAReferenceKeepsKeepsNothingOfAnEndedInstanceWhil
 			mu.Lock()
 			selves = append(selves, weak.Make(self.(*attempt)))
 			mu.Unlock()
-			handle := self.State(doc).(*documents.Singleton)
+			handle := self.Document(doc).(*documents.Singleton)
 			return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{
 				"n": self.Derive([]any{handle}, func(values []any) (delta.JsonValue, error) {
 					return values[0].(*delta.JsonObject).Value("n"), nil
@@ -1489,7 +1490,7 @@ func msUnseen(t *testing.T) (batch *state.Batch, source *referenceSource, seen *
 	x := newReplica(batch, memberSnapshot{kind: "value", value: 7.0})
 	replicaCommit(t, batch, func() { x.fail(errors.New("x threw")) })
 	seen = new(bool)
-	source = newReferenceSource(batch, nil, msNone{})
+	source = newReferenceSource(batch, nil, msNone{}, nil)
 	source.unseen(func() bool { return *seen })
 	replicaCommit(t, batch, func() { source.bind(x) })
 	return batch, source, seen
@@ -1569,7 +1570,7 @@ func TestReferenceSourceADenialIsComparedByIdentityAsPiDoes(t *testing.T) {
 // opened now has nothing to start at, the next bind is whole
 func TestHostReferenceSourceADeniedReferencesSourceKeepsNoValueReadsThrowTheDenialAWatchOpenedNowHasNothingToStartAtTheNextBindIsWhole(t *testing.T) {
 	batch := state.NewBatch(func(state.BatchError) {}, nil)
-	source := newReferenceSource(batch, nil, msNone{})
+	source := newReferenceSource(batch, nil, msNone{}, nil)
 	subscriber := &recorded{}
 	denial := data.NewChordError(data.ChordErrorInit{Code: data.CodeForbidden, Message: "no access"}, nil)
 	replicaCommit(t, batch, func() { source.bind(state.NewConstant(float64(1))) })

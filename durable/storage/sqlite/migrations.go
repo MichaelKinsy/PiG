@@ -144,7 +144,30 @@ func CreateSqliteMigrations(schema SqliteSchema) []SqliteMigration {
 		`CREATE INDEX ` + i.TasksByAbortRequested + ` ON ` + t.Tasks + ` (abort_requested, id)`,
 		`CREATE INDEX ` + i.TasksByBackground + ` ON ` + t.Tasks + ` (background, id)`,
 	}
-	return []SqliteMigration{{Version: 1, Statements: statements}, {Version: 2, Statements: sleepingStatus}}
+	// Version 3 stores indexed strings as plain text instead of JSON string literals. An escaped lone surrogate or NUL
+	// (which json_extract would corrupt) refuses it first; the CHECK's name is the error. Without \\, \u is an escape.
+	escapes := func(column string) string {
+		unescaped := "replace(" + column + ", '\\\\', '')"
+		return "(" + unescaped + " GLOB '*\\ud[89a-f]*' OR " + unescaped + " GLOB '*\\u0000*')"
+	}
+	check := t.DurableSchema + "_v3_check"
+	plainIndexedStrings := []string{
+		`CREATE TABLE ` + check + ` (refused INTEGER
+			CONSTRAINT "an indexed string holds a lone surrogate or NUL, which plain text cannot keep" CHECK (refused = 0))`,
+		`INSERT INTO ` + check + ` SELECT
+			(SELECT count(*) FROM ` + t.Tasks + ` WHERE ` + escapes("kind") + `)
+			+ (SELECT count(*) FROM ` + t.Submissions + ` WHERE request_id IS NOT NULL AND ` + escapes("request_id") + `)
+			+ (SELECT count(*) FROM ` + t.Documents + ` WHERE ` + escapes("kind") + ` OR ` + escapes("key_value") + `)`,
+		`DROP TABLE ` + check,
+		`UPDATE ` + t.Tasks + ` SET kind = json_extract(kind, '$')`,
+		`UPDATE ` + t.Submissions + ` SET request_id = json_extract(request_id, '$') WHERE request_id IS NOT NULL`,
+		`UPDATE ` + t.Documents + ` SET kind = json_extract(kind, '$'), key_value = json_extract(key_value, '$')`,
+	}
+	return []SqliteMigration{
+		{Version: 1, Statements: statements},
+		{Version: 2, Statements: sleepingStatus},
+		{Version: 3, Statements: plainIndexedStrings},
+	}
 }
 
 // SqliteMigrations is the immutable, ordered schema history of the unprefixed schema. Append new migrations after the initial schema ships.

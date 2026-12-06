@@ -187,12 +187,6 @@ snippet = "deadline := time.Now().Add(time.Second)"
 
 [[hit]]
 check = "clock"
-file = "ai/openrouter_images.go"
-func = "GenerateImagesOpenRouter"
-snippet = "Timestamp:  time.Now().UnixMilli(),"
-
-[[hit]]
-check = "clock"
 file = "ai/pi_messages.go"
 func = "newPiMessagesResponseError"
 snippet = "details.set(\"timestampMs\", time.Now().UnixMilli(), nil)"
@@ -655,12 +649,6 @@ check = "ctxmapping"
 file = "internal/codingagent/tools/bash_operations.go"
 func = "LocalShellOperations.Exec"
 snippet = "cmd := exec.Command(shell.Path, args...)"
-
-[[hit]]
-check = "ctxmapping"
-file = "mcp/client.go"
-func = "Client.requestInternal"
-snippet = "ctx = context.Background()"
 
 [[hit]]
 check = "doubleclose"
@@ -1827,37 +1815,6 @@ snippet = "Audience     []string `json:\"audience,omitempty\"`"
 
 [[hit]]
 check = "emptydrop"
-file = "mcp/types.go"
-func = "(decl)"
-snippet = "Experimental map[string]any         `json:\"experimental,omitempty\"`"
-count = 2
-
-[[hit]]
-check = "emptydrop"
-file = "mcp/types.go"
-func = "(decl)"
-snippet = "Sampling     map[string]any         `json:\"sampling,omitempty\"`"
-
-[[hit]]
-check = "emptydrop"
-file = "mcp/types.go"
-func = "(decl)"
-snippet = "Elicitation  map[string]any         `json:\"elicitation,omitempty\"`"
-
-[[hit]]
-check = "emptydrop"
-file = "mcp/types.go"
-func = "(decl)"
-snippet = "Logging      map[string]any         `json:\"logging,omitempty\"`"
-
-[[hit]]
-check = "emptydrop"
-file = "mcp/types.go"
-func = "(decl)"
-snippet = "Completions  map[string]any         `json:\"completions,omitempty\"`"
-
-[[hit]]
-check = "emptydrop"
 file = "tui/theme_loader.go"
 func = "(decl)"
 snippet = "Export     map[string]ThemeColorValue `json:\"export,omitempty\"`"
@@ -1975,12 +1932,6 @@ check = "golifetime"
 file = "coding/mcpext/extension.go"
 func = "Extension.waitForDirectServers"
 snippet = "select {"
-
-[[hit]]
-check = "golifetime"
-file = "coding/mcpext/runtime.go"
-func = "Connection.open"
-snippet = "case <-time.After(retries[attempt]):"
 
 [[hit]]
 check = "golifetime"
@@ -3355,18 +3306,6 @@ snippet = "return int(value), true"
 
 [[hit]]
 check = "numbers"
-file = "internal/codingagent/llama/provider.go"
-func = "contextWindowOf"
-snippet = "return int(*model.Meta.NCtx)"
-
-[[hit]]
-check = "numbers"
-file = "internal/codingagent/llama/provider.go"
-func = "contextWindowOf"
-snippet = "return int(*model.Meta.NCtxTrain)"
-
-[[hit]]
-check = "numbers"
 file = "internal/codingagent/llama/ui.go"
 func = "LlamaView.updateProgressLocked"
 snippet = "filled := int(jsnumber.Round(max(0, min(1, *state.Ratio)) * available))"
@@ -4057,19 +3996,6 @@ file = "ai/auth_providers.go"
 func = "oauthToAuth"
 snippet = "case \"anthropic\", \"openai-codex\", \"openrouter\", \"xai\":"
 count = 4
-
-[[hit]]
-check = "providerliteral"
-file = "ai/builtin_providers.go"
-func = "builtinClassifiers"
-snippet = "case \"typesafe\", \"opencode\", \"openrouter\", \"vercel-ai-gateway\":"
-count = 4
-
-[[hit]]
-check = "providerliteral"
-file = "ai/builtin_providers.go"
-func = "builtinClassifiers"
-snippet = "case \"cloudflare-workers-ai\":"
 
 [[hit]]
 check = "providerliteral"

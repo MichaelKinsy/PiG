@@ -97,7 +97,7 @@ func TestStdioTransportReportsAMissingCommandAsAClosedConnection(t *testing.T) {
 func cmdExeStderr(t *testing.T, command string) string {
 	t.Helper()
 	cmd := exec.Command(os.Getenv("ComSpec"))
-	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd.exe /d /s /c "` + command + `"`}
+	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd.exe /d /e:on /v:off /s /c ""` + command + `""`}
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err == nil {

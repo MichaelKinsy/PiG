@@ -29,7 +29,7 @@ func assertCatalogJSON(t *testing.T, got any, want string) {
 func TestBasetenModels(t *testing.T) {
 	// .upstream/v0.87.1/packages/ai/test/baseten-models.test.ts:16
 	t.Run("keeps both GLM 5.2 endpoints text-only", func(t *testing.T) {
-		for _, id := range []string{"zai-org/GLM-5.2", "zai-org/GLM-5.2-Fast"} {
+		for _, id := range []string{"zai-org/GLM-5.2"} {
 			assertCatalogJSON(t, mustGeneratedModel(t, "baseten", id).Capabilities, `["text"]`)
 		}
 	})

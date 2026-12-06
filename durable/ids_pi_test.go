@@ -18,3 +18,27 @@ func TestIdFromNumberAndSeqFromNumberKeepTheNumberLikePi(t *testing.T) {
 		}
 	}
 }
+
+func TestIdentityValidationPlainText12682(t *testing.T) {
+	if err := CheckIdentity(IdentityTaskKind, "pi.tool"); err != nil {
+		t.Fatalf("plain task kind rejected: %v", err)
+	}
+	if err := CheckIdentity(IdentityTaskKind, `"leading-quote"`); err != nil {
+		t.Fatalf("leading-quote task kind rejected: %v", err)
+	}
+	if err := CheckIdentity(IdentityRequestID, ""); err == nil {
+		t.Fatal("empty request ID accepted")
+	}
+	if err := CheckIdentity(IdentityDocumentKey, ""); err == nil {
+		t.Fatal("empty document key accepted")
+	}
+	if err := CheckIdentity(IdentityTaskKind, "bad\x00nul"); err == nil {
+		t.Fatal("NUL task kind accepted")
+	}
+	if err := CheckIdentity(IdentityDocumentKind, "bad\xed\xa0\x80surrogate"); err == nil {
+		t.Fatal("lone surrogate document kind accepted")
+	}
+	if got := ToWellFormedString("a\xed\xa0\x80b"); got != "a\ufffdb" {
+		t.Fatalf("ToWellFormedString = %q, want %q", got, "a\ufffdb")
+	}
+}

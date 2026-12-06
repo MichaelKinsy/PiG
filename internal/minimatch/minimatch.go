@@ -214,7 +214,9 @@ func braceExpand(pattern string) []string {
 	if !braceRE.MatchString(pattern) {
 		return []string{pattern}
 	}
-	return braceExpansionExpand(pattern)
+	// minimatch 11.0.9: brace-expansion turns each escaped backslash '\\' into a single '\',
+	// so double every pair before expanding so escaped backslashes remain escaped.
+	return braceExpansionExpand(strings.ReplaceAll(pattern, `\\`, `\\\\`))
 }
 
 // slashSplit is #slashSplit: p.split(/\/+/), and for a Windows path that starts with // an extra ” for the one it loses.

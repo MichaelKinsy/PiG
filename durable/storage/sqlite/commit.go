@@ -464,7 +464,7 @@ func (pending *pendingWrites) addWrite(write durable.StorageWrite, seq durable.S
 			return err
 		}
 		pending.tasks.put(int64(value.Id), []cell{
-			int64(value.Id), int64(value.ConversationId), encodeIndexedString(value.Kind), string(value.State.Status),
+			int64(value.Id), int64(value.ConversationId), value.Kind, string(value.State.Status),
 			boolInt(value.AbortRequested), boolInt(value.Background), record,
 		})
 	case durable.SubmissionWrite:
@@ -475,7 +475,7 @@ func (pending *pendingWrites) addWrite(write durable.StorageWrite, seq durable.S
 		}
 		var requestId cell
 		if value.RequestId != nil {
-			requestId = encodeIndexedString(*value.RequestId)
+			requestId = *value.RequestId
 		}
 		pending.submissions.put(int64(value.Id), []cell{int64(value.Id), int64(value.ConversationId), requestId, string(value.Status), record})
 	}

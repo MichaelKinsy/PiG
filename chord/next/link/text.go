@@ -138,7 +138,7 @@ func ownTuple(message Message) string {
 		//portlint:allow utf16units head is jsonText's output, ending in the one-byte ASCII ']' that is also one code unit; dropped as .slice(0, -1) at text.ts:77
 		head = head[:len(head)-1]
 		// Optional trailing fields: an absent one in the middle is null, absent ones at the end are left out.
-		optional := []any{nil, nil, nil, nil, nil}
+		optional := []any{nil, nil, nil, nil, nil, nil}
 		if typed.Principal != nil {
 			optional[0] = typed.Principal
 		}
@@ -154,6 +154,9 @@ func ownTuple(message Message) string {
 		if typed.Trace != nil {
 			optional[4] = carrierValue(typed.Trace, typed.TraceOrder)
 		}
+		if typed.Follows != nil {
+			optional[5] = []any{intList(typed.Follows.Members), float64(typed.Follows.N)}
+		}
 		for len(optional) > 0 && optional[len(optional)-1] == nil {
 			optional = optional[:len(optional)-1]
 		}
@@ -162,6 +165,8 @@ func ownTuple(message Message) string {
 			rest.WriteString("," + jsonText(field))
 		}
 		return head + "," + mustPartText(typed.Params) + "," + jsonText([]any{typed.Address.Kind, typed.Address.Params}) + rest.String() + "]"
+	case *FollowMessage:
+		return jsonText([]any{"F", float64(typed.Hold), intList(typed.Members), float64(typed.N)})
 	case *ReleaseMessage:
 		return jsonText([]any{"R", float64(typed.Hold)})
 	case *CallMessage:
@@ -254,7 +259,15 @@ func failedPairs(failed []FailedMember) string {
 	return jsonText(pairs)
 }
 
-// boundEntry is `[hold, variant, [[member, value]…], failed?]`.
+func intList(values []int) []any {
+	out := make([]any, len(values))
+	for i, v := range values {
+		out[i] = float64(v)
+	}
+	return out
+}
+
+// boundEntry is `[hold, [granted…], [[member, value]…], failed?, follows?]`; `failed` is `[]` when `follows` (> 0) follows.
 func boundEntry(entry BoundEntry) string {
 	pairs := make([]string, len(entry.Members))
 	for index, member := range entry.Members {
@@ -264,24 +277,32 @@ func boundEntry(entry BoundEntry) string {
 	for i, g := range entry.Granted {
 		granted[i] = strconv.Itoa(g)
 	}
-	return "[" + strconv.Itoa(entry.Hold) + ",[" + strings.Join(granted, ",") + "],[" + strings.Join(pairs, ",") + "]" + failedField(entry.Failed) + "]"
+	head := "[" + strconv.Itoa(entry.Hold) + ",[" + strings.Join(granted, ",") + "],[" + strings.Join(pairs, ",") + "]"
+	if !entry.Follows.Ok || entry.Follows.Value == 0 {
+		return head + failedField(entry.Failed) + "]"
+	}
+	return head + "," + failedPairs(entry.Failed) + "," + strconv.Itoa(entry.Follows.Value) + "]"
 }
 
-// stateEntry is `[hold, [[member, ops]…], failed?, retired?]`; `failed` is `[]` when only `retired` follows.
+// stateEntry is `[hold, [[member, ops]…], failed?, retired?, fresh?]`.
 func stateEntry(entry StateEntry) string {
 	pairs := make([]string, len(entry.Members))
 	for index, member := range entry.Members {
 		pairs[index] = "[" + strconv.Itoa(member.Member) + "," + mustPartText(member.Ops) + "]"
 	}
 	head := "[" + strconv.Itoa(entry.Hold) + ",[" + strings.Join(pairs, ",") + "]"
-	if len(entry.Retired) == 0 {
+	if len(entry.Retired) == 0 && len(entry.Fresh) == 0 {
 		return head + failedField(entry.Failed) + "]"
 	}
-	retired := make([]any, len(entry.Retired))
-	for index, member := range entry.Retired {
-		retired[index] = float64(member)
+	tail := ""
+	if len(entry.Fresh) > 0 {
+		fresh := make([]any, len(entry.Fresh))
+		for i, f := range entry.Fresh {
+			fresh[i] = []any{float64(f.Member), float64(f.N)}
+		}
+		tail = "," + jsonText(fresh)
 	}
-	return head + "," + failedPairs(entry.Failed) + "," + jsonText(retired) + "]"
+	return head + "," + failedPairs(entry.Failed) + "," + jsonText(intList(entry.Retired)) + tail + "]"
 }
 
 // failedField is the failures as an entry's optional last field: left out when there are none.
@@ -394,7 +415,7 @@ func fromFields(fields []any, rest []byte) Message {
 		}
 		return message
 	case "H":
-		arity(6, 7, 8, 9, 10, 11)
+		arity(6, 7, 8, 9, 10, 11, 12)
 		address := list(f[5])
 		if len(address) != 2 {
 			fail("text: an address is a pair")
@@ -428,7 +449,27 @@ func fromFields(fields []any, rest []byte) Message {
 			}
 			message.Trace, message.TraceOrder = carrier, order
 		}
+		if follows := optional(11); follows != nil {
+			pair := list(follows)
+			if len(pair) != 2 {
+				fail("text: a pair has two fields")
+			}
+			rawMembers := list(pair[0])
+			members := make([]int, len(rawMembers))
+			for i, m := range rawMembers {
+				members[i] = asInt(m)
+			}
+			message.Follows = &FollowSet{Members: members, N: asInt(pair[1])}
+		}
 		return message
+	case "F":
+		arity(3)
+		rawMembers := list(f[1])
+		members := make([]int, len(rawMembers))
+		for i, m := range rawMembers {
+			members[i] = asInt(m)
+		}
+		return &FollowMessage{Hold: asInt(f[0]), Members: members, N: asInt(f[2])}
 	case "R":
 		arity(1)
 		return &ReleaseMessage{Hold: asInt(f[0])}
@@ -473,7 +514,7 @@ func fromFields(fields []any, rest []byte) Message {
 		holds := make([]BoundEntry, len(entries))
 		for index, item := range entries {
 			entry := list(item)
-			if len(entry) != 3 && len(entry) != 4 {
+			if len(entry) < 3 || len(entry) > 5 {
 				fail("text: a bound entry with %d fields", len(entry))
 			}
 			grantedRaw := list(entry[1])
@@ -488,8 +529,11 @@ func fromFields(fields []any, rest []byte) Message {
 			for _, pair := range pairs(entry[2]) {
 				holds[index].Members = append(holds[index].Members, BoundMember{Member: asInt(pair[0]), Value: mustTextPart(pair[1])})
 			}
-			if len(entry) == 4 {
+			if len(entry) >= 4 {
 				holds[index].Failed = failures(entry[3])
+			}
+			if len(entry) == 5 {
+				holds[index].Follows = Some(asInt(entry[4]))
 			}
 		}
 		return &BoundMessage{Holds: holds}
@@ -499,21 +543,28 @@ func fromFields(fields []any, rest []byte) Message {
 		holds := make([]StateEntry, len(entries))
 		for index, item := range entries {
 			entry := list(item)
-			if len(entry) < 2 || len(entry) > 4 {
+			if len(entry) < 2 || len(entry) > 5 {
 				fail("text: a state entry with %d fields", len(entry))
 			}
-			holds[index] = StateEntry{Hold: asInt(entry[0]), Retired: NoRetired}
+			holds[index] = StateEntry{Hold: asInt(entry[0]), Retired: NoRetired, Fresh: NoFresh}
 			for _, pair := range pairs(entry[1]) {
 				holds[index].Members = append(holds[index].Members, StateMember{Member: asInt(pair[0]), Ops: mustTextPart(pair[1])})
 			}
 			if len(entry) >= 3 {
 				holds[index].Failed = failures(entry[2])
 			}
-			if len(entry) == 4 {
+			if len(entry) >= 4 {
 				retired := list(entry[3])
 				holds[index].Retired = make([]int, len(retired))
 				for at, member := range retired {
 					holds[index].Retired[at] = asInt(member)
+				}
+			}
+			if len(entry) == 5 {
+				freshPairs := pairs(entry[4])
+				holds[index].Fresh = make([]FreshMember, len(freshPairs))
+				for at, pair := range freshPairs {
+					holds[index].Fresh[at] = FreshMember{Member: asInt(pair[0]), N: asInt(pair[1])}
 				}
 			}
 		}

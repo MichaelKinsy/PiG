@@ -120,6 +120,8 @@ type WorkerMainOptions struct {
 	// is what the worker answers `reloaded` with, its error a failed reload. Without it such a worker answers that
 	// plugins.load was never called.
 	Reload func(scripts []plugins.PluginScript, ctx context.Context) (host.ReloadReport, error)
+	// Runs is optional for Go-only Reload workers (mirrors PluginRuntime.Runs when Plugins.Load is bypassed).
+	Runs func() Runs
 }
 
 // forcedExit is how long a shutdown's closers get before the worker exits anyway: 3 s.
@@ -313,21 +315,17 @@ func (w *worker) runStart(fn func(start WorkerStart, ctx context.Context) (*Work
 	if err := w.follow(); err != nil {
 		return err
 	}
-	failed := map[string]bool{}
-	for _, each := range report.Failed {
-		failed[each.Plugin] = true
+	runs := w.runs()
+	added := make([]string, 0, len(runs))
+	for name := range runs {
+		added = append(added, name)
 	}
-	added := []string{}
-	for _, script := range message.Scripts {
-		if !failed[script.Plugin.Name] {
-			added = append(added, script.Plugin.Name)
-		}
-	}
+	slices.Sort(added)
 	loaded := CrossedReport{Plugins: ReloadedPlugins{Added: added, Changed: []string{}, Removed: []string{}}, Failed: crossedFailures(report.Failed), Objects: []CrossedObject{}}
 	w.mu.Lock()
 	w.ready = true
 	w.idle, w.idleSent = w.isIdleLocked(), true
-	w.sendLocked(FromWorker{Kind: FromWorkerReady, Idle: w.idle, Report: &loaded})
+	w.sendLocked(FromWorker{Kind: FromWorkerReady, Idle: w.idle, Report: &loaded, Runs: runs})
 	w.mu.Unlock()
 	//portlint:allow golifetime the reload loop returns when the reloads are applied or the worker stops; shutdown exits the process
 	go w.applyReloads()
@@ -397,7 +395,21 @@ func (p *WorkerPlugins) Load(ctx context.Context, h host.Host, options WorkerLoa
 		PrincipalAttributes: options.PrincipalAttributes,
 	}, ctx)
 	if err != nil {
-		// A *plugins.PluginError comes with the loaded host (Pi's `host` is the caller's to stop): the worker ends instead.
+		// A required plugin failed (PluginError): the host's load settled with the others loaded; the app decides whether to go on (ERNDL-1296).
+		if pluginErr, ok := errors.AsType[*plugins.PluginError](err); ok && node != nil {
+			nodeLink.Store(node)
+			close(ready)
+			p.worker.mu.Lock()
+			p.worker.loaded = &loadedHost{host: h, node: node, runtime: p.runtime}
+			p.worker.nodes = append(p.worker.nodes, node)
+			p.worker.mu.Unlock()
+			go func() { //portlint:allow asyncorder watches the NodeHost exit
+				<-node.Exited()
+				p.worker.watchNode(node)
+			}()
+			*p.report = host.LoadReport{Failed: pluginErr.Failed}
+			return host.LoadReport{Failed: pluginErr.Failed}, err
+		}
 		if node != nil {
 			_ = node.Close(context.WithoutCancel(ctx))
 		}
@@ -538,6 +550,24 @@ func (w *worker) message(message ToWorker) {
 	}
 }
 
+// runs returns what this worker runs: its loaded host's plugins and their digests; empty before plugins.load settled (ERNDL-1296).
+func (w *worker) runs() Runs {
+	w.mu.Lock()
+	loaded := w.loaded
+	w.mu.Unlock()
+	if loaded == nil {
+		if w.options.Runs != nil {
+			return w.options.Runs()
+		}
+		return Runs{}
+	}
+	runs, err := loaded.runtime.Runs(loaded.node)
+	if err != nil {
+		return Runs{}
+	}
+	return Runs(runs)
+}
+
 // applyReloads applies the reloads that arrived, one after another, each answered `reloaded` or `reload_failed`.
 func (w *worker) applyReloads() {
 	w.mu.Lock()
@@ -567,7 +597,7 @@ func (w *worker) applyReloads() {
 		}
 		if loaded == nil && w.options.Reload == nil {
 			failure := CrossedError{Message: "worker: plugins.load was never called"}
-			w.send(FromWorker{Kind: FromWorkerReloadFailed, Error: &failure})
+			w.send(FromWorker{Kind: FromWorkerReloadFailed, Error: &failure, Runs: w.runs()})
 			continue
 		}
 		var report host.ReloadReport
@@ -582,11 +612,11 @@ func (w *worker) applyReloads() {
 		})
 		if err != nil {
 			failure := crossed(err)
-			w.send(FromWorker{Kind: FromWorkerReloadFailed, Error: &failure})
+			w.send(FromWorker{Kind: FromWorkerReloadFailed, Error: &failure, Runs: w.runs()})
 			continue
 		}
 		crossedReport := crossedReport(report)
-		w.send(FromWorker{Kind: FromWorkerReloaded, Report: &crossedReport})
+		w.send(FromWorker{Kind: FromWorkerReloaded, Report: &crossedReport, Runs: w.runs()})
 	}
 }
 

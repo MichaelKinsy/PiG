@@ -1,6 +1,7 @@
 package surfaces
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -63,7 +64,10 @@ type BaseResolution struct {
 // BuildBase builds the base bundle of entry for platform, its files under prefix (`/_chord/web/`): the script
 // `base.<hash>.js`, the stylesheet `base.<hash>.css` when it imports CSS, assets under `assets/` by their own hashes.
 // Packages resolve by resolution. It fails with esbuild's messages.
-func BuildBase(entry string, platform BasePlatform, prefix string, resolution BaseResolution) (*BaseBundle, error) {
+func BuildBase(entry string, platform BasePlatform, prefix string, resolution BaseResolution, ctxs ...context.Context) (*BaseBundle, error) {
+	if len(ctxs) > 0 && ctxs[0] != nil && ctxs[0].Err() != nil {
+		return nil, context.Cause(ctxs[0])
+	}
 	browser := platform == PlatformBrowser
 	recorder := build.NewRecorder()
 	resolving := resolution.Conditions

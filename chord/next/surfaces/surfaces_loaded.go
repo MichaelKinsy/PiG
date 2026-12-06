@@ -93,6 +93,18 @@ func LoadFacets(h host.Host, core []host.HostFacet, entries []SetEntry, ctx cont
 	return kept, host.LoadReport{Failed: append(failed, report.Failed...)}, nil
 }
 
+// Digests returns what the host runs as of the last settled load or reload: each loaded plugin's name and the digest
+// of the script its loaded facet came from (a new map per call, ERNDL-1296).
+func (l *LoadedFacets) Digests() map[string]string {
+	l.reloading.Lock()
+	defer l.reloading.Unlock()
+	digests := make(map[string]string, len(l.loaded))
+	for _, each := range l.loaded {
+		digests[each.name] = each.digest
+	}
+	return digests
+}
+
 // Reload reloads h with entries, the complete set now, after its earlier reloads: core facets and unchanged plugins as the
 // same values, new scripts prepared, a plugin whose script failed passed as its loaded facet (an added one left out; both named
 // to the host's closure rule), plugins not in entries left out. What the host committed becomes the loaded set, also when the

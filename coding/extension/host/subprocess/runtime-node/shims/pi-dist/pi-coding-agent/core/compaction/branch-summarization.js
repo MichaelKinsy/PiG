@@ -15,28 +15,29 @@ import { computeFileLists, createFileOps, extractFileOpsFromMessage, formatFileO
 /**
  * Collect entries that should be summarized when navigating from one position to another.
  *
- * Walks from oldLeafId back to the common ancestor with targetId, collecting entries
+ * Walks from oldLeafId back to the common ancestor with newLeafId, collecting entries
  * along the way. Does NOT stop at compaction boundaries - those are included and their
  * summaries become context.
  *
  * @param session - Session manager (read-only access)
  * @param oldLeafId - Current position (where we're navigating from)
- * @param targetId - Target position (where we're navigating to)
+ * @param newLeafId - New leaf position (where we're navigating to), or null for the root
  * @returns Entries to summarize and the common ancestor
  */
-export function collectEntriesForBranchSummary(session, oldLeafId, targetId) {
+export function collectEntriesForBranchSummary(session, oldLeafId, newLeafId) {
     // If no old position, nothing to summarize
     if (!oldLeafId) {
         return { entries: [], commonAncestorId: null };
     }
     // Find common ancestor (deepest node that's on both paths)
     const oldPath = new Set(session.getBranch(oldLeafId).map((e) => e.id));
-    const targetPath = session.getBranch(targetId);
-    // targetPath is root-first, so iterate backwards to find deepest common ancestor
+    // getBranch(undefined) would return the current branch, so the root has an empty path.
+    const newLeafPath = newLeafId === null ? [] : session.getBranch(newLeafId);
+    // newLeafPath is root-first, so iterate backwards to find deepest common ancestor
     let commonAncestorId = null;
-    for (let i = targetPath.length - 1; i >= 0; i--) {
-        if (oldPath.has(targetPath[i].id)) {
-            commonAncestorId = targetPath[i].id;
+    for (let i = newLeafPath.length - 1; i >= 0; i--) {
+        if (oldPath.has(newLeafPath[i].id)) {
+            commonAncestorId = newLeafPath[i].id;
             break;
         }
     }

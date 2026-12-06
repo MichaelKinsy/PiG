@@ -47,7 +47,7 @@ func TestPluginsApplyOneAtATime(t *testing.T) {
 		},
 	}
 
-	firstDone := make(chan RolloutResult, 1)
+	firstDone := make(chan AppliedChanges, 1)
 	firstErr := make(chan error, 1)
 	go func() {
 		res, err := plugins.Apply([]RolloutStep{heldStep}, chordctx.Background())
@@ -57,7 +57,7 @@ func TestPluginsApplyOneAtATime(t *testing.T) {
 	<-began
 	buildCalls.Store(0)
 
-	secondDone := make(chan RolloutResult, 1)
+	secondDone := make(chan AppliedChanges, 1)
 	secondErr := make(chan error, 1)
 	go func() {
 		res, err := plugins.Apply(nil, chordctx.Background())
@@ -136,7 +136,7 @@ func TestPluginsApplyQueuedCallerAbortBuildsNothing(t *testing.T) {
 		t.Fatalf("second apply err = %v, want \"the caller left\"", err)
 	}
 
-	thirdDone := make(chan RolloutResult, 1)
+	thirdDone := make(chan AppliedChanges, 1)
 	thirdErr := make(chan error, 1)
 	go func() {
 		res, err := plugins.Apply(nil, chordctx.Background())

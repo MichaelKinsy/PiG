@@ -264,6 +264,10 @@ type HostCallbacks struct {
 	// A non-nil direct carries the identity already allocated in the extension process. direct.Event distinguishes pi.appendEntry (true) from ctx.sessionManager.appendCustomEntry (false). A nil direct asks the host to allocate the identity and emit entry_appended.
 	AppendEntry func(customType string, data any, direct *DirectEntryAppend) error
 
+	// AppendUsage appends a model-attributed usage entry to the session.
+	// upstream: types.ts:2182: AppendUsageHandler (Pi 49e0b00656, #12654)
+	AppendUsage func(record extension.UsageRecord) error
+
 	// Exec runs a local command and returns stdout/stderr/exit status.
 	// ExecContext is preferred by production hosts: the call context carries
 	// the ordered-initiation mark that ExecCommand reports after process start.
@@ -1378,6 +1382,8 @@ func (b *UIBridge) SetHostAction(key string, fn any) {
 		b.actions.SendUserMessage = fn.(func(any, SendUserMessageOptions) error)
 	case "appendEntry":
 		b.actions.AppendEntry = fn.(func(string, any, *DirectEntryAppend) error)
+	case "appendUsage":
+		b.actions.AppendUsage = fn.(func(extension.UsageRecord) error)
 	case "setLabel":
 		b.actions.SetLabel = fn.(func(string, *string, bool) error)
 	case "setActiveTools":
@@ -1691,6 +1697,8 @@ func (b *UIBridge) handleCall(ctx context.Context, extName string, owner *Conn, 
 		return b.handleSendUserMessage(owner, call, actions)
 	case "appendEntry":
 		return b.handleAppendEntry(actions, call.Args)
+	case "appendUsage":
+		return b.handleAppendUsage(actions, call.Args)
 	case "exec":
 		return b.handleExec(ctx, actions, call.Args)
 	case "getFlag":
@@ -4148,6 +4156,22 @@ func (b *UIBridge) handleAppendEntry(actions *HostCallbacks, args json.RawMessag
 		return &CallResultPayload{}, nil
 	}
 	if err := actions.AppendEntry(p.CustomType, p.Data, p.Direct); err != nil {
+		return &CallResultPayload{
+			Error: &ErrorInfo{Code: "append_failed", Message: err.Error()},
+		}, nil
+	}
+	return &CallResultPayload{}, nil
+}
+
+func (b *UIBridge) handleAppendUsage(actions *HostCallbacks, args json.RawMessage) (*CallResultPayload, error) {
+	var record extension.UsageRecord
+	if err := json.Unmarshal(args, &record); err != nil {
+		return nil, fmt.Errorf("parse appendUsage args: %w", err)
+	}
+	if actions == nil || actions.AppendUsage == nil {
+		return &CallResultPayload{}, nil
+	}
+	if err := actions.AppendUsage(record); err != nil {
 		return &CallResultPayload{
 			Error: &ErrorInfo{Code: "append_failed", Message: err.Error()},
 		}, nil

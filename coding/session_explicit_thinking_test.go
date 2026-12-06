@@ -15,10 +15,10 @@ func TestSessionExplicitThinkingOverridesSettingsAndResume(t *testing.T) {
 			if err := services.SettingsManager().SetDefaultThinkingLevel("medium"); err != nil {
 				t.Fatal(err)
 			}
-			if err := services.SettingsManager().SetModelThinkingLevel("anthropic", "claude-sonnet-4-5", "minimal"); err != nil {
+			if err := services.SettingsManager().SetModelThinkingLevel("anthropic", "claude-sonnet-4-6", "minimal"); err != nil {
 				t.Fatal(err)
 			}
-			model, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+			model, err := BuildModel("anthropic/claude-sonnet-4-6", services)
 			if err != nil {
 				t.Fatal(err)
 			}

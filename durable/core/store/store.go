@@ -40,7 +40,7 @@ func (e SchemaNewerError) Error() string {
 
 // SupportedSchemaVersion is the newest durable_schema.version this build writes and reads (migrations.ts
 // CURRENT_SQLITE_SCHEMA_VERSION).
-const SupportedSchemaVersion = 2
+const SupportedSchemaVersion = 3
 
 // RejectedError is pi-durable's StorageRejected: a commit the store refused before it changed anything.
 type RejectedError struct{ Message string }

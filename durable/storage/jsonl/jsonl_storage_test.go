@@ -360,6 +360,11 @@ func (instrumented *instrumentedEnv) FlushFile(ctx context.Context, path string)
 	return injected("injected flush failure", path)
 }
 
+func (instrumented *instrumentedEnv) FlushDir(ctx context.Context, path string) error {
+	instrumented.operations = append(instrumented.operations, "flushDir")
+	return instrumented.NodeFileSystem.FlushDir(ctx, path)
+}
+
 func (instrumented *instrumentedEnv) WriteFile(ctx context.Context, path string, content any) error {
 	injectedFailure := instrumented.observe("write", filepath.Base(path))
 	if injectedFailure == nil {
@@ -658,7 +663,7 @@ func TestPicoJsonlStoragePublicationAndRecovery(t *testing.T) {
 			second := fmt.Sprintf("doc-%d.jsonl", secondId)
 			expected := []string{"append:" + second, "append:" + first}
 			if fsync {
-				expected = append(expected, "flush:"+second, "flush:"+first)
+				expected = append(expected, "flush:"+second, "flush:"+first, "flushDir")
 			}
 			expected = append(expected, "append:main.jsonl")
 			expectEqual(t, instrumented.operations, expected)
@@ -781,7 +786,7 @@ func TestPicoJsonlStoragePublicationAndRecovery(t *testing.T) {
 			recoveryEnv.fail(failure{"flush", 1, mode})
 			deferred := openStorage(t, directory, recoveryEnv, jsonl.JsonlStorageOptions{Fsync: true})
 			expectEqual(t, documentValue(t, deferred, id), chorddelta.JsonObjectOf("count", 2))
-			expectEqual(t, recoveryEnv.operations, []string{"flush:main.jsonl"})
+			expectEqual(t, recoveryEnv.operations, []string{"append:main.jsonl", "flushDir", "flush:main.jsonl"})
 			expectLength(t, readLines(t, file(directory, "doc", int64(id))), 2)
 			mustDo(t, deferred.Close(testContext))
 

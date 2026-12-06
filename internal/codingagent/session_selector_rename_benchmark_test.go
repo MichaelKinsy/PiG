@@ -16,7 +16,7 @@ func BenchmarkSessionSelectorRename(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
 				sel := newLoadedSessionSelector(loader, loader, func(_ string, value string) error {
-					if value != "X"+name {
+					if value != name+"X" {
 						b.Fatal("rename changed text")
 					}
 					return nil

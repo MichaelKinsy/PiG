@@ -49,13 +49,13 @@ const (
 // benchWorker is bench/plugins.ts's `worker(index, label)`: a plugin's worker facet.
 func benchWorker(index int, label string) string {
 	return strings.Join([]string{
-		`import { constant, defineFacet, defineState, int, local, method, obj, str } from "@bench/app/v1";`,
+		`import { constant, defineFacet, defineDocument, int, local, method, obj, str } from "@bench/app/v1";`,
 		`import { Shared } from "../contracts/contract.ts";`,
 		`import { format } from "./format.ts";`,
 		fmt.Sprintf(`const Store = local("bench.store%d", { version: 1, params: {}, members: { label: str(), n: int(), bump: method(undefined, int()) } });`, index),
-		`const Count = defineState("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });`,
+		`const Count = defineDocument("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });`,
 		`export default defineFacet((host) => host.serve(Store, (_, self) => {`,
-		`  const doc = self.state(Count);`,
+		`  const doc = self.document(Count);`,
 		fmt.Sprintf(`  return { label: constant(format(%s, Shared.name)), n: self.derive([doc], ([d]) => d.n),`, benchJSON(label)),
 		`    bump: async (ctx) => { await doc.change((d) => { d.n += 1; }, ctx); return doc.value.n; } };`,
 		`}));`,

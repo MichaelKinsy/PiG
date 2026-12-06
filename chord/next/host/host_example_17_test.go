@@ -70,7 +70,7 @@ func TestExample17LimitsAndCompression(t *testing.T) {
 			State:   []contracts.RemoteStateEntry{contracts.StateEntry("entries", exArr(entry))},
 			Methods: []contracts.RemoteMethodEntry{contracts.Meth("append", contracts.NewMethod(entry))},
 		})
-	entries := exDefineState("entries", documents.StateOptions{
+	entries := exDefineState("entries", documents.DocumentOptions{
 		Schema:  exObj(exProp("list", exArr(entry))),
 		Initial: func() *delta.JsonObject { return jsonObject("list", []any{}) },
 	})

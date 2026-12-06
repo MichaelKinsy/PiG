@@ -189,31 +189,22 @@ func finalizeOpencodeModel(model ChatModel) {
 	EnableOpenAIMidConvoSystemMessages(model, true)
 }
 
-// opencodeJev is OpenCode Zen's Jev, served through its TypeSafe-compatible System One endpoint.
-// Neither its /inference/openai/v1/models listing nor models.dev carries metadata for it.
-// https://opencode.ai/docs/zen
-func opencodeJev(id, name string, input float64) *Obj {
-	return O(
-		"type", "classifier",
-		"id", id,
-		"name", name,
-		"api", "typesafe-system-one",
-		"provider", "opencode",
-		"baseUrl", "https://opencode.ai/inference/systemone/v1",
-		"input", Strings("text"),
-		"cost", O("input", input, "output", 0, "cacheRead", 0, "cacheWrite", 0),
-		"contextWindow", 32000,
-	)
+// opencodeClassifiers returns OpenCode Zen and Go decision models on their TypeSafe-compatible System One endpoints.
+// https://opencode.ai/docs/zen, https://opencode.ai/docs/go/#decision-models (Pi f6b8d974f4, #12484)
+func opencodeClassifiers(ctx *ProviderContext) ([]*Obj, error) {
+	return ModelsDevClassifiers(ctx, ctx.ProviderID, ModelsDevClassifierOptions{
+		API:      "typesafe-system-one",
+		Protocol: "systemone",
+		Compat:   O("imageInput", "state-image-urls", "sendImageOptInHeader", false),
+	}), nil
 }
 
 func opencode() ProviderDefinition {
 	return ProviderDefinition{
-		ID:     "opencode",
-		Models: opencodeModels,
-		Classifiers: func(*ProviderContext) ([]*Obj, error) {
-			return []*Obj{opencodeJev("jev-1.13", "Jev 1.13", 0.042), opencodeJev("jev-1.13-free", "Jev 1.13 Free", 0)}, nil
-		},
-		Compat: ApiCompatDefaults{"openai-completions": FixedCompat(opencodeCompletionsCompat())},
+		ID:          "opencode",
+		Models:      opencodeModels,
+		Classifiers: opencodeClassifiers,
+		Compat:      ApiCompatDefaults{"openai-completions": FixedCompat(opencodeCompletionsCompat())},
 		Finalize: func(model ChatModel, _ *ProviderContext) {
 			finalizeOpencodeModel(model)
 			EnableOpenAIGrammarTools(model)

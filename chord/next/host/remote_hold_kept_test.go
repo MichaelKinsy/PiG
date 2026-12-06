@@ -30,9 +30,10 @@ var keptContract = func() *contracts.Contract {
 		Version: 1, HostAddress: exServerAddress,
 		State: []contracts.RemoteStateEntry{contracts.StateEntry("label", contracts.Str())},
 		Methods: []contracts.RemoteMethodEntry{
-			contracts.Meth("bump", contracts.NewGrantable(contracts.NewMethod(contracts.Schema{}, contracts.Int()))),
+			contracts.Meth("bump", contracts.NewMethod(contracts.Schema{}, contracts.Int())),
 			contracts.Meth("ping", contracts.NewMethod(contracts.Schema{}, contracts.Int())),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"bump"}})},
 	}))
 }()
 
@@ -127,7 +128,7 @@ func keptFacet(t testing.TB, code keptCode) Facet {
 			if code.variant == "b" {
 				return constant(Allow(delta.NewJsonObject(0))), nil
 			}
-			return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+			return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 		}})
 	})
 }
@@ -165,7 +166,7 @@ func keptServer(t testing.TB, code keptCode, options keptOptions) *keptRig {
 	peer.Next("hello")
 	rhHold(peer, 0, keptContract)
 	peer.Next("bound")
-	return &keptRig{t: t, server: server, peer: peer, ends: [2]*link.MemoryLink{a, b}, names: wireNames(t, keptContract, "bump")}
+	return &keptRig{t: t, server: server, peer: peer, ends: [2]*link.MemoryLink{a, b}, names: wireNames(t, keptContract, "edit")}
 }
 
 // reload reloads the server's plugin with code.
@@ -401,7 +402,7 @@ func TestHoldCallsInFlightAcrossALoadingUnbind(t *testing.T) {
 					Methods: map[string]contracts.MethodFunction{"bump": ping, "ping": ping},
 				}, nil
 			}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 			}})
 		}))
 		k.call(0, "ping")
@@ -481,7 +482,7 @@ func TestHoldCallsInFlightAcrossALoadingUnbind(t *testing.T) {
 					Methods: map[string]contracts.MethodFunction{"bump": ping, "ping": ping},
 				}, nil
 			}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 			}})
 		})
 		mustLoad(t)(server.Load([]HostFacet{{Name: "@test/app", Facet: facet}}, background))
@@ -491,7 +492,7 @@ func TestHoldCallsInFlightAcrossALoadingUnbind(t *testing.T) {
 		peer.Next("hello")
 		rhHold(peer, 0, keptContract)
 		peer.Next("bound")
-		k := &keptRig{t: t, server: server, peer: peer, ends: [2]*link.MemoryLink{a, b}, names: wireNames(t, keptContract, "bump")}
+		k := &keptRig{t: t, server: server, peer: peer, ends: [2]*link.MemoryLink{a, b}, names: wireNames(t, keptContract, "edit")}
 		k.call(0, "ping")
 		k.sync()
 		failLive(self, data.NewChordError(data.ChordErrorInit{Code: data.CodeUnavailable, Message: "it broke"}, nil))
@@ -674,7 +675,7 @@ func TestHoldCallsCrossingAFailedOrABoundOnTheWire(t *testing.T) {
 			t.Fatalf("granted = %v, want b's", bound.Holds[0].Granted)
 		}
 		k.reload(keptCode{n: 3, variant: "a", ran: ran})
-		if bound := k.peer.Next("bound").(*link.BoundMessage); !slices.Equal(bound.Holds[0].Granted, wireNames(t, keptContract, "bump").Granted) {
+		if bound := k.peer.Next("bound").(*link.BoundMessage); !slices.Equal(bound.Holds[0].Granted, wireNames(t, keptContract, "edit").Granted) {
 			t.Fatalf("granted = %v, want a's", bound.Holds[0].Granted)
 		}
 		// Sent before B was applied: index 0 is A's `bump`.
@@ -719,7 +720,7 @@ func TestHoldCallsCrossingAFailedOrABoundOnTheWire(t *testing.T) {
 					Methods: map[string]contracts.MethodFunction{"bump": ping, "ping": ping},
 				}, nil
 			}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 			}})
 		})
 		mustLoad(t)(server.Load([]HostFacet{{Name: "@test/app", Facet: facet}}, background))
@@ -775,7 +776,7 @@ func TestHoldCallsCrossingAFailedOrABoundOnTheWire(t *testing.T) {
 					Methods: map[string]contracts.MethodFunction{"bump": answer, "ping": answer},
 				}, nil
 			}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"bump"}))), nil
+				return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 			}})
 		}))
 		failed := k.peer.Next("failed").(*link.FailedMessage)

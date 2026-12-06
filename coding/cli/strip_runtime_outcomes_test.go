@@ -12,7 +12,7 @@ import (
 
 const (
 	vertexStripMessage = "Provider google-vertex: API google-vertex is stripped from the Piglet \"lean\" (strip.apis: google-vertex)"
-	vertexModelRef     = "google-vertex/gemini-2.5-flash"
+	vertexModelRef     = "google-vertex/gemini-3-flash-preview"
 )
 
 // runStripPig runs the built pig with a Piglet that strips the google-vertex API (strip.apis) when strip is true, the provider authenticated by its API key, and returns its output and exit status.
@@ -46,7 +46,7 @@ func runStripPig(t *testing.T, strip bool, args ...string) (stdout, stderr strin
 	return out.String(), errOut.String(), code
 }
 
-// D92: with strip.apis naming google-vertex at run time, `--model google-vertex/gemini-2.5-flash` takes the unknown-model path that asks ai.StrippedModelError first: it prints the strip error and exits 1. Without the strip the same model is accepted (the control: the process then runs past model resolution, here to the missing prompt's usage).
+// D92: with strip.apis naming google-vertex at run time, `--model google-vertex/gemini-3-flash-preview` takes the unknown-model path that asks ai.StrippedModelError first: it prints the strip error and exits 1. Without the strip the same model is accepted (the control: the process then runs past model resolution, here to the missing prompt's usage).
 func TestRuntimeStrippedProviderModelFlagPrintsTheStripErrorAndExits1(t *testing.T) {
 	stdout, stderr, code := runStripPig(t, true, "--model", vertexModelRef, "-p", "hi")
 	if want := "Error: " + vertexStripMessage; code != 1 || stdout != "" || !strings.HasPrefix(stderr, want) {

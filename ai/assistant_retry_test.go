@@ -45,6 +45,8 @@ func TestIsRetryableAssistantErrorClassification(t *testing.T) {
 		{"matches gateway upstream failure wording/request failed", "upstream_error: Upstream request failed"},
 		{"matches gateway upstream failure wording/stream interrupted", "upstream_stream_read_error: Upstream response stream was interrupted"},
 		{"matches gateway upstream failure wording/HTTP/2", "Upstream HTTP/2 stream failed"},
+		// Pi e67240c1fb (#12605): gateway upstream SSE stream failure.
+		{"matches gateway upstream failure wording/SSE stream failed", "upstream_error: upstream SSE stream failed"},
 		// .upstream/v0.87.1/packages/ai/test/retry.test.ts:56 (all four table rows)
 		{"matches DNS transport failure wording/wrapped", "The pending stream has been canceled (caused by: getaddrinfo ENOTFOUND bedrock-runtime.us-east-1.amazonaws.com)"},
 		{"matches DNS transport failure wording/ENOTFOUND", "connect ENOTFOUND api.example.com"},
@@ -528,5 +530,25 @@ func TestRetryAssistantCallCustomDeciderAndFailureResponse(t *testing.T) {
 	}
 	if !reflect.DeepEqual(recorder.finished, [][3]any{{false, 2, "401 unauthorized"}}) {
 		t.Fatalf("finished = %v", recorder.finished)
+	}
+}
+
+// Ports packages/ai/test/retry.test.ts (#12573, #12574, Pi 84975815b4):
+// Bedrock ThrottlingException ("Throttling error: ...") is retryable for both token and request throttles,
+// while a mid-message mention ("Validation error: unexpected Throttling error: prefix") is not.
+func TestIsRetryableAssistantErrorBedrockThrottling(t *testing.T) {
+	for _, msg := range []string{
+		"Throttling error: Too many tokens, please wait before trying again.",
+		"Throttling error: Too many requests, please wait before trying again.",
+	} {
+		if !IsRetryableAssistantError(AssistantMessage{StopReason: StopReasonError, ErrorMessage: msg}) {
+			t.Errorf("IsRetryableAssistantError(%q) = false, want true", msg)
+		}
+	}
+	if IsRetryableAssistantError(AssistantMessage{
+		StopReason:   StopReasonError,
+		ErrorMessage: "Validation error: unexpected Throttling error: prefix",
+	}) {
+		t.Error("mid-message Throttling error prefix should not be retryable")
 	}
 }

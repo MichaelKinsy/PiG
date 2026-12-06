@@ -27,7 +27,7 @@ const wireTool = { name: "wire_probe", description: "probe", parameters: input.w
 const cases = { enum: [enumTool], builtin, wire: [wireTool] };
 
 const targets = {
-	anthropic: ["anthropic", "claude-sonnet-4-5"],
+	anthropic: ["anthropic", "claude-sonnet-4-6"],
 	"openai-responses": ["openai", "gpt-5"],
 	"azure-responses": ["azure", "gpt-4.1"],
 	"completions-groq": ["groq", "openai/gpt-oss-120b"],

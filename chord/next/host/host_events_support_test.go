@@ -30,13 +30,14 @@ var Match = mustContract(contracts.Remote("app.match", contracts.RemoteDeclarati
 	Params:      contracts.Params{contracts.Prop("id", contracts.Int())},
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
 	State:       []contracts.RemoteStateEntry{contracts.StateEntry("score", contracts.Int())},
-	Events:      []contracts.RemoteEventEntry{contracts.EventEntry("paddle", contracts.NewGrantable(Sample)), contracts.EventEntry("ball", contracts.NewGrantable(Sample))},
-	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewGrantable(contracts.NewMethod()))},
+	Events:      []contracts.RemoteEventEntry{contracts.EventEntry("paddle", Sample), contracts.EventEntry("ball", Sample)},
+	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
+	Ticks:       []contracts.TickEntry{contracts.Tick("play", contracts.TickDeclaration{Gives: []string{"ball", "bump", "paddle"}})},
 }))
 
 // tickerCounter is the state the ticker counts in.
-var tickerCounter = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("ticker-counter", documents.StateOptions{
+var tickerCounter = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("ticker-counter", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("n", contracts.Int())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },

@@ -197,7 +197,7 @@ func (s *vmSession) start(options startVMOptions) {
 	}
 
 	// The prefix shares the first line with the script so reported line numbers match the script as written.
-	fn, x := vm.eval("(async (tools, console) => {"+data.Code+"\n})", "codemode.js")
+	fn, x := vm.eval("(async () => {"+data.Code+"\n})", "codemode.js")
 	if x != nil {
 		s.post(vmMessage{kind: vmMessageDone, errorText: describeException(x)})
 		return

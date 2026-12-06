@@ -30,9 +30,16 @@ import (
 )
 
 const (
-	argsPreviewChars  = 200
-	errorPreviewChars = 500
+	argsPreviewChars          = 200
+	errorPreviewChars         = 500
+	maxTruncationExamples     = 5
+	maxTruncationMessageChars = 2048
 )
+
+type nestedTruncation struct {
+	id      int
+	message string
+}
 
 // cut is text cut to max UTF-16 units, ending in "..." when it was longer.
 func cut(text string, max int) string {
@@ -152,6 +159,9 @@ type call struct {
 	// ended is set once the call decided an outcome other than the script's own (divergence, mismatch).
 	ended   *storedResult
 	failure error
+	// truncations keeps only the first few truncated calls in call order, even if they finish or replay in another order (Pi cdf7406254).
+	truncations    []nestedTruncation
+	truncatedCalls int
 	// rows are the script's tool calls for details, by VM call ID.
 	rows map[int]*NestedCall
 	// modelMu guards the slots of models.classify()/generateImages() calls: modelCalls in flight, and waiters in order.
@@ -628,13 +638,28 @@ func (c *call) complete(result cm.Result) {
 	if result.OK {
 		writes = &result.StoreWrites
 	}
+	var diagnostics []durable.ToolDiagnostic
+	for _, tr := range c.truncations {
+		diagnostics = append(diagnostics, durable.ToolDiagnostic{
+			Severity: "warn",
+			Code:     "nested_output_truncated",
+			Message:  tr.message,
+		})
+	}
+	if omitted := c.truncatedCalls - len(diagnostics); omitted > 0 {
+		diagnostics = append(diagnostics, durable.ToolDiagnostic{
+			Severity: "warn",
+			Code:     "nested_output_truncated",
+			Message:  fmt.Sprintf("Additional nested calls with truncated output: %d.", omitted),
+		})
+	}
 	// The journal's last commit lands before the outcome's.
 	journalCommit := c.journalCommit
 	c.spawn(func() {
 		if journalCommit != nil {
 			<-journalCommit
 		}
-		value, err := c.formatAndStore(result, details, options, writes)
+		value, err := c.formatAndStore(result, details, options, writes, diagnostics)
 		c.post(func() {
 			if err != nil {
 				c.finish(durable.ToolExecutionResult{}, err)
@@ -646,7 +671,7 @@ func (c *call) complete(result cm.Result) {
 }
 
 // formatAndStore formats the script's result for the model, writing the files it names, and commits it.
-func (c *call) formatAndStore(result cm.Result, details ToolDetails, options formatOptions, writes *cm.StoreWrites) (storedResult, error) {
+func (c *call) formatAndStore(result cm.Result, details ToolDetails, options formatOptions, writes *cm.StoreWrites, diagnostics []durable.ToolDiagnostic) (storedResult, error) {
 	content, fullOutputPath, err := formatResult(result, options)
 	if err != nil {
 		return storedResult{}, err
@@ -657,7 +682,7 @@ func (c *call) formatAndStore(result cm.Result, details ToolDetails, options for
 	if err != nil {
 		return storedResult{}, err
 	}
-	tool := storedResult{Output: contentOf(content), IsError: !result.OK, Details: encodedDetails}
+	tool := storedResult{Output: contentOf(content), IsError: !result.OK, Diagnostics: diagnostics, Details: encodedDetails}
 	{
 		value, err := c.api.Commit(c.ctx, func(tx durable.Tx) (any, error) {
 			run, err := durable.TxDoc[runState](tx, RunDoc, c.api.TaskId())
@@ -911,6 +936,9 @@ func (c *call) onCall(made cm.HostCall) {
 					}
 					return
 				}
+				if !done.structured && len(done.toolDiagnostics) > 0 && !c.stopped() {
+					c.noteTruncation(hostCall, done.toolDiagnostics)
+				}
 				c.finishRow(hostCall.ID, done)
 				c.ready[hostCall.ID] = done.outcome
 				c.deliverReplayed()
@@ -1134,6 +1162,9 @@ func (c *call) launch(hostCall cm.HostCall) {
 				return
 			}
 			if hostCall.Target == "tool" {
+				if !done.structured && len(done.toolDiagnostics) > 0 && !c.stopped() {
+					c.noteTruncation(hostCall, done.toolDiagnostics)
+				}
 				c.finishRow(hostCall.ID, done)
 			}
 			c.queue = append(c.queue, queued{id: hostCall.ID, at: c.api.Now(), outcome: outcome, global: recorded})
@@ -1146,9 +1177,11 @@ func (c *call) launch(hostCall cm.HostCall) {
 type nestedDone struct {
 	outcome cm.Outcome
 	// isError is whether the tool's result is an error result, also when the script got its value.
-	isError     bool
-	duration    *int64
-	diagnostics string
+	isError         bool
+	duration        *int64
+	diagnostics     string
+	structured      bool
+	toolDiagnostics []durable.ToolDiagnostic
 }
 
 // modelSlot is a model call's place in line for one of the maxConcurrentModelCalls slots.
@@ -1242,7 +1275,7 @@ func (c *call) callTool(hostCall cm.HostCall, slot *modelSlot) (nestedDone, erro
 			diagnostics = append(diagnostics, diagnostic.Message)
 		}
 	}
-	return nestedDone{outcome: outcomeOf(hostCall.Name, structured, result), isError: result.IsError, duration: result.DurationMs, diagnostics: strings.Join(diagnostics, "\n")}, nil
+	return nestedDone{outcome: outcomeOf(hostCall.Name, structured, result), isError: result.IsError, duration: result.DurationMs, diagnostics: strings.Join(diagnostics, "\n"), structured: structured, toolDiagnostics: result.Diagnostics}, nil
 }
 
 // countImages is the image blocks in a `models.generateImages()` result.
@@ -1345,6 +1378,39 @@ func (c *call) started(hostCall cm.HostCall) {
 	}
 	name := strings.TrimPrefix(hostCall.Name, InternalPrefix)
 	c.rows[hostCall.ID] = &NestedCall{ID: hostCall.ID, Name: name, Args: cut(args, argsPreviewChars), Status: "running"}
+}
+
+// noteTruncation keeps a schema-less nested tool's truncation and spill notices off the script value and on the outer result (Pi cdf7406254, #12594).
+func (c *call) noteTruncation(hostCall cm.HostCall, diagnostics []durable.ToolDiagnostic) {
+	var truncated, spill *durable.ToolDiagnostic
+	for i := range diagnostics {
+		switch diagnostics[i].Code {
+		case "truncated":
+			if truncated == nil {
+				truncated = &diagnostics[i]
+			}
+		case "full_output":
+			if spill == nil {
+				spill = &diagnostics[i]
+			}
+		}
+	}
+	if truncated == nil {
+		return
+	}
+	c.truncatedCalls++
+	if len(c.truncations) == maxTruncationExamples {
+		if hostCall.ID > c.truncations[maxTruncationExamples-1].id {
+			return
+		}
+		c.truncations = c.truncations[:maxTruncationExamples-1]
+	}
+	message := cut(fmt.Sprintf("tools.%s: %s", cm.ToCodemodeIdentifier(hostCall.Name), truncated.Message), maxTruncationMessageChars)
+	if spill != nil {
+		message += "\n" + cut(spill.Message, maxTruncationMessageChars)
+	}
+	c.truncations = append(c.truncations, nestedTruncation{id: hostCall.ID, message: message})
+	sort.Slice(c.truncations, func(i, j int) bool { return c.truncations[i].id < c.truncations[j].id })
 }
 
 // finishRow gives an ended tool call's row its status, duration, and error: an error result is an error row, also when the

@@ -335,12 +335,12 @@ func (h *hostErrors) next(t *testing.T, kind string) NodeHostError {
 // hostErrorPlugin serves the types whose failures the host reports (each with a param, so its object lives while it is
 // held): `test.leaky` (two natives whose closes fail and hang), `test.boom` (a routine that throws, and a derive that throws
 // once `bump` changed its document) and `test.parks` (an object that waits for a type nobody serves).
-const hostErrorPlugin = `import { constant, defineFacet, defineState, int, local, method, obj, str } from "@earendil-works/chord";
+const hostErrorPlugin = `import { constant, defineFacet, defineDocument, int, local, method, obj, str } from "@earendil-works/chord";
 const Leaky = local("test.leaky", { version: 1, params: { id: str() }, members: { n: int() } });
 const Boom = local("test.boom", { version: 1, params: { id: str() }, members: { n: int(), bump: method() } });
 const Parks = local("test.parks", { version: 1, params: { id: str() }, members: { n: int() } });
 const Nobody = local("test.nobody", { version: 1, params: {}, members: { n: int() } });
-const Count = defineState("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });
+const Count = defineDocument("count", { schema: obj({ n: int() }), version: 1, initial: () => ({ n: 0 }) });
 export default defineFacet((host) => {
 	host.serve(Leaky, (_params, self) => {
 		self.open(async () => "socket", () => { throw new Error("socket close failed"); });
@@ -348,7 +348,7 @@ export default defineFacet((host) => {
 		return { n: constant(1) };
 	});
 	host.serve(Boom, (_params, self) => {
-		const doc = self.state(Count);
+		const doc = self.document(Count);
 		self.onLive(async () => { throw new Error("routine boom"); });
 		return {
 			n: self.derive([doc], ([value]) => { if (value.n > 0) throw new Error("derive boom"); return value.n; }),

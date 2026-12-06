@@ -20,8 +20,7 @@ func TestPortWave09FormatResumeCommand(t *testing.T) {
 	t.Run("includes unquoted safe session dirs for non-default session dirs", func(t *testing.T) {
 		sessionManager := resumeSessionForTest(resumeSessionFileForTest(t))
 		sessionManager.sessionID = "test-session"
-		sessionManager.sessionDir = "/tmp/custom-pi-sessions"
-		sessionManager.usesDefaultSessionDir = false
+		sessionManager.customSessionDir = "/tmp/custom-pi-sessions"
 		requirePathResult(t, formatResumeCommand(sessionManager, true), AppName+" --session-dir /tmp/custom-pi-sessions --session test-session")
 	})
 
@@ -29,8 +28,7 @@ func TestPortWave09FormatResumeCommand(t *testing.T) {
 	t.Run("quotes session dirs containing spaces", func(t *testing.T) {
 		sessionManager := resumeSessionForTest(resumeSessionFileForTest(t))
 		sessionManager.sessionID = "test-session"
-		sessionManager.sessionDir = "/tmp/custom pi sessions"
-		sessionManager.usesDefaultSessionDir = false
+		sessionManager.customSessionDir = "/tmp/custom pi sessions"
 		requirePathResult(t, formatResumeCommand(sessionManager, true), AppName+" --session-dir '/tmp/custom pi sessions' --session test-session")
 	})
 
@@ -38,9 +36,16 @@ func TestPortWave09FormatResumeCommand(t *testing.T) {
 	t.Run("quotes session dirs containing single quotes", func(t *testing.T) {
 		sessionManager := resumeSessionForTest(resumeSessionFileForTest(t))
 		sessionManager.sessionID = "test-session"
-		sessionManager.sessionDir = "/tmp/custom pi's sessions"
-		sessionManager.usesDefaultSessionDir = false
+		sessionManager.customSessionDir = "/tmp/custom pi's sessions"
 		requirePathResult(t, formatResumeCommand(sessionManager, true), AppName+` --session-dir '/tmp/custom pi'\''s sessions' --session test-session`)
+	})
+
+	// upstream: packages/coding-agent/test/format-resume-command.test.ts:140 (Pi 9063e9d1f0, #12702)
+	t.Run("resumes a session file outside the session directory by its path", func(t *testing.T) {
+		sessionFile := resumeSessionFileForTest(t)
+		sessionManager := resumeSessionForTest(sessionFile)
+		sessionManager.sessionDir = "/tmp/pi-sessions/--project--"
+		requirePathResult(t, formatResumeCommand(sessionManager, true), AppName+" --session "+quoteIfNeeded(sessionFile))
 	})
 
 	// upstream: packages/coding-agent/test/format-resume-command.test.ts:106
@@ -77,13 +82,17 @@ func resumeSessionFileForTest(t *testing.T) string {
 	return file
 }
 
-// upstream: packages/coding-agent/test/format-resume-command.test.ts:35-50: preserve the mocked SessionManager's independent state and defaults.
+// upstream: packages/coding-agent/test/format-resume-command.test.ts:48-62 (Pi 9063e9d1f0):
+// by default the session file is in the session directory, as for sessions pi created.
 func resumeSessionForTest(sessionFile string) resumeCommandSession {
+	sessionDir := "/tmp/pi-sessions"
+	if sessionFile != "" {
+		sessionDir = filepath.Dir(sessionFile)
+	}
 	return resumeCommandSession{
-		persisted:             true,
-		sessionFile:           sessionFile,
-		sessionID:             "0197f6e4-4cf9-7f44-a2d8-f8f7f49ee9d3",
-		sessionDir:            "/tmp/pi-sessions",
-		usesDefaultSessionDir: true,
+		persisted:   true,
+		sessionFile: sessionFile,
+		sessionID:   "0197f6e4-4cf9-7f44-a2d8-f8f7f49ee9d3",
+		sessionDir:  sessionDir,
 	}
 }

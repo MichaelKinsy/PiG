@@ -93,7 +93,7 @@ fn detect_from_environment(
         return caps(None, true_color_hint, tmux_forwards_hyperlink());
     }
     if term.starts_with("screen") {
-        return caps(None, true_color_hint, false);
+        return caps(None, term.ends_with("-direct"), false);
     }
     if !get("KITTY_WINDOW_ID").is_empty() || term_program == "kitty" {
         return caps(Some(ImageProtocol::Kitty), true, true);

@@ -134,7 +134,7 @@ func (w *gitBranchWatcher) run(ctx context.Context) {
 			tableTicker = time.NewTicker(250 * time.Millisecond)
 			tableC = tableTicker.C
 		}
-		if runtime.GOOS == "linux" && (os.Getenv("WSL_DISTRO_NAME") != "" || os.Getenv("WSL_INTEROP") != "") && isWindowsMountedRepoPath(w.paths.repoDir) {
+		if runtime.GOOS == "linux" && isHostWSL() && isWindowsMountedRepoPath(w.paths.repoDir) {
 			// upstream: packages/coding-agent/src/core/footer-data-provider.ts:setupGitWatcher
 			headTicker = time.NewTicker(1000 * time.Millisecond)
 			headC = headTicker.C

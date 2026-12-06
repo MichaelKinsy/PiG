@@ -309,7 +309,13 @@ func (r *AgentSessionRuntime) SwitchSession(sessionPath string, options *SwitchS
 	if options != nil && options.CwdOverride != "" {
 		cwdOverride = &options.CwdOverride
 	}
-	manager, err := SessionManagerOpen(r.context, sessionPath, nil, cwdOverride)
+	var sessionDir *string
+	if cur, curErr := r.Session().SessionManager(); curErr == nil {
+		if dir, dirErr := cur.GetSessionDir(); dirErr == nil && dir != "" {
+			sessionDir = &dir
+		}
+	}
+	manager, err := SessionManagerOpen(r.context, sessionPath, sessionDir, cwdOverride)
 	if err != nil {
 		return CancelledResult{}, err
 	}

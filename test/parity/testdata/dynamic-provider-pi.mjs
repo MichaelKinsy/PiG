@@ -5,7 +5,7 @@ const {getModel}=await import('../../../extensions/sdk-ts/node_modules/@earendil
 const root=mkdtempSync(join(tmpdir(),'dynamic-provider-'));const rows=[];
 try{for(const phase of ['top-level','session-start','command','native-top-level','native-command']){
  const dir=mkdtempSync(join(root,'case-'));const auth=AuthStorage.create(join(dir,'auth.json'));await auth.modify('anthropic',async()=>({type:'api_key',key:'test-key'}));
- const runtime=await ModelRuntime.create({credentials:auth,modelsPath:join(dir,'models.json')});const settings=SettingsManager.inMemory({});const model=getModel('anthropic','claude-sonnet-4-5');const baseUrl='http://localhost:8080/'+phase;
+ const runtime=await ModelRuntime.create({credentials:auth,modelsPath:join(dir,'models.json')});const settings=SettingsManager.inMemory({});const model=getModel('anthropic','claude-sonnet-4-6');const baseUrl='http://localhost:8080/'+phase;
  const loader=new DefaultResourceLoader({cwd:dir,agentDir:dir,settingsManager:settings,extensionFactories:[pi=>{
   const register=()=>phase.startsWith('native-')?pi.registerProvider({id:'anthropic',name:'Native Anthropic',baseUrl,auth:{apiKey:{name:'Test API key',resolve:async()=>({auth:{apiKey:'test-key'},source:'test'})}},getModels:()=>[{...model,baseUrl}],stream:()=>{throw Error('unused')},streamSimple:()=>{throw Error('unused')}}):pi.registerProvider('anthropic',{baseUrl});
   if(phase.endsWith('top-level'))register();if(phase==='session-start')pi.on('session_start',register);pi.registerCommand('use-proxy',{description:'Use proxy',handler:async()=>register()});

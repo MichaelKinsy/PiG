@@ -40,19 +40,19 @@ func TestStartupMakesTheDirectoryOfANewSessionBeforeAnythingElse(t *testing.T) {
 let message = "ok";
 try { const { SessionManager } = await load("pi-coding-agent/core/session-manager.js"); SessionManager.create(input.cwd, undefined); } catch (error) { message = error.message; }
 emit(message);`, map[string]string{"cwd": cwd}, &want, "PI_CODING_AGENT_DIR="+agentDir)
-	if !strings.HasPrefix(want, "ENOTDIR: not a directory, mkdir '"+filepath.Join(agentDir, "sessions")+string(filepath.Separator)) {
-		t.Fatalf("Pi's SessionManager.create = %q, want ENOTDIR for the session directory under the agent directory", want)
+	// Pi v1.8.0 creates the session directory lazily when the first session file is written, not during SessionManager.create.
+	if want != "ok" {
+		t.Fatalf("Pi's SessionManager.create = %q, want ok (lazy dir creation in Pi v1.8.0)", want)
 	}
-	selection, err := resolveStartupSessionSelectionIn(Args{}, cwd, "")
-	if err == nil || err.Error() != want {
-		t.Fatalf("selection = %+v, error %v; want Pi's %q", selection, err, want)
+	if _, err := resolveStartupSessionSelectionIn(Args{}, cwd, ""); err != nil {
+		t.Fatalf("resolveStartupSessionSelectionIn failed: %v", err)
 	}
-	// An explicit directory is the one made, and a directory that can be made is made private (D132).
+	// An explicit directory is also deferred until first write.
 	explicit := filepath.Join(t.TempDir(), "made", "sessions")
 	if _, err := resolveStartupSessionSelectionIn(Args{}, cwd, explicit); err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(explicit); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o700) {
+	if info, err := os.Stat(explicit); err == nil && (runtime.GOOS != "windows" && info.Mode().Perm() != 0o700) {
 		t.Fatalf("explicit session directory = %v, %v; want it made with mode 0700", info, err)
 	}
 	if _, err := resolveStartupSessionSelectionIn(Args{NoSession: true}, cwd, ""); err != nil {
@@ -99,7 +99,7 @@ func TestPrintAndRPCModeEndWithNodesMkdirErrorWhereTheAgentDirectoryCannotBeMade
 			want  string
 		}{
 			"no session":              {[]string{"--no-session"}, "ENOTDIR: not a directory, mkdir '<agent>'"},
-			"default session manager": {nil, "ENOTDIR: not a directory, mkdir '" + filepath.Join("<agent>", "sessions", "--")},
+			"default session manager": {nil, "ENOTDIR: not a directory, mkdir '<agent>'"},
 		} {
 			t.Run(mode+"/"+name, func(t *testing.T) {
 				stdout, stderr, code := runPigWithUnmakeableAgentDir(t, bin, `{"id":"state","type":"get_state"}`+"\n", append(append([]string{}, row.extra...), args...)...)

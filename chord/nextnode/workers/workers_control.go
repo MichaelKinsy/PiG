@@ -22,6 +22,9 @@ import (
 // A control message is JSON text on the channel (workers_channel.go), so each type writes and reads its own JSON in
 // upstream's key order. `unknown` errors are `any`.
 
+// Runs is what a worker runs (`PluginRuntime.Runs`): each loaded plugin's name and its script's digest (ERNDL-1296).
+type Runs map[string]string
+
 // CrossedError is an error as it crosses: its message, and a ChordError's code and reason.
 type CrossedError struct {
 	Message string
@@ -237,6 +240,18 @@ func controlOf[M ctlMessage](message any) (M, bool) {
 	return decoded.(M), true
 }
 
+// Crossed returns err as it crosses a worker's control channel (ERNDL-1296).
+func Crossed(err any) CrossedError { return crossed(err) }
+
+// Uncrossed turns a CrossedError back into an error (ChordError when its code is one, else errors.New) (ERNDL-1296).
+func Uncrossed(err CrossedError) error { return uncrossed(err) }
+
+// CrossedReportOf returns report as it crosses a worker's control channel (ERNDL-1296).
+func CrossedReportOf(report host.ReloadReport) CrossedReport { return crossedReport(report) }
+
+// UncrossedReport turns a CrossedReport back into a host.ReloadReport (ERNDL-1296).
+func UncrossedReport(report CrossedReport) host.ReloadReport { return uncrossedReport(report) }
+
 // crossed is err as it crosses.
 func crossed(err any) CrossedError {
 	if chordErr, ok := err.(error); ok {
@@ -281,6 +296,7 @@ type FromWorker struct {
 	Idle   bool
 	Report *CrossedReport
 	Error  *CrossedError
+	Runs   Runs
 }
 
 func (m ToWorker) json() *delta.JsonObject {
@@ -329,20 +345,45 @@ func (ToWorker) fromJSON(object *delta.JsonObject) (any, error) {
 	return message, nil
 }
 
+func runsJSON(runs Runs) *delta.JsonObject {
+	obj := delta.NewJsonObject(len(runs))
+	for name, digest := range runs {
+		obj.Set(name, digest)
+	}
+	return obj
+}
+
+func runsFromJSON(value any) Runs {
+	obj, ok := value.(*delta.JsonObject)
+	if !ok || obj == nil {
+		return Runs{}
+	}
+	runs := make(Runs, obj.Len())
+	for name, raw := range obj.All() {
+		if digest, ok := raw.(string); ok {
+			runs[name] = digest
+		}
+	}
+	return runs
+}
+
 func (m FromWorker) json() *delta.JsonObject {
 	object := delta.JsonObjectOf("kind", string(m.Kind))
 	switch m.Kind {
 	case FromWorkerReady:
 		object.Set("idle", m.Idle)
 		object.Set("report", m.Report.json())
+		object.Set("runs", runsJSON(m.Runs))
 	case FromWorkerIdle:
 		object.Set("idle", m.Idle)
 	case FromWorkerFatal:
 		object.Set("error", m.Error.json())
 	case FromWorkerReloaded:
 		object.Set("report", m.Report.json())
+		object.Set("runs", runsJSON(m.Runs))
 	case FromWorkerReloadFailed:
 		object.Set("error", m.Error.json())
+		object.Set("runs", runsJSON(m.Runs))
 	}
 	return object
 }
@@ -358,6 +399,7 @@ func (FromWorker) fromJSON(object *delta.JsonObject) (any, error) {
 			return nil, err
 		}
 		message.Report = report
+		message.Runs = runsFromJSON(object.Value("runs"))
 	case FromWorkerIdle:
 		message.Idle, _ = object.Value("idle").(bool)
 	case FromWorkerFatal:
@@ -372,12 +414,14 @@ func (FromWorker) fromJSON(object *delta.JsonObject) (any, error) {
 			return nil, err
 		}
 		message.Report = report
+		message.Runs = runsFromJSON(object.Value("runs"))
 	case FromWorkerReloadFailed:
 		crossedError, err := crossedErrorFromJSON(object.Value("error"))
 		if err != nil {
 			return nil, err
 		}
 		message.Error = &crossedError
+		message.Runs = runsFromJSON(object.Value("runs"))
 	case FromWorkerStarted:
 	default:
 		return nil, fmt.Errorf("workers: unknown control message %q", kind)

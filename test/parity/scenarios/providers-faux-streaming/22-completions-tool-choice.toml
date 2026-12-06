@@ -19,5 +19,5 @@ timeout_seconds = 60
 [assert]
 exit_code = 0
 output_equal = true
-both_contain = ['"choice":"required"', '"clear_thinking":false', '"required":["required","optional"]']
+both_contain = ['"choice":"required"', '"clear_thinking":false', '"required":["required"]']
 runs = 3

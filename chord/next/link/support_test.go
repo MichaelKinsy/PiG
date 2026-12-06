@@ -9,6 +9,7 @@ import (
 
 	chordctx "github.com/MichaelKinsy/PiG/chord/context"
 	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/MichaelKinsy/PiG/chord/next/data"
 	"github.com/MichaelKinsy/PiG/chord/next/link"
 )
 
@@ -168,7 +169,7 @@ func (peer *rawPeer) isClosed() bool {
 }
 
 func (peer *rawPeer) hello() {
-	peer.send(&link.HelloMessage{Protocol: 2, Incarnation: rawPeerIncarnation, Calls: 256})
+	peer.send(&link.HelloMessage{Protocol: data.ProtocolVersion, Incarnation: rawPeerIncarnation, Calls: 256})
 }
 
 // transported waits until messages and closes in flight on memory links have arrived (support.ts `transported`).

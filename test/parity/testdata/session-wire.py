@@ -265,7 +265,7 @@ def terminal_probe(binary, root, case):
                 recorded = root / "shutdown"
                 result["shutdown"] = recorded.read_text().split() if recorded.exists() else []
             emit(result)
-            assert status == (129 if action == "disconnect" else 0), status
+            assert status == (129 if case == "disconnect" else 0), status
     finally:
         if master is not None:
             os.close(master)

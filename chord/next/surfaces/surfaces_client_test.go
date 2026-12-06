@@ -126,6 +126,7 @@ type socket struct {
 
 type clientSetup struct {
 	server  host.Host
+	source  *nodesurfaces.ScriptsSource
 	client  *Client
 	mu      sync.Mutex
 	fetched []string
@@ -225,7 +226,8 @@ func setup(t *testing.T, initial []RegisteredScript, available []RegisteredScrip
 		shown = opt.shown
 	}
 	first := setOf("B1", shown...)
-	if report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: nodesurfaces.ScriptsFacet(nodesurfaces.Web, func() ScriptSet { return first })}}, ctx); err != nil || len(report.Failed) != 0 {
+	s.source = nodesurfaces.NewScriptsSource(ScriptsState{Kind: ScriptsStateBuilt, Set: first})
+	if report, err := server.Load([]host.HostFacet{{Name: "chord.web", Facet: nodesurfaces.ScriptsFacet(nodesurfaces.Web, s.source.Attach)}}, ctx); err != nil || len(report.Failed) != 0 {
 		t.Fatalf("server load: %v %v", err, report.Failed)
 	}
 	var failing atomic.Int32
@@ -400,9 +402,7 @@ func noClientGoroutines(t *testing.T) {
 
 func (s *clientSetup) publish(t *testing.T, set ScriptSet) {
 	t.Helper()
-	if err := nodesurfaces.PublishTo(s.server, nodesurfaces.Web, set, ctx); err != nil {
-		t.Fatal(err)
-	}
+	s.source.Show(set)
 }
 
 // text is the text of a greeting or echo reference.

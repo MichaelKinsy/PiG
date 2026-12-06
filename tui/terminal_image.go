@@ -150,9 +150,11 @@ func detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink func() bool, goos s
 	if os.Getenv("TMUX") != "" || strings.HasPrefix(term, "tmux") {
 		return TerminalCapabilities{Images: "", TrueColor: hasTrueColorHint, Hyperlinks: tmuxForwardsHyperlink()}
 	}
-	// screen does not forward OSC 8 hyperlinks, so keep them off there.
+	// screen does not forward OSC 8 hyperlinks, so keep them off there. It also drops 24-bit color
+	// unless its truecolor option is on, which an inherited COLORTERM cannot tell. PI_TRUE_COLOR=1
+	// or the terminal.trueColor setting opts in (Pi d87e3273f1, #10618).
 	if strings.HasPrefix(term, "screen") {
-		return TerminalCapabilities{Images: "", TrueColor: hasTrueColorHint, Hyperlinks: false}
+		return TerminalCapabilities{Images: "", TrueColor: strings.HasSuffix(term, "-direct"), Hyperlinks: false}
 	}
 	// pig divergence (D44): require Herdr's explicit image-forwarding signal at the immediate terminal boundary.
 	if os.Getenv("HERDR_ENV") == "1" && os.Getenv("HERDR_KITTY_GRAPHICS") == "1" {

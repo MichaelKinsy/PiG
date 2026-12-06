@@ -33,6 +33,12 @@ func (s *Session) bindLoaderExtensionHost(bridge *subprocess.UIBridge) {
 	stopHostState := WatchHostState(bridge, s)
 	BindSessionReadActions(bridge, current, s.CWD(), s.Inner().GetSessionDir())
 	icodingagent.BindAppendEntryAction(bridge, func() (*icodingagent.Session, error) { return s.Inner(), nil }, s.reportExtensionEntry)
+	icodingagent.BindAppendUsageAction(bridge, func() (*icodingagent.Session, error) { return s.Inner(), nil }, func(entry icodingagent.UsageEntry) error {
+		if stored, ok := s.Inner().GetEntry(entry.ID); ok {
+			s.emitEvent(agent.EntryAppendedEvent{Entry: stored.Raw()})
+		}
+		return nil
+	})
 	flagValues := services.ExtensionFlagValues()
 	// loader.ts:329-337: getFlag reads the runtime's flagValues, which hold the registered defaults and the command-line values createAgentSessionServices applied to the runtime of the loader that loaded the extensions. A Session built over a loader the extension made and applied itself (createAgentSessionServices) finds them there, not in its own services.
 	runtime := s.ResourceLoader().GetExtensions().Runtime

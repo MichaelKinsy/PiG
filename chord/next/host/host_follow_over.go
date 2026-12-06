@@ -91,9 +91,10 @@ type followOverHeld struct {
 }
 
 type followOverAttachment struct {
-	forVal      any
-	held        followOverHeld
-	observation *FollowAttachment[delta.JsonValue]
+	forVal any
+	held   followOverHeld
+	// Only the detach: the observation's value is handed on once and never kept (ERNDL-1289).
+	detach func()
 }
 
 type followOverState struct {
@@ -115,7 +116,7 @@ type followOverState struct {
 	hasIdle     bool
 	idle        any
 	checking    bool
-	leaving     []*FollowAttachment[delta.JsonValue]
+	leaving     []func()
 	failing     bool
 	detached    bool
 	hasDelay    bool
@@ -134,11 +135,13 @@ func (f *followOverState) first() (*FollowAttachment[delta.JsonValue], error) {
 	})
 	select {
 	case <-f.firstDone:
+		att := f.firstAtt
+		f.firstAtt = nil
 		if f.firstErr != nil {
 			f.owner.loop.Run(f.detach)
 			return nil, f.firstErr
 		}
-		return f.firstAtt, nil
+		return att, nil
 	case <-f.activation.Done():
 		f.owner.loop.Run(f.detach)
 		return nil, context.Cause(f.activation)
@@ -289,7 +292,7 @@ func (f *followOverState) run(att *followOverAttachment, reason string) {
 					f.current = nil
 				}
 				if attached != nil {
-					f.cleanUp(attached)
+					f.cleanUp(attached.Detach)
 				}
 				return
 			}
@@ -302,7 +305,12 @@ func (f *followOverState) run(att *followOverAttachment, reason string) {
 			}
 			held := att.held
 			att.held = followOverHeld{}
-			att.observation = attached
+			// Preserve a non-nil detach even if a caller left Detach nil so attachment resolution is distinct from nil.
+			detach := attached.Detach
+			if detach == nil {
+				detach = func() {}
+			}
+			att.detach = detach
 			value := attached.Value
 			if held.kind == heldValue {
 				value = held.value
@@ -312,7 +320,7 @@ func (f *followOverState) run(att *followOverAttachment, reason string) {
 			if f.firstOpen && held.kind == heldFailed {
 				f.current = nil
 				f.detach()
-				f.cleanUp(attached)
+				f.cleanUp(detach)
 				f.rejectFirst(held.err)
 				return
 			}
@@ -352,7 +360,7 @@ func (o followOverObserver) Advance(call chord.WatchCall[any], ctx context.Conte
 			return
 		}
 		switch {
-		case o.att.observation == nil:
+		case o.att.detach == nil:
 			o.att.held = foldHeld(o.att.held, call)
 		case call.Kind == chord.WatchCallFailed && f.activating():
 			f.fail(call.Error)
@@ -457,10 +465,10 @@ func (f *followOverState) letGo() {
 	}
 	f.current = nil
 	current.held = followOverHeld{}
-	if current.observation == nil {
+	if current.detach == nil {
 		return
 	}
-	f.leaving = append(f.leaving, current.observation)
+	f.leaving = append(f.leaving, current.detach)
 	if len(f.leaving) == 1 {
 		f.owner.loop.Queue(f.left)
 	}
@@ -472,16 +480,16 @@ func (f *followOverState) left() {
 	}
 	leaving := f.leaving
 	f.leaving = nil
-	for _, obs := range leaving {
-		f.cleanUp(obs)
+	for _, detach := range leaving {
+		f.cleanUp(detach)
 	}
 }
 
-func (f *followOverState) cleanUp(obs *FollowAttachment[delta.JsonValue]) {
-	if obs.Detach == nil {
+func (f *followOverState) cleanUp(detach func()) {
+	if detach == nil {
 		return
 	}
-	if _, err := tryPlugin(func() (any, error) { obs.Detach(); return nil, nil }); err != nil {
+	if _, err := tryPlugin(func() (any, error) { detach(); return nil, nil }); err != nil {
 		f.owner.report(state.HandedOut(err))
 	}
 }
@@ -495,6 +503,7 @@ func (f *followOverState) named() string {
 
 func (f *followOverState) detach() {
 	f.detached = true
+	f.firstAtt = nil
 	if f.timer != nil {
 		f.timer.Stop()
 		f.timer = nil
@@ -505,8 +514,8 @@ func (f *followOverState) detach() {
 	current := f.current
 	f.current = nil
 	f.left()
-	if current != nil && current.observation != nil {
-		f.cleanUp(current.observation)
+	if current != nil && current.detach != nil {
+		f.cleanUp(current.detach)
 	}
 }
 

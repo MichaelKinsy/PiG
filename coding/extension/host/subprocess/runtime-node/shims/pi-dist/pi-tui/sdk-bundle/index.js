@@ -260,7 +260,7 @@ async function walkDirectoryWithFd(baseDir, fdPath, query, maxResults, signal, m
     args.push("--full-path");
   }
   if (query) {
-    args.push(buildFdPathQuery(query));
+    args.push("--", buildFdPathQuery(query));
   }
   return await new Promise((resolve) => {
     if (signal.aborted) {
@@ -300,7 +300,7 @@ async function walkDirectoryWithFd(baseDir, fdPath, query, maxResults, signal, m
       const lines = stdout.trim().split("\n").filter(Boolean);
       const results = [];
       for (const line of lines) {
-        const displayLine = toDisplayPath(line);
+        const displayLine = toDisplayPath(line).replace(/^\.\//, "");
         const hasTrailingSeparator = displayLine.endsWith("/");
         const normalizedPath = hasTrailingSeparator ? displayLine.slice(0, -1) : displayLine;
         if (normalizedPath === ".git" || normalizedPath.startsWith(".git/") || normalizedPath.includes("/.git/")) {
@@ -2362,11 +2362,11 @@ var Editor = class {
       this.deleteWordForward();
       return;
     }
-    if (kb.matches(data, "tui.editor.deleteCharBackward") || matchesKey(data, "shift+backspace")) {
+    if (kb.matches(data, "tui.editor.deleteCharBackward")) {
       this.handleBackspace();
       return;
     }
-    if (kb.matches(data, "tui.editor.deleteCharForward") || matchesKey(data, "shift+delete")) {
+    if (kb.matches(data, "tui.editor.deleteCharForward")) {
       this.handleForwardDelete();
       return;
     }
@@ -3861,7 +3861,7 @@ var Image = class {
 
 // pi-dist/pi-tui/components/input.js
 import { getKeybindings as getKeybindings4 } from "../keybindings.js";
-import { decodeKittyPrintable } from "../keys.js";
+import { decodePrintableKey as decodePrintableKey2 } from "../keys.js";
 import { CURSOR_MARKER as CURSOR_MARKER2, renderFakeCursor as renderFakeCursor2 } from "../tui.js";
 import { getGraphemeSegmenter as getGraphemeSegmenter2, isWhitespaceChar as isWhitespaceChar3, sliceByColumn as sliceByColumn2, truncateToWidth as truncateToWidth3, visibleWidth as visibleWidth6 } from "../utils.js";
 import { graphemeSegmenter as segmenter } from "../../../pi-tui-segmenters.mjs";
@@ -3896,9 +3896,16 @@ var Input = class {
   getValue() {
     return this.value;
   }
+  /**
+   * Replace the value and put the cursor after it, as `Editor.setText` does, so typing continues a prefilled value.
+   * The change is one undo step, and typing, kills and yank-pop after it do not continue edits from before it.
+   */
   setValue(value) {
+    this.lastAction = null;
+    if (value !== this.value)
+      this.pushUndo();
     this.value = value;
-    this.cursor = Math.min(this.cursor, value.length);
+    this.cursor = value.length;
   }
   handleInput(data) {
     if (data.includes("\x1B[200~")) {
@@ -4006,9 +4013,9 @@ var Input = class {
       this.moveWordForwards();
       return;
     }
-    const kittyPrintable = decodeKittyPrintable(data);
-    if (kittyPrintable !== void 0) {
-      this.insertCharacter(kittyPrintable);
+    const printable = decodePrintableKey2(data);
+    if (printable !== void 0) {
+      this.insertCharacter(printable);
       return;
     }
     const hasControlChars = [...data].some((ch) => {
@@ -5940,6 +5947,10 @@ var Markdown = class {
     this.defaultStylePrefix = sentinelIndex >= 0 ? styled.slice(0, sentinelIndex) : "";
     return this.defaultStylePrefix;
   }
+  /** Style plain block text with the enclosing context (e.g. a blockquote's), else the default text style. */
+  applyBlockTextStyle(text, styleContext) {
+    return styleContext ? styleContext.applyText(text) : this.applyDefaultStyle(text);
+  }
   getStylePrefix(styleFn) {
     const sentinel = "\0";
     const styled = styleFn(sentinel);
@@ -5994,7 +6005,7 @@ var Markdown = class {
           rendered = latexToken.raw.trim();
         }
         for (const line of rendered.split("\n")) {
-          lines.push(this.applyDefaultStyle(line));
+          lines.push(this.applyBlockTextStyle(line, styleContext));
         }
         if (nextTokenType && nextTokenType !== "space") {
           lines.push("");
@@ -6092,7 +6103,7 @@ var Markdown = class {
         break;
       case "html":
         if ("raw" in token && typeof token.raw === "string") {
-          lines.push(this.applyDefaultStyle(stripHtmlComments(token.raw).trim()));
+          lines.push(this.applyBlockTextStyle(stripHtmlComments(token.raw).trim(), styleContext));
         }
         break;
       case "space":
@@ -6215,7 +6226,7 @@ var Markdown = class {
       const bullet = token.ordered ? this.options.preserveOrderedListMarkers ? this.getOrderedListMarker(item) ?? `${startNumber + i}. ` : `${startNumber + i}. ` : this.options.preserveOrderedListMarkers ? this.getUnorderedListMarker(item) ?? "- " : "- ";
       const taskMarker = item.task ? `[${item.checked ? "x" : " "}] ` : "";
       const marker = bullet + taskMarker;
-      const firstPrefix = indent + this.theme.listBullet(marker);
+      const firstPrefix = indent + this.theme.listBullet(marker) + (styleContext?.stylePrefix ?? "");
       const continuationPrefix = indent + " ".repeat(visibleWidth8(marker));
       const itemWidth = Math.max(1, width - visibleWidth8(firstPrefix));
       let renderedAnyLine = false;
@@ -6962,7 +6973,7 @@ var VStack = class extends Stack {
 
 // pi-dist/pi-tui/index.js
 import { getKeybindings as getKeybindings8, getSelectPageIndex as getSelectPageIndex3, KeybindingsManager, setKeybindings, TUI_KEYBINDINGS } from "../keybindings.js";
-import { decodeKittyPrintable as decodeKittyPrintable2, isKeyRelease as isKeyRelease2, isKeyRepeat, isKittyProtocolActive, Key, matchesKey as matchesKey2, parseKey, setKittyProtocolActive as setKittyProtocolActive2 } from "../keys.js";
+import { decodeKittyPrintable, decodePrintableKey as decodePrintableKey3, isKeyRelease as isKeyRelease2, isKeyRepeat, isKittyProtocolActive, Key, matchesKey as matchesKey2, parseKey, setKittyProtocolActive as setKittyProtocolActive2 } from "../keys.js";
 import { getNativeClipboard } from "../native-platform.js";
 
 // pi-dist/pi-tui/program-resume.js
@@ -10656,7 +10667,8 @@ export {
   colorToOklch,
   colorToRgb,
   compositeTuiLine4 as compositeTuiLine,
-  decodeKittyPrintable2 as decodeKittyPrintable,
+  decodeKittyPrintable,
+  decodePrintableKey3 as decodePrintableKey,
   deleteAllKittyImages2 as deleteAllKittyImages,
   deleteKittyImage3 as deleteKittyImage,
   detectCapabilities,

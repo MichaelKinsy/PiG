@@ -164,13 +164,18 @@ func HostAttribute(address *contracts.Address) string {
 	return Capped(address.Key)
 }
 
-// SpanFailed marks span failed with category and err's message (at most MaxMessage characters).
+// SpanFailed marks span failed with category and err's message (SpanMessage).
 func SpanFailed(span pitelemetry.TelemetrySpan, category string, err any) {
+	span.SetStatus(pitelemetry.SpanStatus{Status: pitelemetry.SpanStatusCodeError, Error: &pitelemetry.SpanStatusError{Name: category, Message: SpanMessage(err)}})
+}
+
+// SpanMessage returns err's message as a span keeps it: at most MaxMessage characters.
+func SpanMessage(err any) string {
 	message := fmt.Sprint(err)
 	if e, ok := err.(error); ok {
 		message = e.Error()
 	}
-	span.SetStatus(pitelemetry.SpanStatus{Status: pitelemetry.SpanStatusCodeError, Error: &pitelemetry.SpanStatusError{Name: category, Message: truncate(message, MaxMessage)}})
+	return truncate(message, MaxMessage)
 }
 
 // truncate is the first n UTF-16 units of text, as upstream's `slice(0, n)` (a split surrogate is dropped).

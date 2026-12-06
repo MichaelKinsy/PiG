@@ -55,13 +55,31 @@ type sourceOwner interface {
 	none() error
 }
 
+// memberFollows is the reference of a followed member's source (ERNDL-1242), told when the member is followed through it.
+type memberFollows interface {
+	label() string
+	memberFollowed(member string, followed bool)
+}
+
+type followedMemberInfo struct {
+	member    string
+	reference memberFollows
+}
+
 var sourceEndedWatch = chord.WatchEnd{Kind: chord.WatchEnded}
 
-// sourceFramed is what a source's watches had at a re-bind (hasValue false for no value: they had a failure), until the
-// re-bind's frame.
+type sourceShownKind uint8
+
+const (
+	shownNothing sourceShownKind = iota
+	shownTold
+	shownValue
+)
+
+// sourceFramed is what a source's watches had at a re-bind, until the re-bind's frame.
 type sourceFramed struct {
-	value    delta.JsonValue
-	hasValue bool
+	kind  sourceShownKind
+	value delta.JsonValue
 }
 
 // sourceWatch adapts a Watch to the subscriber shape Pi's Watch has itself: a subscriber is told apart by identity, so
@@ -95,6 +113,8 @@ type referenceSource struct {
 	// unseen_, while its reference has not seen the member (it joined a shared remote object and no value arrived since),
 	// tells whether it has now; the member's failure then shows no last value.
 	unseen_ func() bool
+	// followed is set when this source backs a followed state member (ERNDL-1242).
+	followed *followedMemberInfo
 }
 
 var (
@@ -102,10 +122,69 @@ var (
 	_ state.Dependent    = (*referenceSource)(nil)
 )
 
-func newReferenceSource(batch *state.Batch, scheduler *chord.DeliveryScheduler, owner sourceOwner) *referenceSource {
-	s := &referenceSource{scheduler: scheduler, owner: owner}
+func newReferenceSource(batch *state.Batch, scheduler *chord.DeliveryScheduler, owner sourceOwner, followed *followedMemberInfo) *referenceSource {
+	s := &referenceSource{scheduler: scheduler, owner: owner, followed: followed}
 	s.Init(batch, s)
 	return s
+}
+
+func (s *referenceSource) asleep() bool {
+	return s.followed != nil && s.Followers() == 0
+}
+
+func (s *referenceSource) notFollowed() *data.ChordError {
+	return data.NewChordError(data.ChordErrorInit{
+		Code:    data.CodeNotReady,
+		Message: s.followed.member + ": a followed member has a value only while something follows it",
+	}, nil)
+}
+
+func (s *referenceSource) followedMember() *followedMemberInfo {
+	return s.followed
+}
+
+// Followed is called on 0->1 follower transition.
+func (s *referenceSource) Followed() {
+	if s.state.kind == sourceEnded {
+		return
+	}
+	if handle, ok := s.boundHandle(); ok {
+		handle.Follow()
+	}
+	if s.followed == nil {
+		return
+	}
+	s.followed.reference.memberFollowed(s.followed.member, true)
+	s.availabilityChanged()
+}
+
+// Unfollowed is called on 1->0 follower transition.
+func (s *referenceSource) Unfollowed() {
+	if s.state.kind == sourceEnded {
+		return
+	}
+	if handle, ok := s.boundHandle(); ok {
+		handle.Unfollow()
+	}
+	if s.followed == nil {
+		return
+	}
+	if s.state.kind == sourceHeld {
+		s.state = sourceState{kind: sourceUnbound}
+	} else if s.state.kind == sourceFailed && s.state.hasLast {
+		s.state.last, s.state.hasLast = nil, false
+	}
+	s.followed.reference.memberFollowed(s.followed.member, false)
+	s.availabilityChanged()
+}
+
+func (s *referenceSource) availabilityChanged() {
+	if s.DependentSet().Len() > 0 {
+		_ = s.Batch().Within(func() error {
+			s.Invalidate()
+			return nil
+		}, context.Background()) //portlint:allow ctxbackground host-owned background read lifecycle
+	}
 }
 
 // unseen: its reference has not seen the member until seen says so: until then a failure of the member it follows shows
@@ -117,6 +196,9 @@ func (s *referenceSource) unbound() bool { return s.state.kind == sourceUnbound 
 
 // Value is the bound member's value, the held one, or the failure.
 func (s *referenceSource) Value() (delta.JsonValue, error) {
+	if s.asleep() && s.state.kind != sourceEnded {
+		return nil, s.notFollowed()
+	}
 	switch s.state.kind {
 	case sourceBound:
 		return s.state.source.Value()
@@ -129,10 +211,13 @@ func (s *referenceSource) Value() (delta.JsonValue, error) {
 	return nil, s.state.err
 }
 
-// Start is what a new watch starts at: the bound member's start, the held value (after its failure), or the failure.
-// An unbound or ended source is a failure with no last value (Pi's `start()` throws), which no watch starts at.
+// Start is what a new watch starts at: the bound member's start, the held value (after its failure), or the failure;
+// StartNone while a followed member nothing follows, or before its reference's first value.
 func (s *referenceSource) Start() state.WatchStart {
 	current := s.state
+	if s.asleep() && current.kind != sourceEnded {
+		return state.NoneStart
+	}
 	switch current.kind {
 	case sourceBound:
 		return s.startOf(current.source)
@@ -144,7 +229,11 @@ func (s *referenceSource) Start() state.WatchStart {
 	case sourceFailed:
 		return state.WatchStart{Kind: state.StartFailed, Error: current.err, HasLast: current.hasLast, Last: current.last}
 	case sourceUnbound:
-		return state.WatchStart{Kind: state.StartFailed, Error: s.owner.none()}
+		err := s.owner.none()
+		if state.NotReady(err) {
+			return state.NoneStart
+		}
+		return state.WatchStart{Kind: state.StartFailed, Error: err}
 	}
 	return state.WatchStart{Kind: state.StartFailed, Error: current.err}
 }
@@ -155,22 +244,39 @@ func (s *referenceSource) OpenWatch(ctx context.Context) (*chord.Watch[delta.Jso
 	if err := s.Batch().AssertOutside("watch"); err != nil {
 		return nil, err
 	}
-	start := s.Start()
+	s.Follow()
+	var (
+		watch *chord.Watch[delta.JsonValue]
+		start state.WatchStart
+	)
+	func() {
+		defer s.Unfollow()
+		start = s.Start()
+		if start.Kind == state.StartNone {
+			return
+		}
+		if start.Kind == state.StartFailed && !start.HasLast {
+			return
+		}
+		value := start.Value
+		if start.Kind == state.StartFailed {
+			value = start.Last
+		}
+		subscriber := &sourceWatch{}
+		// The watch ends from goroutines of its own too (an aborted context's listener): its detach is a section of the host.
+		watch = chord.NewWatch(value, func() { s.Batch().Section(func() { s.Unsubscribe(subscriber) }) }, s.Batch().ReportListener)
+		subscriber.watch = watch
+		if s.scheduler != nil {
+			watch.On(s.scheduler)
+		}
+		s.Subscribe(subscriber)
+	}()
+	if start.Kind == state.StartNone {
+		return nil, s.Unreadable()
+	}
 	if start.Kind == state.StartFailed && !start.HasLast {
 		return nil, start.Error
 	}
-	value := start.Value
-	if start.Kind == state.StartFailed {
-		value = start.Last
-	}
-	subscriber := &sourceWatch{}
-	// The watch ends from goroutines of its own too (an aborted context's listener): its detach is a section of the host.
-	watch := chord.NewWatch(value, func() { s.Batch().Section(func() { s.Unsubscribe(subscriber) }) }, s.Batch().ReportListener)
-	subscriber.watch = watch
-	if s.scheduler != nil {
-		watch.On(s.scheduler)
-	}
-	s.Subscribe(subscriber)
 	if ctx.Done() != nil {
 		watch.ObserveAbort(ctx)
 	}
@@ -188,22 +294,27 @@ func (s *referenceSource) Watched() bool { return len(s.passed) > 0 }
 
 // Subscribe feeds subscriber the bound member's frames (it subscribes there) and the moves' frames.
 func (s *referenceSource) Subscribe(subscriber state.Subscriber) {
-	if !slices.Contains(s.passed, subscriber) {
-		s.passed = append(s.passed, subscriber)
+	if slices.Contains(s.passed, subscriber) {
+		return
 	}
+	s.passed = append(s.passed, subscriber)
 	if handle, ok := s.boundHandle(); ok {
 		handle.Subscribe(subscriber)
 	}
+	s.Follow()
 }
 
 // Unsubscribe is as Source.Unsubscribe.
 func (s *referenceSource) Unsubscribe(subscriber state.Subscriber) {
-	if at := slices.Index(s.passed, subscriber); at >= 0 {
-		s.passed = slices.Delete(s.passed, at, at+1)
+	at := slices.Index(s.passed, subscriber)
+	if at < 0 {
+		return
 	}
+	s.passed = slices.Delete(s.passed, at, at+1)
 	if handle, ok := s.boundHandle(); ok {
 		handle.Unsubscribe(subscriber)
 	}
+	s.Unfollow()
 }
 
 // Invalidate is the bound member changed: its dependents are marked (its frames reach the subscribers directly).
@@ -228,8 +339,8 @@ func (s *referenceSource) bind(source state.DeriveSource) {
 	}
 	s.leave()
 	if s.Watched() {
-		value, ok := s.shown()
-		s.framed = &sourceFramed{value: value, hasValue: ok}
+		kind, value := s.shown()
+		s.framed = &sourceFramed{kind: kind, value: value}
 	}
 	s.state = sourceState{kind: sourceBound, source: source}
 	s.hook(source)
@@ -326,20 +437,23 @@ func (s *referenceSource) Deliver(ctx context.Context) error {
 	if framed == nil {
 		return nil
 	}
-	after, err := s.Value()
-	if err != nil {
-		if framed.hasValue {
-			s.call(chord.WatchCall[delta.JsonValue]{Kind: chord.WatchCallFailed, Error: state.HandedOut(err)}, ctx)
+	start := s.Start()
+	if start.Kind == state.StartNone {
+		return nil
+	}
+	if start.Kind == state.StartFailed {
+		if framed.kind != shownTold {
+			s.call(chord.WatchCall[delta.JsonValue]{Kind: chord.WatchCallFailed, Error: state.HandedOut(start.Error)}, ctx)
 		}
 		return nil
 	}
-	before := framed.value
-	if framed.hasValue && state.Identical(after, before) {
+	after := start.Value
+	if framed.kind == shownValue && state.Identical(after, framed.value) {
 		return nil
 	}
 	var ops []delta.Op
-	if framed.hasValue {
-		ops = delta.DiffRevisions(before, after)
+	if framed.kind == shownValue {
+		ops = delta.DiffRevisions(framed.value, after)
 	} else {
 		ops = []delta.Op{{"r", after}}
 	}
@@ -350,21 +464,28 @@ func (s *referenceSource) Deliver(ctx context.Context) error {
 }
 
 // keep stops following the bound member and keeps its value (failure: the failure it is held with); a member whose
-// value throws becomes failed. It reports whether it holds a value.
+// value throws becomes failed, one with none keeps nothing. It reports whether it holds a value.
 func (s *referenceSource) keep(failure error) bool {
-	start := s.startOf(s.state.source)
+	start := state.NoneStart
+	if !s.asleep() {
+		start = s.startOf(s.state.source)
+	}
 	s.leave()
-	if start.Kind == state.StartValue {
+	switch start.Kind {
+	case state.StartValue:
 		s.state = sourceState{kind: sourceHeld, value: start.Value, failure: failure, told: failure != nil}
 		return true
+	case state.StartFailed:
+		s.state = sourceState{kind: sourceFailed, err: state.HandedOut(start.Error), last: start.Last, hasLast: start.HasLast}
+		return false
+	default:
+		s.state = sourceState{kind: sourceUnbound}
+		return false
 	}
-	s.state = sourceState{kind: sourceFailed, err: state.HandedOut(start.Error), last: start.Last, hasLast: start.HasLast}
-	return false
 }
 
 // startOf is what the member it follows starts at: its value, or its failure with its last good value, none while its
-// reference has not seen the member (unseen; seen once, it stays seen). A source with no start of its own (a constant)
-// starts at its value.
+// reference has not seen the member (unseen; seen once, it stays seen), or StartNone.
 func (s *referenceSource) startOf(source state.DeriveSource) state.WatchStart {
 	handle, isSource := source.(state.SourceHandle)
 	if !isSource {
@@ -375,7 +496,7 @@ func (s *referenceSource) startOf(source state.DeriveSource) state.WatchStart {
 		return state.WatchStart{Kind: state.StartValue, Value: value}
 	}
 	start := handle.Start()
-	if start.Kind == state.StartValue || s.unseen_ == nil {
+	if start.Kind != state.StartFailed || s.unseen_ == nil {
 		return start
 	}
 	if !s.unseen_() {
@@ -392,26 +513,33 @@ func (s *referenceSource) call(call chord.WatchCall[delta.JsonValue], ctx contex
 	}
 }
 
-// shown is the value its watches have before a move; none when they had a failure since it (their next value is whole,
-// `[["r", value]]`, even when unchanged).
-func (s *referenceSource) shown() (delta.JsonValue, bool) {
-	if s.state.kind == sourceUnbound || (s.state.kind == sourceHeld && s.state.told) {
-		return nil, false
+// shown is what its watches have before a move: value, told, or nothing.
+func (s *referenceSource) shown() (sourceShownKind, delta.JsonValue) {
+	if s.state.kind == sourceHeld && s.state.told {
+		return shownTold, nil
 	}
 	start := s.Start()
-	if start.Kind == state.StartValue {
-		return start.Value, true
+	switch start.Kind {
+	case state.StartValue:
+		return shownValue, start.Value
+	case state.StartFailed:
+		return shownTold, nil
+	default:
+		return shownNothing, nil
 	}
-	return nil, false
 }
 
 // lastGood is its last good value, which watches opened while it is failed start at; none when it never had one.
 func (s *referenceSource) lastGood() (delta.JsonValue, bool) {
 	start := s.Start()
-	if start.Kind == state.StartValue {
+	switch start.Kind {
+	case state.StartValue:
 		return start.Value, true
+	case state.StartFailed:
+		return start.Last, start.HasLast
+	default:
+		return nil, false
 	}
-	return start.Last, start.HasLast
 }
 
 // boundHandle is the bound member when it is a Source (Pi's `instanceof Source`: a constant is not).
@@ -433,6 +561,9 @@ func (s *referenceSource) hook(source state.DeriveSource) {
 	for _, subscriber := range s.passed {
 		handle.Subscribe(subscriber)
 	}
+	if s.Followers() > 0 {
+		handle.Follow()
+	}
 }
 
 // leave stops following the bound source, when bound: no more marks or frames from it.
@@ -444,5 +575,8 @@ func (s *referenceSource) leave() {
 	handle.DependentSet().Delete(s)
 	for _, subscriber := range s.passed {
 		handle.Unsubscribe(subscriber)
+	}
+	if s.Followers() > 0 {
+		handle.Unfollow()
 	}
 }

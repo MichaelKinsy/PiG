@@ -17,11 +17,11 @@ import (
 
 func TestExample02Documents(t *testing.T) {
 	item := exObj(exProp("id", exInt()), exProp("text", exStr()))
-	todosDoc := exDefineState("todos", documents.StateOptions{
+	todosDoc := exDefineState("todos", documents.DocumentOptions{
 		Schema:  exObj(exProp("items", exArr(item)), exProp("next", exInt())),
 		Initial: func() *delta.JsonObject { return jsonObject("items", []any{}, "next", float64(1)) },
 	})
-	notesDoc := exDefineState("notes", documents.StateOptions{
+	notesDoc := exDefineState("notes", documents.DocumentOptions{
 		Schema:  exObj(exProp("body", exStr())),
 		Initial: func() *delta.JsonObject { return jsonObject("body", "") },
 		Keyed:   true,
@@ -34,7 +34,7 @@ func TestExample02Documents(t *testing.T) {
 	host, _ := exOpenHost(t, loadedOptions{}, func(host FacetHost, _ FacetSelf) error {
 		return host.Serve(store, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			todos := stateOf(self, todosDoc)
-			notes := self.State(notesDoc).(*documents.Keyed)
+			notes := self.Document(notesDoc).(*documents.Keyed)
 			return exImpl(map[string]chord.Watchable[delta.JsonValue]{"todos": todos.Member()}, map[string]contracts.MethodFunction{
 				"add": exMethod(func(args *delta.JsonObject, ctx context.Context) (delta.JsonValue, error) {
 					// One transaction over two documents: both change together, or neither does.

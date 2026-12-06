@@ -15,6 +15,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 )
@@ -103,7 +104,16 @@ var KeybindingPlatforms = []KeybindingPlatform{
 // upstream useWindowsKeybindings(platform, env) in core/keybindings.ts; goos
 // uses Go's runtime.GOOS names.
 func UseWindowsKeybindings(goos string, getenv func(string) string) bool {
-	return goos == "windows" || (goos == "linux" && (getenv("WSL_DISTRO_NAME") != "" || getenv("WSL_INTEROP") != ""))
+	if goos == "windows" {
+		return true
+	}
+	if goos != "linux" {
+		return false
+	}
+	if getenv("WSL_DISTRO_NAME") != "" || getenv("WSL_INTEROP") != "" || getenv("WSLENV") != "" {
+		return true
+	}
+	return procVersionIsWSL()
 }
 
 // KeybindingPlatformFor maps a runtime.GOOS value and an environment to the
@@ -192,8 +202,8 @@ var tuiKeybindingRows = [...]tuiKeybindingRow{
 	{id: KBEditorJumpBackward, description: "Jump backward to character", keys: []string{"ctrl+alt+]"}},
 	{id: KBEditorPageUp, description: "Page up", keys: []string{"pageUp", "ctrl+pageUp"}},
 	{id: KBEditorPageDown, description: "Page down", keys: []string{"pageDown", "ctrl+pageDown"}},
-	{id: KBEditorDeleteCharBack, description: "Delete character backward", keys: []string{"backspace"}},
-	{id: KBEditorDeleteCharForward, description: "Delete character forward", keys: []string{"delete", "ctrl+d"}},
+	{id: KBEditorDeleteCharBack, description: "Delete character backward", keys: []string{"backspace", "shift+backspace"}},
+	{id: KBEditorDeleteCharForward, description: "Delete character forward", keys: []string{"delete", "shift+delete", "ctrl+d"}},
 	{id: KBEditorDeleteWordBack, description: "Delete word backward", keys: []string{"ctrl+w", "alt+backspace"}},
 	{id: KBEditorDeleteWordForward, description: "Delete word forward", keys: []string{"alt+d", "alt+delete"}},
 	{id: KBEditorDeleteToLineStart, description: "Delete to line start", keys: []string{"ctrl+u"}},
@@ -668,4 +678,16 @@ func SetTUIKeybindings(kb *TUIKeybindingsManager) {
 // creating a default one if none has been set.
 func GetTUIKeybindings() *TUIKeybindingsManager {
 	return GetKeybindings()
+}
+
+var wslProcVersionRead = os.ReadFile
+
+// procVersionIsWSL checks /proc/version for Microsoft/WSL when WSL env vars are absent (Pi e4ed3d610b, #12634).
+func procVersionIsWSL() bool {
+	data, err := wslProcVersionRead("/proc/version")
+	if err != nil {
+		return false
+	}
+	lower := strings.ToLower(string(data))
+	return strings.Contains(lower, "microsoft") || strings.Contains(lower, "wsl")
 }

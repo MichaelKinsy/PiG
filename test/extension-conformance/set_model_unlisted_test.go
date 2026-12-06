@@ -39,7 +39,7 @@ func TestSetModelNamedRefusesAnUnlistedIDAcrossSDKs(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-5")
+			start := ai.GetBuiltinModel("anthropic", "claude-sonnet-4-6")
 			session, err := coding.NewSession(services, coding.SessionOptions{NoSession: true, SkipBuiltinTools: true, Model: start})
 			if err != nil {
 				t.Fatal(err)
@@ -55,8 +55,8 @@ func TestSetModelNamedRefusesAnUnlistedIDAcrossSDKs(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), "Model not found: "+spec) {
 					t.Errorf("set_model %s: error %v, want 'Model not found: %s'", spec, err, spec)
 				}
-				if m := session.Model(); m.ID != "claude-sonnet-4-5" || m.ProviderMeta.API == "" {
-					t.Errorf("after set_model %s the session model is %s/%s api %q; it must keep claude-sonnet-4-5", spec, m.ProviderMeta.ProviderID, m.ID, m.ProviderMeta.API)
+				if m := session.Model(); m.ID != "claude-sonnet-4-6" || m.ProviderMeta.API == "" {
+					t.Errorf("after set_model %s the session model is %s/%s api %q; it must keep claude-sonnet-4-6", spec, m.ProviderMeta.ProviderID, m.ID, m.ProviderMeta.API)
 				}
 			}
 		})

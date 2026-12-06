@@ -710,7 +710,11 @@ func Execute(ctx context.Context, toolCallID string, params json.RawMessage, onU
 	globals := discoveryGlobals(callable, samples, tc)
 	if options.Models {
 		if models := modelRuntimeOf(tc); models != nil {
-			globals = append(globals, run.modelGlobals(models)...)
+			var sessionID string
+			if sm, err := tc.SessionManager(); err == nil && sm != nil {
+				sessionID = sm.GetSessionId()
+			}
+			globals = append(globals, run.modelGlobals(models, sessionID)...)
 		}
 	}
 

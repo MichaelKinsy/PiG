@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -28,13 +29,20 @@ func runConfiguredShell(ctx context.Context, payload string) (value string, exec
 	if err != nil {
 		return "", false
 	}
+	transport := shell.CommandTransport
+	if transport == "" {
+		transport = "argv"
+	}
 	args := shell.Args
-	if shell.CommandTransport != "stdin" {
+	if transport == "argv" {
 		args = append(append([]string{}, args...), payload)
 	}
-	cmd := configuredShellCommand(ctx, shell.Path, shell.CommandTransport == "stdin", args...)
-	if shell.CommandTransport == "stdin" {
+	cmd := configuredShellCommand(ctx, shell.Path, transport == "stdin", args...)
+	if transport == "stdin" {
 		cmd.Stdin = strings.NewReader(payload)
+	}
+	if transport == "env" {
+		cmd.Env = append(os.Environ(), shellconfig.CommandEnvVar+"="+payload)
 	}
 	out, err := cmd.Output()
 	if err != nil {

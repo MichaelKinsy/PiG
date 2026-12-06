@@ -9,7 +9,7 @@ import (
 
 // CreateBranchedSession replaces this manager's active log with a new branch while retaining the manager object. A memory-only manager does not acquire a persistence path.
 func (s *Session) CreateBranchedSession(leafID string) (string, error) {
-	manager := NewSessionManagerWithDir(s.CWD(), s.GetSessionDir())
+	manager := NewSessionManagerWithDir(s.CWD(), s.GetCustomSessionDir())
 	branched, err := manager.Clone(s, leafID)
 	if err != nil {
 		return "", err
@@ -39,7 +39,7 @@ func (s *Session) NewSession(options *NewSessionOptions) (string, error) {
 		} else if id, err = GenerateSessionID(); err != nil {
 			return "", err
 		}
-		next, err = NewSessionManagerWithDir(s.CWD(), s.GetSessionDir()).Create(id, options.ParentSession)
+		next, err = NewSessionManagerWithDir(s.CWD(), s.GetCustomSessionDir()).Create(id, options.ParentSession)
 	} else {
 		next, err = newSessionWithOptions(s.CWD(), options.ID, options.ParentSession)
 	}
@@ -116,6 +116,7 @@ func (s *Session) SetSessionFile(path string) error {
 		next.path = ""
 	}
 	next.sessionDir = s.GetSessionDir()
+	next.customSessionDir = s.GetCustomSessionDir()
 	s.replaceSessionLog(next)
 	return nil
 }
@@ -144,6 +145,7 @@ func (s *Session) replaceSessionLog(branched *Session) {
 	s.branch, s.branchLeaf, s.ctxPath = branched.branch, branched.branchLeaf, branched.ctxPath
 	s.path = branched.path
 	s.sessionDir = branched.sessionDir
+	s.customSessionDir = branched.customSessionDir
 	s.leafID = branched.leafID
 	s.flushed = branched.flushed
 	s.hasConversation = branched.hasConversation

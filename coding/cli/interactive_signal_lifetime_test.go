@@ -145,11 +145,10 @@ func TestInteractiveSignalsRetainHandlersThroughDisposalAndDrain(t *testing.T) {
 				case <-ctx.Done():
 					t.Fatalf("dead terminal did not terminate: %v", ctx.Err())
 				}
-				var exit *exec.ExitError
-				if !errors.As(result, &exit) || exit.ExitCode() != 129 {
-					t.Fatalf("dead terminal exit=%v, want129\n%s", result, output.since(0))
+				if result != nil {
+					t.Fatalf("dead terminal exit=%v, want 0 (Pi #12701)\n%s", result, output.since(0))
 				}
-				fmt.Println("INTERACTIVE_SIGNAL DEAD_HUP exit=129")
+				fmt.Println("INTERACTIVE_SIGNAL DEAD_HUP exit=0")
 				return
 			}
 			if err := cmd.Process.Signal(tc.first); err != nil {

@@ -33,8 +33,9 @@ import (
 // `narrow` only `x`.
 var rsPanel = mustContract(contracts.Remote("app.panel", contracts.RemoteDeclaration{
 	Version: 1, Params: contracts.Params{}, HostAddress: exServerAddress,
-	State:   []contracts.RemoteStateEntry{contracts.StateEntry("x", contracts.Int()), contracts.StateEntry("y", contracts.NewGrantable(contracts.Int()))},
-	Methods: []contracts.RemoteMethodEntry{contracts.Meth("poke", contracts.NewGrantable(contracts.NewMethod(contracts.Str(), contracts.Int())))},
+	State:   []contracts.RemoteStateEntry{contracts.StateEntry("x", contracts.Int()), contracts.StateEntry("y", contracts.Int())},
+	Methods: []contracts.RemoteMethodEntry{contracts.Meth("poke", contracts.NewMethod(contracts.Str(), contracts.Int()))},
+	Ticks:   []contracts.TickEntry{contracts.Tick("wide", contracts.TickDeclaration{Gives: []string{"y", "poke"}})},
 }))
 
 // rsBindPanel is Pi's `bindPanel`: it binds hold of rsPanel in variant with values (absent members failed with

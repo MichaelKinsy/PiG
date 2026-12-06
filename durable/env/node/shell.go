@@ -49,19 +49,24 @@ func formatNumber(value float64) string { return jsnumber.String(value) }
 type shellConfig struct {
 	shell            string
 	args             []string
-	commandFromStdin bool
+	commandTransport string
 }
 
 // isLegacyWslBashPath is upstream's isLegacyWslBashPath, the one function shell.ts also uses.
-func isLegacyWslBashPath(path string) bool { return shellconfig.IsLegacyWSLBashPath(path) }
 
 // getBashShellConfig passes the command as an argument, except for legacy WSL
-// bash, which reads it from stdin.
+// bash (stdin) and Windows bash builds (env via PI_BASH_COMMAND, Pi 4b9d057f0, #12369).
 func getBashShellConfig(shell string) shellConfig {
-	if isLegacyWslBashPath(shell) {
-		return shellConfig{shell: shell, args: []string{"-s"}, commandFromStdin: true}
+	goos := "linux"
+	if isWindows {
+		goos = "windows"
 	}
-	return shellConfig{shell: shell, args: []string{"-c"}}
+	return bashShellConfigFor(shell, goos)
+}
+
+func bashShellConfigFor(shell, goos string) shellConfig {
+	cfg := shellconfig.ForBashOn(shell, goos)
+	return shellConfig{shell: cfg.Path, args: cfg.Args, commandTransport: cfg.CommandTransport}
 }
 
 func getShellConfig(ctx context.Context, customShellPath string) (shellConfig, error) {

@@ -250,3 +250,39 @@ func TestTableHandle(t *testing.T) {
 		})
 	})
 }
+
+func TestRowsPageForInArrayListsERNDL1403(t *testing.T) {
+	def, err := DefineTable("items1403", TableOptions{
+		Version: 1,
+		Columns: []ColumnProp{
+			Col("id", Str()),
+			Col("tag", Str()),
+		},
+		Key: []string{"id"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Plain query without inArray stays at RowsPage (100).
+	if got := RowsPageFor(NewQuery(def)); got != RowsPage {
+		t.Fatalf("RowsPageFor(plain) = %d, want %d", got, RowsPage)
+	}
+	// Query with 250-element inArray pages by 250.
+	vals := make([]Scalar, 250)
+	for i := range vals {
+		vals[i] = fmt.Sprintf("k-%03d", i)
+	}
+	q := NewQuery(def).Where(func(c, _ ColumnRefs) Condition {
+		return InArray(c["id"], vals)
+	})
+	if got := RowsPageFor(q); got != 250 {
+		t.Fatalf("RowsPageFor(250 inArray) = %d, want 250", got)
+	}
+	// Nested AND sums multiple lists: 80 + 70 = 150.
+	q2 := NewQuery(def).Where(func(c, _ ColumnRefs) Condition {
+		return And(InArray(c["id"], vals[:80]), InArray(c["tag"], vals[:70]))
+	})
+	if got := RowsPageFor(q2); got != 150 {
+		t.Fatalf("RowsPageFor(80+70 inArray) = %d, want 150", got)
+	}
+}

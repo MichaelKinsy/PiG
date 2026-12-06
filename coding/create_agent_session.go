@@ -123,8 +123,13 @@ func createAgentSessionOver(options CreateAgentSessionFromServicesOptions, resou
 
 	manager := options.SessionManager
 	if manager == nil {
+		// upstream: sdk.ts:201 calls getDefaultSessionDir(cwd, agentDir) before SessionManager.create, which eagerly creates the directory.
+		sessionDir := icodingagent.GetDefaultSessionDirPath(services.CWD(), services.AgentDir())
+		if err := icodingagent.EnsureSessionDir(sessionDir); err != nil {
+			return CreateAgentSessionResult{}, err
+		}
 		var err error
-		if manager, err = SessionManagerFor(services, SessionStartOptions{}); err != nil {
+		if manager, err = SessionManagerFor(services, SessionStartOptions{SessionDir: sessionDir}); err != nil {
 			return CreateAgentSessionResult{}, err
 		}
 	}

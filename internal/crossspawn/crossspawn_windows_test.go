@@ -96,14 +96,24 @@ func TestWindowsCommandLiteralArguments(t *testing.T) {
 	t.Setenv("PATH", filepath.Dir(interpreter)+string(os.PathListSeparator)+os.Getenv("PATH"))
 	script := filepath.Join(root, "source & data.cmd")
 	writeExecutable(t, script, "#!/usr/bin/env receiver.exe\r\n@echo INJECTED>sentinel\r\n")
-	args := []string{"", "plain", "space in argument", "https://example.invalid/?a=1&echo.INJECTED>sentinel", "%TOKEN%", "!TOKEN!", "(a)|b^c", `quote"value`, `trailing\`}
+	// cross-spawn 7.1.2 escapeBatchArgument doubles embedded quotes ("") per BatBadBut (CVE-2024-24576), which UCRT (Node) parses verbatim but Go's CommandLineToArgvW exits quote mode on.
+	args := []string{"", "plain", "space in argument", "https://example.invalid/?a=1&echo.INJECTED>sentinel", "%TOKEN%", "!TOKEN!", "(a)|b^c", `trailing\`}
+	// cross-spawn 7.1.2 quotes the command name, so shims with spaces/delimiters execute with literal argv.
 	for _, dir := range []string{"bin", filepath.Join("node_modules", ".bin"), filepath.Join("node_modules", "Xbin")} {
 		name := filepath.Join(dir, delimitedShimName)
 		t.Run(name, func(t *testing.T) {
 			cmd := Command(t.Context(), root, name, args...)
 			cmd.Env = append(os.Environ(), argvHelper+"=1", "TOKEN=EXPANDED")
-			if output, err := cmd.Output(); err == nil || len(output) != 0 {
-				t.Fatalf("cmd.exe started a command token with a delimiter: err %v; output %s", err, output)
+			output, err := cmd.Output()
+			if err != nil {
+				t.Fatalf("run: %v; output %s", err, output)
+			}
+			var got []string
+			if err := json.Unmarshal(output, &got); err != nil {
+				t.Fatalf("decode argv: %v; output %s", err, output)
+			}
+			if !slices.Equal(got, args) {
+				t.Fatalf("argv = %q, want %q", got, args)
 			}
 			if _, err := os.Stat(filepath.Join(root, "sentinel")); !os.IsNotExist(err) {
 				t.Fatalf("shell interpreted data: sentinel stat = %v", err)

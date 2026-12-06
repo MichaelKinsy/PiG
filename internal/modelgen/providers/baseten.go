@@ -98,6 +98,14 @@ func baseten() ProviderDefinition {
 				},
 			})
 		},
+		// Baseten's decision models, on its TypeSafe-compatible System One endpoint (Pi 1a6fcaeb09, #12712).
+		Classifiers: func(ctx *ProviderContext) ([]*Obj, error) {
+			return ModelsDevClassifiers(ctx, "baseten", ModelsDevClassifierOptions{
+				API:      "typesafe-system-one",
+				Protocol: "systemone",
+				Compat:   O("imageInput", "state-image-urls", "sendImageOptInHeader", false),
+			}), nil
+		},
 		Compat: ApiCompatDefaults{"openai-completions": FixedCompat(O("supportsStrictMode", true))},
 	}
 }

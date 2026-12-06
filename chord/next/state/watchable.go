@@ -2,9 +2,12 @@ package state
 
 import (
 	"context"
+	"sync"
+	"sync/atomic"
 
 	"github.com/MichaelKinsy/PiG/chord"
 	"github.com/MichaelKinsy/PiG/chord/delta"
+	"github.com/MichaelKinsy/PiG/chord/next/data"
 )
 
 // Ports packages/chord/src/state/watchable.ts (Subscriber, WatchStart, handedOut, Dependent, Source, constant,
@@ -19,7 +22,12 @@ const (
 	StartValue StartKind = "value"
 	// StartFailed is a start while the source is failed, with the failure and its last good value, if it had one.
 	StartFailed StartKind = "failed"
+	// StartNone is no value because nothing follows it yet, or it has not run yet (ERNDL-1242).
+	StartNone StartKind = "none"
 )
+
+// NoneStart is no value to start at (a WatchStart), shared (ERNDL-1242).
+var NoneStart = WatchStart{Kind: StartNone}
 
 // Subscriber is a synchronous subscriber of a source (a hold over a link, a reference's member): fed the source's call inside
 // the batch that made it, before the batch ends, so everything one commit changed can leave in one message. The watch's
@@ -118,12 +126,21 @@ type SourceImpl interface {
 type SourceHandle interface {
 	DeriveSource
 	Watched() bool
+	Followers() int
+	Follow()
+	Unfollow()
 	Watch(ctx context.Context) (chord.WatchHandle[delta.JsonValue], error)
 	OpenWatch(ctx context.Context) (*chord.Watch[delta.JsonValue], error)
 	Start() WatchStart
 	Subscribe(subscriber Subscriber)
 	Unsubscribe(subscriber Subscriber)
 	Deliver(ctx context.Context) error
+}
+
+// followHooks is an optional hook interface implemented by Source embedders that react to follower transitions (0->1 and 1->0).
+type followHooks interface {
+	Followed()
+	Unfollowed()
 }
 
 // Source is a changing value on a host (a singleton document, a derive, a replica): its watches and subscribers get one
@@ -137,6 +154,8 @@ type Source struct {
 	dependents  DependentSet
 	watches     orderedSet[*chord.Watch[delta.JsonValue]]
 	subscribers orderedSet[Subscriber]
+	// followers is how many follow this source (ERNDL-1242): watches, subscribers, and downstream followers.
+	followers atomic.Int64
 }
 
 // Init makes the source of batch, with impl its embedder.
@@ -155,17 +174,53 @@ func (s *Source) DependentSet() *DependentSet { return &s.dependents }
 // DeriveValue is the value a derive reads: the embedder's Value.
 func (s *Source) DeriveValue() (any, error) { return s.impl.Value() }
 
+// Followers is how many follow this source: a source nobody follows may let go of its value (ERNDL-1242).
+func (s *Source) Followers() int { return int(s.followers.Load()) }
+
+// Follow records one more follower; the first calls Followed() on the embedder if implemented.
+func (s *Source) Follow() {
+	if s.followers.Add(1) == 1 {
+		if hooks, ok := s.impl.(followHooks); ok {
+			hooks.Followed()
+		}
+	}
+}
+
+// Unfollow records one fewer follower; the last calls Unfollowed() on the embedder if implemented.
+func (s *Source) Unfollow() {
+	if s.followers.Add(-1) == 0 {
+		if hooks, ok := s.impl.(followHooks); ok {
+			hooks.Unfollowed()
+		}
+	}
+}
+
 // Watched reports whether a watch or a subscriber follows this source.
 func (s *Source) Watched() bool { return s.watches.Len() > 0 || s.subscribers.Len() > 0 }
 
-// Watch is Pi's `watch(context)`, which resolves with OpenWatch's result or rejects with its throw: the call returns the
-// watch or the error, and never suspends.
+// Watch is Pi's `watch(context)`: a source with no value yet because nothing followed it (a paused reader) is followed
+// until its first value or failure (OpenWhenValued), then watched.
 func (s *Source) Watch(ctx context.Context) (chord.WatchHandle[delta.JsonValue], error) {
+	if handle, ok := s.impl.(SourceHandle); ok && Valueless(handle) {
+		watch, err := OpenWhenValued(handle, s.batch, func() (*chord.Watch[delta.JsonValue], error) {
+			return s.impl.OpenWatch(ctx)
+		}, ctx)
+		if err != nil {
+			return nil, err
+		}
+		return watch, nil
+	}
 	watch, err := s.impl.OpenWatch(ctx)
 	if err != nil {
 		return nil, err
 	}
 	return watch, nil
+}
+
+// Unreadable returns the error a read throws while Start() is StartNone (the not_ready saying why).
+func (s *Source) Unreadable() error {
+	_, err := s.impl.Value()
+	return err
 }
 
 // OpenWatch is Watch without the Promise, for references, which must register the watch before anything else runs. On a
@@ -176,6 +231,9 @@ func (s *Source) OpenWatch(ctx context.Context) (*chord.Watch[delta.JsonValue], 
 		return nil, err
 	}
 	start := s.impl.Start()
+	if start.Kind == StartNone {
+		return nil, s.Unreadable()
+	}
 	if start.Kind == StartFailed && !start.HasLast {
 		return nil, start.Error
 	}
@@ -184,11 +242,18 @@ func (s *Source) OpenWatch(ctx context.Context) (*chord.Watch[delta.JsonValue], 
 		value = start.Last
 	}
 	var watch *chord.Watch[delta.JsonValue]
-	watch = chord.NewWatch(value, func() { s.watches.Delete(watch) }, s.batch.ReportListener)
+	watch = chord.NewWatch(value, func() {
+		s.batch.Section(func() {
+			if s.watches.Delete(watch) {
+				s.Unfollow()
+			}
+		})
+	}, s.batch.ReportListener)
 	if scheduler := s.batch.deliveries(); scheduler != nil {
 		watch.On(scheduler)
 	}
 	s.watches.Add(watch)
+	s.Follow()
 	if ctx.Done() != nil {
 		watch.ObserveAbort(ctx)
 	}
@@ -209,10 +274,20 @@ func (s *Source) Start() WatchStart {
 }
 
 // Subscribe feeds subscriber every frame from now on, inside each batch; the caller took the current value first.
-func (s *Source) Subscribe(subscriber Subscriber) { s.subscribers.Add(subscriber) }
+func (s *Source) Subscribe(subscriber Subscriber) {
+	if s.subscribers.Has(subscriber) {
+		return
+	}
+	s.subscribers.Add(subscriber)
+	s.Follow()
+}
 
 // Unsubscribe stops feeding subscriber.
-func (s *Source) Unsubscribe(subscriber Subscriber) { s.subscribers.Delete(subscriber) }
+func (s *Source) Unsubscribe(subscriber Subscriber) {
+	if s.subscribers.Delete(subscriber) {
+		s.Unfollow()
+	}
+}
 
 // Deliver is the embedder's, which Source needs to list in the batch; see SourceImpl.
 func (s *Source) Deliver(ctx context.Context) error { return s.impl.Deliver(ctx) }
@@ -280,6 +355,7 @@ func (s *Source) EndWatchesAfterDelivery() {
 	subscribers := s.subscribers.Snapshot()
 	s.subscribers.Clear()
 	for _, subscriber := range subscribers {
+		s.Unfollow()
 		subscriber.EndAfterDelivery()
 	}
 }
@@ -297,6 +373,7 @@ func (s *Source) EndWatches() {
 	subscribers := s.subscribers.Snapshot()
 	s.subscribers.Clear()
 	for _, subscriber := range subscribers {
+		s.Unfollow()
 		subscriber.End(chord.WatchEnd{Kind: chord.WatchEnded})
 	}
 }
@@ -350,4 +427,57 @@ func (c *constantOf[T]) Watch(ctx context.Context) (chord.WatchHandle[T], error)
 		watch.ObserveAbort(ctx)
 	}
 	return watch, nil
+}
+
+// Valueless reports whether source has no value yet because nothing followed it, or it has not run yet (StartNone).
+func Valueless(source SourceHandle) bool {
+	return source.Start().Kind == StartNone
+}
+
+// NotReady reports whether err is a ChordError with code not_ready.
+func NotReady(err error) bool {
+	ce, ok := data.IsChordError(err)
+	return ok && ce.Code == data.CodeNotReady
+}
+
+type waitingSubscriber struct {
+	once sync.Once
+	done chan struct{}
+}
+
+func (w *waitingSubscriber) signal()                                                   { w.once.Do(func() { close(w.done) }) }
+func (w *waitingSubscriber) Advance(chord.WatchCall[delta.JsonValue], context.Context) { w.signal() }
+func (w *waitingSubscriber) End(chord.WatchEnd)                                        { w.signal() }
+func (w *waitingSubscriber) EndAfterDelivery()                                         { w.signal() }
+
+// OpenWhenValued calls open() once source (currently Valueless) has a value or failure to start a watch at, following
+// it meanwhile so nothing pauses it before open() adds its own follower. Returns ctx.Err() if ctx aborts while waiting.
+func OpenWhenValued[W any](source SourceHandle, batch *Batch, open func() (W, error), ctx context.Context) (W, error) {
+	var zero W
+	waiting := &waitingSubscriber{done: make(chan struct{})}
+	var needWait bool
+	batch.Section(func() {
+		source.Subscribe(waiting)
+		needWait = Valueless(source)
+	})
+	defer func() {
+		batch.Section(func() {
+			source.Unsubscribe(waiting)
+		})
+	}()
+	if needWait {
+		select {
+		case <-waiting.done:
+		case <-ctx.Done():
+			return zero, ctx.Err()
+		}
+	}
+	var (
+		result W
+		err    error
+	)
+	batch.Section(func() {
+		result, err = open()
+	})
+	return result, err
 }

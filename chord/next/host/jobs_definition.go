@@ -16,7 +16,7 @@ import (
 //
 // Forced Go differences. `JobOptions<A, R, D>`, `Static<A>`, `StateOf<D>` and the `~types` member are type-level only
 // (owner class a: TypeScript type-level checks): args, results and states are JSON values (`any`), and a job's state
-// definition is a *documents.StateDefinition. `checkKeys` (unknown keys of a JavaScript options object) is designed out
+// definition is a *documents.DocumentDefinition. `checkKeys` (unknown keys of a JavaScript options object) is designed out
 // because a Go struct has no unknown keys. A JSON schema is a `contracts.Schema` or any value `contracts.SnapshotSchema`
 // takes. The accepts table is a map by older version; its keys are checked in ascending order, as an object's integer
 // keys iterate.
@@ -31,7 +31,7 @@ type JobOptions struct {
 	Result any
 	// State is a singleton document definition: one document per run, `ctx.State()` in `run`, `outcome.State` in
 	// `finish`; a persisted job's is persisted (`Persist: true`, its `CheckpointWhen`). nil is no state.
-	State *documents.StateDefinition
+	State *documents.DocumentDefinition
 	// Concurrency is at most this many runs running or finishing per object; a start beyond it returns
 	// `unavailable/busy`. nil is no limit.
 	Concurrency *int
@@ -192,7 +192,7 @@ func DefineJob(name string, options JobOptions) (*JobDefinition, error) {
 
 // checkPersistence checks a persisted job's declaration: a resume rule, a persisted state document (if any), a
 // JSON-only result.
-func checkPersistence(persist *JobPersistence, state *documents.StateDefinition, result *contracts.Snapshot, name string) error {
+func checkPersistence(persist *JobPersistence, state *documents.DocumentDefinition, result *contracts.Snapshot, name string) error {
 	if persist.Resume != ResumeRerun && persist.Resume != ResumeAbandon {
 		return fmt.Errorf(`%s.persist.resume: expected "rerun" or "abandon"`, name)
 	}
@@ -235,7 +235,7 @@ type JobDefinition struct {
 	Args   *contracts.Snapshot
 	Result *contracts.Snapshot
 	// State is the run state document's definition, nil without one.
-	State *documents.StateDefinition
+	State *documents.DocumentDefinition
 	// Concurrency is the limit of running and finishing runs, nil without one.
 	Concurrency *int
 	// Accepts is the older versions' mappings, checked at declaration; slice 7 maps older runs with them.

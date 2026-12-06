@@ -122,7 +122,7 @@ func TestOpenAICompletionsToolChoicePayloadUpstream(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			model := localToolChoiceModel("local-model", "Local Model")
 			if builtin {
-				model = toolChoiceModel(t, "groq", "openai/gpt-oss-20b", false)
+				model = toolChoiceModel(t, "deepseek", "deepseek-v4-pro", false)
 				if model.ProviderMeta.Compat == nil || model.ProviderMeta.Compat.SupportsStrictMode == nil || !*model.ProviderMeta.Compat.SupportsStrictMode {
 					t.Fatal("catalog strict mode missing")
 				}

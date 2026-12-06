@@ -56,8 +56,13 @@ var versionLiteralAllowlist = []allowedVersionLiteral{
 	{"automation/images/ci-go/metadata.env", "1.27.4", "IMAGE_TAG; make compliance checks it against .go-version"},
 	{"automation/images/ci-parity/Dockerfile", "1.27.4", "ARG GO_VERSION; make compliance checks it against .go-version"},
 	{"automation/images/ci-parity/metadata.env", "1.27.4", "IMAGE_TAG; make compliance checks it against .go-version"},
-	{"automation/images/ci-parity/Dockerfile", "1.7.0", "ARG PI_VERSION; make pin-sync writes it from .upstream/pin and make compliance checks it"},
-	{"automation/images/ci-parity/metadata.env", "1.7.0", "IMAGE_TAG; make compliance checks it against the pin"},
+	{"automation/images/ci-parity/Dockerfile", "1.8.0", "ARG PI_VERSION; make pin-sync writes it from .upstream/pin and make compliance checks it"},
+	{"automation/images/ci-parity/metadata.env", "1.8.0", "IMAGE_TAG; make compliance checks it against the pin"},
+	// Historical release-note percentage allowlist entries in check-public-claims.py.
+	{"automation/ci/check-public-claims.py", "0.8.0", "historical 0.8.0 release-notes draft path in ALLOWED"},
+	{"automation/ci/check-public-claims.py", "1.6.0", "historical Pi 1.6.0 release-notes snapshot reason in ALLOWED"},
+	{"automation/ci/check-public-claims.py", "0.9.0", "historical 0.9.0 release-notes draft path in ALLOWED"},
+	{"automation/ci/check-public-claims.py", "1.7.0", "historical Pi 1.7.0 release-notes snapshot text and reason in ALLOWED"},
 	{"automation/images/ci-parity/Dockerfile", "12.2.1", "the image's npm check; make compliance checks it against NPM_VERSION"},
 
 	{"automation/ci/install-shellcheck.sh", "0.11.0", "the pinned ShellCheck release, kept beside the sha256 of its tarballs; pre-push-gate.sh reads it with --print-version"},

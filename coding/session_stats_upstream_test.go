@@ -18,7 +18,7 @@ func statsUser(text string, timestamp int64) agent.AgentMessage {
 }
 
 func statsAssistant(text string, tokens int, timestamp int64) agent.AgentMessage {
-	return agent.AgentMessage{Assistant: &agent.AssistantMessage{Role: agent.RoleAssistant, Content: []ai.AssistantContentBlock{ai.TextContent{Text: text}}, API: "anthropic-messages", Provider: "anthropic", ModelID: "claude-sonnet-4-5", Usage: &ai.Usage{Input: tokens, TotalTokens: tokens}, StopReason: ai.StopReasonStop, Timestamp: timestamp}}
+	return agent.AgentMessage{Assistant: &agent.AssistantMessage{Role: agent.RoleAssistant, Content: []ai.AssistantContentBlock{ai.TextContent{Text: text}}, API: "anthropic-messages", Provider: "anthropic", ModelID: "claude-sonnet-4-6", Usage: &ai.Usage{Input: tokens, TotalTokens: tokens}, StopReason: ai.StopReasonStop, Timestamp: timestamp}}
 }
 
 func appendStatsMessage(t *testing.T, s *Session, message agent.AgentMessage) string {
@@ -36,7 +36,7 @@ func newStatsUpstreamSession(t *testing.T) *Session {
 	if err := services.Auth().Set("anthropic", ai.Credential{Type: ai.CredentialAPIKey, Key: "test-key"}); err != nil {
 		t.Fatal(err)
 	}
-	model := services.ModelRuntime().GetModel("anthropic", "claude-sonnet-4-5")
+	model := services.ModelRuntime().GetModel("anthropic", "claude-sonnet-4-6")
 	if model == nil {
 		t.Fatal("upstream fixture model is absent")
 	}
@@ -63,7 +63,7 @@ func newStatsUpstreamSession(t *testing.T) *Session {
 }
 
 func TestUpstreamAgentSessionStatsContext(t *testing.T) {
-	model, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-5")
+	model, ok := ai.LookupModelExact("anthropic/claude-sonnet-4-6")
 	if !ok {
 		t.Fatal("upstream fixture model is absent")
 	}
@@ -171,7 +171,7 @@ func TestUpstreamAgentSessionStatsUsage(t *testing.T) {
 func TestUpstreamStatsIncludesCacheWarmingUsageExactlyOnceWithoutAddingMessages(t *testing.T) {
 	s := newStatsUpstreamSession(t)
 	usage := ai.Usage{Input: 2, Output: 1, CacheRead: 97, TotalTokens: 100, Cost: ai.UsageCost{Input: .001, Output: .002, CacheRead: .007, Total: .01}}
-	entry, err := s.inner.Load().AppendUsage("cache_warm", "anthropic", "claude-sonnet-4-5", usage, "extension override")
+	entry, err := s.inner.Load().AppendUsage("cache_warm", "anthropic", "claude-sonnet-4-6", usage, "extension override")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestUpstreamStatsIncludesCacheWarmingUsageExactlyOnceWithoutAddingMessages(
 	if stats.Tokens != (SessionStatsTokens{Input: 2, Output: 1, CacheRead: 97, Total: 100}) || stats.TotalMessages != 0 || len(s.inner.Load().BuildContext(nil)) != 0 {
 		t.Fatalf("stats = %+v", stats)
 	}
-	want := []icodingagent.SessionUsageBreakdown{{Key: "anthropic/claude-sonnet-4-5", Cost: .01, Tokens: 100}}
+	want := []icodingagent.SessionUsageBreakdown{{Key: "anthropic/claude-sonnet-4-6", Cost: .01, Tokens: 100}}
 	if got := s.inner.Load().Accounting().UsageBreakdown; !reflect.DeepEqual(got, want) {
 		t.Fatalf("breakdown = %+v, want %+v", got, want)
 	}
@@ -213,7 +213,7 @@ func TestUpstreamStatsGroupsToolAndSummaryUsageSeparatelyFromModelAttributedUsag
 	if _, err := s.inner.Load().BranchWithSummary(nil, "branch summary", nil, false, usage(3)); err != nil {
 		t.Fatal(err)
 	}
-	want := []icodingagent.SessionUsageBreakdown{{Key: "Tools/summaries", Cost: 6, Tokens: 300}, {Key: "anthropic/claude-sonnet-4-5", Cost: .5, Tokens: 100}}
+	want := []icodingagent.SessionUsageBreakdown{{Key: "Tools/summaries", Cost: 6, Tokens: 300}, {Key: "anthropic/claude-sonnet-4-6", Cost: .5, Tokens: 100}}
 	if got := s.inner.Load().Accounting().UsageBreakdown; !reflect.DeepEqual(got, want) {
 		t.Fatalf("breakdown = %+v, want %+v", got, want)
 	}

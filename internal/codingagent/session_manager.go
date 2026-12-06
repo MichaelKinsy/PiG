@@ -32,17 +32,20 @@ import (
 // SessionManager (create, open, forkFrom, getDefaultSessionDir).
 // Ports packages/coding-agent/src/core/session-manager.ts
 type SessionManager struct {
-	cwd        string
-	sessionDir string
-	current    *Session
-	mu         sync.RWMutex
+	cwd              string
+	sessionDir       string
+	customSessionDir string
+	agentDir         string
+	current          *Session
+	mu               sync.RWMutex
 }
 
-// NewSessionManager creates a SessionManager for the given working dir.
+// NewSessionManager creates a SessionManager for the given working dir using default storage.
 func NewSessionManager(cwd string) *SessionManager {
+	resolvedCWD := managerCWD(cwd)
 	return &SessionManager{
-		cwd:        managerCWD(cwd),
-		sessionDir: defaultSessionDir(cwd),
+		cwd:        resolvedCWD,
+		sessionDir: defaultSessionDir(resolvedCWD),
 	}
 }
 
@@ -56,11 +59,55 @@ func managerCWD(cwd string) string {
 	return absCleanDir(cwd)
 }
 
-// NewSessionManagerWithDir overrides the default session directory
-// (tests use this; production callers pass the result of
-// defaultSessionDir).
+// resolveCustomSessionDir normalizes customDir and clears it when it equals defaultDir,
+// matching Pi's SessionManager constructor (session-manager.ts, Pi 9063e9d1f0, #12702).
+func resolveCustomSessionDir(customDir, defaultDir string) string {
+	if customDir == "" {
+		return ""
+	}
+	normalized := customDir
+	if resolved, err := ResolvePath(customDir, ""); err == nil {
+		normalized = resolved
+	}
+	if resolvepath.PathsEqual(normalized, defaultDir) {
+		return ""
+	}
+	return normalized
+}
+
+// NewSessionManagerWithDir creates a SessionManager with an optional custom session directory.
+// Passing "" or the cwd's own default directory selects default storage (Pi 9063e9d1f0, #12702).
 func NewSessionManagerWithDir(cwd, dir string) *SessionManager {
-	return &SessionManager{cwd: managerCWD(cwd), sessionDir: dir}
+	return NewSessionManagerWithAgentDir(cwd, dir, "")
+}
+
+// NewSessionManagerWithAgentDir creates a SessionManager whose default session directory is derived from agentDir
+// (falling back to AgentDir() when empty). An explicit dir equal to that default counts as default storage.
+func NewSessionManagerWithAgentDir(cwd, dir, agentDir string) *SessionManager {
+	resolvedCWD := managerCWD(cwd)
+	defaultDir := defaultSessionDir(resolvedCWD)
+	if agentDir != "" {
+		defaultDir = GetDefaultSessionDirPath(resolvedCWD, agentDir)
+	}
+	custom := resolveCustomSessionDir(dir, defaultDir)
+	effectiveDir := defaultDir
+	if custom != "" {
+		// Preserve relative --session-dir spelling in GetSessionDir (Pi utils/paths.ts:normalizePath).
+		effectiveDir = dir
+	}
+	return &SessionManager{
+		cwd:              resolvedCWD,
+		sessionDir:       effectiveDir,
+		customSessionDir: custom,
+		agentDir:         agentDir,
+	}
+}
+
+func (sm *SessionManager) defaultDirFor(cwd string) string {
+	if sm.agentDir != "" {
+		return GetDefaultSessionDirPath(cwd, sm.agentDir)
+	}
+	return defaultSessionDir(cwd)
 }
 
 // defaultSessionDir returns <agent-dir>/sessions/<encoded-cwd>/.
@@ -124,15 +171,14 @@ func (sm *SessionManager) Create(id, parentSessionPath string) (*Session, error)
 	if err != nil {
 		return nil, err
 	}
-	if err := MkdirSessionDir(sm.sessionDir); err != nil {
-		return nil, err
-	}
 	// File name: <ts>_<id>.jsonl (matches upstream ordering convention
 	// so directory listings sort chronologically).
+	// Directory creation is deferred until the first session file is written (Pi 9063e9d1f0, #12702).
 	filename := fileTimestamp(sess.header.Timestamp) + "_" + sess.ID() + ".jsonl"
 	path := filepath.Join(sm.sessionDir, filename)
 	sess.path = path
 	sess.sessionDir = sm.sessionDir
+	sess.customSessionDir = sm.customSessionDir
 
 	// Do not write the file yet. Mirrors upstream SessionManager.newSession,
 	// which sets the path but defers the first disk write to _persist on the
@@ -171,7 +217,14 @@ func (sm *SessionManager) Load(path string) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	sess.sessionDir = sm.sessionDir
+	defaultDir := sm.defaultDirFor(sess.CWD())
+	custom := resolveCustomSessionDir(sm.customSessionDir, defaultDir)
+	sess.customSessionDir = custom
+	if custom != "" {
+		sess.sessionDir = custom
+	} else {
+		sess.sessionDir = defaultDir
+	}
 	sm.mu.Lock()
 	sm.current = sess
 	sm.mu.Unlock()
@@ -213,6 +266,9 @@ func (sm *SessionManager) Current() *Session {
 // SessionDir returns the session directory.
 func (sm *SessionManager) SessionDir() string { return sm.sessionDir }
 
+// CustomSessionDir returns the custom session directory, or "" for default storage.
+func (sm *SessionManager) CustomSessionDir() string { return sm.customSessionDir }
+
 // CWD returns the working directory.
 func (sm *SessionManager) CWD() string { return sm.cwd }
 
@@ -244,11 +300,6 @@ func (sm *SessionManager) Clone(source *Session, leafID string) (*Session, error
 		return nil, err
 	}
 	var loaded *Session
-	if sourcePath != "" {
-		if err := MkdirSessionDir(sm.sessionDir); err != nil {
-			return nil, err
-		}
-	}
 	path := filepath.Join(sm.sessionDir, fileTimestamp(now)+"_"+newID+".jsonl")
 	if sourcePath != "" && plan.hasConversation {
 		err = writeSessionRecords(path, os.O_TRUNC, sessionWriteBuffer, func(emit func(...[]byte) error) error {
@@ -291,6 +342,7 @@ func (sm *SessionManager) Clone(source *Session, leafID string) (*Session, error
 	}
 	if sourcePath != "" {
 		loaded.sessionDir = sm.sessionDir
+		loaded.customSessionDir = sm.customSessionDir
 	}
 	sm.mu.Lock()
 	sm.current = loaded
@@ -369,6 +421,8 @@ func (sm *SessionManager) ForkFromFile(sourcePath string, idOption ...string) (*
 	if err != nil {
 		return nil, fmt.Errorf("sessionmanager: fork reload: %w", err)
 	}
+	loaded.sessionDir = sm.sessionDir
+	loaded.customSessionDir = sm.customSessionDir
 	sm.mu.Lock()
 	sm.current = loaded
 	sm.mu.Unlock()

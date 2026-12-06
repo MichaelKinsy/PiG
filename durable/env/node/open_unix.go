@@ -16,3 +16,9 @@ func openReadOnly(path string, noFollow bool) (*os.File, error) {
 	}
 	return os.OpenFile(path, flags, 0)
 }
+
+// openDirectoryForFlush opens directory path read-only with O_DIRECTORY so non-directories (including FIFOs) fail with
+// ENOTDIR at open time (Pi 1e0cc0cc03, #12683).
+func openDirectoryForFlush(path string) (*os.File, error) {
+	return os.OpenFile(path, os.O_RDONLY|syscall.O_DIRECTORY, 0)
+}

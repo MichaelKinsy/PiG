@@ -74,6 +74,33 @@ type RangeError struct{}
 
 func (*RangeError) Error() string { return "Invalid string length" }
 
+// LogLineSource is a stream of already-encoded newline-terminated JSON log lines (ERNDL-1155, Pi a76721496f).
+type LogLineSource interface {
+	Next(ctx context.Context) (line string, ok bool, err error)
+	Close() error
+}
+
+// SliceLogLines is lines as a LogLineSource.
+func SliceLogLines(lines []string) LogLineSource { return &sliceLogLines{lines: lines} }
+
+type sliceLogLines struct{ lines []string }
+
+func (source *sliceLogLines) Next(context.Context) (string, bool, error) {
+	if len(source.lines) == 0 {
+		return "", false, nil
+	}
+	line := source.lines[0]
+	source.lines = source.lines[1:]
+	return line, true, nil
+}
+
+func (source *sliceLogLines) Close() error { return nil }
+
+// EncodeLogLines is a batch body of already-encoded log lines, gzip-compressed in chunks of whole lines.
+func EncodeLogLines(lines LogLineSource) SyncBody {
+	return gzipSource(&encodedLineChunks{lines: lines})
+}
+
 // EncodeBatch is a batch body: commits as gzip-compressed JSON lines, read from commits only as the body is read.
 func EncodeBatch(commits CommitSource) SyncBody { return gzipSource(&lineChunks{commits: commits}) }
 
@@ -270,6 +297,48 @@ func (chunks *lineChunks) Next(ctx context.Context) ([]byte, bool, error) {
 func (chunks *lineChunks) Close() error {
 	chunks.done = true
 	return chunks.commits.Close()
+}
+
+type encodedLineChunks struct {
+	lines   LogLineSource
+	pending []byte
+	done    bool
+}
+
+func (chunks *encodedLineChunks) Next(ctx context.Context) ([]byte, bool, error) {
+	if chunks.done {
+		return nil, false, nil
+	}
+	chunks.pending = chunks.pending[:0]
+	for len(chunks.pending) < chunkBytes {
+		line, ok, err := chunks.lines.Next(ctx)
+		if err != nil {
+			chunks.done = true
+			_ = chunks.lines.Close()
+			return nil, false, err
+		}
+		if !ok {
+			chunks.done = true
+			break
+		}
+		before := len(chunks.pending)
+		chunks.pending = append(chunks.pending, line...)
+		added := chunks.pending[before:]
+		if len(added)+before > stringLimit && jsstring.LengthBytes(added)+jsstring.LengthBytes(chunks.pending[:before]) > stringLimit {
+			chunks.done = true
+			_ = chunks.lines.Close()
+			return nil, false, &RangeError{}
+		}
+	}
+	if len(chunks.pending) == 0 {
+		return nil, false, nil
+	}
+	return chunks.pending, true, nil
+}
+
+func (chunks *encodedLineChunks) Close() error {
+	chunks.done = true
+	return chunks.lines.Close()
 }
 
 // gzipBody is src compressed as it is read: a chunk of src in, a chunk of gzip out.

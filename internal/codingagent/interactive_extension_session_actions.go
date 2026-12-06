@@ -144,3 +144,22 @@ func (m *InteractiveMode) appendExtensionEntry(customType string, data any) erro
 	})
 	return nil
 }
+
+func (m *InteractiveMode) appendExtensionUsage(record extension.UsageRecord) error {
+	session := m.currentSession()
+	if session == nil {
+		return fmt.Errorf("session not available")
+	}
+	entry, err := session.AppendUsage(record.Kind, record.Provider, record.Model, record.Usage, record.Note)
+	if err != nil {
+		return err
+	}
+	m.runOnMain(m.runCtx, func() {
+		m.statusLine.Invalidate()
+		if entry.Kind == "cache_warm" {
+			m.addCacheWarmingUsage(entry)
+		}
+		m.tuiInst.RequestRender()
+	})
+	return nil
+}

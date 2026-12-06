@@ -898,7 +898,16 @@ func (h *chordHost) addRoute(what string, kind *contracts.HostKind, options Rout
 				h.enter(func() { started = made.retry(address.Key) })
 				return started
 			},
-			Suspend: func(address contracts.Address) { h.enter(func() { made.suspend(address.Key) }) },
+			Recover: func(address contracts.Address) bool {
+				started := false
+				h.enter(func() { started = made.recover(address.Key) })
+				return started
+			},
+			Suspend: func(address contracts.Address) bool {
+				suspended := false
+				h.enter(func() { suspended = made.suspend(address.Key) })
+				return suspended
+			},
 		}
 	})
 	return handle, err

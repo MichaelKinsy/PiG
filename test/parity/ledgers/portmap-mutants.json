@@ -55,8 +55,8 @@
  "packages/ai/catalog/README.md": [
   {
    "file": "internal/modelgen/define.go",
-   "new": "\t\t\tinput = Strings(\"text\")\n",
-   "old": "\t\t\tinput = Strings(\"text\", \"image\")\n"
+   "new": "\t\tinput := Strings(\"text\")\n\t\tif source.ImageInput {\n\t\t\tinput = Strings(\"text\")\n\t\t}\n\t\tcontextWindow := firstNonZero(",
+   "old": "\t\tinput := Strings(\"text\")\n\t\tif source.ImageInput {\n\t\t\tinput = Strings(\"text\", \"image\")\n\t\t}\n\t\tcontextWindow := firstNonZero("
   }
  ],
  "packages/ai/catalog/build.ts": [
@@ -174,8 +174,8 @@
  "packages/ai/catalog/providers/deepseek.ts": [
   {
    "file": "internal/modelgen/providers/deepseek.go",
-   "new": "\"deepseek-flasZ\"",
-   "old": "\"deepseek-flash\""
+   "new": "\t\t\t\"id\", \"deepseek-flasZ\",\n\t\t\t\"name\", \"DeepSeek V4.1 Flash\",",
+   "old": "\t\t\t\"id\", \"deepseek-flash\",\n\t\t\t\"name\", \"DeepSeek V4.1 Flash\","
   }
  ],
  "packages/ai/catalog/providers/fireworks.ts": [
@@ -1944,8 +1944,8 @@
  "packages/chord/src/host/query-reader.ts": [
   {
    "file": "chord/next/host/host_query_reader.go",
-   "new": "\t\t\treturn Opened{Kind: OpenedLoading}\n",
-   "old": "\t\t\treturn Opened{Kind: OpenedReady}\n"
+   "old": "\tcase readerReading:\n\t\tr.reread()",
+   "new": "\tcase readerReading:\n\t\treturn"
   }
  ],
  "packages/chord/src/host/read-declarations.ts": [
@@ -2000,8 +2000,8 @@
  "packages/chord/src/host/route-admission.ts": [
   {
    "file": "chord/next/host/host_route_admission.go",
-   "new": "\treturn address.Key\n",
-   "old": "\treturn address.Key + \"\\n\" + a.host.principalKeyOf(principal, a.context)\n"
+   "new": "\tif verdict.kind == verdictDeny {\n\t\tfor _, holder := range slices.Clone(asked.holders) {",
+   "old": "\tif verdict.kind == verdictAllow {\n\t\tfor _, holder := range slices.Clone(asked.holders) {"
   }
  ],
  "packages/chord/src/host/tiling.ts": [
@@ -2454,8 +2454,8 @@
  "packages/chord/src/node/surfaces/published.ts": [
   {
    "file": "chord/nextnode/surfaces/surfaces_published.go",
-   "new": "slices.Sort(changes.Removed)\n",
-   "old": "slices.SortFunc(changes.Removed, compareUTF16)\n"
+   "new": "\t\tif existed {\n\t\t\tpluginsDiff.Added = append(pluginsDiff.Added, name)\n\t\t} else if old != nextMap[name] {\n\t\t\tpluginsDiff.Changed = append(pluginsDiff.Changed, name)\n\t\t}",
+   "old": "\t\tif !existed {\n\t\t\tpluginsDiff.Added = append(pluginsDiff.Added, name)\n\t\t} else if old != nextMap[name] {\n\t\t\tpluginsDiff.Changed = append(pluginsDiff.Changed, name)\n\t\t}"
   }
  ],
  "packages/chord/src/node/surfaces/web.ts": [
@@ -2698,8 +2698,8 @@
  "packages/chord/src/state/framed.ts": [
   {
    "file": "chord/next/state/framed.go",
-   "new": "\tif true || f.state == framedDetached {\n\t\treturn\n\t}\n\tf.failing = false\n",
-   "old": "\tif f.state == framedDetached {\n\t\treturn\n\t}\n\tf.failing = false\n"
+   "new": "\tif true || f.state == framedDetached {\n\t\treturn\n\t}\n\tf.failing = false\n\tf.keep()",
+   "old": "\tif f.state == framedDetached {\n\t\treturn\n\t}\n\tf.failing = false\n\tf.keep()"
   }
  ],
  "packages/chord/src/state/watchable.ts": [
@@ -3229,8 +3229,8 @@
  "packages/chord/test/examples/04-watches.ts": [
   {
    "file": "chord/next/state/derive.go",
-   "new": "if beforeKind == framedNoValue {",
-   "old": "if beforeKind != framedNoValue {"
+   "old": "\t\tif beforeKind != framedTold && d.kind == deriveFailed {\n\t\t\td.FailWatches(err, ctx)\n\t\t}",
+   "new": "\t\tif beforeKind != framedTold && d.kind == deriveFailed {\n\t\t\t_ = err\n\t\t}"
   }
  ],
  "packages/chord/test/examples/05-errors.ts": [
@@ -5173,8 +5173,8 @@
  "packages/coding-agent/src/modes/interactive/components/radius-login-selector.ts": [
   {
    "file": "internal/codingagent/radius_login_selector.go",
-   "new": "animated := theme.Fg(\"accent\", \"→ \") + shimmer + r.label",
-   "old": "animated := theme.Fg(\"accent\", \"→ \") + shimmer + r.label[len(r.text):]"
+   "new": "animated := theme.Fg(\"accent\", \"\u2192 \") + shimmer + r.label",
+   "old": "animated := theme.Fg(\"accent\", \"\u2192 \") + shimmer + r.label[len(r.text):]"
   }
  ],
  "packages/coding-agent/src/modes/interactive/components/scoped-models-selector.ts": [
@@ -5327,7 +5327,7 @@
   {
    "file": "internal/codingagent/presentation_tui.go",
    "new": "label += \" - \" + tui.FormatKeyText(",
-   "old": "label += \" · \" + tui.FormatKeyText("
+   "old": "label += \" \u00b7 \" + tui.FormatKeyText("
   },
   {
    "file": "internal/codingagent/presentation_tui.go",

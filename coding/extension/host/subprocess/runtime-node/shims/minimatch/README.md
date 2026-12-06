@@ -154,6 +154,10 @@ const mm = new Minimatch(pattern, options)
   (that is, it's something like `"foo"` rather than `fo*o?`), then it
   will be left as a string rather than converted to a `Matcher`.
 
+  A numeric range of 100 or more values, such as `{0..999}`, is
+  not expanded. It stays in one row, and the `Matcher` for its
+  portion tests for a number in the range.
+
 - `negate` True if the pattern is negated.
 - `comment` True if the pattern is a comment.
 - `empty` True if the pattern is `""`.
@@ -188,9 +192,9 @@ Main export. Tests a path against the pattern using the options.
 const isJS = minimatch(file, '*.js', { matchBase: true })
 ```
 
-It keeps the 256 `Minimatch` objects that it used most recently,
-so a pattern that it tests again with the same options is not
-compiled again. To test many paths against one pattern, a
+It keeps at least the 256 `Minimatch` objects that it used most
+recently, so a pattern that it tests again with the same options
+is not compiled again. To test many paths against one pattern, a
 `Minimatch` object or `minimatch.filter()` is still a bit faster.
 
 ### minimatch.filter(pattern, options)
@@ -212,6 +216,15 @@ only ever match literal strings.
 If the `windowsPathsNoEscape` option is used, then characters are
 escaped by wrapping in `[]`, because a magic character wrapped in
 a character class can only be satisfied by that exact character.
+
+Braces (`{` and `}`) are only escaped if the `magicalBraces`
+option is set. Without it, a brace expansion in the input such as
+`{a,b}` is left as-is, and will be expanded when matching.
+
+A leading `!` or `#` is escaped, so that the result is never a
+negated pattern or a comment. In `windowsPathsNoEscape` mode, a
+leading `!` is written as `@(!)`, which only matches `!` (and
+matches nothing if `noext` is set).
 
 Slashes (and backslashes in `windowsPathsNoEscape` mode) cannot
 be escaped or unescaped.
@@ -428,18 +441,17 @@ is equivalent in all cases).
   - Convert patterns containing `<pre>/**/../<p>/<rest>` into the
     equivalent `<pre>/{..,**}/<p>/<rest>`, where `<p>` is a
     a pattern portion other than `.`, `..`, `**`, or empty
-    `''`. This stops when there are `braceExpandMax`
-    patterns.
-  - Dedupe patterns where a `**` portion is present in one and
-    omitted in another, and it is not the final path portion, and
-    they are otherwise equivalent. So `{a/**/b,a/b}` becomes
-    `a/**/b`, because `**` matches against an empty path portion.
-  - Dedupe patterns where a `*` portion is present in one, and a
-    non-dot pattern other than `**`, `.`, `..`, or `''` is in the
-    same position in the other. So `a/{*,x}/b` becomes `a/*/b`,
-    because `*` can match against `x`.
-  - Dedupe only sets of 1000 patterns or fewer, because each
-    pattern is compared to each other one.
+    `''`. If this would make more than `braceExpandMax` patterns,
+    or add more than 1,000,000 path portions in total,
+    construction throws a `RangeError`.
+  - Remove duplicate patterns.
+  - Remove a pattern when another pattern has `*` at one or more
+    positions, and the same portions at all other positions. The
+    portions that `*` replaces must be non-dot patterns other than
+    `**` or `''`. So `a/{*,x}/b` becomes `a/*/b`, because `*` can
+    match against `x`. This step is skipped when the number of
+    patterns times the number of different sets of `*` positions
+    is more than 100,000.
 
   While these optimizations improve the performance of
   file-walking use cases such as [glob](http://npm.im/glob) (ie,
@@ -507,6 +519,14 @@ other interpretation of the glob pattern. Thus, a pattern like
 `+(a|{b),c)}`, which would not be valid in bash or zsh, is expanded
 **first** into the set of `+(a|b)` and `+(a|c)`, and those patterns are
 checked for validity. Since those two are valid, matching proceeds.
+
+A numeric range of 100 or more values, such as `{0..999}` or
+`{001..500}`, is the exception. It is not expanded, but it matches
+the same strings as its expansion. A range is expanded as usual if
+it has a step, such as `{0..999..2}`, if a `\` or `$` is before
+it, if a `[` is before it in the same path portion, because it
+might be inside a class, or if it is inside a `!(...)`, `*(...)`
+or `+(...)` extglob, because those repeat or negate each value.
 
 Each portion of a pattern between `/` characters is matched with
 [@isaacs/nonrecursive-glob-match](http://npm.im/@isaacs/nonrecursive-glob-match),

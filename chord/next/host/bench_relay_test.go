@@ -92,7 +92,7 @@ func relayEntries(kind string) []any {
 
 // relayWorkerFacet is a worker's facet: its store starts with the start message's entries (the §18 core facet pattern).
 func relayWorkerFacet(start relayStart) func(host FacetHost, _ FacetSelf) error {
-	doc, err := documents.DefineState("doc", documents.StateOptions{
+	doc, err := documents.DefineDocument("doc", documents.DocumentOptions{
 		Schema:  benchRelayShape,
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("entries", relayEntries(start.entries)) },
@@ -102,7 +102,7 @@ func relayWorkerFacet(start relayStart) func(host FacetHost, _ FacetSelf) error 
 	}
 	return func(host FacetHost, _ FacetSelf) error {
 		if err := host.Serve(benchRelayStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			state := self.State(doc).(*documents.Singleton)
+			state := self.Document(doc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"doc": Expose(state)},
 				Methods: map[string]contracts.MethodFunction{

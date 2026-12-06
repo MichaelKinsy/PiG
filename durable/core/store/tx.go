@@ -373,7 +373,7 @@ func (s *Store) kindColumn(kind string) []byte {
 	if s.kinds == nil {
 		s.kinds = map[string][]byte{}
 	}
-	b := jv.AppendString(nil, kind)
+	b := []byte(kind)
 	s.kinds[kind] = b
 	return b
 }

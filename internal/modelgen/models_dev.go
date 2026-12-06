@@ -342,9 +342,8 @@ func ModelsDevToCost(cost ModelsDevCost) *Obj {
 	return result
 }
 
-// ModelsDevChatModels returns the chat models of one models.dev provider. Specialized types (image, speech, realtime, decision,
-// ...) only appear in v2 and are left out here.
-func ModelsDevChatModels(catalog *Obj, provider string) []*ModelsDevModel {
+// ModelsDevModelsOfType returns models of one type ("chat", "decision", ...) of one models.dev provider (Pi f6b8d974f4).
+func ModelsDevModelsOfType(catalog *Obj, provider, modelType string) []*ModelsDevModel {
 	models := objectOf(objectOf(catalog.member(provider)).member("models"))
 	if models == nil {
 		return nil
@@ -353,10 +352,15 @@ func ModelsDevChatModels(catalog *Obj, provider string) []*ModelsDevModel {
 	for _, key := range models.Keys() {
 		model := objectOf(models.vals[key])
 		// Unlike pi models, models.dev v2 always states the type.
-		if model == nil || model.member("type") != "chat" {
+		if model == nil || model.member("type") != modelType {
 			continue
 		}
 		out = append(out, NormalizeModelsDevModel(model))
 	}
 	return out
+}
+
+// ModelsDevChatModels returns the chat models of one models.dev provider.
+func ModelsDevChatModels(catalog *Obj, provider string) []*ModelsDevModel {
+	return ModelsDevModelsOfType(catalog, provider, "chat")
 }

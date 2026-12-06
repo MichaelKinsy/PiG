@@ -30,7 +30,7 @@
   "upstream": "packages/chord/src/contracts/evolve.ts",
   "package": "./chord/next/contracts",
   "tests": [
-   "TestEvolveRemoteAndGrantable"
+   "TestEvolveRemoteAndTicks"
   ],
   "upstream_reference": "packages/chord/src/contracts/evolve.ts",
   "mutation": "chord/next/contracts/evolve.go: `version := current.Version + 1` -> `+ 2` (TestEvolveEdits FAILS)"
@@ -96,7 +96,7 @@
   "package": "./chord/next/contracts",
   "tests": [
    "TestDeclareRemoteAndLocal",
-   "TestEvolveRemoteAndGrantable"
+   "TestEvolveRemoteAndTicks"
   ],
   "upstream_reference": "packages/chord/src/contracts/schema.ts",
   "mutation": "chord/next/contracts/namedmap.go: Keys() returns `sortStrings(m.names)` instead of `m.names` (TestDeclarationChecks FAILS)"

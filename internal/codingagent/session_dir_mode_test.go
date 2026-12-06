@@ -45,9 +45,12 @@ func TestSessionDirectoriesAreCreatedOwnerOnly(t *testing.T) {
 	}
 	t.Run("Create", func(t *testing.T) {
 		root, manager := fresh(t)
-		if _, err := manager.Create("", ""); err != nil {
+		session, err := manager.Create("", "")
+		if err != nil {
 			t.Fatal(err)
 		}
+		// Pi v1.8.0 creates the session directory lazily on first persisted assistant message.
+		upstreamSessionAssistant(t, session, "hello")
 		assertOwnerOnly(t, root)
 	})
 	t.Run("Clone", func(t *testing.T) {

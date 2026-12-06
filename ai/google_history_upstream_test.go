@@ -140,6 +140,8 @@ func TestGoogleUnsignedToolCallsUpstream(t *testing.T) {
 		{"does not add skip_thought_signature_validator for unsigned Vertex tool calls", "google-vertex", "gemini-3-pro-preview", "gemini-3-pro-preview", "", true},
 		// .upstream/v0.87.1/packages/ai/test/google-shared-gemini3-unsigned-tool-call.test.ts:130
 		{"preserves valid thoughtSignature when present for the same provider and model", "google", "gemini-3-pro-preview", "gemini-3-pro-preview", sig, true},
+		// Pi 5531da4d6b (#12637): URL-safe base64 thoughtSignature preserved for same provider and model.
+		{"preserves URL-safe base64 thoughtSignature for the same provider and model", "google", "gemini-3-pro-preview", "gemini-3-pro-preview", "AY89a18tFAnVDb0ig_7rIyoV", true},
 		// .upstream/v0.87.1/packages/ai/test/google-shared-gemini3-unsigned-tool-call.test.ts:142
 		{"does not add a thoughtSignature for non-Gemini-3 models", "google", "gemini-2.5-flash", "other-model", "", false},
 	} {

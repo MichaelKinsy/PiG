@@ -53,7 +53,7 @@ func tutorialTodos(list *contracts.HostKind) *contracts.Contract {
 	notice := contracts.Union([]contracts.Schema{surfaces.MessageSchema, contracts.Nul()})
 	add := contracts.Meth("add", contracts.NewMethod(contracts.Str()))
 	tick := contracts.Meth("tick", contracts.NewMethod(contracts.Obj(contracts.Prop("id", contracts.Int()), contracts.Prop("done", contracts.Bool()))))
-	clear := contracts.Meth("clear", contracts.NewGrantable(contracts.NewMethod()))
+	clear := contracts.Meth("clear", contracts.NewMethod())
 	return mustContract(contracts.Remote("todo.todos", contracts.RemoteDeclaration{
 		Version: 1,
 		Params:  contracts.Params{contracts.Prop("list", contracts.Str())},
@@ -62,6 +62,7 @@ func tutorialTodos(list *contracts.HostKind) *contracts.Contract {
 		},
 		State:   []contracts.RemoteStateEntry{contracts.StateEntry("items", contracts.Arr(tutorialItem)), contracts.StateEntry("notice", notice)},
 		Methods: []contracts.RemoteMethodEntry{add, tick, clear},
+		Ticks:   []contracts.TickEntry{contracts.Tick("manage", contracts.TickDeclaration{Gives: []string{"clear"}})},
 	}))
 }
 

@@ -1,5 +1,5 @@
 {
-  "piVersion": "1.7.0",
+  "piVersion": "1.8.0",
   "api": "openai-codex-responses",
   "node": "v24.19.0",
   "runs": 8,

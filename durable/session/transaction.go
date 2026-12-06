@@ -807,6 +807,11 @@ func (tx *Transaction) createTask(task durable.AnyTask, input durable.JsonValue,
 // CreateSubmission creates a raw submission record with a fresh ID; no admission rules apply.
 func (tx *Transaction) CreateSubmission(create durable.SubmissionCreate) (durable.SubmissionRecord, error) {
 	return write(tx, func() (durable.SubmissionRecord, error) {
+		if create.RequestId != nil {
+			if err := durable.CheckIdentity(durable.IdentityRequestID, *create.RequestId); err != nil {
+				return durable.SubmissionRecord{}, err
+			}
+		}
 		if err := tx.requireConversation(create.ConversationId); err != nil {
 			return durable.SubmissionRecord{}, err
 		}

@@ -15,7 +15,7 @@ type Page<T> = { items: T[]; next?: Cursor }
 const decoder = new TextDecoder()
 const parse = <T>(raw: unknown): T => JSON.parse(typeof raw === "string" ? raw : decoder.decode(raw as Uint8Array)) as T
 /** Indexed strings are stored JSON-encoded (storage.ts encodeIndexedString). */
-const indexed = (value: string): string => JSON.stringify(value)
+const indexed = (value: string): string => value
 
 /** storage/scan.ts scanStart. */
 function scanStart(requested: ScanOrder | undefined, cursor: Cursor | undefined, fallback: ScanOrder): { order: ScanOrder; after: number | undefined } {

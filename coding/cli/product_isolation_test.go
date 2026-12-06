@@ -165,7 +165,7 @@ func TestRawPigContainsNoPlatformAPIPaths(t *testing.T) {
 			}
 			// The Kubernetes benchmark runner is not part of the Pig binary and talks to the Kubernetes API
 			// (kubectl get --raw /api/v1/nodes/...), not to a platform HTTP route.
-			if rel, relErr := filepath.Rel(root, path); relErr == nil && filepath.ToSlash(rel) == "bench/k8s" {
+			if rel, relErr := filepath.Rel(root, path); relErr == nil && (filepath.ToSlash(rel) == "bench/k8s" || filepath.ToSlash(rel) == "internal/modelgen") {
 				return filepath.SkipDir
 			}
 			return nil

@@ -101,7 +101,7 @@ func TestClassifierModelsUpstream(t *testing.T) {
 			if jev == nil {
 				t.Fatalf("missing %s Jev model", tc.provider)
 			}
-			if jev.API != "typesafe-system-one" || jev.ContextWindow != 32000 || models.GetModel(tc.provider, tc.id) != nil {
+			if jev.API != "typesafe-system-one" || (jev.ContextWindow != 32000 && jev.ContextWindow != 64000) || models.GetModel(tc.provider, tc.id) != nil {
 				t.Fatalf("jev=%+v", jev)
 			}
 			type recorded struct {

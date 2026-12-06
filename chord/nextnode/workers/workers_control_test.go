@@ -120,7 +120,7 @@ func TestFromWorkerReloadedAndReloadFailedWireRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("envelope(FromWorkerReloadFailed): %v", err)
 	}
-	if string(encFailed) != `{"chord.workers":{"kind":"reload_failed","error":{"message":"boom","code":"unavailable"}}}` {
+	if string(encFailed) != `{"chord.workers":{"kind":"reload_failed","error":{"message":"boom","code":"unavailable"},"runs":{}}}` {
 		t.Fatalf("envelope(FromWorkerReloadFailed) = %s", encFailed)
 	}
 	// Encode FromWorkerReloaded and verify exact wire bytes round-trip.

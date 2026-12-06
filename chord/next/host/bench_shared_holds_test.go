@@ -49,7 +49,7 @@ var benchSharedCounter = mustContract(contracts.Remote("bench.shared-counter", c
 	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("bump", contracts.NewMethod())},
 }))
 
-var benchSharedCount = exDefineState("count", documents.StateOptions{
+var benchSharedCount = exDefineState("count", documents.DocumentOptions{
 	Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 })
 

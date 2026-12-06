@@ -371,3 +371,63 @@ func TestOutboxReadsStoredWritesAsJSONParse(t *testing.T) {
 		}
 	})
 }
+
+func TestOutboxSwitchedOffTrimAndAbortedSetOutboxERNDL1155(t *testing.T) {
+	t.Run("a trim of an outbox switched off since writes nothing over the current one", func(t *testing.T) {
+		_, open := onFile(t)
+		on := true
+		s := open(&on)
+		outboxCreated(t, s, "a")
+		outboxCreated(t, s, "b")
+		old := s.Outbox()
+
+		noError(t, s.SetOutbox(false, background))
+		outboxCreated(t, s, "c")
+		noError(t, s.SetOutbox(true, background))
+		outboxCreated(t, s, "d")
+
+		noError(t, old.Trim(2, background))
+		if old.Floor() != 0 {
+			t.Fatalf("old.Floor() = %d, want 0", old.Floor())
+		}
+		noError(t, s.Close(background))
+
+		s = open(nil)
+		defer func() { _ = s.Close(background) }()
+		if s.Outbox() == nil || s.Outbox().Floor() != 3 {
+			t.Fatalf("reopened floor = %v, want 3", s.Outbox())
+		}
+		commits, err := s.Outbox().Read(3, 10, background)
+		noError(t, err)
+		if len(commits) != 1 || commits[0].Seq != 4 {
+			t.Fatalf("commits = %+v, want [seq=4]", commits)
+		}
+	})
+
+	t.Run("does not switch for a caller that gave up before its turn, and answers what happened", func(t *testing.T) {
+		_, open := onFile(t)
+		on := true
+		s := open(&on)
+		defer func() { _ = s.Close(background) }()
+		outboxCreated(t, s, "a")
+
+		aborted, cancel := context.WithCancel(background)
+		cancel()
+		if err := s.SetOutbox(false, aborted); err == nil {
+			t.Fatalf("expected error for already-aborted SetOutbox")
+		}
+		if s.Outbox() == nil {
+			t.Fatalf("outbox turned off despite aborted context")
+		}
+		commits, err := s.Outbox().Read(0, 10, background)
+		noError(t, err)
+		if len(commits) != 1 || commits[0].Seq != 1 {
+			t.Fatalf("commits = %+v, want [seq=1]", commits)
+		}
+
+		noError(t, s.SetOutbox(false, background))
+		if s.Outbox() != nil {
+			t.Fatalf("outbox still on after non-aborted SetOutbox(false)")
+		}
+	})
+}

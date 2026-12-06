@@ -371,6 +371,7 @@
                                                           "|"))))
                    (core-info ctx (format nil "getThinkingLevel=~A;getCommands=~A" (pig:ctx-get-thinking-level ctx) (core-join commands))))))
   (pig:command ext "append_entry" "Append a custom entry" (lambda (ctx args) (declare (ignore args)) (pig:ctx-append-entry ctx "conformance-entry" "hello-entry")))
+  (pig:command ext "append_usage" "Append a usage entry" (lambda (ctx args) (declare (ignore args)) (pig:ctx-append-usage ctx (pig:obj "kind" "subagent" "provider" "anthropic" "model" "claude-sonnet-4-6" "usage" (pig:obj "input" 10 "output" 5 "cacheRead" 0 "cacheWrite" 0 "totalTokens" 15 "cost" (pig:obj "input" 0.001 "output" 0.002 "cacheRead" 0 "cacheWrite" 0 "total" 0.003)) "note" "conformance-usage"))))
   ;; An entry and a message with the optional member left out, then with it written as null: NIL is Pi's omitted argument and :NULL is its null.
   (pig:command ext "entry_null_members" "Append entries and send messages with an omitted and a null member"
                (lambda (ctx args)

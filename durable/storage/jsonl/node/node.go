@@ -237,6 +237,46 @@ func (fileSystem *NodeFileSystem) FlushFile(ctx context.Context, path string) er
 	return aborted(ctx, resolved)
 }
 
+// FlushDir flushes a directory's list of names to disk (Pi 1e0cc0cc03, #12683).
+func (fileSystem *NodeFileSystem) FlushDir(ctx context.Context, path string) error {
+	resolved, err := fileSystem.resolve(path)
+	if err != nil {
+		return err
+	}
+	if err := aborted(ctx, resolved); err != nil {
+		return err
+	}
+	directory, err := openDirectoryForFlush(resolved)
+	if err != nil {
+		return toFileError(err, resolved)
+	}
+	syncErr := directory.Sync()
+	_ = directory.Close()
+	if syncErr != nil {
+		return toFileError(syncErr, resolved)
+	}
+	return aborted(ctx, resolved)
+}
+
+// Exists reports whether path exists on disk.
+func (fileSystem *NodeFileSystem) Exists(ctx context.Context, path string) (bool, error) {
+	resolved, err := fileSystem.resolve(path)
+	if err != nil {
+		return false, err
+	}
+	if err := aborted(ctx, resolved); err != nil {
+		return false, err
+	}
+	_, err = os.Lstat(resolved)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return false, nil
+		}
+		return false, toFileError(err, resolved)
+	}
+	return true, nil
+}
+
 // RenameFile renames a file, replacing the destination.
 func (fileSystem *NodeFileSystem) RenameFile(ctx context.Context, sourcePath, destinationPath string) error {
 	source, err := fileSystem.resolve(sourcePath)

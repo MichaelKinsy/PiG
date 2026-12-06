@@ -107,10 +107,12 @@ func toHTML(data SessionData, themeName string) string {
 
 	th := tui.ExportThemeNamed(themeName)
 	bodyBg, containerBg, infoBg := exportBackgrounds(th, th.GetResolvedThemeColors())
-	css = jsReplace(css, "{{THEME_VARS}}", generateThemeVars(th))
-	css = jsReplace(css, "{{BODY_BG}}", bodyBg)
-	css = jsReplace(css, "{{CONTAINER_BG}}", containerBg)
-	css = jsReplace(css, "{{INFO_BG}}", infoBg)
+	// Pi 41da1a524a (#12609): pass literal values (callback form in JS) so "$$" and "$&"
+	// inside template.js and highlight.js are never expanded.
+	css = strings.Replace(css, "{{THEME_VARS}}", generateThemeVars(th), 1)
+	css = strings.Replace(css, "{{BODY_BG}}", bodyBg, 1)
+	css = strings.Replace(css, "{{CONTAINER_BG}}", containerBg, 1)
+	css = strings.Replace(css, "{{INFO_BG}}", infoBg, 1)
 
 	if data.Entries == nil {
 		data.Entries = []json.RawMessage{}
@@ -118,17 +120,14 @@ func toHTML(data SessionData, themeName string) string {
 	payload, _ := rpcclient.SerializeJsonLine(data)
 	sessionDataBase64 := base64.StdEncoding.EncodeToString([]byte(strings.TrimSuffix(string(payload), "\n")))
 
-	// Upstream uses JavaScript's String.replace(search, replacement) which
-	// interprets $& (→ matched substring) and $$ (→ literal "$") in the
-	// replacement string. Go's strings.ReplaceAll is literal. Use jsReplace
-	// to match upstream's byte-exact output.
+	// Upstream passes every replacement as a callback so "$$" and "$&" stay literal (Pi 41da1a524a, #12609).
 	out := template
-	out = jsReplace(out, "{{CSS}}", css)
-	out = jsReplace(out, "{{JS}}", js)
-	out = jsReplace(out, "{{SESSION_DATA}}", sessionDataBase64)
-	out = jsReplace(out, "{{MARKED_JS}}", marked)
-	out = jsReplace(out, "{{MARKED_CJK_FRIENDLY_JS}}", markedCjkFriendly)
-	out = jsReplace(out, "{{HIGHLIGHT_JS}}", highlight)
+	out = strings.Replace(out, "{{CSS}}", css, 1)
+	out = strings.Replace(out, "{{JS}}", js, 1)
+	out = strings.Replace(out, "{{SESSION_DATA}}", sessionDataBase64, 1)
+	out = strings.Replace(out, "{{MARKED_JS}}", marked, 1)
+	out = strings.Replace(out, "{{MARKED_CJK_FRIENDLY_JS}}", markedCjkFriendly, 1)
+	out = strings.Replace(out, "{{HIGHLIGHT_JS}}", highlight, 1)
 	return out
 }
 

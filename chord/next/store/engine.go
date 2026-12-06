@@ -708,7 +708,7 @@ func ListDocumentKeys(executor rowLister, address DocumentAddress, after *string
 	params = append(params, limit)
 	rows, err := executor.All(
 		`SELECT key FROM `+TableDocuments+` WHERE owner = ? AND namespace = ? AND kind = ?`+from+`
-			AND retired_at IS NULL ORDER BY key LIMIT ?`,
+			AND retired_at IS NULL ORDER BY key `+sqlite.BoundLimit,
 		params...,
 	)
 	if err != nil {
@@ -731,8 +731,8 @@ type DocumentScope struct {
 // The statements of ListDocuments, by its shape: with a kind or not, current or at a point.
 const (
 	listFrom    = `SELECT ` + recordColumns + ` FROM ` + TableDocuments + ` WHERE owner = ? AND namespace = ? AND id > ?`
-	listCurrent = ` AND retired_at IS NULL ORDER BY id LIMIT ?`
-	listAt      = ` AND created_at <= ? AND (retired_at IS NULL OR retired_at > ?) ORDER BY id LIMIT ?`
+	listCurrent = ` AND retired_at IS NULL ORDER BY id ` + sqlite.BoundLimit
+	listAt      = ` AND created_at <= ? AND (retired_at IS NULL OR retired_at > ?) ORDER BY id ` + sqlite.BoundLimit
 )
 
 // ListDocuments is up to limit records of scope live at `at` with ids above after, by id.
@@ -792,7 +792,7 @@ func ListDocumentEntries(executor rowLister, scope DocumentScope, at DocumentPoi
 
 // ListRecords is up to limit stored records, live and retired, with ids above after, by id (an export's pages).
 func ListRecords(executor rowLister, after, limit int64) ([]DocumentRecord, error) {
-	rows, err := executor.All(`SELECT `+recordColumns+` FROM `+TableDocuments+` WHERE id > ? ORDER BY id LIMIT ?`, after, limit)
+	rows, err := executor.All(`SELECT `+recordColumns+` FROM `+TableDocuments+` WHERE id > ? ORDER BY id `+sqlite.BoundLimit, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -803,7 +803,7 @@ func ListRecords(executor rowLister, after, limit int64) ([]DocumentRecord, erro
 func ListHostRecords(executor rowLister, host string, after, limit int64) ([]DocumentRecord, error) {
 	rows, err := executor.All(
 		`SELECT `+recordColumns+` FROM `+TableDocuments+` WHERE host = ? AND id > ? AND retired_at IS NULL
-			ORDER BY id LIMIT ?`,
+			ORDER BY id `+sqlite.BoundLimit,
 		host, after, limit,
 	)
 	if err != nil {
@@ -815,7 +815,7 @@ func ListHostRecords(executor rowLister, host string, after, limit int64) ([]Doc
 // ListRevisions is up to limit stored revisions of document id after seq `after`, in seq order (an export's page).
 func ListRevisions(executor rowLister, id, after, limit int64) ([]DocumentRevision, error) {
 	rows, err := executor.All(
-		`SELECT seq, kind, version, content FROM `+TableRevisions+` WHERE document_id = ? AND seq > ? ORDER BY seq LIMIT ?`,
+		`SELECT seq, kind, version, content FROM `+TableRevisions+` WHERE document_id = ? AND seq > ? ORDER BY seq `+sqlite.BoundLimit,
 		id, after, limit,
 	)
 	if err != nil {

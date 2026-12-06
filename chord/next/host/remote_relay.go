@@ -47,6 +47,8 @@ type relayedHold struct {
 	// heldBack is what its downstream was told holds it back (withheld), until it is told that it is admitted again; nil
 	// while none.
 	heldBack *data.FailureCause
+	// follows is the follow set its downstream sent last (ERNDL-1242), carried on re-holds upstream.
+	follows *link.FollowSet
 }
 
 var _ upstream = (*relayedHold)(nil)
@@ -59,7 +61,7 @@ func newRelayedHold(id int, downstream *providerSide, request holdRequest, from 
 	}
 	trace, order := request.Trace, request.TraceOrder
 	request.Trace, request.TraceOrder = nil, nil
-	h := &relayedHold{id: id, downstream: downstream, request: request, from: from, path: via, trace: trace, traceOrder: order}
+	h := &relayedHold{id: id, downstream: downstream, request: request, from: from, path: via, trace: trace, traceOrder: order, follows: request.Follows}
 	adapter := downstream.link.host.telemetry
 	if !chordtelemetry.Untraced(adapter) {
 		h.relaying = chordtelemetry.NewOpenSpan(chordtelemetry.ParentOf(trace, adapter), "chord.relay", h.attributes("hold"))
@@ -173,6 +175,7 @@ func (h *relayedHold) attach(l *hostLink) {
 		Limit:       h.request.Limit,
 		Principal:   principal,
 		Incarnation: incarnation,
+		Follows:     h.follows,
 		Trace:       trace,
 		TraceOrder:  traceOrder,
 	})
@@ -379,6 +382,15 @@ func (h *relayedHold) abort(id int) {
 }
 
 // retry forwards a downstream `retry` with its hop budget as it is (a relay visits no object).
+// follow forwards a downstream follow set upstream and remembers it for later upstream re-holds (ERNDL-1242).
+func (h *relayedHold) follow(members []int, n int) {
+	follows := &link.FollowSet{Members: members, N: n}
+	h.follows = follows
+	if h.upstream != nil {
+		h.upstream.link.send(&link.FollowMessage{Origin: link.Some(h.upstream.origin), Hold: h.id, Members: members, N: n})
+	}
+}
+
 func (h *relayedHold) retry(message *link.RetryMessage) {
 	if upstream := h.upstream; upstream != nil {
 		upstream.link.send(link.WithOrigin(message, link.Some(upstream.origin)))

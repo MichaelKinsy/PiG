@@ -24,7 +24,7 @@ func TestExample11LingerAndRetry(t *testing.T) {
 	draft := exLocal("example.draft", contracts.Params{exProp("conversation", exStr())},
 		contracts.Mem("text", exStr()), contracts.Mem("type", contracts.NewMethod(exObj(exProp("text", exStr())))))
 	mirror := exLocal("example.mirror", contracts.Params{exProp("id", exInt())}, contracts.Mem("status", exStr()))
-	draftDoc := exDefineState("draft", documents.StateOptions{
+	draftDoc := exDefineState("draft", documents.DocumentOptions{
 		Schema:  exObj(exProp("text", exStr())),
 		Initial: func() *delta.JsonObject { return jsonObject("text", "") },
 	})

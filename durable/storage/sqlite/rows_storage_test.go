@@ -76,12 +76,12 @@ func TestSqliteStorageStoresEachDocumentsAddressScopeAndLifetimeInItsColumns(t *
 	}
 	retiredSeq := int64(retired)
 	want := map[durable.DocumentId]expectation{
-		singleton:  {kind: `"single"`, key: `""`, scopeKind: "session", family: 0},
-		emptyKey:   {kind: `"single"`, key: `""`, scopeKind: "session", family: 1},
-		quoted:     {kind: `"\ud800"`, key: `"q\"\n"`, scopeKind: "session", family: 1},
-		rewindable: {kind: `"conv"`, key: `"q\"\n"`, scopeKind: "conversation", family: 1, owner: int64(durable.ROOT_CONVERSATION_ID)},
-		latest:     {kind: `"conv"`, key: `""`, scopeKind: "conversation", family: 0, owner: int64(durable.ROOT_CONVERSATION_ID), retired: &retiredSeq},
-		ofTask:     {kind: `"owned"`, key: `""`, scopeKind: "task", family: 1, owner: int64(taskID), retired: &retiredSeq},
+		singleton:  {kind: "single", key: "", scopeKind: "session", family: 0},
+		emptyKey:   {kind: "single", key: "", scopeKind: "session", family: 1},
+		quoted:     {kind: lone, key: quote, scopeKind: "session", family: 1},
+		rewindable: {kind: "conv", key: quote, scopeKind: "conversation", family: 1, owner: int64(durable.ROOT_CONVERSATION_ID)},
+		latest:     {kind: "conv", key: "", scopeKind: "conversation", family: 0, owner: int64(durable.ROOT_CONVERSATION_ID), retired: &retiredSeq},
+		ofTask:     {kind: "owned", key: "", scopeKind: "task", family: 1, owner: int64(taskID), retired: &retiredSeq},
 	}
 	stored := storedDocumentRows(t, path)
 	if len(stored) != len(want) {

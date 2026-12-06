@@ -564,7 +564,7 @@ func TestJobStartCreatesNothingForAnAbortedCallerACallerAbortedAfterTheCommitDoe
 
 // job.test.ts › start › rolls back the transaction's other writes when the state's initial() fails, naming the definition
 func TestJobStartRollsBackTheTransactionsOtherWritesWhenTheStatesInitialFailsNamingTheDefinition(t *testing.T) {
-	bad := mustDefineState(documents.DefineState("app.bad-state", documents.StateOptions{
+	bad := mustDefineState(documents.DefineDocument("app.bad-state", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("output", contracts.Str())),
 		Version: 1,
 		// Plugin code: a wrong initial value.

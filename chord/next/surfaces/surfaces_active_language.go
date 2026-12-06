@@ -87,10 +87,6 @@ func FollowActiveLanguage(h host.Host, preferred []string, changed func(*Languag
 	if err != nil {
 		return fail(err)
 	}
-	mu.Lock()
-	translations = registry.Value().(*TranslationIndex)
-	mu.Unlock()
-	update()
 	registryWatch, err := registry.Watch(ctx)
 	if err != nil {
 		return fail(err)
@@ -101,10 +97,14 @@ func FollowActiveLanguage(h host.Host, preferred []string, changed func(*Languag
 			mu.Lock()
 			translations = call.Value.(*TranslationIndex)
 			mu.Unlock()
+			update()
 		}
-		update()
 		return nil
 	})
+	mu.Lock()
+	translations = registryWatch.Value().(*TranslationIndex)
+	mu.Unlock()
+	update()
 
 	choice, err := h.Hold(ctx, LocaleChoice, delta.NewJsonObject(0), host.GetOptions{})
 	if err != nil {
@@ -161,8 +161,8 @@ func FollowActiveLanguage(h host.Host, preferred []string, changed func(*Languag
 							pick = nil
 						}
 						mu.Unlock()
+						update()
 					}
-					update()
 					return nil
 				})
 			})

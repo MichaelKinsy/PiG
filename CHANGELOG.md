@@ -8,6 +8,8 @@ All notable public changes to PiG will be recorded in this file.
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-03
+
 ## [0.9.0] - 2026-11-29
 
 ### Upgrading

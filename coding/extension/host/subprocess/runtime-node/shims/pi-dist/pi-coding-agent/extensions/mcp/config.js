@@ -35,7 +35,8 @@ import { CONFIG_DIR_NAME } from "../../config.js";
 import { validateMcpServerConfig } from "../../core/mcp-servers.js";
 import { stripBom } from "../../utils/text.js";
 export { getMcpToolExposure } from "../../core/mcp-servers.js";
-const OVERRIDE_KEYS = ["enabled", "exposure", "toolExposure"];
+/** The fields a project entry without `command`, `url`, or `type` may override. */
+export const OVERRIDE_KEYS = ["enabled", "exposure", "toolExposure"];
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -124,6 +124,24 @@ func TestDefineTable(t *testing.T) {
 		qFails(t, err, "non-opt")
 	})
 
+	t.Run("takes non-opt bool() columns in indexes, never in the key (ERNDL-1317)", func(t *testing.T) {
+		flagged := append(append([]ColumnProp{}, tableColumns()...), Col("shown", Bool()), Col("maybe", Opt(Bool())))
+		edits := qDefine(t, "edits", TableOptions{
+			Version: 1,
+			Columns: flagged,
+			Key:     []string{"id"},
+			Indexes: IndexRecords{{Name: "by", Columns: []string{"shown", "at"}}},
+		})
+		qEqual(t, edits.Indexes, IndexRecords{{Name: "by", Columns: []string{"shown", "at"}}})
+		_, err := DefineTable("edits", TableOptions{
+			Version: 1, Columns: flagged, Key: []string{"id"},
+			Indexes: IndexRecords{{Name: "by", Columns: []string{"maybe"}}},
+		})
+		qFails(t, err, `column "maybe" is not a non-opt str(), int() or bool() column`)
+		_, err = DefineTable("edits", TableOptions{Version: 1, Columns: flagged, Key: []string{"shown"}})
+		qFails(t, err, `column "shown" is not a non-opt str() or int() column`)
+	})
+
 	t.Run("fingerprints columns, key and indexes, not their declaration order", func(t *testing.T) {
 		columns := tableColumns()
 		indexes := IndexRecords{{Name: "x", Columns: []string{"path"}}, {Name: "y", Columns: []string{"at"}}}

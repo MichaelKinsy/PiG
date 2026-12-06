@@ -66,8 +66,8 @@ var benchLinksFiles = mustContract(contracts.Remote("bench.files", contracts.Rem
 	},
 }))
 
-var benchLinksDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("doc", documents.StateOptions{
+var benchLinksDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("doc", documents.DocumentOptions{
 		Schema:  benchLinksShape,
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("entries", []any{}) },
@@ -110,7 +110,7 @@ func benchLinksFacet(pings *benchPings) func(host FacetHost, _ FacetSelf) error 
 			return nil, err
 		}
 		if err := h.Serve(benchLinksStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			doc := self.State(benchLinksDoc).(*documents.Singleton)
+			doc := self.Document(benchLinksDoc).(*documents.Singleton)
 			return contracts.MembersImplementation{
 				State: map[string]chord.Watchable[delta.JsonValue]{"doc": Expose(doc)},
 				Methods: map[string]contracts.MethodFunction{

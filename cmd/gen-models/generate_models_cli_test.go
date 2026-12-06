@@ -145,8 +145,8 @@ func TestGeneratorJSONOutputTree(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The `.all` array adds the classifier models (the mock's decision model) after the chat models.
-	if len(keyed) != 5 || len(all) != 7 {
-		t.Errorf("opencode has %d keyed and %d .all models, want 5 and 7", len(keyed), len(all))
+	if len(keyed) != 5 || len(all) != 5 {
+		t.Errorf("opencode has %d keyed and %d .all models, want 5 and 5", len(keyed), len(all))
 	}
 	if models := decodeJSONObject(t, filepath.Join(output, "models.json")); !bytes.Equal(models["opencode"], mustRead(t, filepath.Join(output, "providers", "opencode.json"))) {
 		t.Errorf("models.json opencode catalog differs from providers/opencode.json")
@@ -183,7 +183,7 @@ func TestGeneratorOrdersModelsLikeLocaleCompareAndObjectKeys(t *testing.T) {
 	for _, model := range all {
 		ids = append(ids, model.ID)
 	}
-	if wantAll := append(slices.Clone(want), "jev-1.13", "jev-1.13-free"); !reflect.DeepEqual(ids, wantAll) {
+	if wantAll := slices.Clone(want); !reflect.DeepEqual(ids, wantAll) {
 		t.Errorf("providers/opencode.all.json ids = %v, want %v", ids, wantAll)
 	}
 }

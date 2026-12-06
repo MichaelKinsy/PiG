@@ -49,6 +49,7 @@ type Provider struct {
 	Contract *contracts.Contract
 	Accepted []contracts.AcceptedVersion
 	Accepts  contracts.AcceptsTable
+	Replaces bool
 	table    dispatch
 }
 
@@ -66,6 +67,7 @@ func BindProvider(contract *contracts.Contract, accepts contracts.AcceptsTable) 
 	versions := contractData.Versions
 	current := versions[len(versions)-1]
 	table := dispatch{current.Version: dispatchEntries(current, nil)}
+	replaces := false
 	for _, accepted := range checked.Versions {
 		var data *contracts.VersionData
 		for index := range versions {
@@ -80,9 +82,15 @@ func BindProvider(contract *contracts.Contract, accepts contracts.AcceptsTable) 
 				mappings = entry.Value.Methods
 			}
 		}
-		table[accepted.Version] = dispatchEntries(*data, mappings)
+		entries := dispatchEntries(*data, mappings)
+		for _, entry := range entries {
+			if entry.kind == dispatchCall {
+				replaces = true
+			}
+		}
+		table[accepted.Version] = entries
 	}
-	return &Provider{Contract: contract, Accepted: checked.Versions, Accepts: accepts, table: table}, nil
+	return &Provider{Contract: contract, Accepted: checked.Versions, Accepts: accepts, Replaces: replaces, table: table}, nil
 }
 
 // Binds reports whether provider binds a consumer of version with fingerprint: its current version and fingerprint, or

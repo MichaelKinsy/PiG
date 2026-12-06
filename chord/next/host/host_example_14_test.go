@@ -25,7 +25,7 @@ func TestExample14FlowControl(t *testing.T) {
 		Version: 1, Params: contracts.Params{exProp("session", exStr())}, HostAddress: exSessionAddress,
 		State: []contracts.RemoteStateEntry{contracts.StateEntry("reply", exObj(exProp("text", exStr())))},
 	}))
-	replyDoc := exDefineState("reply", documents.StateOptions{
+	replyDoc := exDefineState("reply", documents.DocumentOptions{
 		Schema:  exObj(exProp("text", exStr())),
 		Initial: func() *delta.JsonObject { return jsonObject("text", "") },
 	})

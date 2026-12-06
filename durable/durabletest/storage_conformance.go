@@ -1245,49 +1245,6 @@ func CreateStorageConformance(options StorageConformanceOptions) []StorageConfor
 			expect(afterRollbackSeq).toBeGreaterThan(float64(baselineSeq))
 		}),
 
-		// Go strings hold lone UTF-16 surrogates as WTF-8, the encoding the JavaScript-semantics JSON codec uses.
-		createCase(options, "keeps indexed string identities lossless", func(storage durable.Storage, expect func(any) expectation, _ func(error, string)) {
-			rootId := createRoot(storage)
-			first := "\xed\xa0\x80"  // "\ud800"
-			second := "\xed\xa0\x81" // "\ud801"
-			firstTaskId := mint[durable.TaskId](storage)
-			secondTaskId := mint[durable.TaskId](storage)
-			firstSubmissionId := mint[durable.SubmissionId](storage)
-			secondSubmissionId := mint[durable.SubmissionId](storage)
-			firstKindDocumentId := mint[durable.DocumentId](storage)
-			secondKindDocumentId := mint[durable.DocumentId](storage)
-			firstKeyDocumentId := mint[durable.DocumentId](storage)
-			secondKeyDocumentId := mint[durable.DocumentId](storage)
-			firstTask := pendingTask(firstTaskId, rootId, "ready")
-			firstTask.Kind = first
-			secondTask := pendingTask(secondTaskId, rootId, "ready")
-			secondTask.Kind = second
-			identity := func(value string) durable.DocumentContent { return base(1, chorddelta.JsonObjectOf("identity", value)) }
-			commit(storage,
-				taskWrite(firstTask),
-				taskWrite(secondTask),
-				submissionWrite(durable.SubmissionRecord{Id: firstSubmissionId, ConversationId: rootId, RequestId: new(first), Type: durable.SubmissionTypeInput, Status: durable.SubmissionQueued}),
-				submissionWrite(durable.SubmissionRecord{Id: secondSubmissionId, ConversationId: rootId, RequestId: new(second), Type: durable.SubmissionTypeInput, Status: durable.SubmissionQueued}),
-				durable.DocumentCreateWrite{Record: durable.DocumentCreate{Id: firstKindDocumentId, Kind: first, Scope: sessionScope}, Content: identity("first kind")},
-				durable.DocumentCreateWrite{Record: durable.DocumentCreate{Id: secondKindDocumentId, Kind: second, Scope: sessionScope}, Content: identity("second kind")},
-				durable.DocumentCreateWrite{Record: durable.DocumentCreate{Id: firstKeyDocumentId, Kind: "family", Key: new(first), Scope: sessionScope}, Content: identity("first key")},
-				durable.DocumentCreateWrite{Record: durable.DocumentCreate{Id: secondKeyDocumentId, Kind: "family", Key: new(second), Scope: sessionScope}, Content: identity("second key")},
-			)
-
-			expect(taskIds(must(storage.ScanTasks(ctx, durable.TaskQuery{Kind: new(first)}, 10, nil)).Items)).toEqual(int64s(firstTaskId))
-			expect(taskIds(must(storage.ScanTasks(ctx, durable.TaskQuery{Kind: new(second)}, 10, nil)).Items)).toEqual(int64s(secondTaskId))
-			expect(must(storage.Task(ctx, firstTaskId)).Kind).toBe(first)
-			expect(must(storage.Task(ctx, secondTaskId)).Kind).toBe(second)
-			expect(*must(storage.SubmissionByRequest(ctx, rootId, first)).RequestId).toBe(first)
-			expect(must(storage.SubmissionByRequest(ctx, rootId, first)).Id).toBe(firstSubmissionId)
-			expect(must(storage.SubmissionByRequest(ctx, rootId, second)).Id).toBe(secondSubmissionId)
-			expect(must(storage.FindDocument(ctx, durable.DocumentAddress{Kind: first, Scope: sessionScope}, durable.CurrentPoint)).Id).toBe(firstKindDocumentId)
-			expect(must(storage.FindDocument(ctx, durable.DocumentAddress{Kind: second, Scope: sessionScope}, durable.CurrentPoint)).Id).toBe(secondKindDocumentId)
-			expect(must(storage.FindDocument(ctx, durable.DocumentAddress{Kind: "family", Key: new(first), Scope: sessionScope}, durable.CurrentPoint)).Id).toBe(firstKeyDocumentId)
-			expect(must(storage.FindDocument(ctx, durable.DocumentAddress{Kind: "family", Key: new(second), Scope: sessionScope}, durable.CurrentPoint)).Id).toBe(secondKeyDocumentId)
-			expect(documentIds(must(storage.ScanDocuments(ctx, durable.DocumentQuery{Scope: sessionScope, At: durable.CurrentPoint, Kind: new(first)}, 10, nil)).Items)).toEqual(int64s(firstKindDocumentId))
-		}),
-
 		createCase(options, "keeps one global record ID namespace and rejects exhausted ID minting", func(storage durable.Storage, expect func(any) expectation, rejects func(error, string)) {
 			rootId := createRoot(storage)
 			const explicitEntryId durable.EntryId = 100

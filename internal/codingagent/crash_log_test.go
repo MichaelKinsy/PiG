@@ -576,3 +576,33 @@ func TestHandleFatalRuntimeErrorNotesSitUnderTheErrorAtTheOutputPadding(t *testi
 		}
 	}
 }
+
+// Ports packages/coding-agent/test/crash-log.test.ts (#12317, Pi 402b2134e4):
+// terminal_lost records round-trip and render the lost-terminal notice without /bug instructions.
+func TestCrashLogTerminalLostRoundTripAndNotice(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "crashes.json")
+	now := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
+	record, ok := RecordCrash(CrashInput{
+		Kind:    "terminal_lost",
+		Message: "write EPIPE",
+		CWD:     "/work",
+		Version: "1.7.0",
+	}, path, now)
+	if !ok || record.Kind != "terminal_lost" {
+		t.Fatalf("RecordCrash = %+v, %v", record, ok)
+	}
+	got, found := TakeUnnotifiedCrash(path, now.Add(time.Minute))
+	if !found || got.Kind != "terminal_lost" || got.Message != "write EPIPE" {
+		t.Fatalf("TakeUnnotifiedCrash = %+v, %v", got, found)
+	}
+	if _, again := TakeUnnotifiedCrash(path, now.Add(2*time.Minute)); again {
+		t.Fatal("TakeUnnotifiedCrash returned the same terminal_lost record twice")
+	}
+	notice := crashNoticeIn(got, time.UTC)
+	if !strings.Contains(notice, "because its terminal went away (write EPIPE). Use /resume to continue that session.") {
+		t.Fatalf("terminal_lost notice = %q", notice)
+	}
+	if strings.Contains(notice, "/bug") {
+		t.Fatalf("terminal_lost notice should not mention /bug: %q", notice)
+	}
+}

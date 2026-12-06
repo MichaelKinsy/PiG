@@ -98,7 +98,7 @@ const SignInCookie = "chord-sign-in"
 
 // signInsDocument is the stored sign-ins: by id, each with its secret's hash and its principal (as JSON text: any of the
 // app's).
-var signInsDocument = mustState("chord.app.sign-ins", documents.StateOptions{
+var signInsDocument = mustState("chord.app.sign-ins", documents.DocumentOptions{
 	Schema: contracts.Obj(contracts.Prop("signIns", contracts.Map(contracts.Obj(
 		contracts.Prop("hash", contracts.Str()),
 		contracts.Prop("label", contracts.Str()),
@@ -182,7 +182,7 @@ func CreateSignIns(cookieSecret string, limits SignInLimits) *KitSignIns {
 func signInsFacet(cookieSecret string, ephemeral *EphemeralSignIns) host.Facet {
 	return host.DefineFacet(func(h host.FacetHost, _ host.FacetSelf) error {
 		return h.Serve(SignIns, func(_ *delta.JsonObject, self host.Self) (contracts.MembersImplementation, error) {
-			document := self.State(signInsDocument).(*documents.Singleton)
+			document := self.Document(signInsDocument).(*documents.Singleton)
 			change := func(ctx context.Context, fn func(signIns *delta.Object)) {
 				// Not awaited by authentication: the request goes on; a write that fails is made again by a later request. As Pi's
 				// `document.change(fn, context)` the write is tied to the request's context: a disconnect or the server's close ends

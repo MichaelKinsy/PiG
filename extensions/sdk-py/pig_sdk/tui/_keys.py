@@ -733,7 +733,7 @@ def decode_kitty_printable(data: str) -> str | None:
     if modifier & _SHIFT and shifted is not None:
         effective = shifted
     effective = _normalize_functional(effective)
-    if not math.isfinite(effective) or effective < 32:
+    if not math.isfinite(effective) or effective < 32 or effective == 0x7F or (0x80 <= effective <= 0x9F):
         return None
     if _KITTY_FUNCTIONAL_PUA_START <= effective <= _KITTY_FUNCTIONAL_PUA_END:
         return None
@@ -747,7 +747,7 @@ def _decode_modify_other_printable(data: str) -> str | None:
     codepoint, modifier = parsed
     if _i32(modifier) & ~_LOCK_MASK & ~_SHIFT:
         return None
-    if not math.isfinite(codepoint) or codepoint < 32:
+    if not math.isfinite(codepoint) or codepoint < 32 or codepoint == 0x7F or (0x80 <= codepoint <= 0x9F):
         return None
     return _from_code_point(codepoint)
 

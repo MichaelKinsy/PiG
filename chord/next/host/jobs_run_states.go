@@ -73,7 +73,7 @@ var (
 
 // newRunStates are the states of a job whose documents `definition` declares; persistence is the store side when the job
 // persists, nil in memory.
-func newRunStates(loop eventLoop, definition *documents.StateDefinition, states runStatesOwner, persistence *documents.Persistence) *runStates {
+func newRunStates(loop eventLoop, definition *documents.DocumentDefinition, states runStatesOwner, persistence *documents.Persistence) *runStates {
 	return &runStates{
 		loop: loop, owner: states.documents, definition: documents.NewSlotDefinition(definition), persistence: persistence,
 		states: states, trackers: map[string]*delta.Tracker{}, stored: map[string]documents.Stored{}, held: map[string]*heldState{},
@@ -83,7 +83,7 @@ func newRunStates(loop eventLoop, definition *documents.StateDefinition, states 
 
 // redefine takes a reload's new job version's state `definition` for new documents (`SlotDefinition.Check` refuses an
 // older version or a schema changed without a bump); the documents there are keep the version they are of.
-func (states *runStates) redefine(definition *documents.StateDefinition) error {
+func (states *runStates) redefine(definition *documents.DocumentDefinition) error {
 	current := states.definition
 	if definition == current.Current() {
 		return nil

@@ -57,37 +57,37 @@
     "reference": "node_modules/minimatch/dist/esm/assert-valid-pattern.js",
     "manifest": "packages/coding-agent/package.json",
     "package": "minimatch",
-    "version": "11.0.3",
-    "source": "test/parity/dependency-sources/minimatch/11.0.3/dist/esm/assert-valid-pattern.js",
+    "version": "11.0.9",
+    "source": "test/parity/dependency-sources/minimatch/11.0.9/dist/esm/assert-valid-pattern.js",
     "sha256": "90e8d3327d573b9d2391edf03dc7d50c1c0b468d720a4c0fb4a08a36ee5c50dc",
-    "integrity": "sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw=="
+    "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q=="
   },
   {
     "reference": "node_modules/minimatch/dist/esm/index.js",
     "manifest": "packages/coding-agent/package.json",
     "package": "minimatch",
-    "version": "11.0.3",
-    "source": "test/parity/dependency-sources/minimatch/11.0.3/dist/esm/index.js",
-    "sha256": "b238ca70371b1f192817ae9516afaacb566d1df2a7a85e47c6c24f41f1707864",
-    "integrity": "sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw=="
+    "version": "11.0.9",
+    "source": "test/parity/dependency-sources/minimatch/11.0.9/dist/esm/index.js",
+    "sha256": "20e7addae47ac9ea1e512dc2f4d17a12341156bac2a818e5ff25a4f2b6aff3fb",
+    "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q=="
   },
   {
     "reference": "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js",
     "manifest": "package-lock.json",
     "package": "@isaacs/nonrecursive-glob-match",
-    "version": "1.0.3",
-    "source": "test/parity/dependency-sources/@isaacs/nonrecursive-glob-match/1.0.3/dist/esm/index.js",
-    "sha256": "973928f7ba6c7a0b6f4de1975f8b0a35e7f9085fca65051ab22762b340156efb",
-    "integrity": "sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA=="
+    "version": "1.1.0",
+    "source": "test/parity/dependency-sources/@isaacs/nonrecursive-glob-match/1.1.0/dist/esm/index.js",
+    "sha256": "8d93365228c0d33af196fcd8a871e23d219b860a00d31f86e6d395bb3d5a0ee6",
+    "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="
   },
   {
     "reference": "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js",
     "manifest": "package-lock.json",
     "package": "@isaacs/nonrecursive-glob-match",
-    "version": "1.0.3",
-    "source": "test/parity/dependency-sources/@isaacs/nonrecursive-glob-match/1.0.3/dist/esm/parse-class.js",
+    "version": "1.1.0",
+    "source": "test/parity/dependency-sources/@isaacs/nonrecursive-glob-match/1.1.0/dist/esm/parse-class.js",
     "sha256": "26995e1481cf6853c33a541ebf30ee198e9d3796b15441f1cfdc128e3dbd0ab5",
-    "integrity": "sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA=="
+    "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw=="
   },
   {
     "reference": "node-deps/minimatch/index.js",

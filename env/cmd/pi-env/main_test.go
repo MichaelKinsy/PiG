@@ -47,3 +47,44 @@ func TestCommandLineMatchesPisDaemon(t *testing.T) {
 		t.Errorf("serve over an empty input: %d %q", code, stderr)
 	}
 }
+
+func TestAgentCLISubcommands(t *testing.T) {
+	stateDir := t.TempDir() + "/state"
+
+	// status on fresh state dir reports enrolled:false.
+	code, out, stderr := runCapturing(t, "status", "--state", stateDir)
+	if code != 0 || !strings.Contains(out, `"enrolled":false`) {
+		t.Fatalf("status: code=%d out=%q stderr=%q", code, out, stderr)
+	}
+
+	// agent on unenrolled state dir exits 1 with actionable message.
+	code, _, stderr = runCapturing(t, "agent", "--state", stateDir)
+	if code != 1 || !strings.Contains(stderr, "not enrolled") {
+		t.Fatalf("agent unenrolled: code=%d stderr=%q", code, stderr)
+	}
+
+	// invalid option exits 2 with agent usage.
+	code, _, stderr = runCapturing(t, "status", "--bogus")
+	if code != 2 || !strings.Contains(stderr, "unknown option --bogus") {
+		t.Fatalf("status --bogus: code=%d stderr=%q", code, stderr)
+	}
+
+	// uninstall removes state dir unless --keep-state is passed.
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr = runCapturing(t, "uninstall", "--state", stateDir, "--keep-state")
+	if code != 0 {
+		t.Fatalf("uninstall --keep-state: code=%d stderr=%q", code, stderr)
+	}
+	if _, err := os.Stat(stateDir); err != nil {
+		t.Fatalf("expected stateDir kept: %v", err)
+	}
+	code, _, stderr = runCapturing(t, "uninstall", "--state", stateDir)
+	if code != 0 {
+		t.Fatalf("uninstall: code=%d stderr=%q", code, stderr)
+	}
+	if _, err := os.Stat(stateDir); !os.IsNotExist(err) {
+		t.Fatalf("expected stateDir removed, stat err = %v", err)
+	}
+}

@@ -38,7 +38,7 @@ func minimatchOracle(t *testing.T, pairs any) []any {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(node, filepath.Join("..", "..", "internal", "minimatch", "testdata", "minimatch.mjs"), "11.0.3")
+	cmd := exec.Command(node, filepath.Join("..", "..", "internal", "minimatch", "testdata", "minimatch.mjs"), "11.0.9")
 	cmd.Stdin = bytes.NewReader(input)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

@@ -16,9 +16,9 @@ import (
 // Pi serves a `local("app.owner")` through a createHost host and reads the handles from `self.state`; the Go harness
 // object is that object (label "app.owner(1)"), `reference.release()` is object.End().
 
-func documentsDefinitions(t *testing.T) (list, drafts *StateDefinition) {
+func documentsDefinitions(t *testing.T) (list, drafts *DocumentDefinition) {
 	t.Helper()
-	list, err := DefineState("list", StateOptions{
+	list, err := DefineDocument("list", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Str()))),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("items", []any{}) },
@@ -26,7 +26,7 @@ func documentsDefinitions(t *testing.T) (list, drafts *StateDefinition) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	drafts, err = DefineState("drafts", StateOptions{
+	drafts, err = DefineDocument("drafts", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("body", contracts.Str())),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("body", "") },
@@ -167,7 +167,7 @@ func TestWhenTheOwnerEndsDocumentsAreDroppedEveryUseThrowsReleasedAndWatchesEnd(
 
 func TestDocumentsCheckChecksADeclarationAsDeclareWouldChangingNothing(t *testing.T) {
 	listDefinition, draftsDefinition := documentsDefinitions(t)
-	keyedList, err := DefineState("list", StateOptions{
+	keyedList, err := DefineDocument("list", DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("items", contracts.Arr(contracts.Str()))),
 		Version: 1,
 		Initial: func() *JsonObject { return obj("items", []any{}) },

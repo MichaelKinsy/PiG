@@ -28,7 +28,7 @@ func TestSupportsXHighUpstream(t *testing.T) {
 		// .upstream/v0.99.1/packages/ai/test/supports-xhigh.test.ts:73
 		{name: "includes xhigh and max but not off for Anthropic Claude Fable 5 on anthropic-messages API", model: "anthropic/claude-fable-5", present: []ModelThinkingLevel{ThinkingXHigh, ThinkingMax}, absent: []ModelThinkingLevel{ThinkingOff}},
 		// .upstream/v0.99.1/packages/ai/test/supports-xhigh.test.ts:81
-		{name: "does not include xhigh or max for Claude Sonnet 4.5", model: "anthropic/claude-sonnet-4-5", absent: []ModelThinkingLevel{ThinkingXHigh, ThinkingMax}},
+		{name: "does not include xhigh or max for Claude Haiku 4.5", model: "anthropic/claude-haiku-4-5", absent: []ModelThinkingLevel{ThinkingXHigh, ThinkingMax}},
 		// .upstream/v0.99.1/packages/ai/test/supports-xhigh.test.ts:160
 		{name: "includes only medium/high/xhigh for OpenAI GPT-5.5 Pro", model: "openai/gpt-5.5-pro", exact: []ModelThinkingLevel{ThinkingMedium, ThinkingHigh, ThinkingXHigh}},
 		// .upstream/v0.99.1/packages/ai/test/supports-xhigh.test.ts:166

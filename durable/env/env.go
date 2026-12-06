@@ -333,6 +333,10 @@ type FileSystem interface {
 	TruncateFile(ctx context.Context, path string, size int64) error
 	// FlushFile flushes file contents and the metadata needed to retrieve them from an open file handle.
 	FlushFile(ctx context.Context, path string) error
+	// FlushDir flushes a directory's list of names to disk: files created, renamed or removed in it, and directories
+	// created in it, survive a power loss or an OS crash once this returns (Pi 1e0cc0cc03, #12683). This directory only,
+	// not its parents. A path that is no directory fails with FileErrorNotDirectory.
+	FlushDir(ctx context.Context, path string) error
 	RenameFile(ctx context.Context, sourcePath, destinationPath string) error
 	FileInfo(ctx context.Context, path string) (FileInfo, error)
 	ListDir(ctx context.Context, path string) ([]FileInfo, error)

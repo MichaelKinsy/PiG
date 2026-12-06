@@ -85,7 +85,7 @@ func TestARolloutAcrossHostsEndsTwoRolloutsBackToBackOnTheSecondsCodeThePageFoll
 		out := make(chan applied, 1)
 		go func() {
 			result, err := s.app.ApplyChanges(background)
-			out <- applied{result, err}
+			out <- applied{result.RolloutResult, err}
 		}()
 		return out
 	}

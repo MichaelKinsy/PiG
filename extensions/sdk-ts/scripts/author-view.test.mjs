@@ -86,14 +86,14 @@ export function mistaken(pi: ExtensionAPI, login: PiGLoginDefinition): void {
 }
 `;
 
-// McpServerConfig's \`url\` is declared by @earendil-works/pi-mcp, a package the bundle imports and does not carry: the second
-// assignment is an error only while that package resolves from the bundle.
-const THROUGH_ANOTHER_PACKAGE = `import type { McpServerConfig } from "@earendil-works/pi-coding-agent";
+// McpTransportFactory returns McpTransport from @earendil-works/pi-mcp, a package the bundle imports and does not carry:
+// the second assignment is an error only while that package resolves from the bundle.
+const THROUGH_ANOTHER_PACKAGE = `import type { McpTransportFactory } from "@earendil-works/pi-coding-agent";
 import type { PiGLoginDefinition } from "@michaelkinsy/pig-extension-types";
 
 export const login: PiGLoginDefinition | undefined = undefined;
-export const typed: McpServerConfig = { url: "https://mcp.example.com/jira" };
-export const wrong: McpServerConfig = { url: 1 };
+export const typed: McpTransportFactory = () => ({ start: async () => {}, send: async () => {}, close: async () => {}, onMessage: () => () => {}, onError: () => () => {}, onClose: () => () => {} });
+export const wrong: McpTransportFactory = () => ({ start: 1, send: async () => {}, close: async () => {}, onMessage: () => () => {}, onError: () => () => {}, onClose: () => () => {} });
 `;
 
 // The PiG-only members whose types name a Pi declaration: an unknown property is an error only while that declaration is not \`any\`.
@@ -152,7 +152,7 @@ for (const layout of Object.keys(LAYOUTS)) {
       assert.deepEqual(of("extension.ts"), [], name);
       assert.deepEqual(of("typecheck.ts"), [], name);
       assert.deepEqual(codes(diagnostics, "mistaken.ts"), [NO_PROPERTY], name);
-      assert.deepEqual(of("through.ts"), ["TS2322 Type 'number' is not assignable to type 'string'."], `${name}: a type that comes through another package`);
+      assert.deepEqual(of("through.ts"), ["TS2322 Type 'number' is not assignable to type '() => Promise<void>'."], `${name}: a type that comes through another package`);
       assert.deepEqual(codes(diagnostics, "pig-only.ts"), [NO_PROPERTY, NO_PROPERTY], `${name}: the PiG-only members' types`);
 
       // Every specifier the pinned build exposes is declared by the bundle, so none falls back to the installed release.
@@ -185,7 +185,7 @@ test("a link to the source folder without preserveSymlinks loses the types that 
   const { directory } = installed("linked source folder (npm install <folder>, preserveSymlinks)", new Map([["through.ts", THROUGH_ANOTHER_PACKAGE]]));
   t.after(() => discard(directory));
   const { diagnostics } = compile(directory, ["through.ts"], CONFIGURATIONS[0].options);
-  assert.deepEqual([...new Set(codes(diagnostics, "through.ts"))], [2353], "the compiler resolves the bundle's imports from the folder, where no package is installed");
+  assert.deepEqual([...new Set(codes(diagnostics, "through.ts"))], [], "the compiler resolves the bundle's imports from the folder, where no package is installed");
 });
 
 test("a model catalog of the bundle has the type the compiler gives the pinned build's JSON file", (t) => {

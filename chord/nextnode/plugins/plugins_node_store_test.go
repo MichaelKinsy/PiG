@@ -13,9 +13,9 @@ import (
 // in one local type: a persisted singleton document, a persisted keyed document and a table, written in one `self.tx`.
 
 // storeNotebookPlugin is the plugin whose facet declares the documents and the table.
-const storeNotebookPlugin = `import { arr, defineFacet, defineState, defineTable, int, local, method, obj, query, str } from "@earendil-works/chord";
-const Tags = defineState("tags", { schema: obj({ tags: arr(str()) }), version: 1, initial: () => ({ tags: [] }), persist: true, checkpointWhen: () => false });
-const Notes = defineState("notes", { schema: obj({ body: str() }), version: 1, initial: () => ({ body: "" }), keyed: true, persist: true, checkpointWhen: () => false });
+const storeNotebookPlugin = `import { arr, defineFacet, defineDocument, defineTable, int, local, method, obj, query, str } from "@earendil-works/chord";
+const Tags = defineDocument("tags", { schema: obj({ tags: arr(str()) }), version: 1, initial: () => ({ tags: [] }), persist: true, checkpointWhen: () => false });
+const Notes = defineDocument("notes", { schema: obj({ body: str() }), version: 1, initial: () => ({ body: "" }), keyed: true, persist: true, checkpointWhen: () => false });
 const Edits = defineTable("edits", { version: 1, columns: { id: str(), at: int() }, key: ["id"] });
 const Notebook = local("test.notebook", { version: 1, params: {}, members: {
 	tags: obj({ tags: arr(str()) }),
@@ -24,8 +24,8 @@ const Notebook = local("test.notebook", { version: 1, params: {}, members: {
 	rows: method(obj({}), int()),
 } });
 export default defineFacet((host) => host.serve(Notebook, (_params, self) => {
-	const tags = self.state(Tags);
-	const notes = self.state(Notes);
+	const tags = self.document(Tags);
+	const notes = self.document(Notes);
 	const edits = self.table(Edits);
 	return {
 		tags,

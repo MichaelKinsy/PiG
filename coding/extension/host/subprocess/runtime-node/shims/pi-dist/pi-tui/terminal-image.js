@@ -46,9 +46,11 @@ function detectCapabilitiesFromEnvironment(tmuxForwardsHyperlink) {
     if (process.env.TMUX || term.startsWith("tmux")) {
         return { images: null, trueColor: hasTrueColorHint, hyperlinks: tmuxForwardsHyperlink() };
     }
-    // screen does not forward OSC 8 hyperlinks, so keep them off there.
+    // screen does not forward OSC 8 hyperlinks, so keep them off there. It also drops 24-bit color
+    // unless its `truecolor` option is on, which an inherited COLORTERM cannot tell. PI_TRUE_COLOR=1
+    // or the terminal.trueColor setting opts in.
     if (term.startsWith("screen")) {
-        return { images: null, trueColor: hasTrueColorHint, hyperlinks: false };
+        return { images: null, trueColor: term.endsWith("-direct"), hyperlinks: false };
     }
     // Herdr forwards OSC 8 hyperlinks and supports the Kitty graphics protocol. Check it before
     // outer-terminal detection because variables like KITTY_WINDOW_ID can leak into its panes.

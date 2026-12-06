@@ -28,10 +28,10 @@ import (
 
 var kmSchema = contracts.Obj(contracts.Prop("n", contracts.Int()))
 
-func kmDefine(name string, options documents.StateOptions) *documents.StateDefinition {
+func kmDefine(name string, options documents.DocumentOptions) *documents.DocumentDefinition {
 	options.Schema, options.Version = kmSchema, 1
 	options.Initial = func() *delta.JsonObject { return jsonObject("n", float64(0)) }
-	definition, err := documents.DefineState(name, options)
+	definition, err := documents.DefineDocument(name, options)
 	if err != nil {
 		panic(err)
 	}
@@ -39,10 +39,10 @@ func kmDefine(name string, options documents.StateOptions) *documents.StateDefin
 }
 
 var (
-	kmNotes = kmDefine("notes", documents.StateOptions{Keyed: true})
-	kmOwn   = kmDefine("own", documents.StateOptions{})
+	kmNotes = kmDefine("notes", documents.DocumentOptions{Keyed: true})
+	kmOwn   = kmDefine("own", documents.DocumentOptions{})
 	// kmStored is a persisted keyed state whose keys a new host loads from the store.
-	kmStored = kmDefine("notes", documents.StateOptions{
+	kmStored = kmDefine("notes", documents.DocumentOptions{
 		Keyed: true, Persist: true,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})
@@ -139,7 +139,7 @@ func kmViewerFactory(_ *delta.JsonObject, self Self) (contracts.MembersImplement
 // kmServeProviders serves the providers `a` and `b` (in memory) and the exposer re-exposing the registry's `which`.
 func kmServeProviders(h FacetHost, registry *kmRegistry) error {
 	if err := h.Serve(kmProvider, func(params *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-		notes := self.State(kmNotes).(*documents.Keyed)
+		notes := self.Document(kmNotes).(*documents.Keyed)
 		registry.setProvider(params.Value("id").(string), notes)
 		return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 	}, ServeOptions{}); err != nil {
@@ -147,7 +147,7 @@ func kmServeProviders(h FacetHost, registry *kmRegistry) error {
 	}
 	return h.Serve(kmExposer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 		registry.addExposer(self)
-		self.State(kmOwn)
+		self.Document(kmOwn)
 		notes := self.Get(kmProvider, jsonObject("id", registry.current())).Keyed("notes")
 		return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 	}, ServeOptions{})
@@ -319,7 +319,7 @@ func TestReferenceKeysRebindingLoadsAColdPersistedKeyOfTheNewMemberOnceTheNewIns
 	var memos atomic.Pointer[documents.Keyed]
 	serveDurable := func(h FacetHost) error {
 		return h.Serve(durable, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(kmStored).(*documents.Keyed)
+			notes := self.Document(kmStored).(*documents.Keyed)
 			memos.Store(notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{})
@@ -334,7 +334,7 @@ func TestReferenceKeysRebindingLoadsAColdPersistedKeyOfTheNewMemberOnceTheNewIns
 	var runs atomic.Int32
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(kmProvider, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			return contracts.MembersImplementation{Keyed: kmKeyed(self.State(kmNotes))}, nil
+			return contracts.MembersImplementation{Keyed: kmKeyed(self.Document(kmNotes))}, nil
 		}, ServeOptions{}); err != nil {
 			return err
 		}
@@ -343,7 +343,7 @@ func TestReferenceKeysRebindingLoadsAColdPersistedKeyOfTheNewMemberOnceTheNewIns
 		}
 		if err := h.Serve(kmExposer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			registry.addExposer(self)
-			self.State(kmOwn)
+			self.Document(kmOwn)
 			var notes *ReferenceKeyed
 			if runs.Add(1) == 1 {
 				notes = self.Get(kmProvider, jsonObject("id", "a")).Keyed("notes")
@@ -466,7 +466,7 @@ func kmColdServe(t *testing.T, which string) *kmCold {
 	var seeded atomic.Pointer[documents.Keyed]
 	seed, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(kmColdProvider, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(kmStored).(*documents.Keyed)
+			notes := self.Document(kmStored).(*documents.Keyed)
 			seeded.Store(notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{})
@@ -479,14 +479,14 @@ func kmColdServe(t *testing.T, which string) *kmCold {
 	registry := newKmRegistry(which)
 	host, errs := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(kmColdProvider, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(kmStored).(*documents.Keyed)
+			notes := self.Document(kmStored).(*documents.Keyed)
 			registry.setProvider("a", notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{}); err != nil {
 			return err
 		}
 		if err := h.Serve(kmProvider, func(params *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(kmNotes).(*documents.Keyed)
+			notes := self.Document(kmNotes).(*documents.Keyed)
 			registry.setProvider(params.Value("id").(string), notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{}); err != nil {
@@ -494,7 +494,7 @@ func kmColdServe(t *testing.T, which string) *kmCold {
 		}
 		if err := h.Serve(kmExposer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			registry.addExposer(self)
-			self.State(kmOwn)
+			self.Document(kmOwn)
 			var notes *ReferenceKeyed
 			if registry.current() == "a" {
 				notes = self.Get(kmColdProvider, jsonObject()).Keyed("notes")
@@ -627,7 +627,7 @@ func TestReferenceKeysAKeyedWatchWhoseObjectClosesWhileItIsSetUpRejectsWithTheOb
 		var notes atomic.Pointer[documents.Keyed]
 		host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 			return h.Serve(kmExposer, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-				handle := self.State(kmNotes).(*documents.Keyed)
+				handle := self.Document(kmNotes).(*documents.Keyed)
 				notes.Store(handle)
 				return contracts.MembersImplementation{Keyed: kmKeyed(handle)}, nil
 			}, ServeOptions{})
@@ -751,7 +751,7 @@ func TestReferenceKeysAKeyWhoseFirstPinStillLoadsAtStartupScenario20AstraKeepsTh
 		Params:  contracts.Params{},
 		Version: 1, Members: []contracts.LocalEntry{contracts.Mem("value", kmSchema)},
 	}))
-	data4 := kmDefine("app.pin-data", documents.StateOptions{
+	data4 := kmDefine("app.pin-data", documents.DocumentOptions{
 		Keyed: true, Persist: true,
 		CheckpointWhen: func(*delta.JsonObject, []delta.Op, documents.CheckpointInfo) bool { return false },
 	})
@@ -763,7 +763,7 @@ func TestReferenceKeysAKeyWhoseFirstPinStillLoadsAtStartupScenario20AstraKeepsTh
 	var memos atomic.Pointer[documents.Keyed]
 	facet := func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(pinStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			notes := self.State(data4).(*documents.Keyed)
+			notes := self.Document(data4).(*documents.Keyed)
 			memos.Store(notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{}); err != nil {
@@ -918,8 +918,8 @@ func TestKeyedMapIteratesLiveInInsertionOrder(t *testing.T) {
 // reference-keys.test.ts › a released key leaves its document (final review) › collects a reference whose key watch stopped
 // while another reference pins the same key (Astra).
 func TestReferenceKeysAReleasedKeyLeavesItsDocumentFinalReviewCollectsAReferenceWhoseKeyWatchStoppedWhileAnotherReferencePinsTheSameKeyAstra(t *testing.T) {
-	rows := func() *documents.StateDefinition {
-		definition, err := documents.DefineState("rows", documents.StateOptions{
+	rows := func() *documents.DocumentDefinition {
+		definition, err := documents.DefineDocument("rows", documents.DocumentOptions{
 			Schema: kmSchema, Version: 1, Keyed: true, Initial: func() *delta.JsonObject { return jsonObject("n", float64(1)) },
 		})
 		must(t, err)
@@ -931,7 +931,7 @@ func TestReferenceKeysAReleasedKeyLeavesItsDocumentFinalReviewCollectsAReference
 	}))
 	facet := DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(typ, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			handle := self.State(rows).(*documents.Keyed)
+			handle := self.Document(rows).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"rows": ExposeKeyed(handle)},
 				Methods: map[string]contracts.MethodFunction{"set": func(_ delta.JsonValue, ctx context.Context) (delta.JsonValue, error) {
@@ -1001,7 +1001,7 @@ func kmServeKeys(handles *kmKeysHandles, open func(ctx context.Context) error) F
 		return h.Serve(kmKeys, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			self.Open(func(ctx context.Context) (any, error) { return nil, open(ctx) },
 				func(any, NativeCloseReason, context.Context) error { return nil })
-			notes := self.State(kmStored).(*documents.Keyed)
+			notes := self.Document(kmStored).(*documents.Keyed)
 			handles.add(notes)
 			return contracts.MembersImplementation{Keyed: kmKeyed(notes)}, nil
 		}, ServeOptions{})

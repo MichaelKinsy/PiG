@@ -30,28 +30,11 @@ func applyOpenRouterNativeFinishReason(message *AssistantMessage, finishReason, 
 	}
 }
 
-// openRouterCleanStopNativeReasons lists native reasons OpenRouter treats as a clean stop.
-// Lowercase, compared case-insensitively, because upstreams differ in case ("STOP", "stop").
-var openRouterCleanStopNativeReasons = map[string]struct{}{
-	"stop":          {},
-	"end_turn":      {},
-	"stop_sequence": {},
-	"eos":           {},
-	"complete":      {},
-	"completed":     {},
-	"pause_turn":    {},
-	"compaction":    {},
-	"end_of_stream": {},
-}
-
-// flagOpenRouterEmptyStop turns a finished `stop` without visible output (text or tool calls;
-// reasoning does not count) into an error when the native reason is not a clean stop. The message
-// matches the retry pattern for OpenRouter's own "returned an empty response", so the agent retries it.
+// flagOpenRouterEmptyStop turns an OpenRouter `stop` with `native_finish_reason: "MALFORMED_RESPONSE"`
+// (case-insensitively) and no visible output (text or tool calls; reasoning does not count) into a
+// retryable error (Pi 4bd98dd630, #12407).
 func flagOpenRouterEmptyStop(message *AssistantMessage, nativeReason string) {
-	if message.StopReason != StopReasonStop || nativeReason == "" {
-		return
-	}
-	if _, clean := openRouterCleanStopNativeReasons[jsstring.ToLower(nativeReason)]; clean {
+	if message.StopReason != StopReasonStop || jsstring.ToLower(nativeReason) != "malformed_response" {
 		return
 	}
 	for _, block := range message.Content {

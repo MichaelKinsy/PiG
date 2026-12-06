@@ -134,7 +134,7 @@ test("negative control: a crashed store that differs only in rows the recovery d
 		const r = await IMPLS.pi.runBench({ ...o, implLabel: "pi-stray-live" })
 		if (o.crashAfter !== undefined && r.stores[0]) {
 			const db = new DatabaseSync(r.stores[0])
-			const live = db.prepare(`SELECT id FROM documents WHERE kind = '"pi.live"'`).get().id
+			const live = db.prepare(`SELECT id FROM documents WHERE kind = 'pi.live'`).get().id
 			db.prepare("INSERT INTO document_revisions (document_id, seq, kind, version, content) VALUES (?, 2, 'delta', 1, '[]')").run(live)
 			db.close()
 		}

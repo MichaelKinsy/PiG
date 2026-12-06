@@ -64,6 +64,16 @@ func TestProvBOpencode(t *testing.T) {
 		{ID: "gpt-5.3-codex-spark", API: provBOpenCodeAPIs("responses", provBZen, "")},
 		{ID: "orphan", API: provBOpenCodeAPIs("embeddings", provBZen, "")},
 	}})}
+	// Add a models.dev decision model for OpenCode Zen (Pi f6b8d974f4, #12484).
+	sources.ModelsDev.Object("opencode").Object("models").Set("jev-1.14", O(
+		"id", "jev-1.14",
+		"name", "Jev 1.14",
+		"type", "decision",
+		"modalities", O("input", Strings("text", "image")),
+		"limit", O("input", float64(64000)),
+		"cost", O("text", O("input", O("price", 0.042), "output", O("price", 0.0))),
+		"api", O("systemone", O("base_url", "https://opencode.ai/inference/systemone/v1")),
+	))
 	catalog, err := provBBuild(t, "opencode", sources, false)
 	if err != nil {
 		t.Fatal(err)
@@ -106,13 +116,12 @@ func TestProvBOpencode(t *testing.T) {
 	if err == nil || err.Error() != "models.dev lists no supported API for opencode/orphan (embeddings)" {
 		t.Errorf("strict error = %v", err)
 	}
-	// OpenCode Zen's Jev classifiers.
-	if len(catalog.Classifier) != 2 {
+	// OpenCode Zen's decision classifiers come from models.dev via modelsDevClassifiers (Pi f6b8d974f4, #12484).
+	if len(catalog.Classifier) != 1 {
 		t.Fatalf("classifiers = %d", len(catalog.Classifier))
 	}
 	want := []string{
-		`{"type":"classifier","id":"jev-1.13","name":"Jev 1.13","api":"typesafe-system-one","provider":"opencode","baseUrl":"https://opencode.ai/inference/systemone/v1","input":["text"],"cost":{"input":0.042,"output":0,"cacheRead":0,"cacheWrite":0},"contextWindow":32000}`,
-		`{"type":"classifier","id":"jev-1.13-free","name":"Jev 1.13 Free","api":"typesafe-system-one","provider":"opencode","baseUrl":"https://opencode.ai/inference/systemone/v1","input":["text"],"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"contextWindow":32000}`,
+		`{"type":"classifier","id":"jev-1.14","name":"Jev 1.14","api":"typesafe-system-one","provider":"opencode","baseUrl":"https://opencode.ai/inference/systemone/v1","input":["text","image"],"cost":{"input":0.042,"output":0,"cacheRead":0,"cacheWrite":0},"contextWindow":64000,"compat":{"imageInput":"state-image-urls","sendImageOptInHeader":false}}`,
 	}
 	for i, classifier := range catalog.Classifier {
 		if got := string(Stringify(classifier, "")); got != want[i] {

@@ -25,8 +25,8 @@ const (
 	benchReloadObjects = 1_000
 )
 
-var benchReloadCounter = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("bench.counter", documents.StateOptions{
+var benchReloadCounter = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("bench.counter", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", float64(0)) },
 	})
@@ -55,7 +55,7 @@ var benchReloadTypes = func() []*contracts.Contract {
 func benchReloadFacet(index, code int, native bool) Facet {
 	return DefineFacet(func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(benchReloadTypes[index], func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			counter := self.State(benchReloadCounter).(*documents.Singleton)
+			counter := self.Document(benchReloadCounter).(*documents.Singleton)
 			if native {
 				self.Open(func(context.Context) (any, error) { return code, nil },
 					func(any, NativeCloseReason, context.Context) error { return nil })

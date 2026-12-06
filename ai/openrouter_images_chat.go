@@ -18,7 +18,7 @@ import (
 // parseOpenRouterImagesBody is the SDK's response.json() followed by the reads of generateImages: an empty body is undefined, which fails at the first read.
 func parseOpenRouterImagesBody(data []byte) (any, error) {
 	if len(bytes.TrimSpace(data)) == 0 {
-		return nil, jsTypeError("undefined", "id")
+		return nil, errors.New("Unexpected end of JSON input")
 	}
 	if syntax := jsonparse.Validate(data); syntax != nil {
 		return nil, syntax
@@ -30,11 +30,6 @@ func parseOpenRouterImagesBody(data []byte) (any, error) {
 	return value, nil
 }
 
-// jsTypeError is the TypeError V8 throws for a property read on an undefined or null value.
-func jsTypeError(word, property string) error {
-	return fmt.Errorf("Cannot read properties of %s (reading '%s')", word, property)
-}
-
 // jsMember is `value[key]` for a parsed JSON value that is not undefined or null; a primitive has no such member.
 func jsMember(value any, key string) (any, bool) {
 	object, ok := value.(map[string]any)
@@ -43,36 +38,6 @@ func jsMember(value any, key string) (any, bool) {
 	}
 	member, ok := object[key]
 	return member, ok
-}
-
-// jsRead is `value.key`: a missing member is undefined (ok false), and reading a member of undefined or null throws.
-func jsRead(value any, present bool, key string) (any, bool, error) {
-	if !present {
-		return nil, false, jsTypeError("undefined", key)
-	}
-	if value == nil {
-		return nil, false, jsTypeError("null", key)
-	}
-	member, ok := jsMember(value, key)
-	return member, ok, nil
-}
-
-func jsTruthy1(value any, present bool) bool {
-	if !present {
-		return false
-	}
-	switch value := value.(type) {
-	case nil:
-		return false
-	case bool:
-		return value
-	case string:
-		return value != ""
-	case float64:
-		return value != 0 && !math.IsNaN(value)
-	default:
-		return true
-	}
 }
 
 func formatOpenRouterChoiceError(value any) string {
@@ -92,38 +57,32 @@ func formatOpenRouterChoiceError(value any) string {
 	return ""
 }
 
-// readOpenRouterImagesChat applies generateImages to a parsed body: the response id, the usage, then the first choice's text and images.
+// readOpenRouterImagesChat applies parseChatResponse (Pi 7c6aa9112e) to a parsed JSON body.
 func readOpenRouterImagesChat(response any, model ImageModel, out *AssistantImages) error {
-	if response == nil {
-		return jsTypeError("null", "id")
+	if _, ok := response.(map[string]any); !ok {
+		return errors.New("Provider returned an unexpected response")
 	}
 	if id, ok := jsMember(response, "id"); ok {
-		if text, isString := id.(string); isString {
+		if text, isString := id.(string); isString && text != "" {
 			out.ResponseID = text
 		}
 	}
-	if usage, ok := jsMember(response, "usage"); ok && jsTruthy1(usage, true) {
-		parsed, err := parseOpenRouterImagesUsageValue(usage, model)
-		if err != nil {
-			return err
+	if usage, ok := jsMember(response, "usage"); ok {
+		if _, isObj := usage.(map[string]any); isObj {
+			parsed, err := parseOpenRouterImagesUsageValue(usage, model)
+			if err != nil {
+				return err
+			}
+			out.Usage = parsed
 		}
-		out.Usage = parsed
 	}
 	choices, _ := jsMember(response, "choices")
-	var choice any
-	var chosen bool
-	switch list := choices.(type) {
-	case []any:
-		if len(list) > 0 {
-			choice, chosen = list[0], true
-		}
-	case string:
-		if list != "" {
-			choice, chosen = string([]rune(list)[:1]), true
-		}
+	var choice map[string]any
+	if list, ok := choices.([]any); ok && len(list) > 0 {
+		choice, _ = list[0].(map[string]any)
 	}
 	respErrVal, _ := jsMember(response, "error")
-	if !chosen || !jsTruthy1(choice, true) {
+	if choice == nil {
 		out.StopReason = ImagesStopReasonError
 		if msg := formatOpenRouterChoiceError(respErrVal); msg != "" {
 			out.ErrorMessage = msg
@@ -160,45 +119,34 @@ func readOpenRouterImagesChat(response any, model ImageModel, out *AssistantImag
 			return nil
 		}
 	}
-	message, hasMessage, err := jsRead(choice, true, "message")
-	if err != nil {
-		return err
-	}
-	content, hasContent, err := jsRead(message, hasMessage, "content")
-	if err != nil {
-		return err
-	}
-	if text, ok := content.(string); hasContent && ok && text != "" {
-		out.Output = append(out.Output, TextContent{Text: text})
-	}
-	images, hasImages := jsMember(message, "images")
-	if !hasImages || images == nil {
+	messageVal, _ := jsMember(choice, "message")
+	message, _ := messageVal.(map[string]any)
+	if message == nil {
 		return nil
 	}
-	list, isList := images.([]any)
-	if !isList {
-		if _, isString := images.(string); isString {
-			// A string iterates by character; no character has an image_url.
-			return nil
-		}
-		return jsNotIterable(images)
+	if content, ok := message["content"].(string); ok && content != "" {
+		out.Output = append(out.Output, TextContent{Text: content})
 	}
-	for _, image := range list {
-		imageURL, hasURL, err := jsRead(image, true, "image_url")
-		if err != nil {
-			return err
-		}
-		if _, isString := imageURL.(string); !isString {
-			imageURL, hasURL = jsMember(imageURL, "url")
-		}
-		if !hasURL || imageURL == nil {
+	list, isList := message["images"].([]any)
+	if !isList {
+		return nil
+	}
+	for _, item := range list {
+		imgObj, ok := item.(map[string]any)
+		if !ok {
 			continue
 		}
-		text, isString := imageURL.(string)
-		if !isString {
-			return errors.New("imageUrl?.startsWith is not a function")
+		var imageURL string
+		switch v := imgObj["image_url"].(type) {
+		case string:
+			imageURL = v
+		case map[string]any:
+			imageURL, _ = v["url"].(string)
 		}
-		mediaType, data, ok := parseDataImageURL(text)
+		if imageURL == "" {
+			continue
+		}
+		mediaType, data, ok := parseDataImageURL(imageURL)
 		if !ok {
 			continue
 		}
@@ -207,25 +155,13 @@ func readOpenRouterImagesChat(response any, model ImageModel, out *AssistantImag
 	return nil
 }
 
-// jsNotIterable is the TypeError V8 throws for `for (const x of value)` when value is a number, boolean or object.
-func jsNotIterable(value any) error {
-	switch value := value.(type) {
-	case float64:
-		return fmt.Errorf("number %s is not iterable (cannot read property Symbol(Symbol.iterator))", jsJSONValueString(mustMarshalJSON(value)))
-	case bool:
-		return fmt.Errorf("boolean %t is not iterable (cannot read property Symbol(Symbol.iterator))", value)
-	default:
-		return errors.New("object is not iterable (cannot read property Symbol(Symbol.iterator))")
-	}
-}
-
 func mustMarshalJSON(value any) json.RawMessage {
 	raw, _ := json.Marshal(value)
 	return raw
 }
 
 // parseOpenRouterImagesUsageValue is parseUsage over an untyped usage: absent and null counts are 0, and a usage or details value that is not an object has no counts. A count that is not a whole number is not modeled, as the Go usage holds integers.
-func parseOpenRouterImagesUsageValue(value any, model ImageModel) (*Usage, error) {
+func parseOpenRouterImagesUsageValue(value any, model ImageModel, allowDirectCostWithoutByok ...bool) (*Usage, error) {
 	count := func(holder any, key string) (int, error) {
 		member, ok := jsMember(holder, key)
 		if !ok || member == nil {
@@ -243,6 +179,9 @@ func parseOpenRouterImagesUsageValue(value any, model ImageModel) (*Usage, error
 		return nil, err
 	}
 	if raw.CompletionTokens, err = count(value, "completion_tokens"); err != nil {
+		return nil, err
+	}
+	if raw.TotalTokens, err = count(value, "total_tokens"); err != nil {
 		return nil, err
 	}
 	if details, ok := jsMember(value, "prompt_tokens_details"); ok && details != nil {
@@ -284,7 +223,7 @@ func parseOpenRouterImagesUsageValue(value any, model ImageModel) (*Usage, error
 	if cdVal, ok := jsMember(value, "cost_details"); ok {
 		raw.Accounting.CostDetails = mustMarshalJSON(cdVal)
 	}
-	return parseOpenRouterImagesUsage(raw, model), nil
+	return parseOpenRouterImagesUsage(raw, model, allowDirectCostWithoutByok...), nil
 }
 
 func jsKind(value any) string {

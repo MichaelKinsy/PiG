@@ -2,6 +2,7 @@ package app
 
 import (
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -32,8 +33,12 @@ var processStart = time.Now() //portlint:allow clock Pi's `performance.timeOrigi
 
 // baseBuild is a base the kit builds after the listen: its name in reports and its build, which returns the files it was built from
 // or why it failed.
+// notBuiltHash is what a base that did not build records for its entry: a hash no bytes have (changed until restart, ERNDL-1294).
+const notBuiltHash = "not built at the start"
+
 type baseBuild struct {
 	name  string
+	entry string
 	build func() (model.BaseInputs, error)
 }
 
@@ -101,6 +106,11 @@ func (a *App) startBases(bases []baseBuild) {
 				}
 				if err != nil {
 					a.reportLate(AppErrorBaseBuild, err, each.name)
+					if each.entry != "" {
+						if abs, absErr := filepath.Abs(each.entry); absErr == nil {
+							compared.add(a.Plugins.Component.WatchBaseCompared(model.BaseInputs{abs: notBuiltHash}))
+						}
+					}
 					return
 				}
 				compared.add(a.Plugins.Component.WatchBaseCompared(inputs))
@@ -162,14 +172,14 @@ func (a *App) editedSinceStart(inputs model.BaseInputs) model.BaseInputs {
 func (a *App) baseBuilds() []baseBuild {
 	var bases []baseBuild
 	for _, each := range a.surfaces {
-		bases = append(bases, baseBuild{name: each.name, build: func() (model.BaseInputs, error) {
+		bases = append(bases, baseBuild{name: each.name, entry: each.entry, build: func() (model.BaseInputs, error) {
 			built := each.build()
 			return built.Inputs, built.Error
 		}})
 	}
 	for _, kind := range a.options.Workers {
 		name := kind.Kind.Kind
-		bases = append(bases, baseBuild{name: name, build: func() (model.BaseInputs, error) {
+		bases = append(bases, baseBuild{name: name, entry: kind.Entry, build: func() (model.BaseInputs, error) {
 			// How the build ended: Pi's `error` of a failed one, the `inputs` of a built one (Build never returns nil).
 			built := a.Workers[name].Build()
 			if failed, ok := built.(workers.WorkersBuiltFailed); ok {

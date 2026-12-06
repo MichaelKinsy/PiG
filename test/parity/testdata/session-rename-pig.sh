@@ -5,7 +5,7 @@ if ! output=$(./test/parity/testdata/prebuilt-go-test.sh -count=1 -run '^TestUps
     exit 1
 fi
 printf '%s\n' "$output" | grep '^SESSION_RENAME '
-if ! output=$(./test/parity/testdata/prebuilt-go-test.sh -count=1 -run '^Test(UpstreamInput.*|UpstreamWordNavigation.*|InputSetTextRetainsUTF16Cursor|InputRendererEncodesSplitUTF16Cursor)$' -v ./tui); then
+if ! output=$(./test/parity/testdata/prebuilt-go-test.sh -count=1 -run '^Test(UpstreamInput.*|UpstreamWordNavigation.*|InputSetTextMovesCursorToUTF16End|InputRendererEncodesSplitUTF16Cursor)$' -v ./tui); then
     printf '%s\n' "$output"
     exit 1
 fi

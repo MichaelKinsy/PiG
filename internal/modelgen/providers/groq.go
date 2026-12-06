@@ -16,6 +16,7 @@ func groq() ProviderDefinition {
 				SkipDeprecated: true,
 			})
 		},
-		Compat: ApiCompatDefaults{"openai-completions": FixedCompat(O("supportsStrictMode", true))},
+		// Groq enforces strict schemas only for response_format, not for tool calls (Pi #12782).
+		Compat: ApiCompatDefaults{"openai-completions": FixedCompat(O("supportsStrictMode", false))},
 	}
 }

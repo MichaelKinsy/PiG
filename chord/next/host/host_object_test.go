@@ -51,7 +51,7 @@ var (
 
 // serveStore is the store: a list document, its count, and methods to add and clear.
 func serveStore(self Self) contracts.MembersImplementation {
-	list := self.State(attemptListDoc).(*documents.Singleton)
+	list := self.Document(attemptListDoc).(*documents.Singleton)
 	return contracts.MembersImplementation{
 		State: map[string]chord.Watchable[delta.JsonValue]{
 			"count": self.Derive([]any{list}, func(values []any) (delta.JsonValue, error) {
@@ -630,7 +630,7 @@ func TestObjectGCCollectsAnEndedObjectWithItsDocumentsDerivesAndWatches(t *testi
 			return err
 		}
 		return h.Serve(attemptPage, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			list := self.State(attemptListDoc)
+			list := self.Document(attemptListDoc)
 			label := self.Derive([]any{list, self.Get(objStore, jsonObject()).Member("count")}, func(values []any) (delta.JsonValue, error) {
 				return fmt.Sprintf("%d/%v", len(values[0].(*delta.JsonObject).Value("items").([]any)), values[1]), nil
 			})
@@ -858,8 +858,8 @@ var objTally = mustContract(contracts.Local("app.tally", contracts.LocalDeclarat
 	Members: []contracts.LocalEntry{contracts.Mem("n", contracts.Int()), contracts.Mem("bump", contracts.NewMethod())},
 }))
 
-var objCounterDoc = func() *documents.StateDefinition {
-	definition, err := documents.DefineState("n", documents.StateOptions{
+var objCounterDoc = func() *documents.DocumentDefinition {
+	definition, err := documents.DefineDocument("n", documents.DocumentOptions{
 		Schema: contracts.Obj(contracts.Prop("n", contracts.Int())), Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("n", 0.0) },
 	})
@@ -1076,7 +1076,7 @@ func TestObjectALiveObjectFailingFailsBrokenCallsRejectWithTheCauseOneObjectFail
 	var events strs
 	var list *documents.Singleton
 	run := restartable(t, func(_ int, self Self) {
-		list = self.State(attemptListDoc).(*documents.Singleton)
+		list = self.Document(attemptListDoc).(*documents.Singleton)
 		core := self.Get(objCore, jsonObject())
 		self.Open(func(context.Context) (any, error) { return nil, nil }, func(any, NativeCloseReason, context.Context) error {
 			v, _ := core.Member("n").Value()
@@ -1124,7 +1124,7 @@ func TestObjectALiveObjectFailingIsRecoveredByRefRetryANewAttemptTheDocumentsAsT
 	var lists []*documents.Singleton
 	run := restartable(t, func(_ int, self Self) {
 		mu.Lock()
-		lists = append(lists, self.State(attemptListDoc).(*documents.Singleton))
+		lists = append(lists, self.Document(attemptListDoc).(*documents.Singleton))
 		mu.Unlock()
 	}, loadedOptions{})
 	mu.Lock()

@@ -469,3 +469,26 @@ func TestModelSelector_ShowsModelNamesThatDifferFromTheID(t *testing.T) {
 		}
 	}
 }
+
+// Regression test for Pi #12676 / #12677: typing continues the prefilled /model <term> search input.
+func TestModelSelector_ContinuesInitialSearchWhenTyping(t *testing.T) {
+	all := []ModelSelectorItem{
+		{Provider: "test", ID: "alpha-1"},
+		{Provider: "test", ID: "alpha-2"},
+		{Provider: "test", ID: "beta-1"},
+	}
+	ms := NewStaticModelSelectorComponent("Select model", nil, all, "")
+	ms.SetFilter("alpha")
+	ms.HandleInput("-")
+	ms.HandleInput("2")
+	if got := ms.GetSearchInput().GetValue(); got != "alpha-2" {
+		t.Fatalf("search value = %q, want alpha-2", got)
+	}
+	ms.HandleInput("\r")
+	if !ms.Done() || ms.Cancelled() {
+		t.Fatalf("expected Done=true Cancelled=false, got Done=%v Cancelled=%v", ms.Done(), ms.Cancelled())
+	}
+	if got := ms.SelectedFQ(); got != "test/alpha-2" {
+		t.Fatalf("SelectedFQ() = %q, want test/alpha-2", got)
+	}
+}

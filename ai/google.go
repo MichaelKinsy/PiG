@@ -492,7 +492,7 @@ func RetainThoughtSignature(existing, incoming string) string {
 
 // isValidThoughtSignature reports whether sig is a valid base64 thought
 // signature. Google APIs carry the signature as TYPE_BYTES, so it must be
-// non-empty, its length a multiple of 4, and match ^[A-Za-z0-9+/]+={0,2}$.
+// non-empty, its length a multiple of 4, and match ^[A-Za-z0-9+/_-]+={0,2}$ (standard and URL-safe base64, Pi 5531da4d6b).
 // Mirrors google-shared.ts isValidThoughtSignature.
 func isValidThoughtSignature(sig string) bool {
 	if sig == "" || len(sig)%4 != 0 {
@@ -506,7 +506,7 @@ func isValidThoughtSignature(sig string) bool {
 			pad++
 		case pad > 0:
 			return false // '=' padding must be trailing only
-		case (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/':
+		case (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '_' || c == '-':
 		default:
 			return false
 		}

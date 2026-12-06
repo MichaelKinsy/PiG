@@ -199,7 +199,7 @@ func TestRecordsKeepAliveARunWaitingForALiveAttemptKeepsAFailedObjectNoLongerItE
 	expectChordError(t, runOutcomeErr(t, run, background), data.CodeReleased, "")
 }
 
-var jobSaved = mustDefineState(documents.DefineState("app.saved", documents.StateOptions{
+var jobSaved = mustDefineState(documents.DefineDocument("app.saved", documents.DocumentOptions{
 	Schema:         contracts.Obj(contracts.Prop("n", contracts.Int())),
 	Version:        1,
 	Initial:        func() *delta.JsonObject { return jsonObject("n", float64(0)) },

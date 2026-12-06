@@ -88,7 +88,7 @@ func membersCheck(contract *contracts.Contract, impl implementation, granted ...
 	if len(granted) > 0 && granted[0] != nil {
 		g = granted[0]
 	}
-	return checkImplementation(contract, impl, nil, g)
+	return checkImplementation(contract, impl, nil, nil, nil, g)
 }
 
 func wantMembersError(t *testing.T, err error, want string) {
@@ -254,8 +254,9 @@ func TestCheckImplementationChecksARemoteContractsGrantedMembers(t *testing.T) {
 	two := membersRemote(t, "app.two", contracts.RemoteDeclaration{
 		State: []contracts.RemoteStateEntry{
 			contracts.StateEntry("m", contracts.Int()),
-			contracts.StateEntry("n", contracts.NewGrantable(contracts.Int())),
+			contracts.StateEntry("n", contracts.Int()),
 		},
+		Ticks: []contracts.TickEntry{contracts.Tick("seeN", contracts.TickDeclaration{Gives: []string{"n"}})},
 	})
 	checked, err := membersCheck(two, implementation{{"m", state.NewConstant(float64(2))}})
 	if err != nil || len(checked.state.Keys()) != 1 || checked.state.Keys()[0] != "m" {
@@ -380,10 +381,10 @@ func TestHostGetNamesADeriveInErrorsByItsMemberWhenExposedElseByItsPosition(t *t
 // The host-keyed keyed members of members.test.ts: `keyed(schema, Session)` members implemented by a host-keyed document
 // handle, read by address through a reference.
 var (
-	hkMeta = exDefineState("meta", documents.StateOptions{
+	hkMeta = exDefineState("meta", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Initial: func() *delta.JsonObject { return jsonObject("title", "") }, Keyed: Session,
 	})
-	hkPlain = exDefineState("plain", documents.StateOptions{
+	hkPlain = exDefineState("plain", documents.DocumentOptions{
 		Schema: exObj(exProp("title", exStr())), Initial: func() *delta.JsonObject { return jsonObject("title", "") }, Keyed: true,
 	})
 	hkStore = exLocal("test.meta-store", contracts.Params{},
@@ -398,7 +399,7 @@ var (
 func TestHostKeyedKeyedMembersAreReadByAddressThroughAReferencePinnedByAtAddressInAnotherFactoryStringsRefused(t *testing.T) {
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		if err := h.Serve(hkStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
-			meta := self.State(hkMeta).(*documents.Keyed)
+			meta := self.Document(hkMeta).(*documents.Keyed)
 			return contracts.MembersImplementation{
 				Keyed: map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(meta)},
 				Methods: map[string]contracts.MethodFunction{
@@ -446,7 +447,7 @@ func TestHostKeyedKeyedMembersRefuseAHandleKeyedOtherwise(t *testing.T) {
 	host, _ := loaded(t, func(h FacetHost, _ FacetSelf) error {
 		return h.Serve(hkStore, func(_ *delta.JsonObject, self Self) (contracts.MembersImplementation, error) {
 			return contracts.MembersImplementation{
-				Keyed:   map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(self.State(hkPlain))},
+				Keyed:   map[string]contracts.KeyedWatchable[delta.JsonValue]{"meta": ExposeKeyed(self.Document(hkPlain))},
 				Methods: map[string]contracts.MethodFunction{"set": membersPlainMethod},
 			}, nil
 		}, ServeOptions{})

@@ -14,7 +14,7 @@ import (
 func TestDynamicProviderRefreshPreservesHostListenerAndTranscript(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "test-key")
 	services := newTestServices(t)
-	model, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+	model, err := BuildModel("anthropic/claude-sonnet-4-6", services)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,14 +69,14 @@ func TestDynamicProviderOverridesActiveSession(t *testing.T) {
 			t.Logf("upstream case line %d", tc.line)
 			t.Setenv("ANTHROPIC_API_KEY", "test-key")
 			services := newTestServices(t)
-			model, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+			model, err := BuildModel("anthropic/claude-sonnet-4-6", services)
 			if err != nil {
 				t.Fatal(err)
 			}
 			want := "http://localhost:8080/" + tc.path
 			register := func() {
 				if strings.HasPrefix(tc.path, "native-") {
-					catalog, _ := ai.LookupModelExact("anthropic/claude-sonnet-4-5")
+					catalog, _ := ai.LookupModelExact("anthropic/claude-sonnet-4-6")
 					nativeModel := catalog.ToModel()
 					nativeModel.ProviderMeta.BaseURL = want
 					unused := func(context.Context, *ai.Model, ai.TranscriptContext, ai.StreamOptions) (*ai.AssistantMessageEventStream, error) {

@@ -30,8 +30,8 @@ import (
 
 // --- fixtures (Pi 53-317) -------------------------------------------------------------------------------------------
 
-var admModes = func() *documents.StateDefinition {
-	d, err := documents.DefineState("modes", documents.StateOptions{
+var admModes = func() *documents.DocumentDefinition {
+	d, err := documents.DefineDocument("modes", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("modes", contracts.Map(contracts.Str()))),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("modes", jsonObject()) },
@@ -42,8 +42,8 @@ var admModes = func() *documents.StateDefinition {
 	return d
 }()
 
-var admText = func() *documents.StateDefinition {
-	d, err := documents.DefineState("text", documents.StateOptions{
+var admText = func() *documents.DocumentDefinition {
+	d, err := documents.DefineDocument("text", documents.DocumentOptions{
 		Schema:  contracts.Obj(contracts.Prop("text", contracts.Str())),
 		Version: 1,
 		Initial: func() *delta.JsonObject { return jsonObject("text", "t") },
@@ -89,7 +89,8 @@ var admDoc = mustContract(contracts.Remote("test.doc", contracts.RemoteDeclarati
 	HostAddress: func(*delta.JsonObject) (contracts.Address, error) { return Server.Address(nil), nil },
 	Admission:   func() *contracts.Schema { s := admModeSchema(); return &s }(),
 	State:       []contracts.RemoteStateEntry{contracts.StateEntry("text", contracts.Str())},
-	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("write", contracts.NewGrantable(contracts.NewMethod(contracts.Str(), contracts.Str())))},
+	Methods:     []contracts.RemoteMethodEntry{contracts.Meth("write", contracts.NewMethod(contracts.Str(), contracts.Str()))},
+	Ticks:       []contracts.TickEntry{contracts.Tick("edit", contracts.TickDeclaration{Gives: []string{"write"}})},
 }))
 
 // admPanel: a consumer of a document on the same host: a derive over its text.
@@ -136,7 +137,7 @@ func admAccessFacet(code admAccessCode, contract *contracts.Contract, accepts co
 			if code.Selves != nil {
 				code.Selves.add(self)
 			}
-			modes := self.State(admModes).(*documents.Singleton)
+			modes := self.Document(admModes).(*documents.Singleton)
 			if code.Opened != nil || code.Broken != nil {
 				self.Open(func(ctx context.Context) (any, error) {
 					if code.Broken != nil && code.Broken.get() {
@@ -186,7 +187,7 @@ func admDecide(mode string, ok bool) (delta.JsonValue, error) {
 		return nil, errors.New("the rule threw")
 	}
 	if ok && mode == "write" {
-		return Allow(jsonObject("mode", mode, "granted", []delta.JsonValue{"write"})), nil
+		return Allow(jsonObject("mode", mode, "granted", []delta.JsonValue{"edit"})), nil
 	}
 	if ok && mode == "read" {
 		return Allow(jsonObject("mode", mode)), nil
@@ -258,7 +259,7 @@ func admDocFacet(code admDocCode, contract *contracts.Contract, shares *admLog) 
 			if code.Declare != nil {
 				code.Declare(self, mode)
 			}
-			text := self.State(admText).(*documents.Singleton)
+			text := self.Document(admText).(*documents.Singleton)
 			if code.Opened != nil {
 				self.Open(func(ctx context.Context) (any, error) {
 					if code.OpenIgnoresAbandon {
@@ -1149,9 +1150,9 @@ func TestAdmissionDeclarationErrors(t *testing.T) {
 			return Expose(state_constant(Allow(jsonObject("mode", "read")))), nil
 		}
 		expectStrings(t, refused(t, func(host FacetHost) error { return host.Serve(admDoc, factory, ServeOptions{}) }),
-			`plugin "@test/app": test.doc: its contract takes an admission (its admission, grantable members or flags): serve it with admit`)
+			`plugin "@test/app": test.doc: its contract takes an admission (its admission or ticks): serve it with admit`)
 		expectStrings(t, refused(t, func(host FacetHost) error { return host.Serve(plain, factory, ServeOptions{Admit: admit}) }),
-			`plugin "@test/app": test.plain: admit needs an admission, grantable members or flags in the contract`)
+			`plugin "@test/app": test.plain: admit needs an admission or ticks in the contract`)
 		expectStrings(t, refused(t, func(host FacetHost) error {
 			return host.Serve(admShare, func(*delta.JsonObject, Self) (contracts.MembersImplementation, error) {
 				return contracts.MembersImplementation{State: map[string]chord.Watchable[delta.JsonValue]{"open": Expose(state_constant("yes"))}}, nil

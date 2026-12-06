@@ -3330,6 +3330,10 @@ class Context:
             args["data"] = data
         self._call("appendEntry", args)
 
+    def append_usage(self, record: dict[str, Any]) -> None:
+        """Record model usage that the session's own messages do not carry (upstream ``pi.appendUsage``)."""
+        self._call("appendUsage", record)
+
     # Editor/session/model state -------------------------------------------
 
     @property

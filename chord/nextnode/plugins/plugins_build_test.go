@@ -572,7 +572,7 @@ func TestBuildMakesTheSameScriptsAsPisBuildFacetForTheFixtures(t *testing.T) {
 	}{
 		{"@test/files", "worker"}: {"abc2629b54f134fedb2175c9aa3a8af0248a8c8f5f32c843018ccfb11bb298fb", 2417},
 		{"@test/notes", "server"}: {"784707cfed7697568f9e2f80d31947886e3e77b2e61a379812107cdc68f895ca", 2153},
-		{"@test/notes", "worker"}: {"6549c0dca6a9cf68a03ef0bba1702629275695a23270c3b7e8ab4556e1bfbd69", 2918},
+		{"@test/notes", "worker"}: {"b3adf0663ff4e6a40cd69fb458bd2e5c5f353cd6850ef354d612f5329e37ca03", 2928},
 	}
 	got := 0
 	for _, plugin := range discovery.Plugins {

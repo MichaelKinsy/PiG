@@ -50,12 +50,12 @@ func TestTheBaseMarkDoesNotRenewTheWatchesOfADirectoryMovedAwayAndBackWhichIsThe
 	if seesHardlinkEdits() {
 		// kqueue (Pi on macOS gives `[true, true]`) sees an edit through a hardlink as a change of the watched file: the base
 		// is set at once, and the rest of this case has nothing left to show (the next test shows it without the link).
-		if !f.marks().Base {
+		if len(f.marks().Base) == 0 {
 			t.Fatal("base not set by an edit through a hardlink, which the watch of the file sees where it is kqueue")
 		}
 		return
 	}
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by an edit through a hardlink, which no watch of the directory sees")
 	}
 	f.run(func() {
@@ -67,7 +67,7 @@ func TestTheBaseMarkDoesNotRenewTheWatchesOfADirectoryMovedAwayAndBackWhichIsThe
 		}
 	})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set: the directory moved away and back, the same one, was renewed and its files compared")
 	}
 	write(t, file, "C")
@@ -94,7 +94,7 @@ func TestTheBaseMarkIsNotSetByADirectoryMovedAwayAndBackAndItsWatchesGoOn(t *tes
 		}
 	})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set: the directory moved away and back, the same one, was renewed and its files compared")
 	}
 	write(t, file, "C")
@@ -134,7 +134,7 @@ func TestTheBaseMarkKeepsTheTreeWatchesOfABaseDirectoryMovedAwayAndBackInOneBurs
 		}
 	})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by the move away and back")
 	}
 	write(t, filepath.Join(base, "sub", "inner.ts"), "edited")
@@ -171,7 +171,7 @@ func TestTheBaseMarkRenewsTheWatchesOfADirectoryReplacedByAnotherOfTheSameName(t
 		}
 	})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by a directory made again with the same bytes")
 	}
 	write(t, file, "B")
@@ -287,7 +287,7 @@ func TestTheBaseMarkWatchesTheTreeOfABaseDirectoryBackWhoseWatchesCouldNotBePutB
 		}
 	})
 	f.settled()
-	if f.marks().Base {
+	if len(f.marks().Base) > 0 {
 		t.Fatal("base set by the move away and back")
 	}
 	write(t, filepath.Join(base, "sub", "inner.ts"), "edited")

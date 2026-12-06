@@ -1842,3 +1842,269 @@ commit = "787a4186fc33de65801292ae9205267b5ec8b9af"
 class = "CITE"
 cite = "packages/chord/src/contracts/fingerprint.ts:1"
 reason = "Pi v1.7.0 Chord Protocol v2 updates contract normal form and fingerprint expectations."
+
+[[entry]]
+path = "chord/sync/sync_test.go"
+commit = "6aeabd9bb3f8c8564b034072a6dc6b2e9e5385b6"
+class = "CITE"
+cite = "packages/chord/src/sync/client.ts:1"
+reason = "Pi v1.8.0 parity update (fix(chord/sync): read each upload batch once and start outbox paging at firstPage=10 (Pi 5162b01056, ERNDL-1156))."
+
+[[entry]]
+path = "internal/codingagent/interactive_post_login_discovery_test.go"
+commit = "5da8d73aa70d5e026eed92800687b7a60f4ab3e2"
+class = "CITE"
+cite = "packages/coding-agent/src/core/session-manager.ts:1"
+reason = "Pi v1.8.0 parity update (fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models & context_length))."
+
+[[entry]]
+path = "internal/codingagent/interactive_post_login_integration_test.go"
+commit = "5da8d73aa70d5e026eed92800687b7a60f4ab3e2"
+class = "CITE"
+cite = "packages/coding-agent/src/core/session-manager.ts:1"
+reason = "Pi v1.8.0 parity update (fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models & context_length))."
+
+[[entry]]
+path = "internal/codingagent/llama/provider_test.go"
+commit = "5da8d73aa70d5e026eed92800687b7a60f4ab3e2"
+class = "CITE"
+cite = "packages/coding-agent/src/extensions/llama/index.ts:1"
+reason = "Pi v1.8.0 parity update (fix(tui,codingagent): port Pi #12728, #12740, #12720, #12730, #12736 (printable keys, Shift+Backspace/Delete, fd --, llama.cpp unloaded models & context_length))."
+
+[[entry]]
+path = "chord/next/documents/definition_test.go"
+commit = "231092b4d2834377b7d7a2fc65166f7677768ed9"
+class = "CITE"
+cite = "packages/chord/src/documents/definition.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): rename DefineState/StateDefinition/StateOptions/Self.State to DefineDocument/DocumentDefinition/DocumentOptions/Self.Document (Pi 38389034bc, ERNDL-1374))."
+
+[[entry]]
+path = "chord/next/host/host_attempt_test.go"
+commit = "231092b4d2834377b7d7a2fc65166f7677768ed9"
+class = "CITE"
+cite = "packages/chord/src/host/attempt.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): rename DefineState/StateDefinition/StateOptions/Self.State to DefineDocument/DocumentDefinition/DocumentOptions/Self.Document (Pi 38389034bc, ERNDL-1374))."
+
+[[entry]]
+path = "ai/openrouter_images_api_endpoint_test.go"
+commit = "ebfb1f31aa8a92cd8b5affbcf286efc5f0665354"
+class = "CITE"
+cite = "packages/ai/src/providers/all.ts:1"
+reason = "Pi v1.8.0 parity update (feat(ai,modelgen,coding): add openrouter-chat-images + POST /images API and migrate saved OpenRouter image catalogs (Pi 9a81563766, c80b089fb2, a523974e31))."
+
+[[entry]]
+path = "chord/sync/state_error_test.go"
+commit = "d9012a63441458a5808ca656c6e2918331482de2"
+class = "CITE"
+cite = "packages/chord/src/sync/filesystem.ts:1"
+reason = "Pi v1.8.0 parity update (fix(chord/sync): flush directories after renames and directory creation (Pi dbdae018d1, ERNDL-1155))."
+
+[[entry]]
+path = "chord/sync/sync_test.go"
+commit = "d9012a63441458a5808ca656c6e2918331482de2"
+class = "CITE"
+cite = "packages/chord/src/sync/filesystem.ts:1"
+reason = "Pi v1.8.0 parity update (fix(chord/sync): flush directories after renames and directory creation (Pi dbdae018d1, ERNDL-1155))."
+
+[[entry]]
+path = "codemode/sandbox_test.go"
+commit = "bec6dbf6a47a480055a5f6f110ac445de9ab31f7"
+class = "CITE"
+cite = "packages/codemode/src/runtime/vm.ts:1"
+reason = "Pi v1.8.0 parity update (fix(codemode,ai,sdk): allow local tools/console declarations in codemode and retry Bedrock Throttling error prefix (Pi 771a327f9c, 84975815b4, #11878, #12574))."
+
+[[entry]]
+path = "internal/shellconfig/shellconfig_test.go"
+commit = "3673fe966eaa70698b8ca5fd74a96f43b3195da7"
+class = "CITE"
+cite = "packages/coding-agent/src/utils/shell.ts:1"
+reason = "Pi v1.8.0 parity update (fix(shell,durable): pass Windows bash commands via PI_BASH_COMMAND env transport (Pi 4b9d057f0, #12369))."
+
+[[entry]]
+path = "internal/codingagent/exit_record_test.go"
+commit = "d8b24c583e946fac8793ae998365895e81b86d85"
+class = "CITE"
+cite = "packages/coding-agent/src/core/session-manager.ts:1"
+reason = "Pi v1.8.0 parity update (fix(coding): record terminal_lost, run bounded session cleanup on dead terminal, and treat uncaught EPIPE/EIO as crashes (Pi 402b2134e4, #12701))."
+
+[[entry]]
+path = "coding/cli/startup_session_dir_upstream_test.go"
+commit = "1738532aa734830eaf4f983d5d824c2afc5d8ea8"
+class = "CITE"
+cite = "packages/coding-agent/src/main.ts:1"
+reason = "Pi v1.8.0 parity update (fix(coding): record custom session directory explicitly instead of guessing from paths and create session dirs lazily on write (Pi 9063e9d1f0, #12702))."
+
+[[entry]]
+path = "coding/runtime_switch_session_dir_upstream_test.go"
+commit = "1738532aa734830eaf4f983d5d824c2afc5d8ea8"
+class = "CITE"
+cite = "packages/coding-agent/src/core/agent-session.ts:1"
+reason = "Pi v1.8.0 parity update (fix(coding): record custom session directory explicitly instead of guessing from paths and create session dirs lazily on write (Pi 9063e9d1f0, #12702))."
+
+[[entry]]
+path = "internal/codingagent/resume_hint_test.go"
+commit = "1738532aa734830eaf4f983d5d824c2afc5d8ea8"
+class = "CITE"
+cite = "packages/coding-agent/src/core/session-manager.ts:1"
+reason = "Pi v1.8.0 parity update (fix(coding): record custom session directory explicitly instead of guessing from paths and create session dirs lazily on write (Pi 9063e9d1f0, #12702))."
+
+[[entry]]
+path = "tui/extension_input_test.go"
+commit = "97a6c14c9b83f5c22aadbdf9d36d063eb6c4f705"
+class = "CITE"
+cite = "packages/tui/src/components/input.ts:1"
+reason = "Pi v1.8.0 parity update (fix(tui): TextInput.SetValue moves cursor to end, records undo step, and ends current edit (Pi 35b9817da6, 1baa42441c, #12677))."
+
+[[entry]]
+path = "tui/input_semantics_regression_test.go"
+commit = "97a6c14c9b83f5c22aadbdf9d36d063eb6c4f705"
+class = "CITE"
+cite = "packages/tui/src/components/input.ts:1"
+reason = "Pi v1.8.0 parity update (fix(tui): TextInput.SetValue moves cursor to end, records undo step, and ends current edit (Pi 35b9817da6, 1baa42441c, #12677))."
+
+[[entry]]
+path = "ai/openrouter_finish_reason_test.go"
+commit = "cf1194e1f990daee72c528f4c260aa194de8a30d"
+class = "CITE"
+cite = "packages/ai/src/api/openai-completions.ts:1"
+reason = "Pi v1.8.0 parity update (fix(ai): retry native Google MALFORMED_RESPONSE stops and narrow OpenRouter empty-stop retries to MALFORMED_RESPONSE (Pi db5ee1b18e, 4bd98dd630))."
+
+[[entry]]
+path = "chord/next/host/host_facet_test.go"
+commit = "440d179f1247b8661ff7244adcb435f92a5927f9"
+class = "CITE"
+cite = "packages/chord/src/host/facet.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord/surfaces,ai): add RenderMessage, FacetHost.PrincipalKey, URL-safe base64 Google thought signatures, and re-vendor chord node/client to Pi 67349d9dbc (Pi ERNDL-1320, #12689))."
+
+[[entry]]
+path = "chord/sync/limits_test.go"
+commit = "df0bf7b070fcbc7adc636cdad598acf600152f25"
+class = "CITE"
+cite = "packages/chord/src/sync/batch.ts:1"
+reason = "Pi v1.8.0 parity update (perf(chord/sync): encode outbox commits once per page read, reuse first-page lines on upload, and re-vendor chord node/client to Pi a76721496f (Pi ERNDL-1155))."
+
+[[entry]]
+path = "chord/nextnode/plugins/plugins_watcher_test.go"
+commit = "3fb4551182e964fa8270f8004701c6bd0fdebb2d"
+class = "CITE"
+cite = "packages/chord/src/node/plugins/watcher.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord/plugins): name changed base files in PluginsState.Base, cache list across non-base changes, and re-vendor chord node/client to Pi de5344be51 (Pi ERNDL-1315))."
+
+[[entry]]
+path = "ai/openai_reasoning_signature_only_test.go"
+commit = "6da6d85ba9383ec32686762472320f646e5d4645"
+class = "CITE"
+cite = "packages/ai/src/types.ts:1"
+reason = "Pi v1.8.0 parity update (fix(ai,codemode): pass sessionId to classifier/image calls and preserve reasoning_details signatures across indexes (Pi 0e2fa0b813, a9ee7a3580))."
+
+[[entry]]
+path = "chord/nextnode/surfaces/surfaces_build_test.go"
+commit = "33cd965b2fcc86dea9c0dace68c54ec12c3d8f23"
+class = "CITE"
+cite = "packages/chord/src/node/surfaces/current.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord/surfaces,plugins,app): tagged ScriptsState v2 via Follow, AppliedChanges with RestartNeeded sweep, installed roots, and re-vendor chord node/client to Pi a306a2fe20 (Pi ERNDL-1294))."
+
+[[entry]]
+path = "chord/nextnode/surfaces/surfaces_published_push_test.go"
+commit = "33cd965b2fcc86dea9c0dace68c54ec12c3d8f23"
+class = "CITE"
+cite = "packages/chord/src/node/surfaces/current.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord/surfaces,plugins,app): tagged ScriptsState v2 via Follow, AppliedChanges with RestartNeeded sweep, installed roots, and re-vendor chord node/client to Pi a306a2fe20 (Pi ERNDL-1294))."
+
+[[entry]]
+path = "chord/next/contracts/declare_test.go"
+commit = "160705c798f0a0e966a7258548b8ca083a4ff366"
+class = "CITE"
+cite = "packages/chord/src/contracts/contract.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): replace grantable members and flags with remote contract ticks, bump ProtocolVersion to 4, and re-vendor chord node/client to Pi 8ce40cab18 (Pi ERNDL-1304))."
+
+[[entry]]
+path = "chord/next/contracts/evolve_test.go"
+commit = "160705c798f0a0e966a7258548b8ca083a4ff366"
+class = "CITE"
+cite = "packages/chord/src/contracts/contract.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): replace grantable members and flags with remote contract ticks, bump ProtocolVersion to 4, and re-vendor chord node/client to Pi 8ce40cab18 (Pi ERNDL-1304))."
+
+[[entry]]
+path = "chord/next/contracts/history_test.go"
+commit = "160705c798f0a0e966a7258548b8ca083a4ff366"
+class = "CITE"
+cite = "packages/chord/src/contracts/contract.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): replace grantable members and flags with remote contract ticks, bump ProtocolVersion to 4, and re-vendor chord node/client to Pi 8ce40cab18 (Pi ERNDL-1304))."
+
+[[entry]]
+path = "chord/next/host/remote_hold_kept_test.go"
+commit = "160705c798f0a0e966a7258548b8ca083a4ff366"
+class = "CITE"
+cite = "packages/chord/src/host/admission.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): replace grantable members and flags with remote contract ticks, bump ProtocolVersion to 4, and re-vendor chord node/client to Pi 8ce40cab18 (Pi ERNDL-1304))."
+
+[[entry]]
+path = "chord/nextnode/workers/workers_control_test.go"
+commit = "db6587ad5196a1bc57b3c2ecc443dce0598655c3"
+class = "CITE"
+cite = "packages/chord/src/node/workers/control.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord/workers,plugins): decide rollouts from worker runs, add PluginRuntime.Runs, and re-vendor chord node/client to Pi ec4f8c0e33 (Pi ERNDL-1296))."
+
+[[entry]]
+path = "chord/next/host/host_query_reader_queue_test.go"
+commit = "664d2d7878d0cef155a94ab81ff04937e8c504ce"
+class = "CITE"
+cite = "packages/chord/src/host/admission.ts:1"
+reason = "Pi v1.8.0 parity update (feat(chord): add listOf and whileFollowed followed state members (Pi ERNDL-1242, D134/D135))."
+
+[[entry]]
+path = "chord/next/store/evidence_storeB_adapter_test.go"
+commit = "00942432c91a7f947c02df469288fe4071c64fb1"
+class = "CITE"
+cite = "packages/chord/src/store/adapter.ts:1"
+reason = "Pi v1.8.0 parity update (fix(chord,durable): use sqlite.BoundLimit (LIMIT +?) to keep bound-limit SQLite statements prepared (Pi ERNDL-1297))."
+
+[[entry]]
+path = "chord/next/store/sql_test.go"
+commit = "00942432c91a7f947c02df469288fe4071c64fb1"
+class = "CITE"
+cite = "packages/chord/src/store/adapter.ts:1"
+reason = "Pi v1.8.0 parity update (fix(chord,durable): use sqlite.BoundLimit (LIMIT +?) to keep bound-limit SQLite statements prepared (Pi ERNDL-1297))."
+
+[[entry]]
+path = "durable/core/rec/rec_test.go"
+commit = "68250b35c0038eae49a7a381f29d5ff5beb5a87c"
+class = "CITE"
+cite = "packages/durable/src/storage/sqlite/migrations.ts:113"
+reason = "Pi v1.8.0 schema v3 (#12682) stores indexed strings as plain text instead of JSON string literals."
+
+[[entry]]
+path = "durable/core/store/open_test.go"
+commit = "68250b35c0038eae49a7a381f29d5ff5beb5a87c"
+class = "CITE"
+cite = "packages/durable/src/storage/sqlite/migrations.ts:135"
+reason = "Pi v1.8.0 bumps CURRENT_SQLITE_SCHEMA_VERSION from 2 to 3, so the newer-version refusal test checks version 4 against supported version 3."
+
+[[entry]]
+path = "ai/images_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/src/api/openrouter-chat-images.ts:1"
+reason = "Pi v1.8.0 splits OpenRouter chat image models onto openrouter-chat-images and adds radius image models to IMAGE_MODELS."
+
+[[entry]]
+path = "ai/openai_reasoning_details_signature_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/src/api/openai-completions.ts:249"
+reason = "Pi v1.8.0 keeps reasoning_details entries with distinct index values separate rather than merging index 9 into index 0."
+
+[[entry]]
+path = "ai/usage_cost_test.go"
+commit = "e1ba5d1e11f0dbf92a09166e89159a649240dac5"
+class = "CITE"
+cite = "packages/ai/catalog/providers/google.ts:1"
+reason = "Pi v1.8.0 updates google/gemini-2.5-pro catalog pricing to 0.75/3.75/0.075 per million tokens."
+
+[[entry]]
+path = "internal/crossspawn/windows_plan_test.go"
+commit = "62271a36adabeed25ffd07b2a8bf270f38ac35ec"
+class = "CITE"
+cite = "packages/coding-agent/src/utils/child-process.ts:1"
+reason = "Pi v1.8.0 updates cross-spawn to 7.1.2 (quotes command, replaces % with %%cd:~,%, rejects CR/LF, drops second escape pass on .cmd shims); internal/crossspawn/windows_plan.go and windows_plan_test.go mirror it."

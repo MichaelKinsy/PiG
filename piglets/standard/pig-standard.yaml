@@ -2,7 +2,7 @@ name: pig-standard
 description: "Explicit PiG composition built from ordinary extension Resources."
 
 release:
-  version: 0.9.0
+  version: 0.9.5
 
 build:
   extensionRealization: fused

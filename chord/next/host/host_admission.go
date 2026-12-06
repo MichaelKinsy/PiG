@@ -141,10 +141,9 @@ type decisionOwner struct {
 	caller caller
 	// dependent is the object whose attempt it admits (its references' dependent: cycles, the start barrier); nil for a route.
 	dependent *chordObject
-	// grants is an object's contract grants (grantable members and flags, slice 15 §1.2), against which an allowed value
-	// is read; nil for a route (hasGrants == false), whose value is passed on as it is.
-	hasGrants bool
-	grants    []string
+	// version is an object's contract's current version, whose ticks an allowed value's granted names (D149);
+	// nil for a route, whose value is passed on as it is.
+	version *contracts.VersionData
 	// moved: something it reads changed (a source's state, the decision's value, in that change's batch): check it again.
 	moved func()
 }
@@ -326,6 +325,9 @@ func (d *Decision) declare(admit func(self AdmitSelf) (any, error), ctx context.
 	if dependents := source.DependentSet(); dependents != nil {
 		dependents.Add(d)
 	}
+	if handle, ok := source.(state.SourceHandle); ok && getsFollowed(d.references) {
+		handle.Follow()
+	}
 	return nil
 }
 
@@ -360,7 +362,7 @@ func (d *Decision) settle(long blocked, ctx context.Context) *keyedPromise[*verd
 			return
 		}
 		label := d.owner.label + ": a live query of its admission"
-		openReaders(d.owner.host, d.readers, d.readerWake, long, label, ctx, func(reading parkResult) {
+		openReaders(d.owner.host, d.readers, d.readerWake, long, label, ctx, nil, func(reading parkResult) {
 			if reading.kind != parkingReady {
 				// A live query whose read has not run yet keeps the last decision, as a source that only loads does.
 				loading := reading.kind == parkingParked && reading.shown.Kind == RefStateLoading
@@ -457,6 +459,9 @@ func (d *Decision) release() {
 		if dependents := d.source.DependentSet(); dependents != nil {
 			dependents.Delete(d)
 		}
+		if handle, ok := d.source.(state.SourceHandle); ok && getsFollowed(d.references) {
+			handle.Unfollow()
+		}
 	}
 	d.source = nil
 	for _, each := range d.readers {
@@ -521,6 +526,14 @@ func (d *Decision) unsettled(found check) *verdict {
 // `Allow(value)` nor `Deny(reason)` breaks.
 func (d *Decision) read(ctx context.Context) *verdict {
 	label := d.owner.label
+	if handle, ok := d.source.(state.SourceHandle); ok && handle.Start().Kind == state.StartNone {
+		if d.decided != nil {
+			return d.decided.verdict
+		}
+		loadingErr := data.NewChordError(data.ChordErrorInit{Code: data.CodeUnavailable, Message: label + ": its admission is loading"}, nil)
+		cause := data.WaitingFor(label, loadingErr)
+		return &verdict{kind: verdictParked, shown: refLoading, firstPass: false, cause: &cause}
+	}
 	var raw delta.JsonValue
 	var err error
 	if d.source != nil {
@@ -536,7 +549,7 @@ func (d *Decision) read(ctx context.Context) *verdict {
 		reason, _ := object.Get("reason")
 		message, hasMessage := object.Get("message")
 		if kind == "allow" && hasValue {
-			if !d.owner.hasGrants {
+			if d.owner.version == nil {
 				d.countWalk()
 				return d.allowRoute(value)
 			}
@@ -571,30 +584,47 @@ func (d *Decision) allowObject(ctx context.Context, value delta.JsonValue, label
 	if !ok || obj == nil {
 		return brokenRead("its admission's value is an object (allow({ granted, ...data }))", label)
 	}
-	grants := d.owner.grants
-	var names []string
+	version := d.owner.version
+	var closure []string
+	var grantedMembers map[string]bool
 	if listedRaw, hasGranted := obj.Get("granted"); hasGranted && listedRaw != nil {
 		listed, ok := listedRaw.([]delta.JsonValue)
 		if !ok {
-			return brokenRead("its admission's granted is a list of names", label)
+			return brokenRead("its admission's granted is a list of tick names", label)
 		}
 		if len(listed) > 0 {
-			seen := make(map[string]struct{}, len(listed))
+			closureSet := make(map[string]struct{}, len(listed))
 			for _, item := range listed {
 				name, ok := item.(string)
-				if !ok || !slices.Contains(grants, name) {
-					return brokenRead(fmt.Sprintf("its admission granted %s: no grantable member or flag of its contract", jsStringifyAny(ctx, item)), label)
+				idx := -1
+				if ok {
+					idx = slices.Index(version.TickNames, name)
 				}
-				if _, dup := seen[name]; !dup {
-					seen[name] = struct{}{}
-					names = append(names, name)
+				if !ok || idx < 0 {
+					return brokenRead(fmt.Sprintf("its admission granted %s: no tick of its contract", jsStringifyAny(ctx, item)), label)
+				}
+				td := version.Ticks[idx]
+				for _, t := range td.Closure {
+					if _, dup := closureSet[t]; !dup {
+						closureSet[t] = struct{}{}
+						closure = append(closure, t)
+					}
+				}
+				if len(td.Members) > 0 {
+					if grantedMembers == nil {
+						grantedMembers = make(map[string]bool, len(td.Members))
+					}
+					for _, m := range td.Members {
+						grantedMembers[m] = true
+					}
 				}
 			}
-			slices.Sort(names)
+			slices.Sort(closure)
 		}
 	}
 	d.countWalk()
-	if d.decided != nil && d.decided.kind == verdictAllow && slices.Equal(d.decided.names, names) && data.SameJson(d.decided.value, obj, "granted") {
+	sameClosure := d.decided != nil && d.decided.kind == verdictAllow && slices.Equal(d.decided.names, closure)
+	if sameClosure && data.SameJson(d.decided.value, obj, "granted") {
 		d.decided.value = obj
 		return d.decided.verdict
 	}
@@ -606,15 +636,20 @@ func (d *Decision) allowObject(ctx context.Context, value delta.JsonValue, label
 		}
 	}
 	granted := contracts.NoGrants
-	if len(names) > 0 {
-		granted = make(map[string]bool, len(names))
-		for _, name := range names {
+	if sameClosure {
+		granted = d.decided.verdict.granted
+	} else if len(closure) > 0 {
+		granted = make(map[string]bool, len(closure)+len(grantedMembers))
+		for _, name := range closure {
 			granted[name] = true
+		}
+		for member := range grantedMembers {
+			granted[member] = true
 		}
 	}
 	admitted := AdmittedValue{Data: dataObj, Granted: granted}
 	v := &verdict{kind: verdictAllow, value: dataObj, admitted: admitted, granted: granted}
-	d.decided = &decided{kind: verdictAllow, verdict: v, value: obj, names: names}
+	d.decided = &decided{kind: verdictAllow, verdict: v, value: obj, names: closure}
 	return v
 }
 
@@ -715,7 +750,7 @@ func (a *attempt) runAdmission(admission *servedAdmission, dl *deadline) *keyedP
 			return
 		}
 		decision := newDecision(decisionOwner{
-			host: object.host, label: object.text, caller: a.caller(), dependent: object, hasGrants: true, grants: curVer.Grants, moved: a.admissionMoved,
+			host: object.host, label: object.text, caller: a.caller(), dependent: object, version: curVer, moved: a.admissionMoved,
 		})
 		// A remote object's identity has its principal.
 		err = decision.declare(func(self AdmitSelf) (any, error) { return admission.admit(object.params, object.principal, self) }, a.opening)

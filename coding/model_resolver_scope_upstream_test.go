@@ -20,7 +20,7 @@ func TestModelResolverPersistedScopeUpstream(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			services := newTestServices(t)
-			sonnet, err := BuildModel("anthropic/claude-sonnet-4-5", services)
+			sonnet, err := BuildModel("anthropic/claude-sonnet-4-6", services)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -33,7 +33,7 @@ func TestModelResolverPersistedScopeUpstream(t *testing.T) {
 			var want []string
 			if tc.scoped {
 				options.ScopedModels = []ScopedModel{{Model: sonnet}}
-				want = []string{"anthropic/claude-sonnet-4-5"}
+				want = []string{"anthropic/claude-sonnet-4-6"}
 				if err := services.SettingsManager().UpdateGlobal(func(settings *Settings) { settings.EnabledModels = want }); err != nil {
 					t.Fatal(err)
 				}

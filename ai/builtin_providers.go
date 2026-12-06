@@ -70,14 +70,14 @@ func GetAllBuiltinModels(provider string) []AnyModel {
 // builtinClassifiers are the classifier implementations of the providers that serve classifier models.
 func builtinClassifiers(provider string) ProviderClassifierMap {
 	switch provider {
-	case "typesafe", "opencode", "openrouter", "vercel-ai-gateway":
+	case "typesafe", "opencode", "opencode-go", "baseten", "openrouter", "vercel-ai-gateway": //portlint:allow providerliteral upstream packages/ai/src/providers/all.ts registers built-in classifier providers
 		return ProviderClassifierMap{ClassifierAPITypesafeSystemOne: TypesafeSystemOneAPI()}
 	case "github-copilot": //portlint:allow providerliteral the built-in registry entry for providers/github-copilot.ts:70 `classifiers: { "openai-decisions": copilotV1(...), "typesafe-system-one": copilotV1(...) }`
 		return ProviderClassifierMap{
 			ClassifierAPIOpenAIDecisions:   githubCopilotV1(OpenAIDecisionsAPI()),
 			ClassifierAPITypesafeSystemOne: githubCopilotV1(TypesafeSystemOneAPI()),
 		}
-	case "cloudflare-workers-ai":
+	case "cloudflare-workers-ai": //portlint:allow providerliteral upstream builtin provider registry dispatches cloudflare-workers-ai classifier API
 		return ProviderClassifierMap{ClassifierAPICloudflareWorkersAISystemOne: CloudflareClassifier(CloudflareWorkersAISystemOneAPI())}
 	case "openai": //portlint:allow providerliteral the built-in registry entry for providers/openai.ts:31 `classifiers: { "openai-decisions": ... }`
 		return ProviderClassifierMap{ClassifierAPIOpenAIDecisions: OpenAIDecisionsAPI()}
@@ -137,7 +137,7 @@ func builtinProvider(id string) *ModelsProvider {
 		options.API = withBuiltinStreamWrapper(id, &ProviderStreams{Stream: builtinModuleStream, StreamSimple: builtinModuleStream})
 	}
 	if len(GetImageModels(BuiltinImageProvider(id))) > 0 {
-		options.Images = ProviderImageAPIMap{APIImagesOpenRouter: OpenRouterImagesAPI()}
+		options.Images = ProviderImageAPIMap{APIImagesOpenRouterChat: OpenRouterChatImagesAPI(), APIImagesOpenRouter: OpenRouterImagesAPI()}
 	}
 	return CreateProvider(options)
 }

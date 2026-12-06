@@ -76,7 +76,7 @@ for (const m of [pi, pig]) {
  const root = mkdtempSync(join(tmpdir(), "sdk-defaults-"));
  const cwd = join(root, "project"), agentDir = join(root, "agent");
  mkdirSync(cwd); mkdirSync(agentDir);
- const model = ai.getModel("anthropic", "claude-sonnet-4-5");
+ const model = ai.getModel("anthropic", "claude-sonnet-4-6"); // sdk-session-manager.test.ts:29 (Pi v1.8.0)
  assert.ok(model);
  try {
   // uses agentDir for the default persisted session path

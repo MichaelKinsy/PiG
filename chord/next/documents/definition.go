@@ -18,7 +18,7 @@ import (
 // the checked `migrate` of an older value and, for a persisted document, its checkpoint rule (slice 6a §10).
 //
 // Go forced differences: the TypeScript overloads that require `checkpointWhen` with `persist: true` and forbid it
-// otherwise are type-level (designed out; the Go StateOptions is one struct and the declaring attempt checks the
+// otherwise are type-level (designed out; the Go DocumentOptions is one struct and the declaring attempt checks the
 // store, P3); `DocumentOf<S>` is *JsonObject; the validator is the one of the definition's schema snapshot.
 
 // JsonObject is a document root: a JSON object.
@@ -62,8 +62,8 @@ type CheckpointWhen func(value *JsonObject, ops []delta.Op, info CheckpointInfo)
 // *contracts.HostKind (addresses of that kind).
 type KeyedBy = any
 
-// StateOptions is what DefineState takes.
-type StateOptions struct {
+// DocumentOptions is what DefineDocument takes.
+type DocumentOptions struct {
 	Schema  contracts.Schema
 	Version int
 	// Initial is checked against the schema once, when the declaring definition is first used.
@@ -71,7 +71,7 @@ type StateOptions struct {
 	// Migrate maps a value of an older version `from` to this version's shape; pure. Required to read older values.
 	Migrate func(old *JsonObject, from int) (*JsonObject, error)
 	// Keyed is what the definition is keyed by (Pi's `KeyedBy`): nothing (false or nil, a singleton), string keys (true)
-	// or a *contracts.HostKind, whose addresses key it. Any other value is refused by DefineState.
+	// or a *contracts.HostKind, whose addresses key it. Any other value is refused by DefineDocument.
 	Keyed KeyedBy
 	// Persist stores the document in the host's store; only in `local` types with empty params (P3).
 	Persist bool
@@ -79,21 +79,21 @@ type StateOptions struct {
 	CheckpointWhen CheckpointWhen
 }
 
-// DefineState declares a document: a singleton per object, or with Keyed true many per object, each by a string key, or
+// DefineDocument declares a document: a singleton per object, or with Keyed true many per object, each by a string key, or
 // with Keyed a host kind many per object, each by an address of that kind, belonging to that host (the store exports,
 // imports and deletes it with the host's data); with Persist stored in the host's store. Its name is a restricted name
 // (lowercase `[a-z0-9@/._~-]`).
-func DefineState(name string, options StateOptions) (*StateDefinition, error) {
-	if err := contracts.CheckName(name, "A state name"); err != nil {
+func DefineDocument(name string, options DocumentOptions) (*DocumentDefinition, error) {
+	if err := contracts.CheckName(name, "A document name"); err != nil {
 		return nil, err
 	}
-	return newStateDefinition(name, options)
+	return newDocumentDefinition(name, options)
 }
 
 func neverCheckpoint(*JsonObject, []delta.Op, CheckpointInfo) bool { return false }
 
-// StateDefinition is a declared document.
-type StateDefinition struct {
+// DocumentDefinition is a declared document.
+type DocumentDefinition struct {
 	Name    string
 	Schema  contracts.Schema
 	Version int
@@ -113,12 +113,12 @@ type StateDefinition struct {
 	checked atomic.Bool
 }
 
-func newStateDefinition(name string, options StateOptions) (*StateDefinition, error) {
+func newDocumentDefinition(name string, options DocumentOptions) (*DocumentDefinition, error) {
 	snapshot, err := contracts.SnapshotSchema(options.Schema, name)
 	if err != nil {
 		return nil, err
 	}
-	fingerprint, err := contracts.FingerprintOf(snapshot.Normal)
+	fingerprint, err := contracts.SchemaFingerprint(options.Schema, name)
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +130,7 @@ func newStateDefinition(name string, options StateOptions) (*StateDefinition, er
 	if err != nil {
 		return nil, err
 	}
-	return &StateDefinition{
+	return &DocumentDefinition{
 		Name: name, Schema: options.Schema, Version: options.Version, Keyed: keyed, Host: host, Persist: options.Persist,
 		Fingerprint: fingerprint, snapshot: snapshot, initial: options.Initial, migrate: options.Migrate,
 		checkpoint: checkpoint,
@@ -156,12 +156,12 @@ func keyedBy(keyed KeyedBy) (bool, *contracts.HostKind, error) {
 
 // CheckpointWhen reports whether a persisted document's change is stored as a new base (its `checkpointWhen`); never
 // asked in memory.
-func (definition *StateDefinition) CheckpointWhen(value *JsonObject, ops []delta.Op, info CheckpointInfo) bool {
+func (definition *DocumentDefinition) CheckpointWhen(value *JsonObject, ops []delta.Op, info CheckpointInfo) bool {
 	return definition.checkpoint(value, ops, info)
 }
 
 // Initial is a fresh `initial()` value; the first is checked against the schema (counted), later ones are not (R8).
-func (definition *StateDefinition) Initial(ctx context.Context) (*JsonObject, error) {
+func (definition *DocumentDefinition) Initial(ctx context.Context) (*JsonObject, error) {
 	value := definition.initial()
 	if definition.checked.Load() {
 		return value, nil
@@ -176,7 +176,7 @@ func (definition *StateDefinition) Initial(ctx context.Context) (*JsonObject, er
 // Migrate is old, a value of version `from`, migrated to this version and checked against the schema once, as it is
 // produced (R8, counted). It fails without a `migrate` (the access is refused, the data kept) and when the result does
 // not match.
-func (definition *StateDefinition) Migrate(old *JsonObject, from int, ctx context.Context) (*JsonObject, error) {
+func (definition *DocumentDefinition) Migrate(old *JsonObject, from int, ctx context.Context) (*JsonObject, error) {
 	if definition.migrate == nil {
 		return nil, fmt.Errorf("%s: no migrate from version %d to %d", definition.Name, from, definition.Version)
 	}
@@ -190,7 +190,7 @@ func (definition *StateDefinition) Migrate(old *JsonObject, from int, ctx contex
 	return value, nil
 }
 
-func (definition *StateDefinition) check(value *JsonObject, what string, ctx context.Context) error {
+func (definition *DocumentDefinition) check(value *JsonObject, what string, ctx context.Context) error {
 	if metrics := chordctx.Telemetry(ctx).Metrics(); metrics != nil {
 		metrics.Counter("chord.data.validations", telemetry.InstrumentOptions{}).Add(1, nil)
 	}

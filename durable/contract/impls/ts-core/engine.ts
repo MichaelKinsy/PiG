@@ -95,7 +95,7 @@ export class Engine {
     if (this.options.sidecar) s.run(SIDECAR_DDL)
     const meta = s.all<{ next_id: string; next_seq: number }>("SELECT next_id, next_seq FROM durable_metadata WHERE singleton = 1")[0]!
     const docs = s.all<{ id: number; kind: string }>("SELECT id, kind FROM documents")
-    const docId = (kind: string) => docs.find(d => d.kind === JSON.stringify(kind))!.id
+    const docId = (kind: string) => docs.find(d => d.kind === kind || d.kind === JSON.stringify(kind))!.id
     const liveDoc = docId("pi.live"), usageDoc = docId("pi.usage")
     const usage = s.all<{ content: string }>("SELECT content FROM document_revisions WHERE document_id = ? AND kind = 'base' ORDER BY seq DESC LIMIT 1", usageDoc)[0]!.content
     const revs = s.all<{ kind: string; content: string }>("SELECT kind, content FROM document_revisions WHERE document_id = ? ORDER BY seq", liveDoc)

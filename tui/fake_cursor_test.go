@@ -85,6 +85,7 @@ func TestMainScreenDrawsTheFocusedFakeCursorAndOmitsItWhenTheHardwareCursorIsSho
 	build := func(ui *TuiMainScreen) {
 		input := NewInput(InputOptions{})
 		input.SetValue("abc")
+		input.HandleInput("\x01") // Ctrl+A: the cursor on "a"
 		input.SetFocused(true)
 		ui.Add(input)
 	}
@@ -105,6 +106,7 @@ func TestMainScreenKeepsTheFakeCursorOfAnUnfocusedInput(t *testing.T) {
 	got := renderedFrame(t, true, func(ui *TuiMainScreen) {
 		input := NewInput(InputOptions{})
 		input.SetValue("abc")
+		input.HandleInput("\x01") // Ctrl+A: the cursor on "a"
 		ui.Add(input)
 	})
 	if !strings.Contains(got, "> \x1b[7ma\x1b[27mbc") {

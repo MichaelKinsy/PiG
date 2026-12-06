@@ -895,6 +895,7 @@ static OVERFLOW_PATTERNS: LazyLock<Vec<Pattern>> = LazyLock::new(|| {
         r"prompt (?:is )?too long",
         r"prompt exceeds max length",
         r"(?:^|[^a-z0-9_])request_too_large(?:[^a-z0-9_]|$)",
+        r"decoded body exceeds \d+ bytes",
         r"input is too long for requested model",
         r"exceeds the context window",
         r"exceeds (?:the )?(?:model'?s )?maximum context length(?: of [\d,]+ tokens?|\s*\([\d,]+\))",
@@ -957,6 +958,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "admission ceiling",
         "rate.?limit",
         "too many requests",
+        "^throttling error:",
         "rate increased too quickly",
         // Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057).
         "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])",
@@ -972,6 +974,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "upstream_stream_read_error",
         "stream was interrupted",
         "http/?2 stream failed",
+        "upstream.?sse.?stream.?failed",
         "network.?error",
         "connection.?error",
         "connection.?refused",
@@ -1021,6 +1024,7 @@ static RETRYABLE_PROVIDER_ERROR_PATTERN: LazyLock<Pattern> = LazyLock::new(|| {
         "subscription_sharing_usage_unavailable",
         "subscription_sharing_user_unavailable",
         "provider stopped with: error",
+        "provider stopped with: malformed_response",
     ])
 });
 

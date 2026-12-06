@@ -32,7 +32,7 @@ var barrelGo = map[string]any{
 	"TuiMainScreen": (*TuiMainScreen)(nil), "VStack": (*VStack)(nil),
 	"allocateImageId": AllocateImageID, "backgroundAnsi": BackgroundAnsi, "calculateImageRows": CalculateImageRows, "colorToHex": ColorToHex,
 	"colorToOkhsl": ColorToOkhsl, "colorToOklch": ColorToOklch, "colorToRgb": ColorToRgb, "compositeTuiLine": CompositeTuiLine,
-	"decodeKittyPrintable": DecodeKittyPrintable, "deleteAllKittyImages": DeleteAllKittyImages, "deleteKittyImage": DeleteKittyImage,
+	"decodeKittyPrintable": DecodeKittyPrintable, "decodePrintableKey": DecodePrintableKey, "deleteAllKittyImages": DeleteAllKittyImages, "deleteKittyImage": DeleteKittyImage,
 	"detectCapabilities": DetectCapabilities, "encodeITerm2": EncodeITerm2, "encodeKitty": EncodeKitty, "foregroundAnsi": ForegroundAnsi,
 	"formatProgramResume": FormatProgramResume, "formatProgramResumeClear": FormatProgramResumeClear, "formatProgramStatus": FormatProgramStatus, "fuzzyFilter": FuzzyFilter[string], "fuzzyMatch": FuzzyMatchScore, "getCapabilities": GetCapabilities,
 	"getCellDimensions": GetCellDimensions, "getGifDimensions": GetGIFDimensions, "getImageDimensions": GetImageDimensions,

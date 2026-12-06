@@ -74,7 +74,7 @@ def _detect_from_environment(env: Mapping[str, str], platform: str, tmux_forward
     if get("TMUX") or term.startswith("tmux"):
         return TerminalCapabilities(None, true_color_hint, tmux_forwards_hyperlink())
     if term.startswith("screen"):
-        return TerminalCapabilities(None, true_color_hint, False)
+        return TerminalCapabilities(None, term.endswith("-direct"), False)
     if get("KITTY_WINDOW_ID") or term_program == "kitty":
         return TerminalCapabilities("kitty", True, True)
     if term_program == "ghostty" or "ghostty" in term or get("GHOSTTY_RESOURCES_DIR"):

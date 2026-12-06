@@ -72,6 +72,14 @@ type ResolvedLink struct {
 	// resolves knows which run of the host its link reaches before that host's first call runs; never for a link that closes
 	// before its handshake. It must not throw. Nil: none.
 	Opened func(incarnation string)
+	// Refused is called when the route does not take the link, right before it closes it: the address is still suspended when
+	// this resolve completes, or it was suspended while this resolve ran and nobody holds it now, or this host is closing;
+	// never for a link it takes. It must not throw. Nil: none. (ERNDL-1293)
+	Refused func()
+	// Settled, when non-nil, is called after the route finishes deciding whether to take or refuse this link.
+	// Go-only synchronization for Pi's Promise microtask ordering (where route's await continuation runs before
+	// queued operations behind a start in workers).
+	Settled func()
 }
 
 // routeLinkOptions is what a host's routeLink takes of a resolved link besides the link.
@@ -101,10 +109,13 @@ type RouteHandle struct {
 	// lock that `Resolve` (before its `chordctx.Suspend`) enters, nor one that a Link's Close enters (the host closes links
 	// inside its sections): that is an AB/BA deadlock with the host's loop. Call them from outside the holder.
 	Retry func(address contracts.Address) bool
+	// Recover is Retry except that a suspended address is left as it is: a failed one resolves again now if held, a
+	// suspended one stays suspended (a rollout clearing failures keeps a stopped address stopped). (ERNDL-1293)
+	Recover func(address contracts.Address) bool
 	// Suspend makes address resolve nothing while it has holders: they wait `failed { waiting }` ("suspended") once its
-	// link is gone; the suspension ends with its last holder or Retry. It enters the host's loop: the lock-order rule of
-	// Retry applies.
-	Suspend func(address contracts.Address)
+	// link is gone, and a resolve running meanwhile serves nobody unless the suspension ended first and a holder wants the
+	// address. Reports whether it suspended the address (false: nobody holds it, nothing is kept). (ERNDL-1293)
+	Suspend func(address contracts.Address) bool
 }
 
 // routed is one address of a route: its path, whether its `resolve` runs, why it fails its holders, whether it is suspended.
@@ -119,6 +130,9 @@ type routed struct {
 	failure *data.ChordError
 	// suspended is whether the address resolves nothing while held.
 	suspended bool
+	// stoppedDuring records that a suspension was in force while the running resolve ran (reset when one starts): its
+	// outcome serves nobody unless a holder wants the address once the suspension was lifted (ERNDL-1293, D120, D131).
+	stoppedDuring bool
 	// span is the running `resolve`'s span: holders attaching meanwhile link to it; nil when nothing records.
 	span telemetry.TelemetrySpan
 }
@@ -216,16 +230,28 @@ func (r *route) retry(key string) bool {
 	return r.resolveIfHeld(routed)
 }
 
+// recover is `RouteHandle.recover`: retry, except that a suspended address is left as it is.
+func (r *route) recover(key string) bool {
+	if routed := r.addresses[key]; routed != nil && routed.suspended {
+		return false
+	}
+	return r.retry(key)
+}
+
 // suspend is `RouteHandle.suspend`: a held address resolves nothing until `retry` or its last holder; unheld, nothing is kept.
-func (r *route) suspend(key string) {
+// Reports whether it suspended the address.
+func (r *route) suspend(key string) bool {
 	routed := r.addresses[key]
 	if routed == nil || !routed.path.held() {
-		return
+		return false
 	}
 	routed.suspended = true
-	if routed.path.link() == nil && !routed.resolving {
+	if routed.resolving {
+		routed.stoppedDuring = true
+	} else if routed.path.link() == nil {
 		routed.path.unreachable(suspendedError(routed))
 	}
+	return true
 }
 
 // opened: one of this route's links completed its handshake: a later drop of it resolves its address again.
@@ -272,9 +298,7 @@ func (r *route) changed(routed *routed, event pathEvent) {
 	switch event.kind {
 	case pathReleased:
 		routed.suspended = false
-		if routed.path.link() == nil && !routed.resolving {
-			r.forget(routed.address.Key)
-		}
+		r.forgetIfUnused(routed)
 	case pathAttached:
 		switch {
 		case routed.suspended:
@@ -287,9 +311,10 @@ func (r *route) changed(routed *routed, event pathEvent) {
 			}
 		}
 	case pathDropped:
+		if r.forgetIfUnused(routed) {
+			return
+		}
 		switch {
-		case !routed.path.held():
-			r.forget(routed.address.Key)
 		case !routed.path.wanted():
 			// Held only by holds its admission holds back: nothing resolves for them.
 			return
@@ -303,11 +328,21 @@ func (r *route) changed(routed *routed, event pathEvent) {
 	}
 }
 
-func (r *route) forget(key string) {
-	delete(r.addresses, key)
-	if index := slices.Index(r.keys, key); index >= 0 {
+// forgetIfUnused forgets routed when nothing keeps it (no holder, no link, no running resolve) and it is still its
+// address's record: a callback the route ran (Refused, a link's close listener) may have released it and held the
+// address anew under a record of its own, which stays. Reports whether it forgot it (ERNDL-1293).
+func (r *route) forgetIfUnused(routed *routed) bool {
+	if routed.path.held() || routed.path.link() != nil || routed.resolving {
+		return false
+	}
+	if r.addresses[routed.address.Key] != routed {
+		return false
+	}
+	delete(r.addresses, routed.address.Key)
+	if index := slices.Index(r.keys, routed.address.Key); index >= 0 {
 		r.keys = slices.Delete(r.keys, index, index+1)
 	}
+	return true
 }
 
 // resolveIfHeld resolves the address if a holder wants its link (one the route's admission allows; any without an
@@ -343,6 +378,7 @@ func (r *route) resolve(routed *routed, trigger telemetry.TelemetrySpan) {
 		baseContext = chordctx.WithTelemetry(baseContext, span.Span())
 	}
 	routed.resolving = true
+	routed.stoppedDuring = false
 	loop := r.host.loop()
 	signal := parking.New()
 	ctx := context.WithValue(baseContext, parking.Key, signal)
@@ -395,35 +431,77 @@ type supersedable interface {
 
 // resolved is what `#resolve` does once `resolve` settled, in one section.
 func (r *route) resolved(routed *routed, resolved ResolvedLink, err error, span *chordtelemetry.OpenSpan) {
-	key := routed.address.Key
 	retried := routed.retried
 	routed.retried = false
 	routed.resolving = false
 	routed.span = nil
 	if err != nil {
-		// What a rejection that can be superseded carries is what is ended, reported and settled, as if `resolve` had returned it.
-		rejection, ok := err.(supersedable) //nolint:errorlint // the error `resolve` returned itself, not one that wraps it
-		if ok {
-			err = rejection.Unwrap()
-		}
-		resolveEnded(span, err)
-		if r.host.closing() {
-			return
-		}
-		r.host.report(HostError{Kind: ErrResolveFailed, Address: key, Error: err})
-		r.settle(routed, data.AsChordError(err, key))
-		// A retry that entered while the resolve ran is gone with the rejection (route.ts #resolveIfHeld :237), unless the rejection
-		// reports a failure that retry ended: it follows the rejection then, as a retry after the rejection was handled would. The
-		// question is asked here, in this section, not when the resolve read its failure.
-		if retried && ok && !routed.suspended && rejection.Superseded() {
-			routed.failure = nil
+		r.rejected(routed, err, retried, span)
+		return
+	}
+	r.completed(routed, resolved, span)
+}
+
+// rejected handles a rejected resolve (ERNDL-1293, D120).
+func (r *route) rejected(routed *routed, err error, retried bool, span *chordtelemetry.OpenSpan) {
+	key := routed.address.Key
+	// What a rejection that can be superseded carries is what is ended, reported and settled, as if `resolve` had returned it.
+	rejection, ok := err.(supersedable) //nolint:errorlint // the error `resolve` returned itself, not one that wraps it
+	if ok {
+		err = rejection.Unwrap()
+	}
+	if r.host.closing() {
+		resolveEnded(span, resolveEnd{kind: "failed", err: err})
+		return
+	}
+	if routed.suspended {
+		resolveEnded(span, resolveEnd{kind: "refused", err: err})
+		routed.path.unreachable(suspendedError(routed))
+		return
+	}
+	if routed.stoppedDuring {
+		resolveEnded(span, resolveEnd{kind: "refused", err: err})
+		if !r.forgetIfUnused(routed) {
 			r.resolveIfHeld(routed)
 		}
 		return
 	}
-	if r.host.closing() {
-		resolveEnded(span, data.NewChordError(data.ChordErrorInit{Code: data.CodeReleased, Reason: data.ReasonClosed, Message: "the host is closed"}, nil))
+	resolveEnded(span, resolveEnd{kind: "failed", err: err})
+	// Settled before the report: an `onError` that suspends the address (a circuit breaker) acts on the settled
+	// address, and nothing of this resolve tells its holders anything after it.
+	r.settle(routed, data.AsChordError(err, key))
+	r.host.report(HostError{Kind: ErrResolveFailed, Address: key, Error: err})
+	// A retry that entered while the resolve ran is gone with the rejection (route.ts #resolveIfHeld :237), unless the rejection
+	// reports a failure that retry ended: it follows the rejection then, as a retry after the rejection was handled would.
+	if retried && ok && !routed.suspended && rejection.Superseded() {
+		routed.failure = nil
+		r.resolveIfHeld(routed)
+	}
+}
+
+// completed handles a resolve that returned a link (ERNDL-1293, D131).
+func (r *route) completed(routed *routed, resolved ResolvedLink, span *chordtelemetry.OpenSpan) {
+	if resolved.Settled != nil {
+		defer resolved.Settled()
+	}
+	key := routed.address.Key
+	if r.host.closing() || routed.suspended || (routed.stoppedDuring && !routed.path.held()) {
+		resolveEnded(span, resolveEnd{kind: "refused"})
+		if resolved.Refused != nil {
+			resolved.Refused()
+		}
 		resolved.Link.Close()
+		if r.host.closing() {
+			return
+		}
+		// `Refused` or the link's close listener may have lifted the suspension (a `retry` resolving again) or released
+		// the last holder, which forgets this record and its suspension (a hold made then has a record of its own):
+		// only a record still suspended has holders to tell; an unheld one with nothing under way goes.
+		if routed.suspended {
+			routed.path.unreachable(suspendedError(routed))
+		} else {
+			r.forgetIfUnused(routed)
+		}
 		return
 	}
 	made := r.host.routeLink(resolved.Link, routeLinkOptions{
@@ -433,41 +511,42 @@ func (r *route) resolved(routed *routed, resolved ResolvedLink, err error, span 
 		closed := data.NewChordError(data.ChordErrorInit{
 			Code: data.CodeUnavailable, Message: key + ": the link closed before its handshake",
 		}, nil)
-		resolveEnded(span, closed)
+		resolveEnded(span, resolveEnd{kind: "failed", err: closed})
 		r.settle(routed, closed)
 		return
 	}
-	resolveEnded(span, nil)
+	resolveEnded(span, resolveEnd{kind: "linked"})
 	routed.failure = nil
 	// A peer that greeted first had its `hello` handled while the link was made, before it was registered here.
 	r.links[made] = &routeLinkEntry{routed: routed, greeted: made.greeted()}
 	routed.path.connected(made)
 }
 
-// resolveEnded: a resolve's span ends, `linked`, or `failed` with err.
-func resolveEnded(span *chordtelemetry.OpenSpan, err error) {
+type resolveEnd struct {
+	kind string
+	err  error
+}
+
+// resolveEnded: a resolve's span ends with end as its outcome: a failure with error status, a refused rejection's error kept.
+func resolveEnded(span *chordtelemetry.OpenSpan, end resolveEnd) {
 	if span == nil {
 		return
 	}
-	if err != nil {
-		chordtelemetry.SpanFailed(span.Span(), "resolve_failed", err)
-		span.SetOutcome("failed")
-		return
+	if end.kind == "failed" {
+		chordtelemetry.SpanFailed(span.Span(), "resolve_failed", end.err)
+	} else if end.kind == "refused" && end.err != nil {
+		span.Span().SetAttributes(telemetry.SpanAttributes{telemetry.Attr("error", chordtelemetry.SpanMessage(end.err))})
 	}
-	span.SetOutcome("linked")
+	span.SetOutcome(end.kind)
 }
 
-// settle: a resolve failed with err: its holders fail `failed { waiting }` with it (they stay on its path for its next
-// link), or the address goes when nobody holds it any more.
+// settle: a resolve failed with err (its address not suspended): its holders fail `failed { waiting }` with it (they
+// stay on its path for its next link), or the address goes when nobody holds it any more.
 func (r *route) settle(routed *routed, err *data.ChordError) {
-	if !routed.path.held() {
-		r.forget(routed.address.Key)
+	if r.forgetIfUnused(routed) {
 		return
 	}
 	routed.failure = err
-	if routed.suspended {
-		err = suspendedError(routed)
-	}
 	routed.path.unreachable(err)
 }
 

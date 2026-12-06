@@ -76,19 +76,22 @@ func (t *TextInput) Text() string    { return t.GetValue() }
 // GetValue returns the current JavaScript string, retaining unpaired UTF-16 units.
 func (t *TextInput) GetValue() string { return t.value }
 
-// SetValue replaces the value and clamps the existing UTF-16 cursor without rounding surrogate-half positions.
+// SetValue replaces the value and puts the cursor after it, as Editor.SetText does, so typing continues a prefilled value.
+// The change is one undo step when the value changes, and typing, kills, and yank-pop after it do not continue edits from before it.
 func (t *TextInput) SetValue(value string) {
-	t.value = jsstring.Canonical(value)
-	t.cursor = min(t.cursor, jsstring.Length(t.value))
+	canonical := jsstring.Canonical(value)
+	t.lastAction = ""
+	if canonical != t.value {
+		t.pushUndo()
+	}
+	t.value = canonical
+	t.cursor = jsstring.Length(t.value)
 	t.Invalidate()
 }
 
-// SetText sets the component text. Callback-driven Input retains its cursor as setValue does; host confirmation inputs prefill at the end.
+// SetText sets the component text and moves the cursor to the end, matching SetValue.
 func (t *TextInput) SetText(value string) {
 	t.SetValue(value)
-	if !t.callbacks {
-		t.cursor = jsstring.Length(value)
-	}
 }
 
 func (t *TextInput) pushUndo() { t.undoStack.Push(textInputState{t.value, t.cursor}) }
@@ -206,8 +209,9 @@ func (t *TextInput) HandleInput(data string) {
 		t.moveWordForward()
 		return
 	}
-	// input.ts decodes only Kitty CSI-u text; a modifyOtherKeys sequence carries ESC and is rejected like any control input.
-	if printable, ok := DecodeKittyPrintable(data); ok {
+	// Kitty CSI-u and xterm modifyOtherKeys printable character (e.g. \x1b[97u or \x1b[27;2;69~).
+	// Decode before the control-char check since escape sequences contain \x1b which would be rejected.
+	if printable, ok := DecodePrintableKey(data); ok {
 		t.insertCharacter(printable)
 		return
 	}

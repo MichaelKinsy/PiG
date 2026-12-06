@@ -388,3 +388,19 @@ func TestCredentialPrintModelWithoutProviderUsesCatalogOfConfiguredProviders(t *
 		t.Fatalf("got %q, %v", value, err)
 	}
 }
+
+func TestResolveCredentialForPrintModelWithEnvKey12783(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "sk-env-12783")
+	agentDir := t.TempDir()
+	runtime, err := createCredentialPrintRuntime(context.Background(), agentDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ResolveCredentialForPrint(context.Background(), Args{Model: "openai/gpt-4o"}, nil, runtime, AuthCommandAPIKey, nil)
+	if err != nil {
+		t.Fatalf("ResolveCredentialForPrint(--model openai/gpt-4o with env key) err = %v", err)
+	}
+	if got != "sk-env-12783" {
+		t.Fatalf("got %q, want %q", got, "sk-env-12783")
+	}
+}

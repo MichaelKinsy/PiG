@@ -35,7 +35,7 @@ func serveGatedNotes(h FacetHost, gate <-chan struct{}) error {
 			Methods: map[string]contracts.MethodFunction{"add": stub, "fail": stub, "wait": stub, "echo": stub},
 		}, nil
 	}, ServeOptions{Admit: func(*delta.JsonObject, data.Principal, AdmitSelf) (chord.Watchable[delta.JsonValue], error) {
-		return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"add", "fail", "echo"}))), nil
+		return constant(Allow(delta.JsonObjectOf("granted", []delta.JsonValue{"edit"}))), nil
 	}})
 }
 

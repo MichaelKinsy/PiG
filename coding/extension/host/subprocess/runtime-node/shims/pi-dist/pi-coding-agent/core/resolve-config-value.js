@@ -3,7 +3,7 @@
  * Used by auth-storage.ts and model-registry.ts.
  */
 import { execSync, spawnSync } from "child_process";
-import { getShellConfig } from "../utils/shell.js";
+import { getShellConfig, SHELL_COMMAND_ENV_VAR } from "../utils/shell.js";
 // Cache for shell command results (persists for process lifetime)
 const commandResultCache = new Map();
 const ENV_VAR_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -130,9 +130,11 @@ export function resolveConfigValue(config, env) {
 function executeWithConfiguredShell(command) {
     try {
         const { shell, args, commandTransport } = getShellConfig();
-        const commandFromStdin = commandTransport === "stdin";
-        const result = spawnSync(shell, commandFromStdin ? args : [...args, command], {
+        const transport = commandTransport ?? "argv";
+        const commandFromStdin = transport === "stdin";
+        const result = spawnSync(shell, transport === "argv" ? [...args, command] : args, {
             encoding: "utf-8",
+            env: transport === "env" ? { ...process.env, [SHELL_COMMAND_ENV_VAR]: command } : undefined,
             input: commandFromStdin ? command : undefined,
             timeout: 10000,
             stdio: [commandFromStdin ? "pipe" : "ignore", "pipe", "ignore"],

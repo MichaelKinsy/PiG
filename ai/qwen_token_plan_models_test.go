@@ -289,7 +289,7 @@ func TestQwenTokenPlanExposesReasoningEffortLevels(t *testing.T) {
 	for _, test := range qwenReasoningEffortCases() {
 		t.Run("exposes Qwen reasoning_effort levels for "+test.provider+"/"+test.modelID, func(t *testing.T) {
 			low := (*string)(nil)
-			if test.modelID == "glm-5.3" {
+			if test.modelID == "glm-5.3" || test.modelID == "deepseek-v4-flash-0731" || test.modelID == "deepseek-v4-pro-0813" {
 				low = ptrString("low")
 			}
 			assertThinkingLevelPresence(t, mustGeneratedModel(t, test.provider, test.modelID), map[ModelThinkingLevel]*string{

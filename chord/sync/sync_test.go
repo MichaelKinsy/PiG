@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
-	"slices"
 	"strings"
 	stdsync "sync"
 	"testing"
@@ -328,6 +327,11 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 		laptop.commit(batches[:5])
 		laptop.upload()
 		five := lastSeq(laptop.store())
+		bookmark, err := laptop.state.Get(background, session)
+		noError(t, err)
+		if bookmark == nil || bookmark.SyncedHead == nil || *bookmark.SyncedHead != five {
+			t.Fatalf("bookmark = %+v, want syncedHead=%d", bookmark, five)
+		}
 		laptop.commit(batches[5:7])
 		seven := lastSeq(laptop.store())
 		// The remote creates the slot, but its response is lost: no sync state is written, nothing is trimmed.
@@ -337,13 +341,13 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 			}
 			return PutBatchResult{}, errors.New("response lost")
 		}}
-		_, err := UploadSession(background, UploadOptions{SessionID: session, Device: "laptop", Source: laptop.store(), Store: lossy, State: laptop.state})
+		_, err = UploadSession(background, UploadOptions{SessionID: session, Device: "laptop", Source: laptop.store(), Store: lossy, State: laptop.state})
 		if err == nil || !strings.Contains(err.Error(), "response lost") {
 			t.Fatalf("err = %v, want response lost", err)
 		}
 		stored, err := laptop.state.Get(background, session)
 		noError(t, err)
-		same(t, "state", stored, &SyncState{SyncedHead: &five})
+		same(t, "state", stored, bookmark)
 		laptop.commit(batches[7:])
 		ten := lastSeq(laptop.store())
 		same(t, "upload", laptop.upload(), UploadResult{Type: Uploaded, Head: ten})
@@ -494,6 +498,54 @@ func TestSyncingASessionBetweenDevices(t *testing.T) {
 		_, err = PullSession(background, PullOptions{SessionID: session, Store: remote, Local: LocalCopy{Kind: LocalCopyStore, Store: local}, State: viewer.state})
 		noError(t, err)
 		same(t, "viewer copy", reads(t, local), reads(t, laptop.store()))
+	})
+
+	t.Run("counts nothing as the remote's after a pull that failed while reading a body (ERNDL-1155)", func(t *testing.T) {
+		remote := newRemote(t)
+		laptop := newDevice(t, "laptop", remote)
+		batches := seedBatches()
+		laptop.commit(batches[:3])
+		laptop.upload()
+		laptop.commit(batches[3:])
+		laptop.upload()
+
+		viewer := newDevice(t, "viewer", remote)
+		failing := &failingBodyStore{
+			SessionSyncMaintenance: remote,
+			getBatch: func(ctx context.Context, sessionID string, after Seq) (SyncBody, error) {
+				if after == 0 {
+					return remote.GetBatch(ctx, sessionID, after)
+				}
+				return &failingReadCloser{err: errors.New("connection lost")}, nil
+			},
+		}
+		localStore := sessionStore(t)
+		_, err := PullSession(background, PullOptions{
+			SessionID: session,
+			Store:     failing,
+			Local:     LocalCopy{Kind: LocalCopyStore, Store: localStore},
+			State:     viewer.state,
+		})
+		if err == nil || !strings.Contains(err.Error(), "connection lost") {
+			t.Fatalf("PullSession err = %v, want connection lost", err)
+		}
+		pulled := lastSeq(localStore)
+		st, err := viewer.state.Get(background, session)
+		noError(t, err)
+		if st.Pulling != nil || st.SyncedHead == nil || *st.SyncedHead != pulled {
+			t.Fatalf("sync state after failed pull = %+v, want {SyncedHead: %d, Pulling: nil}", st, pulled)
+		}
+		// A commit of the viewer's own after the failed pull must diverge instead of answering idle.
+		commitAll(t, localStore, batches[:1]...)
+		up, err := UploadSession(background, UploadOptions{
+			SessionID: session,
+			Device:    "viewer",
+			Source:    localStore,
+			Store:     remote,
+			State:     viewer.state,
+		})
+		noError(t, err)
+		same(t, "upload after failed pull", up, UploadResult{Type: Diverged, At: pulled})
 	})
 
 	t.Run("folds the history into a snapshot that restores the session, and keeps its slots taken", func(t *testing.T) {
@@ -908,10 +960,10 @@ func TestHostPieces(t *testing.T) {
 			t.Fatalf("state = %+v, want none", got)
 		}
 		three, seven := Seq(3), Seq(7)
-		noError(t, state.Set(background, session, SyncState{SyncedHead: &three, Pulling: &seven}))
+		noError(t, state.Set(background, session, SyncState{SyncedHead: &three, SyncedHash: "ab", Pulling: &seven}))
 		got, err = state.Get(background, session)
 		noError(t, err)
-		same(t, "state", got, &SyncState{SyncedHead: &three, Pulling: &seven})
+		same(t, "state", got, &SyncState{SyncedHead: &three, SyncedHash: "ab", Pulling: &seven})
 		noError(t, state.Set(background, session, SyncState{}))
 		got, err = state.Get(background, session)
 		noError(t, err)
@@ -940,22 +992,49 @@ func TestHostPieces(t *testing.T) {
 
 type recordingFlushFiles struct {
 	osFiles
-	mu         *stdsync.Mutex
-	operations *[]string
+	root         string
+	mu           *stdsync.Mutex
+	operations   *[]string
+	flushDirHook func(ctx context.Context, path string) error
+}
+
+func (f recordingFlushFiles) below(path string) string {
+	rel, err := filepath.Rel(f.root, path)
+	if err != nil || rel == "" {
+		return "."
+	}
+	return rel
+}
+
+func (f recordingFlushFiles) CreateDir(ctx context.Context, path string, recursive bool) error {
+	f.mu.Lock()
+	*f.operations = append(*f.operations, "createDir "+f.below(path))
+	f.mu.Unlock()
+	return f.osFiles.CreateDir(ctx, path, recursive)
 }
 
 func (f recordingFlushFiles) FlushFile(ctx context.Context, path string) error {
 	f.mu.Lock()
-	*f.operations = append(*f.operations, "flush "+path)
+	*f.operations = append(*f.operations, "flushFile "+f.below(path))
 	f.mu.Unlock()
 	return f.osFiles.FlushFile(ctx, path)
 }
 
 func (f recordingFlushFiles) RenameFile(ctx context.Context, source, destination string) error {
 	f.mu.Lock()
-	*f.operations = append(*f.operations, "rename "+source)
+	*f.operations = append(*f.operations, "rename "+f.below(destination))
 	f.mu.Unlock()
 	return f.osFiles.RenameFile(ctx, source, destination)
+}
+
+func (f recordingFlushFiles) FlushDir(ctx context.Context, path string) error {
+	if f.flushDirHook != nil {
+		return f.flushDirHook(ctx, path)
+	}
+	f.mu.Lock()
+	*f.operations = append(*f.operations, "flushDir "+f.below(path))
+	f.mu.Unlock()
+	return f.osFiles.FlushDir(ctx, path)
 }
 
 func TestTheDirectoryRemote(t *testing.T) {
@@ -1028,31 +1107,135 @@ func TestTheDirectoryRemote(t *testing.T) {
 		same(t, "created", got, PutBatchResult{Type: PutCreated})
 	})
 
-	t.Run("flushes every file to disk before renaming it into place", func(t *testing.T) {
+	written := func(directory, name string) []string {
+		return []string{
+			"flushFile " + filepath.Join(directory, name+".tmp"),
+			"rename " + filepath.Join(directory, name),
+			"flushDir " + directory,
+		}
+	}
+
+	t.Run("flushes every file before its rename and its directory after; makes a session's directories once", func(t *testing.T) {
+		root := t.TempDir()
 		var mu stdsync.Mutex
 		var ops []string
-		files := recordingFlushFiles{mu: &mu, operations: &ops}
-		remote := NewFileSystemSyncRemote(files, t.TempDir())
+		files := recordingFlushFiles{root: root, mu: &mu, operations: &ops}
+		remote := NewFileSystemSyncRemote(files, root)
 		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
 		noError(t, err)
-		var renamed []string
-		for _, op := range ops {
-			if strings.HasPrefix(op, "rename ") {
-				renamed = append(renamed, op)
+		wantFirst := []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+		}
+		wantFirst = append(wantFirst, written(filepath.Join(session, "batches"), pad(0)+".batch")...)
+		wantFirst = append(wantFirst, written(filepath.Join(session, "slots"), pad(0)+".json")...)
+		wantFirst = append(wantFirst, written(session, "head.json")...)
+		same(t, "first upload ops", ops, wantFirst)
+
+		ops = nil
+		_, err = remote.PutBatch(background, session, 5, 9, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		var wantSecond []string
+		wantSecond = append(wantSecond, written(filepath.Join(session, "batches"), pad(5)+".batch")...)
+		wantSecond = append(wantSecond, written(filepath.Join(session, "slots"), pad(5)+".json")...)
+		wantSecond = append(wantSecond, written(session, "head.json")...)
+		same(t, "second upload ops", ops, wantSecond)
+	})
+
+	t.Run("makes a session's directories again after a crash before their names were flushed", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		crashed := false
+		base := recordingFlushFiles{root: root, mu: &mu, operations: &ops}
+		files := base
+		files.flushDirHook = func(ctx context.Context, path string) error {
+			if crashed {
+				return base.FlushDir(ctx, path)
 			}
+			crashed = true
+			return errors.New("crashed")
 		}
-		// The body, the slot, the head file.
-		if len(renamed) != 3 {
-			t.Fatalf("renamed = %v (len %d), want 3", renamed, len(renamed))
+		remote := NewFileSystemSyncRemote(files, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		if err == nil || !strings.Contains(err.Error(), "crashed") {
+			t.Fatalf("first PutBatch err = %v, want crashed", err)
 		}
-		for _, rename := range renamed {
-			path := strings.TrimPrefix(rename, "rename ")
-			flushIdx := slices.Index(ops, "flush "+path)
-			renameIdx := slices.Index(ops, rename)
-			if flushIdx < 0 || flushIdx >= renameIdx {
-				t.Fatalf("flush index %d, rename index %d for %s in %v", flushIdx, renameIdx, path, ops)
-			}
+		ops = nil
+		got, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		same(t, "retry PutBatch", got, PutBatchResult{Type: PutCreated})
+		same(t, "recreated dirs", ops[:4], []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+		})
+	})
+
+	t.Run("makes a session's snapshots directory at a snapshot, also in a session written without one", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		remote := NewFileSystemSyncRemote(recordingFlushFiles{root: root, mu: &mu, operations: &ops}, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		noError(t, os.RemoveAll(filepath.Join(root, session, "snapshots")))
+		ops = nil
+		noError(t, remote.PutSnapshot(background, session, 5, bytes()))
+		same(t, "snapshot ops", ops, []string{
+			"createDir " + filepath.Join(session, "snapshots"),
+			"flushDir " + session,
+			"flushFile " + filepath.Join(session, "snapshots", pad(5)+".batch.tmp"),
+			"rename " + filepath.Join(session, "snapshots", pad(5)+".batch"),
+			"flushDir " + filepath.Join(session, "snapshots"),
+		})
+		same(t, "snapshots", listing(t, remote, session).Snapshots, []Seq{5})
+	})
+
+	t.Run("never makes its root or a session's directory: a write into a missing one fails", func(t *testing.T) {
+		root := t.TempDir()
+		remote := NewFileSystemSyncRemote(osFiles{}, root)
+		_, err := remote.PutBatch(background, session, 0, 5, "laptop", bytes(), PutBatchOptions{})
+		noError(t, err)
+		// The root gone, as a drive unplugged: nothing is written below where it was mounted.
+		noError(t, os.RemoveAll(root))
+		if _, err := remote.PutBatch(background, "session-2", 0, 5, "laptop", bytes(), PutBatchOptions{}); !IsNotFound(err) {
+			t.Fatalf("PutBatch into missing root err = %v, want not_found", err)
 		}
+		if err := remote.PutMeta(background, "session-3", delta.JsonObjectOf("title", "t")); !IsNotFound(err) {
+			t.Fatalf("PutMeta into missing root err = %v, want not_found", err)
+		}
+		if err := remote.PutSnapshot(background, session, 5, bytes()); !IsNotFound(err) {
+			t.Fatalf("PutSnapshot into missing root err = %v, want not_found", err)
+		}
+		if _, err := os.Stat(root); !IsNotFound(err) {
+			t.Fatalf("missing root was recreated: stat err = %v", err)
+		}
+	})
+
+	t.Run("writes a description before the session's first slot", func(t *testing.T) {
+		root := t.TempDir()
+		var mu stdsync.Mutex
+		var ops []string
+		remote := NewFileSystemSyncRemote(recordingFlushFiles{root: root, mu: &mu, operations: &ops}, root)
+		noError(t, remote.PutMeta(background, session, delta.JsonObjectOf("title", "first")))
+		meta, err := remote.GetMeta(background, session)
+		noError(t, err)
+		if meta == nil || meta.Value("title") != "first" {
+			t.Fatalf("GetMeta = %+v, want title=first", meta)
+		}
+		same(t, "putMeta ops", ops, []string{
+			"createDir " + filepath.Join(session, "slots"),
+			"createDir " + filepath.Join(session, "batches"),
+			"flushDir " + session,
+			"flushDir .",
+			"flushFile " + filepath.Join(session, "meta.json.tmp"),
+			"rename " + filepath.Join(session, "meta.json"),
+			"flushDir " + session,
+		})
 	})
 }
 
@@ -1274,6 +1457,56 @@ var _ = delta.NewJsonObject
 
 // Pi's close() clears its timer on the one thread, so the callback never runs after close. A time.AfterFunc callback that
 // has started cannot be stopped: Close must still win, and wait for a flush underway.
+func TestFlushSchedulerBackoffUnderContinuousCommitsERNDL1155(t *testing.T) {
+	t.Run("keeps backing off while commits keep coming, until a flush succeeds", func(t *testing.T) {
+		fake := &clock{}
+		var mu stdsync.Mutex
+		var attempts []time.Duration
+		online := false
+		scheduler := NewFlushScheduler(FlushSchedulerOptions{
+			SetTimer: fake.SetTimer,
+			Now:      fake.Now,
+			Flush: func() error {
+				mu.Lock()
+				attempts = append(attempts, fake.elapsed())
+				isOnline := online
+				mu.Unlock()
+				if !isOnline {
+					return errors.New("offline")
+				}
+				return nil
+			},
+			OnError: func(error) {},
+		})
+		// Reviewer's reproduction (Fable, 2026-11-27): an urgent commit every 100 ms made 300 attempts in a minute.
+		for at := 0; at < 60_000; at += 100 {
+			scheduler.Notify(true)
+			fake.advance(100 * time.Millisecond)
+		}
+		mu.Lock()
+		got := append([]time.Duration(nil), attempts...)
+		mu.Unlock()
+		same(t, "attempts during outage", got, []time.Duration{200 * time.Millisecond, 1200 * time.Millisecond, 3200 * time.Millisecond, 7200 * time.Millisecond, 15_200 * time.Millisecond, 31_200 * time.Millisecond})
+
+		mu.Lock()
+		online = true
+		mu.Unlock()
+		fake.advance(60_000 * time.Millisecond)
+
+		mu.Lock()
+		flushed := len(attempts)
+		mu.Unlock()
+		scheduler.Notify(true)
+		fake.advance(200 * time.Millisecond)
+		mu.Lock()
+		after := len(attempts)
+		mu.Unlock()
+		if after != flushed+1 {
+			t.Fatalf("attempts after recovery = %d, want %d", after, flushed+1)
+		}
+	})
+}
+
 func TestFlushSchedulerCloseAgainstAFiredTimer(t *testing.T) {
 	newScheduler := func(flush func() error) (*FlushScheduler, func()) {
 		var fired func()
@@ -1350,4 +1583,133 @@ func TestFlushSchedulerCloseAgainstAFiredTimer(t *testing.T) {
 			t.Fatalf("most in flight = %d, flushes = %d, want 1 and 2", most, flushes)
 		}
 	})
+}
+
+type failingBodyStore struct {
+	SessionSyncMaintenance
+	getBatch func(ctx context.Context, sessionID string, after Seq) (SyncBody, error)
+}
+
+func (s *failingBodyStore) GetBatch(ctx context.Context, sessionID string, after Seq) (SyncBody, error) {
+	return s.getBatch(ctx, sessionID, after)
+}
+
+type failingReadCloser struct{ err error }
+
+func (r *failingReadCloser) Next(context.Context) ([]byte, bool, error) { return nil, false, r.err }
+func (r *failingReadCloser) Close() error                               { return nil }
+
+func TestSyncPullEndAndUploadBehindHashERNDL1155(t *testing.T) {
+	t.Run("answers behind when the store lost uploaded commits and committed again past the bookmark", func(t *testing.T) {
+		remote := newRemote(t)
+		laptop := newDevice(t, "laptop", remote)
+		batches := seedBatches()
+		laptop.commit(batches[:6])
+		laptop.upload()
+		six := lastSeq(laptop.store())
+
+		// Power loss under synchronous=NORMAL brought the store back with its first 4 commits and untrimmed outbox,
+		// then committed 3 new different commits past the bookmark.
+		lost := opened(t, backendAt(t, ""), true)
+		commitAll(t, lost, batches[:4]...)
+		commitAll(t, lost, rows{row("y", 9)}, rows{row("z", 9)}, rows{row("w", 9)})
+		if lastSeq(lost) <= six {
+			t.Fatalf("lost head %d <= six %d", lastSeq(lost), six)
+		}
+		got, err := UploadSession(background, UploadOptions{
+			SessionID: session,
+			Device:    "laptop",
+			Source:    lost,
+			Store:     remote,
+			State:     laptop.state,
+		})
+		noError(t, err)
+		same(t, "upload behind", got, UploadResult{Type: Behind, Head: lastSeq(lost), SyncedHead: six})
+	})
+
+	t.Run("refuses a batch body that does not end at its slot's end, applying nothing past it", func(t *testing.T) {
+		laptop := newDevice(t, "laptop", newRemote(t))
+		laptop.commit(seedBatches()[:3])
+		commits, err := ReadOutbox(background, laptop.store(), 0, 100)
+		noError(t, err)
+		cases := []struct {
+			name string
+			to   Seq
+			body []store.OutboxCommit
+		}{
+			{"past slot end", commits[0].Seq, commits[:2]},
+			{"stops before slot end", commits[2].Seq, commits[:2]},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				remote := newRemote(t)
+				body := EncodeBatch(SliceCommits(tc.body))
+				_, err := remote.PutBatch(background, session, 0, tc.to, "laptop", body, PutBatchOptions{})
+				noError(t, err)
+				noError(t, body.Close())
+				local := opened(t, backendAt(t, ""), true)
+				_, err = PullSession(background, PullOptions{
+					SessionID: session,
+					Store:     remote,
+					Local:     LocalCopy{Kind: LocalCopyStore, Store: local},
+					State:     newMemoryState(),
+				})
+				_ = isError[*LogFormatError](t, err)
+				if local.LastSeq() > tc.to {
+					t.Fatalf("local.LastSeq() = %d > slot end %d", local.LastSeq(), tc.to)
+				}
+			})
+		}
+	})
+
+	t.Run("refuses a store archive that does not end at its slot's end", func(t *testing.T) {
+		laptop := newDevice(t, "laptop", newRemote(t))
+		laptop.commit(seedBatches()[:3])
+		source := laptop.store()
+		remote := newRemote(t)
+		export, err := source.Export(background)
+		noError(t, err)
+		body := EncodeSnapshot(export)
+		_, err = remote.PutBatch(background, session, 0, source.LastSeq()-1, "laptop", body, PutBatchOptions{Archive: true})
+		noError(t, err)
+		noError(t, body.Close())
+		_, err = PullSession(background, PullOptions{
+			SessionID: session,
+			Store:     remote,
+			Local:     LocalCopy{Kind: LocalCopyEmpty, Backend: backendAt(t, "")},
+			State:     newMemoryState(),
+		})
+		_ = isError[*LogFormatError](t, err)
+	})
+}
+
+func TestUploadCostSmallBatchReusesFirstPageERNDL1155(t *testing.T) {
+	remote := newRemote(t)
+	laptop := newDevice(t, "laptop", remote)
+	laptop.commit(seedBatches()[:5])
+	rng, ok, err := outboxRange(background, laptop.store(), LogStart)
+	noError(t, err)
+	if !ok || len(rng.lines) != 6 {
+		t.Fatalf("outboxRange = (%+v, %v), want ok=true with 6 lines (table + 5 commits)", rng, ok)
+	}
+	got := laptop.upload()
+	same(t, "upload", got, UploadResult{Type: Uploaded, Head: lastSeq(laptop.store())})
+
+	manyRemote := newRemote(t)
+	many := newDevice(t, "laptop", manyRemote)
+	const count = 120
+	batches := make([]rows, count)
+	for i := range count {
+		batches[i] = entry(int64(i))
+	}
+	many.commit(batches)
+	rngMany, ok, err := outboxRange(background, many.store(), LogStart)
+	noError(t, err)
+	if !ok || len(rngMany.lines) != count+1 || rngMany.to != lastSeq(many.store()) {
+		t.Fatalf("multi-page outboxRange = (to=%d, lines=%d, ok=%v), want all %d lines kept for single read (ERNDL-1156)", rngMany.to, len(rngMany.lines), ok, count+1)
+	}
+	same(t, "many upload", many.upload(), UploadResult{Type: Uploaded, Head: lastSeq(many.store())})
+	replica := newDevice(t, "replica", manyRemote)
+	replica.pull()
+	same(t, "replica rows", reads(t, replica.store()), reads(t, many.store()))
 }

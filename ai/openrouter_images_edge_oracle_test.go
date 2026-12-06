@@ -156,7 +156,7 @@ func TestOpenRouterImagesEdgeResponsesMatchPi(t *testing.T) {
 		if p.Text {
 			outputKinds = []string{"image", "text"}
 		}
-		model := ai.ImageModel{ID: "m", Name: "m", API: ai.APIImagesOpenRouter, Provider: "openrouter", BaseURL: server.URL + "/v1", Input: []string{"text"}, Output: outputKinds, Cost: ai.ModelCost{Input: 1, Output: 2, CacheRead: 0.5, CacheWrite: 3}}
+		model := ai.ImageModel{ID: "m", Name: "m", API: ai.APIImagesOpenRouterChat, Provider: "openrouter", BaseURL: server.URL + "/v1", Input: []string{"text"}, Output: outputKinds, Cost: ai.ModelCost{Input: 1, Output: 2, CacheRead: 0.5, CacheWrite: 3}}
 		maxRetries := 0
 		got := ai.GenerateImagesOpenRouter(t.Context(), model, ai.ImagesContext{Input: []ai.ContentBlock{ai.TextContent{Text: "draw"}}}, ai.ImagesOptions{APIKey: "k", MaxRetries: &maxRetries})
 		server.Close()

@@ -364,7 +364,7 @@ func (u *updates) hold() (*host.Reference, error) {
 // every set it shows after (a reconnect's snapshot too). It returns once the watch is started: the watch waits for the
 // server (StartClient runs it in the background), and an error is why there is no following.
 func (u *updates) follow(held *host.Reference) error {
-	watch, err := held.Member("set").Watch(u.ctx)
+	watch, err := held.Member("scripts").Watch(u.ctx)
 	if err != nil {
 		return err
 	}
@@ -376,15 +376,21 @@ func (u *updates) follow(held *host.Reference) error {
 	}
 	u.watch = watch
 	u.mu.Unlock()
-	// The set shown when the watch began (a set published before it, while the client started, is no frame): Pi's `void this.#take(...)`.
-	u.take(ScriptSetOf(watch.Value()))
+	// What was shown when the watch began (a set published before it, while the client started, is no frame): Pi's `void this.#take(...)`.
+	if first := ScriptsStateOf(watch.Value()); first.Kind == ScriptsStateBuilt {
+		u.take(first.Set)
+	}
 	chord.StartUnlessEnded(func() {
 		watch.Start(func(_ context.Context, call chord.WatchCall[delta.JsonValue]) error {
 			if call.Kind != chord.WatchCallValue {
 				return nil
 			}
+			state := ScriptsStateOf(call.Value)
+			if state.Kind != ScriptsStateBuilt {
+				return nil
+			}
 			// Pi: `await this.#take(set, ctx)`: the watch's call returns when the update ended.
-			applied := u.take(ScriptSetOf(call.Value))
+			applied := u.take(state.Set)
 			chord.DeliveryEntered()
 			<-applied
 			return nil

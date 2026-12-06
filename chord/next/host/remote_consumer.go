@@ -114,8 +114,14 @@ func (c *consumerSide) attach(holder *remoteObject, chain []string, trace teleme
 		Principal:   principal,
 		Incarnation: incarnation,
 		Trace:       trace,
+		Follows:     holder.holdFollows(),
 	})
 	return id
+}
+
+// follow tells the provider of hold the followed members its consumer follows now, set number n (ERNDL-1242).
+func (c *consumerSide) follow(hold int, members []int, n int) {
+	c.link.send(&link.FollowMessage{Hold: hold, Members: members, N: n})
 }
 
 // call calls method (an index into the bound variant) on hold with args: left out for a method without arguments, with
@@ -323,10 +329,30 @@ func (c *consumerSide) cancel(call *outgoingCall) {
 func (c *consumerSide) deflatedBound(entries []link.BoundEntry) []inflatePart {
 	var deflated []inflatePart
 	for _, entry := range entries {
-		if _, held := c.entries.get(entry.Hold); !held {
+		holder, held := c.entries.get(entry.Hold)
+		if !held {
 			continue
 		}
+		var names []string
+		follows := 0
+		if entry.Follows.Ok {
+			follows = entry.Follows.Value
+		}
 		for _, member := range entry.Members {
+			if _, waits := c.link.inflates(member.Value, c.link.limits); !waits {
+				continue
+			}
+			if names == nil {
+				names = holder.boundNames(entry)
+			}
+			var name string
+			validName := member.Member >= 0 && member.Member < len(names)
+			if validName {
+				name = names[member.Member]
+			}
+			if !holder.takesSnapshot(name, validName, follows) {
+				continue
+			}
 			deflated = c.inflating(deflated, member.Value)
 		}
 	}
@@ -337,10 +363,23 @@ func (c *consumerSide) deflatedBound(entries []link.BoundEntry) []inflatePart {
 func (c *consumerSide) deflatedState(entries []link.StateEntry) []inflatePart {
 	var deflated []inflatePart
 	for _, entry := range entries {
-		if _, held := c.entries.get(entry.Hold); !held {
+		holder, held := c.entries.get(entry.Hold)
+		if !held {
 			continue
 		}
+		var fresh map[int]int
+		indexed := false
 		for _, member := range entry.Members {
+			if _, waits := c.link.inflates(member.Ops, c.link.limits); !waits {
+				continue
+			}
+			if !indexed {
+				fresh, _ = freshIndex(entry)
+				indexed = true
+			}
+			if !holder.takesPart(entry, member.Member, fresh) {
+				continue
+			}
 			deflated = c.inflating(deflated, member.Ops)
 		}
 	}

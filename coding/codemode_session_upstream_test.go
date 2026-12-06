@@ -469,9 +469,10 @@ func TestUpstreamCodemodeModels(t *testing.T) {
 		if len(calls) != 6 {
 			t.Fatalf("classifier calls = %d, want 6", len(calls))
 		}
+		sessionID := h.session.inner.Load().GetSessionId()
 		for _, call := range calls {
-			if call.BaseURL != "https://classifier.test/v1" || call.APIKey != "secret-key" {
-				t.Errorf("call = %+v, want the catalog base URL and key", call)
+			if call.BaseURL != "https://classifier.test/v1" || call.APIKey != "secret-key" || call.SessionID == nil || *call.SessionID != sessionID {
+				t.Errorf("call = %+v, want the catalog base URL, key, and sessionID %q", call, sessionID)
 			}
 		}
 		// Six classifications with at most four in flight.
@@ -544,13 +545,18 @@ func TestUpstreamCodemodeModels(t *testing.T) {
 		if len(result.Content) < 3 || !reflect.DeepEqual(result.Content[2], ai.ToolResultMessageContent(ai.ImageContent{Data: tinyPNGBase64, MimeType: "image/png"})) {
 			t.Errorf("content = %#v, want the generated image at index 2", result.Content)
 		}
+		sessionID := h.session.inner.Load().GetSessionId()
 		requests := imageRequests()
-		var pairs [][2]string
+		var triples [][3]string
 		for _, request := range requests {
-			pairs = append(pairs, [2]string{request.BaseURL, request.APIKey})
+			sid := ""
+			if request.SessionID != nil {
+				sid = *request.SessionID
+			}
+			triples = append(triples, [3]string{request.BaseURL, request.APIKey, sid})
 		}
-		if want := [][2]string{{"https://images.test/v1", "secret-key"}, {"https://images.test/v1", "secret-key"}}; !reflect.DeepEqual(pairs, want) {
-			t.Errorf("image requests = %v, want %v", pairs, want)
+		if want := [][3]string{{"https://images.test/v1", "secret-key", sessionID}, {"https://images.test/v1", "secret-key", sessionID}}; !reflect.DeepEqual(triples, want) {
+			t.Errorf("image requests = %v, want %v", triples, want)
 		}
 		if len(requests) > 0 {
 			want := []ai.ContentBlock{ai.TextContent{Text: "a fox"}, ai.ImageContent{Data: tinyPNGBase64, MimeType: "image/png"}}
