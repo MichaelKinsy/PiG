@@ -316,8 +316,14 @@ func (s *Session) SendExtensionUserMessageStaged(content any, options *extension
 	if stage == nil {
 		return s.startExtensionUserMessage(ctx, text, opts, after, func(start func()) { start() })
 	}
+	// upstream: agent-session.ts prompt() awaits _preparePrompt and _validateModelAndAuth before _startRun (#12186),
+	// placing before_agent_start one microtask after the command response while sendMessage's _startRun stays ahead of it.
 	stage.Prepare(ctx, func(ctx context.Context) {
-		s.reportRuntimeErrorAfter(after, "send_user_message", s.startExtensionUserMessage(ctx, text, opts, after, stage.Start))
+		stage.Prepare(ctx, func(ctx context.Context) {
+			stage.Prepare(ctx, func(ctx context.Context) {
+				s.reportRuntimeErrorAfter(after, "send_user_message", s.startExtensionUserMessage(ctx, text, opts, after, stage.Start))
+			})
+		})
 	})
 	return nil
 }

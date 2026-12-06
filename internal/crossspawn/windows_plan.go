@@ -20,8 +20,11 @@ var (
 	// executableFile matches files CreateProcess starts directly
 	// (cross-spawn lib/parse.js isExecutableRegExp).
 	executableFile = lazyregexp.NewJSIgnoreCase(`\.(?:com|exe)$`)
-	// cmdShim matches npm's .cmd shims, whose arguments cmd.exe parses twice
-	// (cross-spawn lib/parse.js isCmdShimRegExp).
+	// batchFile matches .bat/.cmd batch files (cross-spawn 7.1.2 lib/parse.js isBatchFileRegExp).
+	batchFile = lazyregexp.NewJSIgnoreCase(`\.(?:bat|cmd)$`)
+	// trailingDotsAndSpaces matches trailing dots and whitespace Windows strips from file names (cross-spawn 7.1.2 lib/parse.js).
+	trailingDotsAndSpaces = lazyregexp.New(`[.\s]+$`)
+	// cmdShim matches npm's .cmd shims (kept for existing unit tests).
 	cmdShim = lazyregexp.NewJSIgnoreCase(`node_modules[\\/].bin[\\/][^\\/]+\.cmd$`)
 	// metaChars are the characters cmd.exe interprets (cross-spawn lib/util/escape.js metaCharsRegExp).
 	metaChars = lazyregexp.New("([()\\][!^\"`<>&|;, *?])")
@@ -36,7 +39,23 @@ type windowsCommandPlan struct {
 	cmdLine string
 }
 
+func isBatchFile(dir, name, commandFile string) bool {
+	if commandFile != "" {
+		return batchFile.MatchString(trailingDotsAndSpaces.ReplaceAllString(commandFile, ""))
+	}
+	trimmed := trailingDotsAndSpaces.ReplaceAllString(name, "")
+	var file string
+	if trimmed != name {
+		file = resolveCommand(dir, trimmed)
+	}
+	if file != "" {
+		return batchFile.MatchString(file)
+	}
+	return batchFile.MatchString(trimmed)
+}
+
 func planWindowsCommand(dir, name string, args []string) windowsCommandPlan {
+	name = strings.ReplaceAll(name, `"`, "")
 	file := resolveCommand(dir, name)
 	if shebang := readShebang(file); shebang != "" {
 		args = append([]string{file}, args...)
@@ -46,17 +65,25 @@ func planWindowsCommand(dir, name string, args []string) windowsCommandPlan {
 	if executableFile.MatchString(file) {
 		return windowsCommandPlan{name: name, path: file, args: args}
 	}
-	double := cmdShim.MatchString(file)
+	batch := isBatchFile(dir, name, file)
 	parts := make([]string, 0, len(args)+1)
-	parts = append(parts, escapeCommand(filepath.Clean(name)))
+	if batch {
+		cmdName := filepath.Clean(name)
+		if file != "" {
+			cmdName = filepath.Clean(file)
+		}
+		parts = append(parts, escapeCommand(cmdName))
+	} else {
+		parts = append(parts, escapeCommand(filepath.Clean(name)))
+	}
 	for _, arg := range args {
-		parts = append(parts, escapeArgument(arg, double))
+		parts = append(parts, escapeArgument(arg, batch))
 	}
 	shell := os.Getenv("COMSPEC")
 	if shell == "" {
 		shell = "cmd.exe"
 	}
-	return windowsCommandPlan{name: shell, cmdLine: shell + ` /d /s /c "` + strings.Join(parts, " ") + `"`}
+	return windowsCommandPlan{name: shell, cmdLine: shell + ` /d /e:on /v:off /s /c "` + strings.Join(parts, " ") + `"`}
 }
 
 // resolveCommand is cross-spawn lib/util/resolveCommand.js: a PATHEXT lookup,

@@ -129,10 +129,10 @@ class TerminalDisconnectBusyTest(unittest.TestCase):
 
         class Process:
             def poll(self):
-                return 129 if seen.get("closed") else None
+                return 0 if seen.get("closed") else None
 
             def wait(self):
-                return 129
+                return 0
 
         @contextlib.contextmanager
         def child(command, **kwargs):
@@ -164,7 +164,7 @@ class TerminalDisconnectBusyTest(unittest.TestCase):
         self.assertEqual(seen["git"], [(["git", "init", "-q"], Path(directory))])
         self.assertNotIn("WIRE_BUSY", seen["env"])
         self.assertTrue(seen["controlling_tty"])
-        self.assertEqual(seen["emitted"], [{"case": "disconnect-repo", "returncode": 129}])
+        self.assertEqual(seen["emitted"], [{"case": "disconnect-repo", "returncode": 0}])
 
     def test_modal_probe_fixture_stays_idle(self):
         env = {}

@@ -291,7 +291,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/ai/src/api/openai-responses-shared.ts` | `ai/openai_responses.go (SDK iterator and scratch lifecycle live in the shared OpenAI SDK stream decoder and native body iterator; additional_tools and synthetic tool_search tool additions: ai/transcript_tool_changes_test.go)` | ✅ |
 | `packages/ai/src/api/openai-codex-responses.ts` | `ai/direct_simple.go + ai/openai_codex_responses.go + ai/openai_codex_http.go + ai/openai_codex_frames.go + ai/openai_codex_websocket.go + ai/openai_responses.go (native retries, source response observation and pointer timeouts, selected-model metadata and pricing, account/session scoped continuation; all 30 streaming case sites/39 rows, Model Runtime caller tests and exact Pi scenarios; live cache-affinity acceptance remains credential-gated)`, `ai/types.go`, `ai/compat.go` | ✅ |
 | `packages/ai/src/api/openai-prompt-cache.ts` | `ai/openai_prompt_cache.go` | ✅ |
-| `packages/ai/src/api/pi-decision.ts` | `ai/pi_decision.go (ClassifyPiDecision, PiDecisionAPI, PiDecisionOptions, PiDecisionRequest, PiDecisionResponse; ai/pi_decision_test.go)` | ✅ |
+| `packages/ai/src/api/pi-decision.ts` | `ai/pi_decision.go + ai/classifier.go (ClassifyPiDecision, PiDecisionAPI, PiDecisionOptions, PiDecisionRequest, PiDecisionResponse; ai/pi_decision_test.go)` | ✅ |
 | `packages/ai/src/api/pi-messages.ts` | `ai/pi_messages.go + ai/pi_messages_events.go + ai/pi_messages_reader.go (ai/pi_messages_test.go, ai/pi_messages_oracle_test.go, ai/pi_messages_ticks_test.go, coding/cli/rpc_pi_messages_oracle_test.go, coding/model_test.go TestPiMessagesModelsJSONProviderStreamsThroughModelRuntime)`, `ai/types.go`, `ai/compat.go`, `ai/direct_simple.go` | ✅ |
 | `packages/ai/src/api/json-request.ts` | `ai/json_request.go`, `ai/classifier_http.go` | ✅ |
 | `packages/ai/src/api/openai-completions-reasoning.ts` | `ai/openai_completions_reasoning.go`, `ai/openai.go` | ✅ |
@@ -369,8 +369,8 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/ai/src/lazy-bedrock-provider.ts` | `(designed out: registerLazyBedrockProvider only replaces how the first Bedrock request imports its module, for Node bundles that split at dynamic imports; Go links Bedrock when a program imports ai/providers/bedrock (ai/all does, as does cmd/pig; a pig_strip_bedrock_converse_stream build or a Piglet's strip.apis removes it, D92), and the API stream is ai.BedrockConverseStreamAPI, ai/api_streams.go; no upstream test covers the file, the Pi test for lazy loading is packages/ai/test/lazy-module-load.test.ts, ai/lazy_module_load_upstream_test.go)` | n/a |
 | `packages/ai/src/lazy-oauth.ts` | `(designed out: registerLazyOAuthFlows only replaces how each OAuth flow module is imported, for Node bundles that split at dynamic imports; Go links the flows, ai/oauth_registry.go, and ai/oauth_load_oracle_test.go TestOAuthFlowLoadersMatchPi proves each flow it registers resolves with no registration and that Go's built-in OAuth set equals Pi's providers with auth.oauth; no upstream test covers the file)` | n/a |
 | `packages/ai/src/api/openrouter-chat-images.lazy.ts` | n/a (Go has no dynamic JS import; registered directly in `ai/openrouter_images.go`) | n/a |
-| `packages/ai/src/api/openrouter-chat-images.ts` | `ai/openrouter_images.go` | ✅ |
-| `packages/ai/src/api/openrouter-images-shared.ts` | `ai/openrouter_images.go` | ✅ |
+| `packages/ai/src/api/openrouter-chat-images.ts` | `ai/images.go (GenerateImages)` | ✅ |
+| `packages/ai/src/api/openrouter-images-shared.ts` | `ai/openrouter_images.go` | 🟡 |
 
 ## `packages/coding-agent/src/`
 
@@ -444,7 +444,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/coding-agent/src/core/compaction/branch-summarization.ts` | `internal/codingagent/compaction/branch_summarization.go (internal/codingagent/compaction/branch_summarization_test.go; coding/session_branch_summary_upstream_test.go verifies current Agent stream selection, request auth, usage and cancellation through NavigateTree)`, `ai/types.go` | ✅ |
 | `packages/coding-agent/src/core/compaction/utils.ts` | `internal/codingagent/compaction/utils.go (file operations, extractFileOpsFromMessage including nested tool calls)`, `internal/compactiontypes/types.go` | ✅ |
 | `packages/coding-agent/src/core/compaction/index.ts` | `(barrel)` | n/a |
-| `packages/coding-agent/src/core/extensions/types.ts` | `coding/extension/api.go + coding/extension/command.go + coding/extension/context.go + coding/extension/context_actions.go + coding/extension/custom.go + coding/extension/events.go + coding/extension/extension.go + coding/extension/extension_error.go + coding/extension/extension_event.go + coding/extension/flag.go + coding/extension/handler.go + coding/extension/host_actions.go + coding/extension/keybinding_hints.go + coding/extension/mode.go + coding/extension/opaque_types.go + coding/extension/project_trust_context.go + coding/extension/provider.go + coding/extension/provider_runtime.go + coding/extension/renderer.go + coding/extension/replaced_session_context.go + coding/extension/runtime_registrations.go + coding/extension/runtime_state.go + coding/extension/scoped_models.go + coding/extension/shortcut.go + coding/extension/tool.go + coding/extension/tool_context.go + coding/extension/tool_loadout.go + coding/extension/tool_registry.go + coding/extension/ui.go + coding/extension/ui_factories.go + coding/extension/virtual_model.go + coding/session.go (Layer 0, including synchronized late tool registrations in coding/extension/tool_registry.go); setEditorComponent factories work in the Go, Rust, Python and Node SDKs (the delegated base is a fresh stock editor per factory), and addAutocompleteProvider uses retained current-provider factories across all SDKs; tracked in docs/extension-api-parity.md`, `coding/resource_loader_extend.go`, `coding/extension/markdowntransform/markdowntransform.go`, `internal/codingagent/tool_renderer_factory.go`, `coding/define_tool.go` | ✅ |
+| `packages/coding-agent/src/core/extensions/types.ts` | `coding/extension/api.go + coding/extension/command.go + coding/extension/context.go + coding/extension/context_actions.go + coding/extension/custom.go + coding/extension/events.go + coding/extension/extension.go + coding/extension/extension_error.go + coding/extension/extension_event.go + coding/extension/flag.go + coding/extension/handler.go + coding/extension/host_actions.go + coding/extension/keybinding_hints.go + coding/extension/mode.go + coding/extension/opaque_types.go + coding/extension/project_trust_context.go + coding/extension/provider.go + coding/extension/provider_runtime.go + coding/extension/renderer.go + coding/extension/replaced_session_context.go + coding/extension/runtime_registrations.go + coding/extension/runtime_state.go + coding/extension/scoped_models.go + coding/extension/shortcut.go + coding/extension/tool.go + coding/extension/tool_context.go + coding/extension/tool_loadout.go + coding/extension/tool_registry.go + coding/extension/ui.go + coding/extension/ui_factories.go + coding/extension/virtual_model.go + coding/session.go (Layer 0, including synchronized late tool registrations in coding/extension/tool_registry.go); setEditorComponent factories work in the Go, Rust, Python and Node SDKs (the delegated base is a fresh stock editor per factory), and addAutocompleteProvider uses retained current-provider factories across all SDKs; tracked in docs/extension-api-parity.md`, `coding/resource_loader_extend.go`, `coding/extension/markdowntransform/markdowntransform.go`, `internal/codingagent/tool_renderer_factory.go`, `coding/define_tool.go` | 🟡 |
 | `packages/coding-agent/src/core/extensions/runner.ts` | `coding/extension/host/inproc/runner.go + coding/extension_runner.go + coding/extension/host/inproc/tool_context.go + coding/extension/host/inproc/runner_accessors.go + coding/extension/host/inproc/mcp_servers.go + coding/extension/provider_runtime.go + coding/extension/host/inproc/cache_warming.go + coding/extension/host/subprocess/runtime-node/runtime.mjs (no-op UI); SDK abort/scoped-model binding, live UI/mode getters, user-bash validation, all-extension snapshots and prompt scopes are covered; every extensions-runner.test.ts, extensions-input-event.test.ts and extensions-discovery.test.ts case is ported (test-mapping-v1.0.4.json) and the runner's observable behaviour is mutation-checked in coding/extension/host/inproc (command-name suffixing, shortcut conflicts, tool_call block short-circuit, before_agent_start chaining and options edits, stale message, UI/mode getters, shutdown); subprocess dialogs use the subprocess host's ui_prompt; emitBeforeAgentStart's live prompt getters (runner.ts:1421-1438) follow every options edit (coding/extension/host/inproc/runner.go EmitBeforeAgentStart; TestBeforeAgentStartPromptFollowsEveryOptionsEdit, TestRenderCurrentSystemPromptAcrossSDKs); reported item: the Rust SDK reassigns whole options (docs/findings/fx-selected-tools.md)` | ✅ |
 | `packages/coding-agent/src/core/extensions/loader.ts` | `coding/extension/provider_runtime.go (shared ordered provider queue and bind actions) + coding/extension/host/subprocess/builder_node.go (resolveNodeEntrypoint: resolveExtensionEntries) + coding/extension/host/subprocess/runtime-node/jiti-loader.mjs + coding/extension/host/subprocess/runtime-node/runtime.mjs + coding/extension/host/subprocess/host.go + coding/extension/host/subprocess/tool_registration.go (synchronous late registration updates; flag defaults, tool-schema and command validation, failed Node factory API rejection, factory-time action stubs and awaited exec, rollback and concurrent-provider preservation are covered by Pi-differential and mutation-checked tests (TestNodeLoadTimeActionsMatchPiLoader, TestUpstreamFactoryFailure*, TestNodeRunnerRejectsInvalidCommandRegistration); the module-level factory cache (loadExtensionsCached, clearExtensionCache) is the recorded divergence D70, and discoverAndLoadExtensions has no production caller in Pi, which discovers through the package manager (coding/packagecontent); reload and Session replacement re-invoke factories in the retained process through the Node host's retention and runtime-node/generations.mjs)`, `coding/discover_extensions.go` | ✅ |
 | `packages/coding-agent/src/core/extensions/wrapper.ts` | `coding/extension_bridge.go + coding/session_tool_registry.go` | ✅ |
@@ -511,7 +511,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/coding-agent/src/utils/paths.ts` | `internal/resolvepath/resolvepath.go; internal/codingagent/paths.go; internal/noderealpath/noderealpath.go, realpath_other.go, win32.go (IsLocalPath is consumed by the CLI resource-flag resolver; ResolvePath is shared by the skills loader; CanonicalizePath preserves Node volume-mount identity and resolves rooted link targets on the link's device through the Node realpathSync walk; the native Windows build adds its own canonical-path walk over the Win32 API, proven only by the native Windows tests)` | ✅ |
 | `packages/coding-agent/src/utils/pi-user-agent.ts` | `internal/codingagent/bug_report.go (codingAgentUserAgent supplies the owner-approved Q4/D65 pig/<coding.Version> identity to exported report metadata; TestBugReportEnvironmentUsesPiGUserAgent). Other upstream call sites are accounted by their owning rows: version-check.ts and package-manager-cli.ts self-update are replaced by D39, remote-catalog-provider.ts sends the same User-Agent through the remote catalog provider (see its row), and the interactive report-install call is ported under core/telemetry.ts (the install telemetry), which sends this same User-Agent (ai.FormatUserAgent(nil)) with the ping.` | ✅ |
 | `packages/coding-agent/src/utils/photon.ts` | `(not ported: WASM)` | n/a |
-| `packages/coding-agent/src/utils/shell.ts` | `internal/codingagent/tools/shell_config.go + bash_session_env.go (getShellEnv) + sanitize.go (sanitizeBinaryOutput) + bash_group_*.go + powershell.go + taskkill.go (killProcessTree; native Windows execution unproven; detached-child tracking and the signal and crash kills are ported)`, `internal/shellconfig/shellconfig.go + find.go + default_*.go (isLegacyWslBashPath, findExecutableOnPath, the platform default shell)`, `internal/nodefs/access_*.go (accessSync F_OK, shellPathExists)` | ✅ |
+| `packages/coding-agent/src/utils/shell.ts` | `internal/codingagent/tools/shell_config.go + bash_session_env.go (getShellEnv) + sanitize.go (sanitizeBinaryOutput) + bash_group_*.go + powershell.go + taskkill.go (killProcessTree; native Windows execution unproven; detached-child tracking and the signal and crash kills are ported)`, `internal/shellconfig/shellconfig.go + find.go + default_*.go (isLegacyWslBashPath, findExecutableOnPath, the platform default shell)`, `internal/nodefs/access_*.go (accessSync F_OK, shellPathExists)` | 🟡 |
 | `packages/coding-agent/src/utils/syntax-highlight.ts` | `tui/highlight.go (highlight, renderHighlightedHtml, supportsLanguage, loadAllHighlightLanguages; theme.ts highlightCode, getCliHighlightTheme and getLanguageFromPath; utils/html.ts decodeHtmlEntityAt) + tui/internal/hljs/ (highlight.js 10.7.3 lib/core.js compiler, highlighter and HTML emitter, JavaScript RegExp semantics over UTF-16 code units, V8 Array.prototype.sort, the language callbacks; grammars snapshotted from the exact Pi package by automation/gen/generate-highlight-grammars.mjs) ; interactive-mode init, owned by the interactive-mode.ts row, calls loadAllHighlightLanguages after the startup frame and repaints. tui/highlight_oracle_test.go replays Pi's highlightCode, Markdown highlightCode and highlight.js HTML for the highlight.js 10.7.3 test inputs before and after every language loads, and mutated samples in every language` | ✅ |
 | `packages/coding-agent/src/utils/sleep.ts` | `ai/assistant_retry.go (sleepContext is the awaited, context-cancellable backoff used by the Session-owned retry loop; TestRetryAssistantCallAbortsBackoffSleepViaContext covers cancellation before the timer wait)` | ✅ |
 | `packages/coding-agent/src/utils/tools-manager.ts` | `internal/codingagent/tools/tools.go + tools_manager.go (release redirects, fetchWithRetry, extraction per D14, same-manager additive download coalescing per D81, silent grep/find, bounded distinct ToolStatus causes); the interactive-mode consumer of the ToolStatus callback, interactive_tools_status (live owner-thread status, ordered initial reports, joined cancellation); internal/codingagent/tools/tools_manager_upstream_test.go + tools_manager_latest_test.go + tools_manager_status_test.go + the interactive_tools_status tests + tools/12-managed-tool-status; Linux musl asset selection and the pinned darwin/x64 fd lookup bypass ported` | ✅ |
@@ -616,7 +616,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/coding-agent/src/utils/wsl.ts` | `internal/codingagent/wsl.go` | ✅ |
 | `packages/coding-agent/src/utils/zip.ts` | `(Go archive/zip, used by internal/codingagent/bug_report.go)` | n/a |
 | `packages/coding-agent/src/bun/quickjs-wasm.d.ts` | `(Bun-only type declaration for the QuickJS WASM import; not compiled by Go)` | n/a |
-| `packages/coding-agent/src/core/mcp-servers.ts` | `coding/extension/mcp_servers.go (registry and change events; mcp_servers_test.go)` | ✅ |
+| `packages/coding-agent/src/core/mcp-servers.ts` | `coding/extension/mcp_servers.go (registry and change events; mcp_servers_test.go)` | 🟡 |
 | `packages/coding-agent/src/core/nested-tool-calls.ts` | `coding/nested_tool_calls.go` | ✅ |
 | `packages/coding-agent/src/core/virtual-models.ts` | `coding/extension/virtual_model.go (routing types) + coding/virtual_models.go (IsVirtualModel, FindLatestResponse, GetBranchSelection, GetVirtualModelState, CreateVirtualModel; ModelRuntime.RegisterVirtualModel, UnregisterVirtualModel, ResolveModel, GetPhysicalModel and the withVirtualModels catalog overlay; Session.routeRequest and the unrouted-stream failure); tests: coding/virtual_models_upstream_test.go (virtual-models.test.ts) and coding/virtual_models_suite_upstream_test.go (suite/virtual-models.test.ts)` | ✅ |
 | `packages/coding-agent/src/extensions/codemode/execute.lazy.ts` | `(designed out: the sandbox is created on the first script by construction, coding/extension/builtin/codemode/execute.go)` | n/a |
@@ -641,7 +641,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/coding-agent/src/modes/interactive/components/pi-logo.ts` | `(designed out: D2 draws the PiG mark, coding/piglogin, instead of Pi's logo)` | n/a |
 | `packages/coding-agent/src/modes/interactive/components/themed-text.ts` | `tui/themed_text.go (ThemedText, NewDynamicBorderToken); tui/themed_text_upstream_test.go; internal/codingagent/themed_notices_upstream_test.go` | ✅ |
 | `packages/coding-agent/src/modes/interactive/theme/system-theme.ts` | `tui/system_theme.go; tui/theme_terminal_colors.go; tui/system_theme_upstream_test.go; tui/system_theme_oracle_test.go` | ✅ |
-| `packages/coding-agent/src/core/mcp-config-schema.ts` | `internal/codingagent/configschema/mcp.go` | ✅ |
+| `packages/coding-agent/src/core/mcp-config-schema.ts` | `internal/codingagent/configschema/mcp.go` | 🟡 |
 
 ## `packages/tui/src/`
 
@@ -700,7 +700,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | upstream | pig | status |
 |---|---|---|
 | `packages/mcp/src/auth-provider.ts` | `mcp/auth_provider.go` | ✅ |
-| `packages/mcp/src/client.ts` | `mcp/client.go` | ✅ |
+| `packages/mcp/src/client.ts` | `mcp/client.go` | 🟡 |
 | `packages/mcp/src/index.ts` | `(Go has no barrel exports: the exports are the mcp package)` | n/a |
 | `packages/mcp/src/oauth/callback.ts` | `mcp/oauth/callback.go` | ✅ |
 | `packages/mcp/src/oauth/discovery.ts` | `mcp/oauth/discovery.go` | ✅ |
@@ -711,13 +711,13 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/mcp/src/oauth/types.ts` | `mcp/oauth/types.go; mcp/oauth/jsonextra.go` | ✅ |
 | `packages/mcp/src/protocol/content.ts` | `mcp/content.go` | ✅ |
 | `packages/mcp/src/protocol/jsonrpc.ts` | `mcp/jsonrpc.go`, `mcp/jsonrpc_notification.go` | ✅ |
-| `packages/mcp/src/protocol/types.ts` | `mcp/types.go` | ✅ |
+| `packages/mcp/src/protocol/types.ts` | `mcp/types.go` | 🟡 |
 | `packages/mcp/src/testing/index.ts` | `(Go has no barrel exports: the exports are the mcp/mcptest package)` | n/a |
 | `packages/mcp/src/transports/in-memory.ts` | `mcp/mcptest/inmemory.go` | ✅ |
 | `packages/mcp/src/transports/stdio.ts` | `mcp/stdio.go; mcp/stdio_unix.go; mcp/stdio_windows.go` | ✅ |
-| `packages/mcp/src/transports/streamable-http.ts` | `mcp/streamable_http.go; mcp/sse.go` (Send(ctx) carries McpTransportSendOptions.signal as its context) | ✅ |
-| `packages/mcp/src/transports/transport.ts` | `mcp/transport.go` (Send(ctx) carries McpTransportSendOptions.signal as its context) | ✅ |
-| `packages/mcp/src/config.ts` | `internal/mcpshared/config.go (re-exported by mcp/config.go: coding/extension validates entries in a pig_strip_mcp build, which links neither mcp nor mcp/oauth); coding/extension/mcp_servers.go (McpServerConfig and McpOAuthConfig: the field types of McpStdioServerConfig, McpHttpServerConfig and McpOAuthConfig, which Pi's coding-agent extends with its own fields)` | ✅ |
+| `packages/mcp/src/transports/streamable-http.ts` | `mcp/streamable_http.go; mcp/sse.go` (Send(ctx) carries McpTransportSendOptions.signal as its context) | 🟡 |
+| `packages/mcp/src/transports/transport.ts` | `mcp/transport.go` (Send(ctx) carries McpTransportSendOptions.signal as its context) | 🟡 |
+| `packages/mcp/src/config.ts` | `internal/mcpshared/config.go (re-exported by mcp/config.go: coding/extension validates entries in a pig_strip_mcp build, which links neither mcp nor mcp/oauth)` | ✅ |
 | `packages/mcp/src/input-schema.ts` | `mcp/input_schema.go` | ✅ |
 | `packages/mcp/src/model-content.ts` | `mcp/model_content.go (ToMcpModelContent; mcp/model_content_pi_test.go)` | ✅ |
 | `packages/mcp/src/result-schema.ts` | `mcp/result_schema.go (CreateMcpResultSchema; mcp/result_schema_pi_test.go)` | ✅ |
@@ -729,9 +729,9 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/mcp/src/output-limit.ts` | `mcp/output_limit.go` | ✅ |
 | `packages/mcp/src/transports/lines.ts` | `mcp/lines.go` | ✅ |
 | `packages/mcp/src/transports/pipe.ts` | `mcp/pipe.go` | ✅ |
-| `packages/mcp/src/config-schema.ts` | `internal/codingagent/configschema/mcp.go` | ✅ |
-| `packages/mcp/src/protocol/http-headers.ts` | `mcp/http_headers.go` | ✅ |
-| `packages/mcp/src/protocol/stateless.ts` | `mcp/stateless.go` | ✅ |
+| `packages/mcp/src/config-schema.ts` | `internal/codingagent/configschema/mcp.go` | 🟡 |
+| `packages/mcp/src/protocol/http-headers.ts` | `mcp/http_headers.go` | 🟡 |
+| `packages/mcp/src/protocol/stateless.ts` | `mcp/stateless.go` | 🟡 |
 
 ## `packages/codemode/src/`
 
@@ -785,8 +785,8 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/telemetry-sqlite/index.ts` | `chord/telemetrysqlite/index.go` | ✅ |
 | `packages/chord/src/telemetry-sqlite/store.ts` | `chord/telemetrysqlite/store.go` | ✅ |
 | `packages/chord/src/contracts/accepts.ts` | `chord/next/contracts/accepts.go` | ✅ |
-| `packages/chord/src/contracts/contract.ts` | `chord/next/contracts/contract.go` (Pi 5f89cc0a7df6: `memberNames(contract, variant = LOCAL)` is MemberNamesOf(contract, variant), returning MemberNameLists: Go has no default argument, and the name MemberNames is taken by history.ts's type of that name (the function MemberNames), so the result type is named for what it holds, as VariantNamesOf names its kind; the lists are copies; chord/next/contracts/contract_test.go TestMemberNames); `chord/nextnode/surfaces/client/pi/chord/src/contracts/contract.ts` and `chord/nextnode/plugins/node/pi/chord/src/contracts/contract.ts` (vendored byte-for-byte, manifests at Pi 5f89cc0a7df6) | ✅ |
-| `packages/chord/src/contracts/declare.ts` | `chord/next/contracts/declare.go` | ✅ |
+| `packages/chord/src/contracts/contract.ts` | `chord/next/contracts/contract.go` (Pi 5f89cc0a7df6: `memberNames(contract, variant = LOCAL)` is MemberNamesOf(contract, variant), returning MemberNameLists: Go has no default argument, and the name MemberNames is taken by history.ts's type of that name (the function MemberNames), so the result type is named for what it holds, as VariantNamesOf names its kind; the lists are copies; chord/next/contracts/contract_test.go TestMemberNames); `chord/nextnode/surfaces/client/pi/chord/src/contracts/contract.ts` and `chord/nextnode/plugins/node/pi/chord/src/contracts/contract.ts` (vendored byte-for-byte, manifests at Pi 5f89cc0a7df6) | 🟡 |
+| `packages/chord/src/contracts/declare.ts` | `chord/next/contracts/declare.go` | 🟡 |
 | `packages/chord/src/contracts/evolve.ts` | `chord/next/contracts/evolve.go` | ✅ |
 | `packages/chord/src/contracts/fingerprint.ts` | `chord/next/contracts/fingerprint.go` | ✅ |
 | `packages/chord/src/contracts/history.ts` | `(type-only: compile-time contract history types; runtime Change/ChangeSide/MemberSide live in chord/next/contracts/history.go)` | n/a |
@@ -795,7 +795,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/contracts/internal.ts` | `(re-export barrel for Chord's layers)` | n/a |
 | `packages/chord/src/contracts/names.ts` | `chord/next/contracts/names.go` | ✅ |
 | `packages/chord/src/contracts/params.ts` | `chord/next/contracts/params.go` | ✅ |
-| `packages/chord/src/contracts/schema.ts` | `chord/next/contracts/schema.go` | ✅ |
+| `packages/chord/src/contracts/schema.ts` | `chord/next/contracts/schema.go` | 🟡 |
 | `packages/chord/src/contracts/snapshot.ts` | `chord/next/contracts/snapshot.go` | ✅ |
 | `packages/chord/src/data/args.ts` | `chord/next/data/args.go` | ✅ |
 | `packages/chord/src/data/errors.ts` | `chord/next/data/errors.go` | ✅ |
@@ -840,7 +840,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/store/table-handle.ts` | `chord/next/store/table_handle.go` | ✅ |
 | `packages/chord/src/store/engine.ts` | `chord/next/store/engine.go` | ✅ |
 | `packages/chord/src/store/outbox.ts` | `chord/next/store/outbox.go` | ✅ |
-| `packages/chord/src/store/store.ts` | `chord/next/store/store.go (group commit S18 as enlist/runGroup; Pi's d7704516e int() key typing is TypeScript typing: designed out); Store.OnCommitted / ChordStore.committed (Pi 6268cc5cd): the announcement is a goroutine of its own, coalesced, one delivery at a time and in order, in place of the microtask`; Pi f57cd9484: ChordStore.Settled (chord/next/store/store_settled_test.go) | ✅ |
+| `packages/chord/src/store/store.ts` | `chord/next/store/store.go (group commit S18 as enlist/runGroup; Pi's d7704516e int() key typing is TypeScript typing: designed out); Store.OnCommitted / ChordStore.committed (Pi 6268cc5cd): the announcement is a goroutine of its own, coalesced, one delivery at a time and in order, in place of the microtask`; Pi f57cd9484: ChordStore.Settled (chord/next/store/store_settled_test.go) | 🟡 |
 | `packages/chord/src/store/applier.ts` | `chord/next/store/applier.go` | ✅ |
 | `packages/chord/src/store/apply-batch.ts` | `chord/next/store/apply_batch.go` | ✅ |
 | `packages/chord/src/store/index.ts` | `(export barrel: the Go package exports the names directly. Each exported name of the list exists in package store: ArchivePart (ArchiveManifest is ManifestPart), Backend/SqliteBackend, expression builders (Add And ColumnRef Condition Coalesce Concat Expression Eq Gt Gte InArray IsNull Lt Lte Max Min Ne Not Or Prefix ReplacePrefix SetOf Sub When), ImportStore, JsonColumnOptions/Json, DecodeJsonl/EncodeJsonl, Outbox/OutboxCommit, ColumnRefs/Query, OpenStore/Store/StoreOptions, DefineTable/TableDefinition/TableOptions, EvolveTable/TableEditor, Page/PageOptions, CompareText, StoreWrite. Type-level only, designed out by the other D3 agents: Columns PutRowOf RowOf KeyOf PatchOf AddedColumn TableTailEditor TableOf Table)` | n/a |
@@ -869,15 +869,15 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/store/query.ts` | `chord/next/store/query.go`, `chord/next/store/expression.go` | ✅ |
 | `packages/chord/src/store/table.ts` | `chord/next/store/table.go` | ✅ |
 | `packages/chord/src/store/table-history.ts` | `chord/next/store/table_history.go` | ✅ |
-| `packages/chord/src/store/table-evolve.ts` | `chord/next/store/table_evolve.go` | ✅ |
+| `packages/chord/src/store/table-evolve.ts` | `chord/next/store/table_evolve.go` | 🟡 |
 | `packages/chord/src/store/table-migration.ts` | `chord/next/store/table_migration.go` | ✅ |
 | `packages/chord/src/store/adapter.ts` | `chord/next/store/adapter.go` | ✅ |
 | `packages/chord/src/store/backend.ts` | `chord/next/store/backend.go` | ✅ |
 | `packages/chord/src/store/schema.ts` | `chord/next/store/schema.go` | ✅ |
-| `packages/chord/src/store/step.ts` | `chord/next/store/step.go` | ✅ |
+| `packages/chord/src/store/step.ts` | `chord/next/store/step.go` | 🟡 |
 | `packages/chord/src/store/writes.ts` | `(type-only: the StoreWrite union; chord/next/store/writes.go StoreWrite interface)` | n/a |
 | `packages/chord/src/documents/address-source.ts` | `chord/next/documents/address_source.go` | ✅ |
-| `packages/chord/src/documents/definition.ts` | `chord/next/documents/definition.go` (StateDefinition.Host is Pi's `host`, a `KindShape` or `undefined`: Pi's KindShape, a type-level shape designed out, is the Go struct *contracts.HostKind, nil for `undefined`, which interface-closure/autobind/representations.json records as KindShape's Go representation so the ledger's type rules (T9c) match it; the ledger derives the StateDefinition and StateDefinition::property:host rows as ported, and DefineState's keyedBy and StateDefinition.Host are covered by TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclaredKindIsRefused) | ✅ |
+| `packages/chord/src/documents/definition.ts` | `chord/next/documents/definition.go` (StateDefinition.Host is Pi's `host`, a `KindShape` or `undefined`: Pi's KindShape, a type-level shape designed out, is the Go struct *contracts.HostKind, nil for `undefined`, which interface-closure/autobind/representations.json records as KindShape's Go representation so the ledger's type rules (T9c) match it; the ledger derives the StateDefinition and StateDefinition::property:host rows as ported, and DefineState's keyedBy and StateDefinition.Host are covered by TestDefineStateKeysByADeclaredHostKindKeyedWithTheKindAsItsHostAnUndeclaredKindIsRefused) | 🟡 |
 | `packages/chord/src/documents/documents.ts` | `chord/next/documents/documents.go` | ✅ |
 | `packages/chord/src/documents/fence.ts` | `chord/next/documents/fence.go` | ✅ |
 | `packages/chord/src/documents/handles.ts` | `chord/next/documents/handles.go` | ✅ |
@@ -888,7 +888,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/documents/persistence.ts` | `chord/next/documents/persistence.go` | ✅ |
 | `packages/chord/src/documents/residency.ts` | `chord/next/documents/residency.go` | ✅ |
 | `packages/chord/src/documents/slot.ts` | `chord/next/documents/slot.go` | ✅ |
-| `packages/chord/src/documents/transaction.ts` | `chord/next/documents/transaction.go, chord/next/documents/job.go` | ✅ |
+| `packages/chord/src/documents/transaction.ts` | `chord/next/documents/transaction.go, chord/next/documents/job.go` | 🟡 |
 | `packages/chord/src/host/backoff.ts` | `chord/next/host/host_backoff.go` | ✅ |
 | `packages/chord/src/host/deadline.ts` | `chord/next/host/host_deadline.go` | ✅ |
 | `packages/chord/src/host/sleep.ts` | `chord/next/host/host_sleep.go` | ✅ |
@@ -901,7 +901,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/host/dependencies.ts` | `chord/next/host/host_dependencies.go` | ✅ |
 | `packages/chord/src/host/parked.ts` | `chord/next/host/host_parked.go` Tests: parked.test.ts: chord/next/host/host_parked_test.go | ✅ |
 | `packages/chord/src/host/native.ts` | `chord/next/host/host_native.go` Tests: native.test.ts: chord/next/host/host_native_test.go, host_facet_test.go, host_spans_test.go | ✅ |
-| `packages/chord/src/host/follow.ts` | `chord/next/host/host_follow.go` | ✅ |
+| `packages/chord/src/host/follow.ts` | `chord/next/host/host_follow.go` | 🟡 |
 | `packages/chord/src/host/members.ts` | `chord/next/host/host_members.go` | ✅ |
 | `packages/chord/src/host/ctx.ts` | `chord/next/host/host_ctx.go`, `chord/next/host/host_ctx_trace.go` (tests: host_ctx_test.go, host_spans_test.go; `binding.release()` in `Get` for a get that finished in its handler's settling turn (Pi race 11, ctx.ts:112-115) is pinned deterministically by TestCtxAGetThatFinishedItsAcquireInTheTurnItsHandlerSettledIsReleasedAtOnceRace11Deterministic, which settles the ctx in the section `Get` runs after its acquire (settlingLoop, no sleep, no gate), and `settle` clearing `c.references` (ctx.ts:133 `#references = undefined`) after the releases by TestCtxSettleReleasesTheReferencesAndForgetsThem; deleting the release fails the first and keeping the references fails the second in 200 of 200 runs) | ✅ |
 | `packages/chord/src/host/root.ts` | `chord/next/host/host_root.go` | ✅ |
@@ -913,7 +913,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/host/index.ts` | `(barrel: Go imports the package (DESIGN-go-layout.md section 2); what it exports is exported by the files above (Ctx, Facet, FacetHost, Host..., Sleep, UntilAborted, Presence, RefState, RevokedBy, RootOptions, RouteOptions, RoutineDeclarations, Native*, Follow*, GetOptions, HostError, Position; Host, HostOptions, LinkOptions, createHost, Factory, Self, StoreSelf, Held, Reference, RefIn are D5a's))` | n/a |
 | `packages/chord/src/host/internal.ts` | `(barrel for jobs/remote: one package, identifiers are unexported where Pi keeps them out of index.ts (DESIGN-go-layout.md sections 1-2))` | n/a |
 | `packages/chord/src/host/host.ts` | `chord/next/host/host_host.go, chord/next/host/host_error.go` Pi 92e1db6ca and 8270d9af6 (slice 14, v1.5.2+7cc21c24): ported in Go; every Pi case of its tests has a Go twin (sync ledger v1.5.2+7cc21c24: ported) | ✅ |
-| `packages/chord/src/host/attempt.ts` | `chord/next/host/host_attempt.go` Pi 92e1db6ca and 8270d9af6 (slice 14, v1.5.2+7cc21c24): ported in Go; every Pi case of its tests has a Go twin (sync ledger v1.5.2+7cc21c24: ported) | ✅ |
+| `packages/chord/src/host/attempt.ts` | `chord/next/host/host_attempt.go` Pi 92e1db6ca and 8270d9af6 (slice 14, v1.5.2+7cc21c24): ported in Go; every Pi case of its tests has a Go twin (sync ledger v1.5.2+7cc21c24: ported) | 🟡 |
 | `packages/chord/src/host/object.ts` | `chord/next/host/host_object.go` Shared holds at 47e9d74f9 (Pi tests of that commit): chord/next/host/host_object_test.go; Pi 92e1db6ca and 8270d9af6 (slice 14, v1.5.2+7cc21c24): ported in Go; every Pi case of its tests has a Go twin (sync ledger v1.5.2+7cc21c24: ported) | ✅ |
 | `packages/chord/src/host/reference.ts` | `chord/next/host/host_reference.go` Pi 92e1db6ca and 8270d9af6 (slice 14, v1.5.2+7cc21c24): ported in Go; every Pi case of its tests has a Go twin (sync ledger v1.5.2+7cc21c24: ported) | ✅ |
 | `packages/chord/src/jobs/definition.ts` | `chord/next/host/jobs_definition.go` | ✅ |
@@ -992,8 +992,8 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/node/plugins/evaluate.ts` | `chord/nextnode/plugins/plugins_pluginfile.go (pluginFile outside a facet script); Pi's file runs verbatim in the Node subprocess: chord/nextnode/plugins/node/pi/chord/src/node/plugins/evaluate.ts, node/host.mjs` | ✅ |
 | `packages/chord/src/node/plugins/index.ts` | `(barrel: Go imports the package)` | n/a |
 | `packages/chord/src/node/plugins/install.ts` | `chord/nextnode/plugins/plugins_install.go` | ✅ |
-| `packages/chord/src/node/plugins/plugins.ts` | `chord/nextnode/plugins/plugins_plugins.go (Plugins.WatchBase); Plugins.Build discovers again for a named plugin unknown to discovery or whose file is gone: unseen (Pi 822b37a27)` | ✅ |
-| `packages/chord/src/node/plugins/runtime.ts` | `chord/nextnode/plugins/plugins_runtime.go; Pi's file runs verbatim in the Node subprocess: chord/nextnode/plugins/node/pi/chord/src/node/plugins/runtime.ts` | ✅ |
+| `packages/chord/src/node/plugins/plugins.ts` | `chord/nextnode/plugins/plugins_plugins.go + chord/nextnode/app/app.go (Plugins.WatchBase, AppliedChanges); Plugins.Build discovers again for a named plugin unknown to discovery or whose file is gone: unseen (Pi 822b37a27)` | ✅ |
+| `packages/chord/src/node/plugins/runtime.ts` | `chord/nextnode/plugins/plugins_runtime.go; Pi's file runs verbatim in the Node subprocess: chord/nextnode/plugins/node/pi/chord/src/node/plugins/runtime.ts` | 🟡 |
 | `packages/chord/src/node/plugins/stack.ts` | `Pi's file runs verbatim in the Node subprocess: chord/nextnode/plugins/node/pi/chord/src/node/plugins/stack.ts; Go sees *NodeError.Stack (chord/nextnode/plugins/plugins_node.go)` | ✅ |
 | `packages/chord/src/node/plugins/watcher.ts` | `chord/nextnode/plugins/plugins_watcher.go (base marks: recordBase/recordOwn, locations and ancestors watched alone, comparisons by at most 8 goroutines; an entry on the way to base code is renewed on a Create, Remove or Rename event only when its identity (inode and birth time: plugins_watcher_identity*.go, as Pi's `identityOf`) is not the one it had when watched; a watch fsnotify dropped with a move is put back without a comparison; the start reads entry types from ReadDir and hashes on at most 8 goroutines)` | ✅ |
 | `packages/chord/src/host/adapted.ts` | `chord/next/host/host_adapted.go` | ✅ |
@@ -1012,7 +1012,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/host/unbound-clock.ts` | `chord/next/host/host_unbound_clock.go` | ✅ |
 | `packages/chord/src/host/admission.ts` | `chord/next/host/host_admission.go` | ✅ |
 | `packages/chord/src/host/events.ts` | `chord/next/host/host_events.go` | ✅ |
-| `packages/chord/src/host/list.ts` | `chord/next/host/host_list.go` | ✅ |
+| `packages/chord/src/host/list.ts` | `chord/next/host/host_list.go` | 🟡 |
 | `packages/chord/src/host/named-query.ts` | `chord/next/host/host_named_query.go` | ✅ |
 | `packages/chord/src/host/query-reader.ts` | `chord/next/host/host_query_reader.go` | ✅ |
 | `packages/chord/src/host/read-declarations.ts` | `chord/next/host/host_read_declarations.go` | ✅ |
@@ -1044,14 +1044,14 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/node/plugins/base-inputs.ts` | `chord/nextnode/plugins/model/model_baseinputs.go (BaseInputs, ContentHash, HashFile), chord/nextnode/plugins/build/build_recorder.go (Recorder: the one read of a file, kept under a lock for esbuild's goroutines)` | ✅ |
 | `packages/chord/src/node/plugins/css-modules.ts` | `chord/nextnode/plugins/build/build_cssmodules.go (ScopeCSSModule), chord/nextnode/plugins/plugins_cssmodules_node.go (the mapping module runs in a Node subprocess, as Pi runs it in a vm context: the same Script, spread and JSON.stringify)` | ✅ |
 | `packages/chord/src/node/plugins/testing.ts` | `chord/nextnode/plugins/plugins_testing.go` | ✅ |
-| `packages/chord/src/node/surfaces/bundle.ts` | `chord/nextnode/surfaces/surfaces_bundle.go; Pi da44c4df3: file loaders for AssetExtensions (fonts, images, WebAssembly under assets/); Pi 53af02378: BaseResolution (Conditions, Tsconfig: a given tsconfig's paths; none read otherwise)` | ✅ |
+| `packages/chord/src/node/surfaces/bundle.ts` | `chord/nextnode/surfaces/surfaces_bundle.go; Pi da44c4df3: file loaders for AssetExtensions (fonts, images, WebAssembly under assets/); Pi 53af02378: BaseResolution (Conditions, Tsconfig: a given tsconfig's paths; none read otherwise)` | 🟡 |
 | `packages/chord/src/node/surfaces/current.ts` | `chord/nextnode/surfaces/surfaces_current.go` | ✅ |
 | `packages/chord/src/node/surfaces/surface-build.ts` | `chord/nextnode/surfaces/surfaces_build.go; Pi 53af02378: surfaceBuildOptions.resolution` | ✅ |
 | `packages/chord/src/node/surfaces/index.ts` | `(re-export barrel: the exports are the Go package surface)` | n/a |
 | `packages/chord/src/node/surfaces/published.ts` | `chord/nextnode/surfaces/surfaces_published.go` (PublishedScripts: set retention, build-failure carry-over, digests, source maps, assets and the rollout Step; chord/nextnode/surfaces/surfaces_published_test.go) | ✅ |
 | `packages/chord/src/node/surfaces/served.ts` | `chord/nextnode/surfaces/surfaces_served.go; Pi da44c4df3: AssetExtensions` | ✅ |
 | `packages/chord/src/node/surfaces/tui.ts` | `chord/nextnode/surfaces/surfaces_tui.go; Pi 53af02378: TuiSurfaceOptions.Tsconfig` | ✅ |
-| `packages/chord/src/node/surfaces/web.ts` | `chord/nextnode/surfaces/surfaces_web.go; Pi 22fe46c7b: WebSurfaceOptions.Routes (false: no routes), WebSurface.File, PageAssets and Base, PageBootstrap; Pi 53af02378: WebSurfaceOptions.Tsconfig` | ✅ |
+| `packages/chord/src/node/surfaces/web.ts` | `chord/nextnode/surfaces/surfaces_web.go; Pi 22fe46c7b: WebSurfaceOptions.Routes (false: no routes), WebSurface.File, PageAssets and Base, PageBootstrap; Pi 53af02378: WebSurfaceOptions.Tsconfig` | 🟡 |
 | `packages/chord/src/node/tui/actions.ts` | `chord/nextnode/tui/tui_actions.go` | ✅ |
 | `packages/chord/src/node/tui/credentials.ts` | `chord/nextnode/tui/tui_credentials.go` | ✅ |
 | `packages/chord/src/node/tui/filter.ts` | `chord/nextnode/tui/tui_filter.go` | ✅ |
@@ -1061,7 +1061,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/node/tui/sandbox.ts` | `chord/nextnode/tui/tui_sandbox.go` | ✅ |
 | `packages/chord/src/node/workers/base.ts` | `(language mechanics: Pi bundles the worker's JavaScript with esbuild, writes the ES modules with their source maps beside them (linked, 602b8d1cb9) and forks Node on them; a Go worker is the program's own executable, copied by chord/nextnode/workers Build, with no JavaScript bundle, source map or Node flag; Go stack traces are Go's whatever Pi's maps are. Pi 5f89cc0a7df6 minifies that bundle (whitespace and syntax, names kept): PiG ships no such bundle, so no byte count, stack trace or digest of PiG moves)` | n/a |
 | `packages/chord/src/node/workers/child.ts` | `(language mechanics: the worker side of a Node fork, importable without esbuild; a Go worker is the program's own executable, whose WorkerMain is chord/nextnode/workers, and links no esbuild: chord/nextnode/workers TestTheWorkersPackageLinksNoEsbuild)` | n/a |
-| `packages/chord/src/react/hooks.ts` | `chord/nextnode/surfaces/client/pi/chord/src/react/hooks.ts` (vendored byte-for-byte, D601; chord/nextnode/surfaces/client_manifest_test.go); Pi f57cd9484: useVariant (vendored; chord/nextnode/app/app_web_browser_test.go) | ✅ |
+| `packages/chord/src/react/hooks.ts` | `chord/nextnode/surfaces/client/pi/chord/src/react/hooks.ts` (vendored byte-for-byte, D601; chord/nextnode/surfaces/client_manifest_test.go); Pi f57cd9484: useVariant (vendored; chord/nextnode/app/app_web_browser_test.go) | 🟡 |
 | `packages/chord/src/react/index.ts` | `(re-export barrel: the exports are the Go package surface)` | n/a |
 | `packages/chord/src/react/stores.ts` | `chord/nextnode/surfaces/client/pi/chord/src/react/stores.ts` (vendored byte-for-byte, D601; chord/nextnode/surfaces/client_manifest_test.go) | ✅ |
 | `packages/chord/src/store/live-query.ts` | `chord/next/store/live_query.go` | ✅ |
@@ -1117,46 +1117,46 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/store/host-column.ts` | `chord/next/store/host_column.go, chord/next/store/columns.go (ColumnSchema.Host, the Go form of Pi's HostColumnSchema.host)` | ✅ |
 | `packages/chord/src/store/host-data.ts` | `chord/next/store/host_data.go` | ✅ |
 | `packages/chord/src/store/import-migration.ts` | `chord/next/store/import_migration.go` | ✅ |
-| `packages/chord/src/contracts/cache-forms.ts` | `chord/next/contracts/cache_forms.go` | ✅ |
-| `packages/chord/src/contracts/cached.ts` | `chord/next/contracts/cached.go` | ✅ |
+| `packages/chord/src/contracts/cache-forms.ts` | `chord/next/contracts/cache_forms.go` | 🟡 |
+| `packages/chord/src/contracts/cached.ts` | `chord/next/contracts/cached.go` | 🟡 |
 | `packages/chord/src/contracts/images.ts` | `chord/next/contracts/images.go` | ✅ |
-| `packages/chord/src/contracts/ordered.ts` | `chord/next/contracts/ordered.go` | ✅ |
+| `packages/chord/src/contracts/ordered.ts` | `chord/next/contracts/ordered.go` | 🟡 |
 | `packages/chord/src/contracts/ticks.ts` | `chord/next/contracts/ticks.go` | ✅ |
-| `packages/chord/src/host/cached-member.ts` | `chord/next/host/host_cached_member.go` | ✅ |
-| `packages/chord/src/host/cached-table.ts` | `chord/next/host/host_cached_table.go` | ✅ |
-| `packages/chord/src/host/list-lifecycle.ts` | `chord/next/host/list.go` | ✅ |
-| `packages/chord/src/host/list-ops.ts` | `chord/next/host/host_list_ops.go` | ✅ |
-| `packages/chord/src/host/list-requests.ts` | `chord/next/host/host_ordered_requests.go` | ✅ |
-| `packages/chord/src/host/list-window.ts` | `chord/next/host/list.go` | ✅ |
-| `packages/chord/src/host/member-demand.ts` | `chord/next/host/host_member_demand.go` | ✅ |
-| `packages/chord/src/host/member-reads.ts` | `chord/next/host/host_member_reads.go` | ✅ |
-| `packages/chord/src/host/ordered-list.ts` | `chord/next/host/host_ordered_list.go` | ✅ |
-| `packages/chord/src/host/ordered-member.ts` | `chord/next/host/host_ordered_member.go` | ✅ |
-| `packages/chord/src/host/ordered-source.ts` | `chord/next/host/host_ordered_source.go` | ✅ |
-| `packages/chord/src/host/ordered-window.ts` | `chord/next/host/host_ordered_window.go` | ✅ |
-| `packages/chord/src/host/own-query.ts` | `chord/next/host/host_own_query.go` | ✅ |
-| `packages/chord/src/host/query-facade.ts` | `chord/next/host/host_query_facade.go` | ✅ |
+| `packages/chord/src/host/cached-member.ts` | `chord/next/host/host_cached_member.go` | 🟡 |
+| `packages/chord/src/host/cached-table.ts` | `chord/next/host/host_cached_table.go` | 🟡 |
+| `packages/chord/src/host/list-lifecycle.ts` | `chord/next/host/host_list.go` | ✅ |
+| `packages/chord/src/host/list-ops.ts` | `chord/next/host/host_list_ops.go` | 🟡 |
+| `packages/chord/src/host/list-requests.ts` | `chord/next/host/host_ordered_requests.go` | 🟡 |
+| `packages/chord/src/host/list-window.ts` | `chord/next/host/list.go` | 🟡 |
+| `packages/chord/src/host/member-demand.ts` | `chord/next/host/host_member_demand.go` | 🟡 |
+| `packages/chord/src/host/member-reads.ts` | `chord/next/host/host_member_reads.go` | 🟡 |
+| `packages/chord/src/host/ordered-list.ts` | `chord/next/host/host_ordered_list.go` | 🟡 |
+| `packages/chord/src/host/ordered-member.ts` | `chord/next/host/host_ordered_member.go` | 🟡 |
+| `packages/chord/src/host/ordered-source.ts` | `chord/next/host/host_ordered_source.go` | 🟡 |
+| `packages/chord/src/host/ordered-window.ts` | `chord/next/host/host_ordered_window.go` | 🟡 |
+| `packages/chord/src/host/own-query.ts` | `chord/next/host/host_own_query.go` | 🟡 |
+| `packages/chord/src/host/query-facade.ts` | `chord/next/host/host_query_facade.go` | 🟡 |
 | `packages/chord/src/host/sorted-splices.ts` | `chord/next/host/host_sorted_splices.go` | ✅ |
 | `packages/chord/src/link/telling.ts` | `chord/next/link/telling.go` | ✅ |
-| `packages/chord/src/node/app/sync-directory.ts` | `chord/nextnode/app/sync.go` | ✅ |
-| `packages/chord/src/node/plugins/content-reads.ts` | `chord/nextnode/plugins/node/pi/` | ✅ |
-| `packages/chord/src/node/plugins/fingerprints.ts` | `chord/nextnode/plugins/node/pi/` | ✅ |
-| `packages/chord/src/node/surfaces/base-process.ts` | `chord/nextnode/surfaces/client/pi/` | ✅ |
-| `packages/chord/src/node/surfaces/node-base.ts` | `chord/nextnode/surfaces/client/pi/` | ✅ |
+| `packages/chord/src/node/app/sync-directory.ts` | `chord/nextnode/app/sync.go` | 🟡 |
+| `packages/chord/src/node/plugins/content-reads.ts` | `chord/nextnode/plugins/node/pi/` | 🟡 |
+| `packages/chord/src/node/plugins/fingerprints.ts` | `chord/nextnode/plugins/node/pi/` | 🟡 |
+| `packages/chord/src/node/surfaces/base-process.ts` | `chord/nextnode/surfaces/client/pi/` | 🟡 |
+| `packages/chord/src/node/surfaces/node-base.ts` | `chord/nextnode/surfaces/client/pi/` | 🟡 |
 | `packages/chord/src/node/workers/runs.ts` | `chord/nextnode/workers/workers_runs.go` | ✅ |
-| `packages/chord/src/state/follow.ts` | `chord/next/state/follow.go` | ✅ |
-| `packages/chord/src/store/cache-check.ts` | `chord/next/store/cache_check.go` | ✅ |
-| `packages/chord/src/store/cache-commit.ts` | `chord/next/store/cache_commit.go` | ✅ |
+| `packages/chord/src/state/follow.ts` | `chord/next/state/follow.go` | 🟡 |
+| `packages/chord/src/store/cache-check.ts` | `chord/next/store/cache_check.go` | 🟡 |
+| `packages/chord/src/store/cache-commit.ts` | `chord/next/store/cache_commit.go` | 🟡 |
 | `packages/chord/src/store/cache-index.ts` | `chord/next/store/cache_index.go` | ✅ |
-| `packages/chord/src/store/cache-ordered.ts` | `chord/next/store/cache_ordered.go` | ✅ |
-| `packages/chord/src/store/cache-overlay.ts` | `chord/next/store/cache_overlay.go` | ✅ |
-| `packages/chord/src/store/cache-step.ts` | `chord/next/store/cache_step.go` | ✅ |
-| `packages/chord/src/store/cache.ts` | `chord/next/store/cache.go` | ✅ |
-| `packages/chord/src/store/caches.ts` | `chord/next/store/caches.go` | ✅ |
-| `packages/chord/src/store/interner.ts` | `chord/next/store/interner.go` | ✅ |
-| `packages/chord/src/store/ranged.ts` | `chord/next/store/ranged.go` | ✅ |
-| `packages/chord/src/store/window-rows.ts` | `chord/next/store/window.go` | ✅ |
-| `packages/chord/src/store/window.ts` | `chord/next/store/window.go` | ✅ |
+| `packages/chord/src/store/cache-ordered.ts` | `chord/next/store/cache_ordered.go` | 🟡 |
+| `packages/chord/src/store/cache-overlay.ts` | `chord/next/store/cache_overlay.go` | 🟡 |
+| `packages/chord/src/store/cache-step.ts` | `chord/next/store/cache_step.go` | 🟡 |
+| `packages/chord/src/store/cache.ts` | `chord/next/store/cache.go` | 🟡 |
+| `packages/chord/src/store/caches.ts` | `chord/next/store/caches.go` | 🟡 |
+| `packages/chord/src/store/interner.ts` | `chord/next/store/interner.go` | 🟡 |
+| `packages/chord/src/store/ranged.ts` | `chord/next/store/ranged.go` | 🟡 |
+| `packages/chord/src/store/window-rows.ts` | `chord/next/store/window.go` | 🟡 |
+| `packages/chord/src/store/window.ts` | `chord/next/store/window.go` | 🟡 |
 
 ## `packages/protocol/src/`
 
@@ -1180,7 +1180,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/durable/src/documents.ts` | `durable/documents.go` | ✅ |
 | `packages/durable/src/entries.ts` | `durable/entries.go` | ✅ |
 | `packages/durable/src/env/decode.ts` | `durable/env/decode.go` | ✅ |
-| `packages/durable/src/env/index.ts` | `durable/env/env.go` (`FileSystem.ListFiles` is a member of the FileSystem and ExecutionEnv interfaces as in Pi, and `NodeExecutionEnv.ListFiles` answers not_supported as Pi's Node environment leaves `listFiles` undefined) | ✅ |
+| `packages/durable/src/env/index.ts` | `durable/env/env.go` (`FileSystem.ListFiles` is a member of the FileSystem and ExecutionEnv interfaces as in Pi, and `NodeExecutionEnv.ListFiles` answers not_supported as Pi's Node environment leaves `listFiles` undefined) | 🟡 |
 | `packages/durable/src/env/line-scan.ts` | `durable/env/line_scan.go` | ✅ |
 | `packages/durable/src/env/node-watch.ts` | `durable/env/node/watch.go` | ✅ |
 | `packages/durable/src/env/node.ts` | `durable/env/node/binary_reader.go + durable/env/node/exec.go + durable/env/node/node.go`, `durable/env/node/watch.go` | ✅ |
@@ -1280,16 +1280,16 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/durable/src/tool-search/tool-search.ts` | `durable/toolsearch/` | ✅ |
 | `packages/durable/src/harness/telemetry.ts` | `durable/harness/telemetry.go`; the Durable core's use of the vocabulary: `durable/core/telemetry.go` (notices), `durable/core/session/telemetry.go` (phase spans, metrics), `durable/core/host/cf/src/facade/telemetry.ts` (spans and metrics in the TypeScript host) | ✅ |
 | `packages/durable/src/harness/parks.ts` | `durable/harness/parks.go` | ✅ |
-| `packages/durable/src/images/encode.ts` | `durable/images/encode.go` | ✅ |
+| `packages/durable/src/images/encode.ts` | `durable/images/encode.go` | 🟡 |
 | `packages/durable/src/images/pi-images/cloudflare.ts` | `durable/images/piimages/cloudflare/cloudflare.go` | ✅ |
-| `packages/durable/src/images/pi-images/index.ts` | `durable/images/piimages/piimages.go` | ✅ |
-| `packages/durable/src/images/pi-images/installed.ts` | `durable/images/piimages/piimages.go` | ✅ |
+| `packages/durable/src/images/pi-images/index.ts` | `durable/images/piimages/piimages.go` | 🟡 |
+| `packages/durable/src/images/pi-images/installed.ts` | `durable/images/piimages/piimages.go` | 🟡 |
 | `packages/durable/src/images/pi-images/node-worker.ts` | n/a (Go uses goroutines, not Node worker_threads; `durable/images/piimages/node/node.go`) | n/a |
 | `packages/durable/src/images/pi-images/node.ts` | `durable/images/piimages/node/node.go` | ✅ |
-| `packages/durable/src/images/pi-images/processor.ts` | `durable/images/piimages/piimages.go` | ✅ |
+| `packages/durable/src/images/pi-images/processor.ts` | `durable/images/piimages/piimages.go` | 🟡 |
 | `packages/durable/src/images/pi-images/wasm.d.ts` | n/a (TypeScript WASM declaration only) | n/a |
-| `packages/durable/src/images/thread.ts` | `durable/images/images.go` | ✅ |
-| `packages/durable/src/storage/store/migrations.ts` | `durable/storage/store/migrations.go` | ✅ |
+| `packages/durable/src/images/thread.ts` | `durable/images/images.go` | 🟡 |
+| `packages/durable/src/storage/store/migrations.ts` | `durable/storage/store/migrations.go` | 🟡 |
 
 ## `packages/env/src/`
 
@@ -1299,7 +1299,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/env/src/errors.ts` | `env/errors.go` | ✅ |
 | `packages/env/src/index.ts` | `(re-export barrel: the exports are the Go package surface)` | n/a |
 | `packages/env/src/remote-env.ts` | `env/remote_env.go + env/paths.go` | ✅ |
-| `packages/env/src/ssh.ts` | `env/ssh.go` | ✅ |
+| `packages/env/src/ssh.ts` | `env/ssh.go` | 🟡 |
 | `packages/env/src/terminal.ts` | `env/terminal.go` | ✅ |
 | `packages/env/src/process.ts` | `env/process.go` (the tests of packages/env/test/process.test.ts are in env/process_test.go and run against Pi's own daemon as oracle once the pin has the `process` operation) | ✅ |
 | `packages/env/src/watch.ts` | `env/watch.go` | ✅ |

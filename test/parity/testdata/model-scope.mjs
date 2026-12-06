@@ -18,10 +18,10 @@ if (process.argv[2] === "pig") {
       const cwd = join(dir, String(i));
       await mkdir(cwd);
       const modelRuntime = await ModelRuntime.create({ credentials: AuthStorage.inMemory({ anthropic: { type: "api_key", key: "test-key" } }), modelsStore: new InMemoryModelsStore(), modelsPath: null, allowModelNetwork: false });
-      const sonnet = modelRuntime.getModel("anthropic", "claude-sonnet-4-5");
+      const sonnet = modelRuntime.getModel("anthropic", "claude-sonnet-4-6");
       const opus = modelRuntime.getModel("anthropic", "claude-opus-4-8");
       const settingsManager = SettingsManager.create(cwd, cwd);
-      if (scoped) settingsManager.setEnabledModels(["anthropic/claude-sonnet-4-5"]);
+      if (scoped) settingsManager.setEnabledModels(["anthropic/claude-sonnet-4-6"]);
       const { session } = await createAgentSession({ cwd, agentDir: cwd, modelRuntime, model: sonnet, noTools: "all", scopedModels: scoped ? [{ model: sonnet }] : [], settingsManager, sessionManager: SessionManager.inMemory(cwd) });
       try {
         await session.setModel(opus, { persist });

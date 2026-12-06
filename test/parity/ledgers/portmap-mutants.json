@@ -3229,8 +3229,8 @@
  "packages/chord/test/examples/04-watches.ts": [
   {
    "file": "chord/next/state/derive.go",
-   "new": "\t\tcase deriveClean:\n\t\t\td.framed, d.framedVal = framedNoValue, nil",
-   "old": "\t\tcase deriveClean:\n\t\t\td.framed, d.framedVal = framedValue, d.value"
+   "old": "\t\tif beforeKind != framedTold && d.kind == deriveFailed {\n\t\t\td.FailWatches(err, ctx)\n\t\t}",
+   "new": "\t\tif beforeKind != framedTold && d.kind == deriveFailed {\n\t\t\t_ = err\n\t\t}"
   }
  ],
  "packages/chord/test/examples/05-errors.ts": [

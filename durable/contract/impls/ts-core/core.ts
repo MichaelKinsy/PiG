@@ -330,7 +330,7 @@ export class Core {
     const status = o.state.status as string
     if (this.head) this.stamp(o, status)
     this.recordId(o.id, "task")
-    this.stmt(SQL_TASK, o.id, this.conv, JSON.stringify(o.kind), status, 0, 0, JSON.stringify(o))
+    this.stmt(SQL_TASK, o.id, this.conv, o.kind, status, 0, 0, JSON.stringify(o))
     if (status === "terminal") this.tasks.delete(o.id)
   }
 
@@ -394,7 +394,7 @@ export class Core {
   private putSubmission() {
     const t = this.t, o = this.sub
     this.recordId(t.sub, "submission")
-    this.stmt(SQL_SUBMISSION, t.sub, this.conv, JSON.stringify(t.reqId), o.status as string, JSON.stringify(o))
+    this.stmt(SQL_SUBMISSION, t.sub, this.conv, t.reqId, o.status as string, JSON.stringify(o))
   }
 
   /** The model effect's answer: call >= 0 asks for lookup(call); call < 0 answers after `done` lookups. */

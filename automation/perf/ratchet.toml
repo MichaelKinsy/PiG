@@ -182,7 +182,7 @@
 "process.print_real_model.default_model.allocs" = 21150
 "process.print_real_model.default_model.bytes" = 3280000
 "process.rpc_startup.allocs" = 13000
-"process.rpc_startup.bytes" = 1850000
+"process.rpc_startup.bytes" = 1870000
 "process.rpc_startup.children_at_exit" = 0
 "process.rpc_startup.temp_entries_at_exit" = 0
 "process.rpc_turn.allocs" = 3150

@@ -266653,11 +266653,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/cloudflare/cloudflare.go#CreateCloudflarePiImages"
+        "call:durable/images/piimages/cloudflare/cloudflare.go#CreateCloudflarePiImages"
       ],
       "evidence": [
         "test:durable/images/encode_test.go#TestMayReturnAsIsRequiresBytesToMatchDeclaredMimeType"
@@ -266673,11 +266673,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/cloudflare/cloudflare.go#CreateCloudflarePiImages"
+        "call:durable/images/piimages/cloudflare/cloudflare.go#CreateCloudflarePiImages"
       ],
       "evidence": [
         "test:durable/images/encode_test.go#TestMayReturnAsIsRequiresBytesToMatchDeclaredMimeType"
@@ -266693,11 +266693,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/node/node.go#CreateNodePiImages"
+        "call:durable/images/piimages/node/node.go#CreateNodePiImages"
       ],
       "evidence": [
         "test:durable/images/encode_test.go#TestMayReturnAsIsRequiresBytesToMatchDeclaredMimeType",
@@ -266715,11 +266715,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/node/node.go#CreateNodePiImages"
+        "call:durable/images/piimages/node/node.go#CreateNodePiImages"
       ],
       "evidence": [
         "test:durable/images/encode_test.go#TestMayReturnAsIsRequiresBytesToMatchDeclaredMimeType",
@@ -266737,11 +266737,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/node/node.go#NodePiImagesOptions"
+        "call:durable/images/piimages/node/node.go#CreateNodePiImages"
       ],
       "evidence": [
         "test:durable/images/encode_test.go#TestMayReturnAsIsRequiresBytesToMatchDeclaredMimeType",
@@ -266768,11 +266768,11 @@
       ],
       "layers": {
         "behavior": "complete",
-        "production": "public-api-tested",
+        "production": "complete",
         "shape": "complete"
       },
       "production": [
-        "public-api:durable/images/piimages/piimages.go#PiImagesOptions"
+        "call:durable/images/piimages/cloudflare/cloudflare.go#CreateCloudflarePiImages"
       ],
       "evidence": [
         "test:durable/images/piimages/piimages_test.go#TestPiImagesOnDroppedFiresOncePerIdleBurst"

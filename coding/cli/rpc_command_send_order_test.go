@@ -116,7 +116,7 @@ var rpcCommandSendOrderCases = []struct {
 	want    []string
 }{
 	{"/sync-user", []string{
-		"ui:setStatus", "response:handled", "agent_start", "turn_start",
+		"response:handled", "ui:setStatus", "agent_start", "turn_start",
 		"message_start:system", "message_end:system", "message_start:user", "message_end:user",
 		"message_start:assistant", "message_end:assistant", "turn_end", "agent_end", "agent_settled",
 	}},

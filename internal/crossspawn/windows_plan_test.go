@@ -36,7 +36,7 @@ func TestWindowsPlanUnresolvedCommandUsesEscapedShell(t *testing.T) {
 	// parseNonShell deliberately also handles cmd builtins that have no file.
 	t.Setenv("COMSPEC", "cmd.exe")
 	plan := planWindowsCommand("", "audit-missing-command", []string{"one&two"})
-	if plan.cmdLine != `cmd.exe /d /s /c ""audit-missing-command" ^"one^&two^""` {
+	if plan.cmdLine != `cmd.exe /d /e:on /v:off /s /c ""audit-missing-command" ^"one^&two^""` {
 		t.Fatalf("unresolved command plan = %#v", plan)
 	}
 }
