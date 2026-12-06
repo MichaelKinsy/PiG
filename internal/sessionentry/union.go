@@ -34,6 +34,12 @@ type SessionEntry interface {
 // members of it that decode.
 type RawEntry struct {
 	SessionEntryBase
+	customSlot uint32 // slot plus one for an opaque custom record held by a context cache
+}
+
+// DeferredCustomEntry holds a cold custom record's metadata for projection without reading its body.
+func DeferredCustomEntry(id string, parentID *string, timestamp string, slot int32) *RawEntry {
+	return &RawEntry{Type: "custom", ID: id, ParentID: parentID, Timestamp: timestamp, customSlot: uint32(slot) + 1}
 }
 
 func (e RawEntry) Base() SessionEntryBase { return e.withoutRecord() }
@@ -423,7 +429,7 @@ func DecodeSessionEntry(raw json.RawMessage) SessionEntry {
 	if data == nil {
 		base, data = lenientBase(raw)
 		if data == nil {
-			return RawEntry{base}
+			return RawEntry{SessionEntryBase: base}
 		}
 	}
 	switch base.Type {
@@ -450,7 +456,7 @@ func DecodeSessionEntry(raw json.RawMessage) SessionEntry {
 	case "session_info":
 		return decodeMember[SessionInfoEntry](data, base)
 	}
-	return RawEntry{base}
+	return RawEntry{SessionEntryBase: base}
 }
 
 // strictBase decodes the base members of a record whose type, id and timestamp are strings or null and whose parentId is null or a string;
@@ -494,7 +500,7 @@ func decodeMember[T SessionEntry, PT interface {
 }](data json.RawMessage, base SessionEntryBase) SessionEntry {
 	var entry T
 	if json.Unmarshal(data, &entry) != nil {
-		return RawEntry{base}
+		return RawEntry{SessionEntryBase: base}
 	}
 	PT(&entry).setBase(base)
 	return *PT(&entry)

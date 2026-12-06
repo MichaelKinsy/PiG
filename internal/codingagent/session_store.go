@@ -422,28 +422,45 @@ func (s *Session) entryAtLocked(i int) SessionEntry {
 
 // entriesAtLocked returns the entries of the given slots, in the given order, reading the ones that are not resident from the backing file in
 // file order. The caller holds s.mu.
+//
+// Keep the batch wrapper out of line to share its call setup across the history accessors.
+//
+//go:noinline
 func (s *Session) entriesAtLocked(indexes []int32) []SessionEntry {
-	out := make([]SessionEntry, len(indexes))
-	var missing []int
-	for k, i := range indexes {
-		if entry := s.resident.get(int(i)); entry != nil {
-			out[k] = entry
+	return s.readEntriesAtLocked(indexes, false)
+}
+
+func (s *Session) readEntriesAtLocked(indexes []int32, deferCustom bool) []SessionEntry {
+	return s.readSlotsStaleLocked(indexes, nil, deferCustom)
+}
+
+// readContextCustomLocked fills the referenced records for an explicit read. The branch belongs to the caller; the projected entries are copied before modification.
+func (s *Session) readContextCustomLocked(branch []SessionEntry, projected []ProjectedSessionEntry) []ProjectedSessionEntry {
+	var slots []int32
+	var positions []int
+	for i := range max(len(branch), len(projected)) {
+		var entry SessionEntry
+		if branch != nil {
+			entry = branch[i]
 		} else {
-			missing = append(missing, k)
+			entry = projected[i].SourceEntry
+		}
+		if slot, ok := sessionentry.DeferredCustomSlot(entry); ok {
+			slots = append(slots, slot)
+			positions = append(positions, i)
 		}
 	}
-	if len(missing) == 0 {
-		return out
+	if len(slots) != 0 {
+		projected = slices.Clone(projected)
+		for i, entry := range s.readSlotsLocked(slots) {
+			if branch != nil {
+				branch[positions[i]] = entry
+			} else {
+				projected[positions[i]].SourceEntry = entry
+			}
+		}
 	}
-	need := make([]int32, len(missing))
-	for j, k := range missing {
-		need[j] = indexes[k]
-	}
-	read := s.readSlotsLocked(need)
-	for j, k := range missing {
-		out[k] = read[j]
-	}
-	return out
+	return projected
 }
 
 // retainReadLocked makes resident the entries just read for indexes: a full-context read (a prompt) would otherwise read and decode every
@@ -456,7 +473,8 @@ func (s *Session) retainReadLocked(indexes []int32, entries []SessionEntry) {
 		if s.resident.get(int(idx)) != nil || !slot.eagerlyRetainedInTail() || entries[k] == nil {
 			continue
 		}
-		s.resident.set(int(idx), residentEntryOf(entries[k], &scratch))
+		entries[k] = residentEntryOf(entries[k], &scratch)
+		s.resident.set(int(idx), entries[k])
 		if ref := s.searchAtOf(slot); ref != 0 {
 			s.searchTexts.drop(ref)
 			s.setSearchAt(slot, 0)
@@ -535,18 +553,27 @@ func appendPlainJSONString(dst []byte, s string) ([]byte, bool) {
 // file was rewritten under the Session) yields the entry's base members alone, and the failure is counted in staleReads. A large read decodes
 // its lines on several goroutines, each a contiguous run of the file, joined before it returns.
 func (s *Session) readSlotsLocked(indexes []int32) []SessionEntry {
-	return s.readSlotsStaleLocked(indexes, nil)
+	return s.readSlotsStaleLocked(indexes, nil, false)
 }
 
 // readSlotsStaleLocked is readSlotsLocked that, when stale is not nil, stores in it the slot index plus one of a line that no longer holds
 // its entry (the first to be found, when several do not), for a read that returns an error for it.
-func (s *Session) readSlotsStaleLocked(indexes []int32, stale *atomic.Int64) []SessionEntry {
-	s.slotReads.Add(int64(len(indexes)))
+func (s *Session) readSlotsStaleLocked(indexes []int32, stale *atomic.Int64, deferCustom bool) []SessionEntry {
 	out := make([]SessionEntry, len(indexes))
-	order := make([]int, len(indexes))
-	for k := range order {
-		order[k] = k
+	var order []int
+	for k, i := range indexes {
+		if entry := s.resident.get(int(i)); entry != nil {
+			out[k] = entry
+		} else if slot := &s.slots[i]; deferCustom && slot.typ() == typeCustom {
+			out[k] = sessionentry.DeferredCustomEntry(s.idOf(slot), s.parentPtrLocked(int(i)), s.timestampLocked(int(i)), i)
+		} else {
+			order = append(order, k)
+		}
 	}
+	if len(order) == 0 {
+		return out
+	}
+	s.slotReads.Add(int64(len(order)))
 	slices.SortFunc(order, func(a, b int) int {
 		return cmp.Compare(s.coldPart(&s.slots[indexes[a]]).off, s.coldPart(&s.slots[indexes[b]]).off)
 	})
@@ -557,19 +584,15 @@ func (s *Session) readSlotsStaleLocked(indexes []int32, stale *atomic.Int64) []S
 	read := func(order []int) {
 		reader := recordReader{file: file, blocks: s.blockList}
 		var run runBuffer
-		for _, k := range order {
+		for pos, k := range order {
 			slot := &s.slots[indexes[k]]
-			if resident := s.resident.get(int(indexes[k])); resident != nil {
-				out[k] = resident
-				continue
-			}
 			var entry SessionEntry
 			var record []byte
 			var ok bool
 			if cold := s.coldPart(slot); cold.blockOf() == 0 && file != nil && cold.off >= 0 {
 				// Records close together share one read, and the record is a slice of that buffer. The decoded entry keeps its record, so the
 				// entry gets its own copy: a slice would pin the whole read, the gaps between the records included, while the entry is resident.
-				record, ok = run.record(file, s, indexes, order, k)
+				record, ok = run.record(file, s, indexes, order, pos)
 			}
 			if !ok {
 				record, ok = reader.recordSized(s.coldPart(slot), s.coldSizeLocked(slot))
@@ -625,7 +648,7 @@ func (s *Session) pathIndexesLocked(leafID string) []int32 {
 		// getBranch starts at `startId ? byId.get(startId) : undefined`.
 		return nil
 	}
-	if s.branchLeaf >= 0 && s.idAt(s.branchLeaf) == leafID && s.slotOrZero(leafID) == s.branchLeaf {
+	if s.isCachedLeafLocked(leafID) {
 		return s.branch
 	}
 	return s.walkPathLocked(leafID)
@@ -745,7 +768,7 @@ func (s *Session) advanceBranchLocked(idx int) {
 
 // contextIndexesLocked returns contextPathIn of the path ending at leafID, from the cache for the current leaf. The caller holds s.mu.
 func (s *Session) contextIndexesLocked(leafID string) []int32 {
-	if s.branchLeaf >= 0 && s.idAt(s.branchLeaf) == leafID && s.slotOrZero(leafID) == s.branchLeaf {
+	if s.isCachedLeafLocked(leafID) {
 		return s.ctxPath
 	}
 	path := s.walkPathLocked(leafID)
@@ -753,6 +776,12 @@ func (s *Session) contextIndexesLocked(leafID string) []int32 {
 		return nil
 	}
 	return s.contextPathIn(path)
+}
+
+// isCachedLeafLocked reports whether the cached paths end at the newest slot for leafID.
+func (s *Session) isCachedLeafLocked(leafID string) bool {
+	idx, found := s.slotOf(leafID)
+	return found && idx == s.branchLeaf
 }
 
 // retainTailEntries is how many of the newest context-path entries retainLocked keeps decoded.
@@ -1380,12 +1409,11 @@ func (s *Session) compactSearchTextsLocked() {
 type runBuffer struct {
 	buf  []byte
 	base int64
-	pos  map[int]int
 }
 
-// record returns the record of slot indexes[k] from the joined read, reading the next run when it is not covered; ok is false when the read failed.
-func (r *runBuffer) record(file io.ReaderAt, s *Session, indexes []int32, order []int, k int) ([]byte, bool) {
-	slot := &s.slots[indexes[k]]
+// record returns the record at pos in the sorted order, reading the next run when it is not covered; ok is false when the read failed.
+func (r *runBuffer) record(file io.ReaderAt, s *Session, indexes []int32, order []int, pos int) ([]byte, bool) {
+	slot := &s.slots[indexes[order[pos]]]
 	cold := s.coldPart(slot)
 	size := s.coldSizeLocked(slot)
 	if size < 0 || size > int64(math.MaxInt) {
@@ -1393,7 +1421,7 @@ func (r *runBuffer) record(file io.ReaderAt, s *Session, indexes []int32, order 
 	}
 	from, to := cold.off, cold.off+size
 	if r.buf == nil || from < r.base || to > r.base+int64(len(r.buf)) {
-		r.fill(file, s, indexes, order, k)
+		r.fill(file, s, indexes, order, pos)
 	}
 	if r.buf == nil || from < r.base || to > r.base+int64(len(r.buf)) {
 		return nil, false
@@ -1401,16 +1429,10 @@ func (r *runBuffer) record(file io.ReaderAt, s *Session, indexes []int32, order 
 	return r.buf[from-r.base : to-r.base : to-r.base], true
 }
 
-// fill reads the run starting at record k; the records after it in order are sorted by offset, so the run is a prefix of them.
-func (r *runBuffer) fill(file io.ReaderAt, s *Session, indexes []int32, order []int, k int) {
+// fill reads a prefix of the remaining records, which are sorted by file offset.
+func (r *runBuffer) fill(file io.ReaderAt, s *Session, indexes []int32, order []int, pos int) {
 	r.buf = nil
-	if r.pos == nil {
-		r.pos = make(map[int]int, len(order))
-		for p, j := range order {
-			r.pos[j] = p
-		}
-	}
-	firstSlot := &s.slots[indexes[k]]
+	firstSlot := &s.slots[indexes[order[pos]]]
 	first := s.coldPart(firstSlot)
 	firstSize := s.coldSizeLocked(firstSlot)
 	if firstSize < 0 || firstSize > int64(math.MaxInt) {
@@ -1418,11 +1440,11 @@ func (r *runBuffer) fill(file io.ReaderAt, s *Session, indexes []int32, order []
 	}
 	r.base = first.off
 	end := first.off + firstSize
-	for _, j := range order[r.pos[k]+1:] {
+	for _, j := range order[pos+1:] {
 		slot := &s.slots[indexes[j]]
 		c := s.coldPart(slot)
 		cSize := s.coldSizeLocked(slot)
-		if s.resident.get(int(indexes[j])) != nil || c.off < 0 || cSize < 0 {
+		if c.off < 0 || cSize < 0 {
 			continue
 		}
 		if c.off-end > fileRunGap || c.off+cSize-r.base > fileRunMax {

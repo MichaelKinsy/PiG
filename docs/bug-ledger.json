@@ -50405,6 +50405,28 @@
       ]
     },
     {
+      "id": "BF-b5895e9",
+      "title": "Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into…",
+      "symptom": "Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into the replay caches.",
+      "rootCause": "The context branch and projection caches independently decoded opaque custom records that contribute no model messages.",
+      "rootCauseSource": "release note",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "releaseNote": "Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into the replay caches. Explicit history reads still return the complete records.",
+      "origin": "release note",
+      "commits": [
+        {
+          "hash": "b5895e916e",
+          "date": "2026-12-05"
+        }
+      ],
+      "tests": [
+        "coding/session_custom_context_test.go::TestResumeAndContextUsageSkipOpaqueCustomBodies"
+      ]
+    },
+    {
       "id": "BF-b59b9db",
       "title": "fix(durable/core): a Session-mode read that stored held changes answers when the Storage settles the commit…",
       "symptom": "fix(durable/core): a Session-mode read that stored held changes answers when the Storage settles the commit it adopted, with that call's failure",

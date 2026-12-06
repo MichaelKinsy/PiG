@@ -1868,6 +1868,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-b4f1d4a](#bf-b4f1d4a) | Pasting a large text that arrives in many terminal reads no longer stalls input: the paste is joined once… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-b50a5ab](#bf-b50a5ab) | A telemetry span of a failed provider request kept a 500-character cut of the provider's error message that… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-b54f9aa](#bf-b54f9aa) | The tree selector label time of a session entry whose timestamp is not a valid date prints "aN/NaN/NaN… | PiG's own defect | All platforms | 0.5.0 |
+| [BF-b5895e9](#bf-b5895e9) | Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into… | PiG's own defect | All platforms | Unreleased |
 | [BF-b59b9db](#bf-b59b9db) | fix(durable/core): a Session-mode read that stored held changes answers when the Storage settles the commit… | PiG's own defect | All platforms | Unreleased |
 | [BF-b5a660a](#bf-b5a660a) | Group-commit publication no longer publishes the next part of a storage call before a wait's continuation has… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-b5b7b43](#bf-b5b7b43) | Frontmatter YAML parsing matches the `yaml` library on text outside ASCII and on unterminated quotes: an… | PiG's own defect | All platforms | 0.5.0 |
@@ -28241,6 +28242,20 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `b54f9aa86a` (2026-10-11)
 - **Tests:** `tui/tree_label_timestamp_oracle_test.go::TestFormatLabelTimestampMatchesPi`, `tui/tree_select_test.go::TestFormatLabelTimestampForms`
 - **Release note:** The tree selector label time of a session entry whose timestamp is not a valid date prints "aN/NaN/NaN NaN:NaN", and a timestamp is read in any form Date.parse accepts, not only RFC 3339.
+
+### BF-b5895e9
+
+**Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into…**
+
+- **Source:** PiG's own defect
+- **Symptom:** Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into the replay caches.
+- **Root cause:** The context branch and projection caches independently decoded opaque custom records that contribute no model messages.
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `b5895e916e` (2026-12-05)
+- **Tests:** `coding/session_custom_context_test.go::TestResumeAndContextUsageSkipOpaqueCustomBodies`
+- **Release note:** Resuming a file-backed session and estimating its context usage no longer load plain custom entry bodies into the replay caches. Explicit history reads still return the complete records.
 
 ### BF-b59b9db
 

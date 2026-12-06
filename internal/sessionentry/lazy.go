@@ -136,6 +136,14 @@ func ReadRaw(entry FileEntry) (json.RawMessage, error) {
 	return entry.Raw(), nil
 }
 
+// DeferredCustomSlot returns the backing slot of a metadata-only custom record.
+func DeferredCustomSlot(entry SessionEntry) (int32, bool) {
+	if raw, ok := entry.(*RawEntry); ok && raw.customSlot != 0 {
+		return int32(raw.customSlot - 1), true
+	}
+	return 0, false
+}
+
 // ReadRaws is the record of each entry, reading the records of LazyEntry values of one source together in source order.
 func ReadRaws(entries []SessionEntry) ([]json.RawMessage, error) {
 	//portlint:allow ctxbackground the entry point of the reads that have no caller context; ReadRawsContext takes one
