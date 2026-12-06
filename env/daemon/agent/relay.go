@@ -22,6 +22,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
 	"github.com/gorilla/websocket"
 )
 
@@ -185,6 +186,7 @@ func (a *RelayAgent) dialWS(ctx context.Context, path, subprotocol, token string
 		dialer = &websocket.Dialer{HandshakeTimeout: handshakeTimeout}
 	}
 	d := *dialer
+	d.TLSClientConfig = tlsdistrust.Harden(d.TLSClientConfig)
 	d.Subprotocols = []string{subprotocol}
 	hdr := http.Header{"Authorization": []string{"Bearer " + token}}
 	conn, resp, err := d.DialContext(ctx, a.wsURL(path), hdr)

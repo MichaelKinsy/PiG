@@ -412,7 +412,7 @@ var libraryEntries = map[string][]string{
 	"chord:./http":                          {"./chord/nextnode/http"},
 	"chord:./json":                          {"./chord", "./chord/delta", "./durable"},
 	"chord:./output":                        {"./chord/output"},
-	"chord:./plugins":                       {"./chord/nextnode/plugins", "./chord/nextnode/plugins/build", "./chord/nextnode/plugins/model"},
+	"chord:./plugins":                       {"./chord/nextnode/plugins", "./chord/nextnode/plugins/build", "./chord/nextnode/plugins/model", "./chord/nextnode/app"},
 	"chord:./plugins/runtime":               {"./chord/nextnode/plugins"},
 	"chord:./react":                         {"./chord/nextnode/surfaces/client", "./chord/next/surfaces"},
 	"chord:./sqlite":                        {"./chord/sqlite"},

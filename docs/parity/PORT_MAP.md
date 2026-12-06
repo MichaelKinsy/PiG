@@ -1119,7 +1119,7 @@ The tmux scenario harness cannot drive a Windows `.exe`. Windows verification re
 | `packages/chord/src/store/import-migration.ts` | `chord/next/store/import_migration.go` | ✅ |
 | `packages/chord/src/contracts/cache-forms.ts` | `chord/next/contracts/cache_forms.go` | 🟡 |
 | `packages/chord/src/contracts/cached.ts` | `chord/next/contracts/cached.go` | 🟡 |
-| `packages/chord/src/contracts/images.ts` | `chord/next/contracts/images.go` | ✅ |
+| `packages/chord/src/contracts/images.ts` | `chord/next/contracts/images.go` | 🟡 |
 | `packages/chord/src/contracts/ordered.ts` | `chord/next/contracts/ordered.go` | 🟡 |
 | `packages/chord/src/contracts/ticks.ts` | `chord/next/contracts/ticks.go` | ✅ |
 | `packages/chord/src/host/cached-member.ts` | `chord/next/host/host_cached_member.go` | 🟡 |

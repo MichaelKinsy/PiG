@@ -24,12 +24,12 @@ func main() {
 		must(err)
 		services, err := coding.CreateAgentSessionServices(coding.CreateAgentSessionServicesOptions{CWD: dir, AgentDir: dir})
 		must(err)
-		model, err := coding.BuildModel("anthropic/claude-sonnet-4-5", services)
+		model, err := coding.BuildModel("anthropic/claude-sonnet-4-6", services)
 		must(err)
 		url := "http://localhost:8080/" + phase
 		register := func() {
 			if strings.HasPrefix(phase, "native-") {
-				catalog, _ := ai.LookupModelExact("anthropic/claude-sonnet-4-5")
+				catalog, _ := ai.LookupModelExact("anthropic/claude-sonnet-4-6")
 				m := catalog.ToModel()
 				m.ProviderMeta.BaseURL = url
 				unused := func(context.Context, *ai.Model, ai.TranscriptContext, ai.StreamOptions) (*ai.AssistantMessageEventStream, error) {

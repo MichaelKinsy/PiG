@@ -12,8 +12,8 @@ driver = "interactive-tmux"
 [tmux]
 width = 120
 height = 60
-ready_pattern_pig = "(auto)"
-ready_pattern_pi = "(auto)"
+ready_pattern_pig = "Warning: No models available."
+ready_pattern_pi = "Warning: No models available."
 ready_timeout_seconds = 120
 capture_start = "AUTH-JSON-1BEGIN"
 capture_end = "AUTH-JSON-1END"

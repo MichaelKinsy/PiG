@@ -1944,8 +1944,8 @@
  "packages/chord/src/host/query-reader.ts": [
   {
    "file": "chord/next/host/host_query_reader.go",
-   "new": "\t\t\treturn Opened{Kind: OpenedBroken}\n",
-   "old": "\t\t\treturn Opened{Kind: OpenedReady}\n"
+   "old": "\tcase readerReading:\n\t\tr.reread()",
+   "new": "\tcase readerReading:\n\t\treturn"
   }
  ],
  "packages/chord/src/host/read-declarations.ts": [

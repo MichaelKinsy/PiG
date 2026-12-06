@@ -97,7 +97,8 @@ func TestRunCmdPassesArgumentsToCmdShimsExactly(t *testing.T) {
 	for _, args := range [][]string{
 		{"install", "demo@1.0.0"},
 		{"install", "demo", "--prefix", `C:\Users\Jane Smith\.pig\agent\npm`},
-		{`quote"inside`, `trailing\`, `back\"slash`},
+		// cross-spawn 7.1.2 escapeBatchArgument doubles embedded quotes ("") per BatBadBut (CVE-2024-24576), which UCRT (Node, tested in TestRunCmdPassesArgumentsToNpmShimsExactly) parses verbatim but Go's CommandLineToArgvW exits quote mode on.
+		{`trailing\`},
 		{"amp&pipe|lt<gt>", "caret^pct%excl!", "paren(x)", "semi;comma,star*q?"},
 		{""},
 	} {
