@@ -49,7 +49,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Key on the branch name (not github.ref) so a push to release/** or integration/**
+  # and its open pull_request share one concurrency group and never run 79 jobs twice.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 # Go comes from .go-version, Node from .node-version, and Pi from
