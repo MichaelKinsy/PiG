@@ -24299,6 +24299,25 @@
       ]
     },
     {
+      "id": "BF-62271a3",
+      "title": "chore(release): fix v1.8.0 CI regressions, cross-spawn 7.1.2 escaping, durable store allocs, and startup…",
+      "symptom": "chore(release): fix v1.8.0 CI regressions, cross-spawn 7.1.2 escaping, durable store allocs, and startup ceilings",
+      "rootCause": "- durable/core/store: collapse 3 []abi.Value literals in open.go into setVer (store 62 -\u003e 60 \u003c= 61) and lower durable/core/budget/allocs.json \".\" ceiling 667 -\u003e 666. - internal/crossspawn: port cross-spawn 7.1.2 escaping (remove % from metaChars, add escapePercent and assertNoLineBreaks, quote command, drop double-escape on .cmd shims) and update windows_plan_test.go. - ai, coding, cmd/gen-models, codemode/cloudflare, internal/codingagent: update v1.8.0 model IDs, lazy session-dir creation, Input.setValue end-cursor, opencode model count, and codemode/cloudflare pi-golden.json stack columns.",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "62271a36ad",
+          "date": "2026-12-05"
+        }
+      ],
+      "tests": []
+    },
+    {
       "id": "BF-62339c4",
       "title": "`console.*` output and thrown non-Error values in Code Mode scripts print `NaN`, `Infinity` and `-Infinity`…",
       "symptom": "`console.*` output and thrown non-Error values in Code Mode scripts print `NaN`, `Infinity` and `-Infinity` as `text()` prints them, not as `null` (so `throw NaN` reports `NaN`).",
@@ -39103,6 +39122,27 @@
         }
       ],
       "tests": []
+    },
+    {
+      "id": "BF-91530e4",
+      "title": "chore(release): fix sdk-ts, durable identity/X1, chord rollout/portmap, parity-1/2, and testprune ledger",
+      "symptom": "chore(release): fix sdk-ts, durable identity/X1, chord rollout/portmap, parity-1/2, and testprune ledger",
+      "rootCause": "- durable/contract/lib/inject.mjs: query documents.kind as plain string (\"pi.usage\"/\"pi.live\") instead of JSON-quoted string. - chord/nextnode/app/app.go: avoid blocking ApplyChanges on baseWatched while initial bases are still building so cancelled apply reaches and stops at the web step. - chord/nextnode/plugins/{plugins_plugins,plugins_watcher,plugins_watcher_test}.go: advance recorded Manifest hash on InstallDependencies so subsequent discovery does not re-mark @example/tags for install. - test/parity/ledgers/portmap-mutants.json: fix 5 MARKER-UNPROVEN mutant patterns (deepseek.ts, catalog/README.md, published.ts, framed.ts, 04-watches.ts) and replace 2 hanging mutants (query-reader.ts…",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "91530e4df0",
+          "date": "2026-12-05"
+        }
+      ],
+      "tests": [
+        "test/parity/scenarios/session/10-session-selector-rename.toml"
+      ]
     },
     {
       "id": "BF-918f21c",
@@ -65493,6 +65533,30 @@
       ],
       "tests": [
         "internal/codingagent/tools/find_trim_oracle_test.go::TestFindToolTrimsFdLinesLikePi"
+      ]
+    },
+    {
+      "id": "BF-eb4bb1c",
+      "title": "Fix in shipped code",
+      "symptom": "Fix in shipped code",
+      "rootCause": "- internal/crossspawn/windows_plan.go: remove unused trailingBackslashes regex. - extensions/sdk-lisp: add shift+backspace to tui.editor.deleteCharBackward and shift+delete to tui.editor.deleteCharForward, and regenerate sdk.zst / bundle_pack.go via make sdk-bundles. - internal/codingagent/session_manager.go: preserve relative --session-dir spelling in GetSessionDir (fixes 37-imported-registry-relative-session-dir).",
+      "rootCauseSource": "commit",
+      "userImpact": "Behavior differed from Pi",
+      "platform": "All platforms",
+      "class": "own",
+      "fixedIn": "Unreleased",
+      "origin": "commit",
+      "commits": [
+        {
+          "hash": "eb4bb1c2f6",
+          "date": "2026-12-05"
+        }
+      ],
+      "tests": [
+        "coding/cli/rpc_mcp_before_agent_start_binary_test.go::TestRPCPromptAnswersAfterTheBuiltinMCPBeforeAgentStartHandler",
+        "coding/cli/rpc_prompt_admission_test.go::TestRPCPromptPreflightAdmitsQueueBatch",
+        "internal/codingagent/dead_terminal_write_unix_test.go::TestWriteToAHungUpTerminalExits129",
+        "test/parity/scenarios/providers-faux-streaming/21-simple-thinking-disabled.toml"
       ]
     },
     {

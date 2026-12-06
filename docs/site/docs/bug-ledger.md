@@ -906,6 +906,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-61fc01d-2](#bf-61fc01d-2) | MCP tool descriptions, resource MIME types, a pasted sign-in redirect URL and the resource tools' `server`… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-620abb0](#bf-620abb0) | Hidden thinking with an empty label (`ctx.ui.setHiddenThinkingLabel("")`) renders no rows: thinking before a… | PiG's own defect | All platforms | 0.7.0 |
 | [BF-62222ca](#bf-62222ca) | fix(chord/plugins): a base record arriving after the close watches nothing (Pi recordBase) | PiG's own defect | All platforms | Unreleased |
+| [BF-62271a3](#bf-62271a3) | chore(release): fix v1.8.0 CI regressions, cross-spawn 7.1.2 escaping, durable store allocs, and startup… | PiG's own defect | All platforms | Unreleased |
 | [BF-62339c4](#bf-62339c4) | `console.*` output and thrown non-Error values in Code Mode scripts print `NaN`, `Infinity` and `-Infinity`… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-6235532](#bf-6235532) | Filterable selector lists (theme, images, tree-filter-like pickers) check up/down before confirm/cancel like… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-6258d27](#bf-6258d27) | fix(rpc): a replacement aborts the compactions of its batch at its teardown only | PiG's own defect | All platforms | Unreleased |
@@ -1456,6 +1457,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-9101bc8](#bf-9101bc8) | Bedrock model matching follows Pi: separator runs in a model id or display name become a single `-` (so "Opus… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-912dc45](#bf-912dc45) | A `write` tool call that streams a large file no longer stalls a frame while the highlighting of the whole… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-9139ed8](#bf-9139ed8) | Reading a JPEG or a WebP image now decodes it with ports of the decoders Photon runs (jpeg-decoder 0.3.1 and… | PiG's own defect | All platforms | 0.7.0 |
+| [BF-91530e4](#bf-91530e4) | chore(release): fix sdk-ts, durable identity/X1, chord rollout/portmap, parity-1/2, and testprune ledger | PiG's own defect | All platforms | Unreleased |
 | [BF-918f21c](#bf-918f21c) | `formatThousands` (`tui/compaction_summary.go`, compaction-summary-message.ts:40… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-919575a](#bf-919575a) | A JSON syntax error reports what V8's `JSON.parse` reports in two cases it got wrong: a number or string… | PiG's own defect | All platforms | 0.5.0 |
 | [BF-91a0cfd](#bf-91a0cfd) | A schema whose root `$id` is a relative path with a directory, such as `schemas/tool.json`, resolves its… | PiG's own defect | All platforms | 0.8.0 |
@@ -2380,6 +2382,7 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 | [BF-eabcdf0-3](#bf-eabcdf0-3) | `pig-evals` prints its report title in bold when `TERM` is `constructor` or `__proto__` and `COLORTERM` is… | PiG's own defect | All platforms | 0.8.0 |
 | [BF-ead285d](#bf-ead285d) | Two `compact` commands of one RPC input batch no longer cancel each other; they run one after another (D147) | PiG's own defect | All platforms | 0.5.0 |
 | [BF-eb34085](#bf-eb34085) | The find tool trims each fd result line like JavaScript trim(): a name ending in U+FEFF loses it and a name… | PiG's own defect | All platforms | 0.5.0 |
+| [BF-eb4bb1c](#bf-eb4bb1c) | Fix in shipped code | PiG's own defect | All platforms | Unreleased |
 | [BF-eb6626f](#bf-eb6626f) | Fix in shipped code | PiG's own defect | All platforms | Unreleased |
 | [BF-eba1115](#bf-eba1115) | Starting a new Session in a working directory that was removed, where the system still reports its path… | PiG's own defect | macOS | 0.7.0 |
 | [BF-ebb4c0e](#bf-ebb4c0e) | An `"m"` operation whose permutation a Go caller builds as `[]int` validates and applies again, as it did in… | PiG's own defect | All platforms | 0.5.0 |
@@ -14850,6 +14853,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `62222ca3da` (2026-11-08)
 - **Tests:** `chord/nextnode/plugins/plugins_watcher_base_test.go::TestARecordedBaseAfterTheCloseWatchesNothing`
 
+### BF-62271a3
+
+**chore(release): fix v1.8.0 CI regressions, cross-spawn 7.1.2 escaping, durable store allocs, and startup…**
+
+- **Source:** PiG's own defect
+- **Symptom:** chore(release): fix v1.8.0 CI regressions, cross-spawn 7.1.2 escaping, durable store allocs, and startup ceilings
+- **Root cause:** - durable/core/store: collapse 3 []abi.Value literals in open.go into setVer (store 62 -> 60 <= 61) and lower durable/core/budget/allocs.json "." ceiling 667 -> 666. - internal/crossspawn: port cross-spawn 7.1.2 escaping (remove % from metaChars, add escapePercent and assertNoLineBreaks, quote command, drop double-escape on .cmd shims) and update windows_plan_test.go. - ai, coding, cmd/gen-models, codemode/cloudflare, internal/codingagent: update v1.8.0 model IDs, lazy session-dir creation, Input.setValue end-cursor, opencode model count, and codemode/cloudflare pi-golden.json stack columns.
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `62271a36ad` (2026-12-05)
+- **Tests:** None recorded.
+
 ### BF-62339c4
 
 **`console.*` output and thrown non-Error values in Code Mode scripts print `NaN`, `Infinity` and `-Infinity`…**
@@ -22490,6 +22506,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `9139ed88f2` (2026-10-29)
 - **Tests:** None recorded.
 - **Release note:** Reading a JPEG or a WebP image now decodes it with ports of the decoders Photon runs (jpeg-decoder 0.3.1 and the image 0.24.9 WebP decoder: baseline and progressive JPEG in every sampling, restart intervals, CMYK and YCCK; lossy, lossless, alpha and animated WebP), pixel for pixel and error for error, instead of Go's `image/jpeg` and `x/image/webp`. A JPEG or WebP the model is sent after a resize, a rotation or a re-encode is therefore Pi's own bytes, and what depends on its pixels (sizes, the quality ladder, the choice of PNG or JPEG) is Pi's too; with this PiG's image pipeline writes the same bytes as Pi in every measured case.
+
+### BF-91530e4
+
+**chore(release): fix sdk-ts, durable identity/X1, chord rollout/portmap, parity-1/2, and testprune ledger**
+
+- **Source:** PiG's own defect
+- **Symptom:** chore(release): fix sdk-ts, durable identity/X1, chord rollout/portmap, parity-1/2, and testprune ledger
+- **Root cause:** - durable/contract/lib/inject.mjs: query documents.kind as plain string ("pi.usage"/"pi.live") instead of JSON-quoted string. - chord/nextnode/app/app.go: avoid blocking ApplyChanges on baseWatched while initial bases are still building so cancelled apply reaches and stops at the web step. - chord/nextnode/plugins/{plugins_plugins,plugins_watcher,plugins_watcher_test}.go: advance recorded Manifest hash on InstallDependencies so subsequent discovery does not re-mark @example/tags for install. - test/parity/ledgers/portmap-mutants.json: fix 5 MARKER-UNPROVEN mutant patterns (deepseek.ts, catalog/README.md, published.ts, framed.ts, 04-watches.ts) and replace 2 hanging mutants (query-reader.ts…
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `91530e4df0` (2026-12-05)
+- **Tests:** `test/parity/scenarios/session/10-session-selector-rename.toml`
 
 ### BF-918f21c
 
@@ -35311,6 +35340,19 @@ Entries are listed by ID. The page carries no totals, so a pull request that add
 - **Fix commits:** `eb34085200` (2026-10-11)
 - **Tests:** `internal/codingagent/tools/find_trim_oracle_test.go::TestFindToolTrimsFdLinesLikePi`
 - **Release note:** The find tool trims each fd result line like JavaScript trim(): a name ending in U+FEFF loses it and a name ending in U+0085 keeps it.
+
+### BF-eb4bb1c
+
+**Fix in shipped code**
+
+- **Source:** PiG's own defect
+- **Symptom:** Fix in shipped code
+- **Root cause:** - internal/crossspawn/windows_plan.go: remove unused trailingBackslashes regex. - extensions/sdk-lisp: add shift+backspace to tui.editor.deleteCharBackward and shift+delete to tui.editor.deleteCharForward, and regenerate sdk.zst / bundle_pack.go via make sdk-bundles. - internal/codingagent/session_manager.go: preserve relative --session-dir spelling in GetSessionDir (fixes 37-imported-registry-relative-session-dir).
+- **User impact:** Behavior differed from Pi
+- **Platform:** All platforms
+- **Fixed in:** Unreleased
+- **Fix commits:** `eb4bb1c2f6` (2026-12-05)
+- **Tests:** `coding/cli/rpc_mcp_before_agent_start_binary_test.go::TestRPCPromptAnswersAfterTheBuiltinMCPBeforeAgentStartHandler`, `coding/cli/rpc_prompt_admission_test.go::TestRPCPromptPreflightAdmitsQueueBatch`, `internal/codingagent/dead_terminal_write_unix_test.go::TestWriteToAHungUpTerminalExits129`, `test/parity/scenarios/providers-faux-streaming/21-simple-thinking-disabled.toml`
 
 ### BF-eb6626f
 
