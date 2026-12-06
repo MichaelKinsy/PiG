@@ -286,6 +286,8 @@ type InteractiveMode struct {
 	quitEntered          chan struct{}
 	quitEnteredOnce      sync.Once
 	quitEnteredCloseOnce sync.Once
+	// servingOwnerLoop is true while serveOwnerLoopUntil temporarily drains uiTaskCh after markQuitEntered (e.g. settleRunAtQuit).
+	servingOwnerLoop atomic.Bool
 	// signalDisposing is set while a signal's shutdown emits and disposes; the hook's wait for the owner loop is then bounded.
 	signalDisposing atomic.Bool
 	// reloadIssues collects extension/tool reload failures from the most recent
@@ -1020,12 +1022,18 @@ func (m *InteractiveMode) postToMain(ctx context.Context, fn func()) error {
 		}
 		return nil
 	}
+	var quitCh <-chan struct{}
+	if !m.servingOwnerLoop.Load() {
+		quitCh = m.quitEnteredChan()
+	}
 	select {
 	case m.uiTaskCh <- fn:
 		m.wakeSpinner()
 		return nil
 	case <-ctx.Done():
 		return fmt.Errorf("%w: %w", errOwnerLoopUnavailable, context.Cause(ctx))
+	case <-quitCh:
+		return fmt.Errorf("%w: the owner loop left for quit", errOwnerLoopUnavailable)
 	case <-m.runEnded.endedCh():
 		// The loop that would take the task ended while the queue was full, and nothing drains it again until a later Run: ctx may outlive the loop for the whole process, as when a quit by keys ends the loop and the host shutdown waits for this post.
 		return fmt.Errorf("%w: the owner loop ended", errOwnerLoopUnavailable)

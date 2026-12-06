@@ -49,6 +49,10 @@ func (m *InteractiveMode) runOnMainAndWaitUnless(ctx context.Context, abandon <-
 	if m.runCtx != nil {
 		stopped = m.runCtx.Done()
 	}
+	var quitCh <-chan struct{}
+	if !m.servingOwnerLoop.Load() {
+		quitCh = m.quitEnteredChan()
+	}
 	select {
 	case err := <-result:
 		return err
@@ -61,6 +65,15 @@ func (m *InteractiveMode) runOnMainAndWaitUnless(ctx context.Context, abandon <-
 		return context.Cause(m.runCtx)
 	case <-abandon:
 		if claimed.CompareAndSwap(false, true) {
+			return errOwnerLoopLeft
+		}
+		return <-result
+	case <-quitCh:
+		// The owner loop left its input loop for quit shutdown and will not drain uiTaskCh again.
+		if claimed.CompareAndSwap(false, true) {
+			if ctx.Err() != nil {
+				return context.Cause(ctx)
+			}
 			return errOwnerLoopLeft
 		}
 		return <-result
