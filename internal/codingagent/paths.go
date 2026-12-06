@@ -143,6 +143,13 @@ func PigletsDir() string {
 	return filepath.Join(ConfigRoot(), "piglets")
 }
 
+// PigletSourceCacheDir returns the content-addressed cache for verified remote
+// Piglet sources (parents and packages). Entries are keyed by sha256 digest and
+// verified on every read.
+func PigletSourceCacheDir() string {
+	return filepath.Join(ConfigRoot(), "cache", "piglet-sources")
+}
+
 // SelfUpdateCommand describes the command a proven package-manager installation runs to update itself.
 //
 // Mirrors upstream SelfUpdateCommand (config.ts). Steps holds an optional

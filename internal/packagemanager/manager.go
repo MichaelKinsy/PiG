@@ -422,7 +422,9 @@ func NpmInstallArgs(manager, spec, installRoot, registry string, opts ...Install
 	if registry != "" {
 		args = append(args, "--registry", registry)
 	}
-	return append(args, resolveInstallOptions(opts).ignoreScriptsArgs()...)
+	optsResolved := resolveInstallOptions(opts)
+	args = append(args, optsResolved.minReleaseAgeArgs(manager)...)
+	return append(args, optsResolved.ignoreScriptsArgs()...)
 }
 
 // requireAbsoluteManagedPath rejects a managed package path that is not absolute. Pi resolves its agentDir and cwd to absolute paths

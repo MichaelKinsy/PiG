@@ -3,7 +3,9 @@ package piglet
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
@@ -59,6 +61,21 @@ type ResolveOptions struct {
 	//
 	// pig additive (D202): a Piglet Binary can declare that it accepts overlay Piglets.
 	Base *OverlayBase
+	// Locked requires a sibling piglet.lock.json covering every remote input
+	// (packages and remote parents) and refuses unlocked remote resolution.
+	Locked bool
+	// Offline refuses network fetches when a locked source is absent from the
+	// verified content-addressed cache.
+	Offline bool
+	// MinReleaseAge (minutes) is passed to the npm/pnpm materializer when
+	// resolving unlocked npm sources.
+	MinReleaseAge int64
+	// SourceCache overrides DefaultSourceCache() for verified remote sources.
+	SourceCache *SourceCache
+	// lockFile and recordParents are populated internally during root resolution / locking.
+	lockFile      *PigletLockFile
+	recordParents map[string]LockedInput
+	skipLockRead  bool
 }
 
 // BakedSkill reports whether the skill is one the Piglet Binary baked and the overlay left as it was: it has no file, so its
@@ -95,7 +112,28 @@ func ResolveEffectiveWithOptions(path string, options ResolveOptions) (*Effectiv
 }
 
 func resolveEffectiveRoot(canonical string, options ResolveOptions) (*EffectiveResolution, error) {
+	if options.SourceCache == nil {
+		options.SourceCache = DefaultSourceCache()
+	}
+	var loadedLock *PigletLockFile
+	if !options.skipLockRead {
+		lockPath := LockPathFor(canonical)
+		if lf, err := ReadLockFile(lockPath); err == nil {
+			loadedLock = lf
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("read Piglet lock file %s: %w", lockPath, err)
+		} else if options.Locked {
+			return nil, fmt.Errorf("locked Piglet resolution requires %s (run 'pig piglet lock %s')", lockPath, canonical)
+		}
+	}
+	options.lockFile = loadedLock
 	resolved, err := resolveEffective(canonical, "local:"+filepath.ToSlash(filepath.Base(canonical)), nil, 0, options)
+	if err == nil && resolved != nil && resolved.Piglet != nil {
+		resolved.Piglet.lockFile = loadedLock
+		resolved.Piglet.sourceCache = options.SourceCache
+		resolved.Piglet.requireLocked = options.Locked
+		resolved.Piglet.offline = options.Offline
+	}
 	if err == nil && options.Base != nil {
 		err = checkOverlay(options.Base.Piglet, resolved.Piglet)
 		resolved.Piglet.Name = options.Base.Piglet.Name
@@ -166,9 +204,18 @@ func resolveEffective(path, sourceIdentity string, visits []lineageVisit, depth 
 		}
 		return &EffectiveResolution{Piglet: effective, Lineage: []LineageEntry{entry}, SourceDigest: digest}, nil
 	}
-	basePath, identity, err := resolveExtendsSource(path, p.Extends.Source)
+	basePath, identity, isRemoteParent, err := resolveExtendsSourceWithOptions(path, p.Extends.Source, options)
 	if err != nil {
 		return nil, fmt.Errorf("Piglet %s extends.source: %w", path, err)
+	}
+	if isRemoteParent {
+		baseParsed, parseErr := Parse(basePath)
+		if parseErr != nil {
+			return nil, fmt.Errorf("Piglet %s remote parent %s: %w", path, identity, parseErr)
+		}
+		if baseParsed.Extends != nil && baseParsed.Extends.Source != "" {
+			return nil, fmt.Errorf("Piglet %s remote parent %s cannot itself declare extends", path, identity)
+		}
 	}
 	base, err := resolveEffective(basePath, identity, visits, depth+1, options)
 	if err != nil {
@@ -210,32 +257,120 @@ func canonicalPigletPath(path string) (string, error) {
 }
 
 func resolveExtendsSource(childPath, raw string) (string, string, error) {
+	path, identity, _, err := resolveExtendsSourceWithOptions(childPath, raw, ResolveOptions{})
+	return path, identity, err
+}
+
+func resolveExtendsSourceWithOptions(childPath, raw string, options ResolveOptions) (string, string, bool, error) {
 	ref, err := sourceref.Parse(raw, sourceref.Options{BaseDir: filepath.Dir(childPath), Bare: sourceref.BareReject, AllowContributed: true})
 	if err != nil {
-		return "", "", err
+		return "", "", false, err
 	}
 	var path, identity string
+	isRemote := false
 	switch ref.Kind {
 	case sourceref.KindLocal:
 		if filepath.IsAbs(ref.Locator) || strings.HasPrefix(ref.Locator, "~/") || pigletWindowsPathPattern.MatchString(ref.Locator) {
-			return "", "", fmt.Errorf("local Piglet source %q must be relative", raw)
+			return "", "", false, fmt.Errorf("local Piglet source %q must be relative", raw)
 		}
 		identity = "local:" + filepath.ToSlash(filepath.Clean(ref.Locator))
 		path = expandOriginPath(filepath.Dir(childPath), ref.Locator)
 	case sourceref.KindContributed:
 		identity, err = ref.Identity(filepath.Dir(childPath))
 		if err != nil {
-			return "", "", err
+			return "", "", false, err
 		}
 		path, err = installresolver.ResolvePigletSource(filepath.Dir(childPath), raw)
 		if err != nil {
-			return "", "", err
+			return "", "", false, err
 		}
+	case sourceref.KindNPM, sourceref.KindGit:
+		isRemote = true
+		if err := validateRemotePigletOriginSource(ref); err != nil {
+			return "", "", false, err
+		}
+		cache := options.SourceCache
+		if cache == nil {
+			cache = DefaultSourceCache()
+		}
+		cwd := options.Workspace
+		if cwd == "" {
+			cwd, _ = os.Getwd()
+		}
+		var rootDir string
+		if options.lockFile != nil {
+			if entry, ok := options.lockFile.Parents[raw]; ok {
+				if entry.Source != raw {
+					return "", "", false, fmt.Errorf("lock file entry for parent %q has source %q, manifest has %q (run 'pig piglet lock')", raw, entry.Source, raw)
+				}
+				rootDir, err = resolveLockedSource(cwd, "user", entry, options.AllowInstallScripts, cache, options.Offline)
+				if err != nil {
+					return "", "", false, err
+				}
+			} else if options.Locked {
+				return "", "", false, fmt.Errorf("remote parent %q is missing from lock file (run 'pig piglet lock')", raw)
+			}
+		} else if options.Locked {
+			return "", "", false, fmt.Errorf("remote parent %q is not locked (run 'pig piglet lock')", raw)
+		}
+		if rootDir == "" {
+			if options.Offline {
+				return "", "", false, fmt.Errorf("remote parent %q is not cached and offline mode is enabled", raw)
+			}
+			matRoot, matErr := installresolver.Materialize(cwd, raw, "user", installresolver.MaterializeOptions{
+				AllowInstallScripts: options.AllowInstallScripts,
+				MinReleaseAge:       options.MinReleaseAge,
+			}, io.Discard, io.Discard)
+			if matErr != nil {
+				return "", "", false, matErr
+			}
+			resolvedVersion, integrity, commit, inspErr := inspectPigletOrigin(ref, matRoot)
+			if inspErr != nil {
+				return "", "", false, inspErr
+			}
+			cachedDir, digest, storeErr := cache.Store(matRoot, "")
+			if storeErr != nil {
+				return "", "", false, storeErr
+			}
+			rootDir = cachedDir
+			if options.recordParents != nil {
+				kind := "npm"
+				if ref.Kind == sourceref.KindGit {
+					kind = "git"
+				}
+				pigletFile, findErr := findMaterializedPiglet(rootDir)
+				if findErr != nil {
+					return "", "", false, findErr
+				}
+				pData, readErr := os.ReadFile(pigletFile)
+				if readErr != nil {
+					return "", "", false, readErr
+				}
+				options.recordParents[raw] = LockedInput{
+					Source:          raw,
+					Kind:            kind,
+					ResolvedVersion: resolvedVersion,
+					Integrity:       integrity,
+					Commit:          commit,
+					Digest:          digest,
+					PigletDigest:    digestPigletBytes(pData),
+				}
+			}
+		}
+		pigletFile, findErr := findMaterializedPiglet(rootDir)
+		if findErr != nil {
+			return "", "", false, findErr
+		}
+		identity, err = ref.Identity(filepath.Dir(childPath))
+		if err != nil {
+			identity = raw
+		}
+		path = pigletFile
 	default:
-		return "", "", fmt.Errorf("source kind %q is not supported for Piglet extends", ref.Kind)
+		return "", "", false, fmt.Errorf("source kind %q is not supported for Piglet extends", ref.Kind)
 	}
 	canonical, err := canonicalPigletPath(path)
-	return canonical, identity, err
+	return canonical, identity, isRemote, err
 }
 
 func checkExtendsVersion(constraint, version, source string) error {

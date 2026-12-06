@@ -168,6 +168,10 @@ type Piglet struct {
 	workspaceRoot    string          // invocation-selected workspace; never serialized
 	bakedSkills      map[string]bool // skills a Piglet Binary baked that an overlay left unchanged; never serialized
 	devContainerPath string          // resolved workspace-anchored path; never serialized
+	lockFile         *PigletLockFile // sibling lock file loaded during resolution; never serialized
+	sourceCache      *SourceCache    // verified content-addressed source cache; never serialized
+	requireLocked    bool            // fail if any remote input is missing from lockFile; never serialized
+	offline          bool            // refuse network materialization on cache miss; never serialized
 }
 
 // ExtendsSpec selects one base Piglet source plus an optional author version

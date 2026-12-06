@@ -78,7 +78,7 @@ func planBundledPigletAdd(source resolvedPigletAddSource, p *Piglet, destination
 	if err != nil {
 		return pigletAddCandidate{}, err
 	}
-	origin, err := newPigletOrigin(source.originSource, source.materializedRoot, data, time.Now())
+	origin, err := newPigletOrigin(source.originSource, source.materializedRoot, data, time.Now()) //portlint:allow clock PiG-only bundled piglet add timestamp (Pi has no Piglets); package's clock seam belongs to LockOptions, not piglet add
 	if err != nil {
 		return pigletAddCandidate{}, err
 	}

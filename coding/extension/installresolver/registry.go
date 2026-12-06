@@ -28,6 +28,10 @@ type MaterializeOptions struct {
 	//
 	// pig additive (D194): Piglet resolution installs Packages without running lifecycle scripts unless the user opts in.
 	AllowInstallScripts bool
+	// MinReleaseAge, when positive, instructs the npm/pnpm package manager to
+	// refuse versions published more recently than this duration. Ignored for
+	// Git and local sources. Zero disables the cooldown.
+	MinReleaseAge int64
 }
 
 // Materializer resolves one source to a local root without adding it to Package

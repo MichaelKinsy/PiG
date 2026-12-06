@@ -1025,6 +1025,24 @@ classification = "release-content"
 rationale = "The release version a Piglet Binary was built from, reported by lineage; it identifies released content and selects no schema reader."
 
 [[fields]]
+id = "coding/piglet/lockfile.go#PigletLockFile.Version:json:version"
+path = "coding/piglet/lockfile.go"
+owner = "PigletLockFile"
+field = "Version"
+wire_name = "version"
+classification = "pig-format"
+rationale = "Schema version of piglet.lock.json, a PiG-only Piglet lockfile format with no Pi counterpart."
+
+[[fields]]
+id = "coding/piglet/lockfile.go#const.PigletLockVersion:go:-"
+path = "coding/piglet/lockfile.go"
+owner = "<package>"
+field = "PigletLockVersion"
+wire_name = "-"
+classification = "pig-format"
+rationale = "Current schema version constant for piglet.lock.json, a PiG-only Piglet lockfile format with no Pi counterpart."
+
+[[fields]]
 id = "coding/piglet/npmsource.go#NPMSource.Version:go:-"
 path = "coding/piglet/npmsource.go"
 owner = "NPMSource"
