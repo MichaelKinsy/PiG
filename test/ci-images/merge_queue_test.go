@@ -591,7 +591,7 @@ func ciResultRun(t *testing.T, set map[string]string, liveHead string) (string, 
 		"CHANGES": "success", "DOCS": "skipped", "BOOKKEEPING": "success", "VERIFY": "success", "NODE_RUNTIME": "success", "CHORD": "success",
 		"WINDOWS": "success", "MACOS": "success", "ANDROID": "success", "NODE_LOADER": "success",
 		"DURABLE_CF_HOST": "success", "DURABLE_CONTRACT": "success", "PREFLIGHT": "success", "PREFLIGHT_PLATFORMS": "success",
-		"VERDICT": "success", "WINDOWS_PLANNED": "true", "MACOS_PLANNED": "true",
+		"VERDICT": "success", "IMPACT_FULL": "true", "WINDOWS_PLANNED": "true", "MACOS_PLANNED": "true", "WINDOWS_IMPACT_PLANNED": "false", "MACOS_IMPACT_PLANNED": "false", "WINDOWS_IMPACT": "skipped", "MACOS_IMPACT": "skipped",
 	}
 	for name := range declared {
 		if _, ok := values[name]; !ok {

@@ -90,9 +90,19 @@ jobs:
       run-durable-contract: ${{ steps.plan.outputs.run-durable-contract }}
       run-android: ${{ steps.plan.outputs.run-android }}
       run-node-loader: ${{ steps.plan.outputs.run-node-loader }}
+      impact-run-node-runtime: ${{ steps.impact.outputs.run-node-runtime || 'true' }}
+      impact-run-chord: ${{ steps.impact.outputs.run-chord || 'true' }}
+      impact-run-durable: ${{ steps.impact.outputs.run-durable || 'true' }}
+      impact-run-android: ${{ steps.impact.outputs.run-android || 'true' }}
+      impact-run-node-loader: ${{ steps.impact.outputs.run-node-loader || 'true' }}
       os-parallel: ${{ steps.branch.outputs.os-parallel }}
       skip-unchanged: ${{ steps.unchanged.outputs.skip-unchanged }}
       skip-reason: ${{ steps.unchanged.outputs.skip-reason }}
+      impact-full: ${{ steps.impact.outputs.full || 'true' }}
+      linux-impact: ${{ steps.impact.outputs.linux-impact || '[]' }}
+      windows-impact: ${{ steps.impact.outputs.windows-impact || '[]' }}
+      macos-impact: ${{ steps.impact.outputs.macos-impact || '[]' }}
+      portmap-changed: ${{ steps.impact.outputs.portmap-changed || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -164,6 +174,27 @@ jobs:
         # table's pr rows, so a queue-only job's check name appears only where
         # it runs.
         run: automation/ci/ci-plan.sh "$EVENT" "$MODE" "$FULL_REQUESTED" | tee -a "$GITHUB_OUTPUT"
+      - name: Compute impact-driven CI plan
+        id: impact
+        if: ${{ github.event_name == 'pull_request' && steps.classify.outputs.product == 'true' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        shell: bash
+        run: |
+          args=(--base "$BASE_SHA" --head "$HEAD_SHA" --event "$EVENT" --branch "$BRANCH" --portmap-packages-out build/portmap-packages.txt --github-output)
+          [ "$FULL_LABEL" = "true" ] && args+=(--full-label)
+          python3 automation/ci/impact-plan.py "${args[@]}" | tee -a "$GITHUB_OUTPUT"
+      - name: Upload portmap packages list
+        if: ${{ github.event_name == 'pull_request' && steps.impact.outputs.full == 'false' && steps.impact.outputs.portmap-changed == 'true' && hashFiles('build/portmap-packages.txt') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portmap-packages
+          path: build/portmap-packages.txt
+          retention-days: 7
       - name: Upload CI DAG plan artifact
         if: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && steps.classify.outputs.product == 'true' && (vars.PIG_CI_DAG || 'shadow') != 'off' && hashFiles('build/ci-dag-plan.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -554,7 +585,7 @@ jobs:
   linux:
     name: Linux / ${{ matrix.shard }}
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     runs-on: ubuntu-24.04
     # Applies to every shard of the Linux matrix (conformance, portmap, test-fast and the rest);
     # slowest leg is Linux / test-fast across three dispatched runs (45131680807, 45061942294, 45034549861):
@@ -936,7 +967,7 @@ jobs:
   node-runtime:
     name: Node extensions
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-node-runtime == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-node-runtime == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-node-runtime == 'true') && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     # The job installs the Pi oracle (make upstream-mirror): a test that cannot find its Pi source fails here instead of skipping (internal/pioracle.Missing).
@@ -1054,7 +1085,7 @@ jobs:
   chord:
     name: Chord surfaces
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-chord == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-chord == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-chord == 'true') && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     runs-on: ubuntu-24.04
     # Not yet measured on GitHub. In a container on the lane host (8 CPUs, warm Go build cache; job ChordCiSplit/j2, 2026-11-13)
     # make ci-chord-tui took 21 s and make ci-chord-web 99 s. The limit leaves the runner's setup, its fewer cores and a cold
@@ -1107,7 +1138,7 @@ jobs:
   node-loader:
     name: Node loader / ${{ matrix.os }}
     needs: [changes, preflight, preflight-platforms]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-node-loader == 'true' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-node-loader == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-node-loader == 'true') && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -1165,7 +1196,7 @@ jobs:
   durable-cf-host:
     name: Durable Cloudflare host
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-durable-cf-host == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-durable-cf-host == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-durable == 'true') && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     runs-on: ubuntu-24.04
     # Four dispatched runs (45131680807, 45061942294, 45034549861, 45005979260): 29:23, 27:58, 28:15, 31:08 (worst 31:08, 69% of 45; 3x = 93:24 -> 95).
     timeout-minutes: 95
@@ -1263,7 +1294,7 @@ jobs:
   durable-contract:
     name: Durable contract / ${{ matrix.impl }}
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-durable-contract == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-durable-contract == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-durable == 'true') && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -1365,9 +1396,101 @@ jobs:
           path: ~/.cache/pig-dev/pi-builds
           key: pi-oracle-${{ runner.os }}-${{ hashFiles('.upstream/pin', 'automation/pin/frozen/**', 'automation/pin/*.py', '.node-version', 'automation/ci/npm-toolchain/package-lock.json') }}
 
+  linux-impact:
+    name: Linux / ${{ matrix.shard }}
+    needs: [changes, bookkeeping]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.linux-impact != '[]' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.linux-impact) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Run affected Go package tests
+        shell: bash
+        run: go test -count=1 ${{ matrix.packages }}
+
+  portmap-impact:
+    name: Linux / portmap-impact
+    needs: [changes, bookkeeping]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.portmap-changed == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: portmap-packages
+          path: build
+      - name: Run affected PORT_MAP rows
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: go run ./test/parity/cmd/portmapcheck -packages build/portmap-packages.txt -diff-portmap "$BASE_SHA"
+
+  windows-impact:
+    name: Windows / ${{ matrix.shard }}
+    needs: [changes, preflight, preflight-platforms]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.windows-impact != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.windows-impact) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Run affected Windows Go tests
+        shell: bash
+        run: go test -count=1 ${{ matrix.packages }}
+
+  macos-impact:
+    name: macOS / ${{ matrix.shard }}
+    needs: [changes, preflight, preflight-platforms]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.macos-impact != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.macos-impact) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Run affected macOS Go tests
+        shell: bash
+        run: go test -count=1 ${{ matrix.packages }}
+
   verify:
     name: Linux verification
-    needs: [changes, linux]
+    needs: [changes, linux, linux-impact, portmap-impact]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1378,15 +1501,26 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           PRODUCT: ${{ needs.changes.outputs.product }}
           SKIP_UNCHANGED: ${{ needs.changes.outputs.skip-unchanged }}
+          IMPACT_FULL: ${{ needs.changes.outputs.impact-full }}
+          LINUX_IMPACT_PLANNED: ${{ needs.changes.outputs.linux-impact != '[]' }}
+          PORTMAP_CHANGED: ${{ needs.changes.outputs.portmap-changed }}
           RESULT: ${{ needs.linux.result }}
-        # Shards are skipped only when the change classifier succeeded and either found no product
-        # change or skipped an unchanged scheduled main run.
-        run: test "$RESULT" = success || { test "$CHANGES" = success && test "$RESULT" = skipped && { test "$PRODUCT" = false || { test "$EVENT" = schedule && test "$SKIP_UNCHANGED" = true; }; }; }
+          IMPACT_RESULT: ${{ needs.linux-impact.result }}
+          PORTMAP_RESULT: ${{ needs.portmap-impact.result }}
+        shell: bash
+        run: |
+          if [ "${IMPACT_FULL:-true}" = "false" ]; then
+            test "$CHANGES" = success
+            { [ "$LINUX_IMPACT_PLANNED" = "false" ] && [ "$IMPACT_RESULT" = skipped ]; } || [ "$IMPACT_RESULT" = success ]
+            { [ "$PORTMAP_CHANGED" = "false" ] && [ "$PORTMAP_RESULT" = skipped ]; } || [ "$PORTMAP_RESULT" = success ]
+          else
+            test "${RESULT:-}" = success || { test "${CHANGES:-}" = success && test "${RESULT:-}" = skipped && { test "${PRODUCT:-}" = false || { test "${EVENT:-}" = schedule && test "${SKIP_UNCHANGED:-}" = true; }; }; }
+          fi
 
   windows:
     name: Windows ${{ matrix.shard }}
     needs: [changes, preflight, preflight-platforms]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.windows != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'true' && needs.changes.outputs.windows != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
@@ -1716,7 +1850,7 @@ jobs:
   macos:
     name: macOS ${{ matrix.shard }}
     needs: [changes, preflight, preflight-platforms]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.macos != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.impact-full == 'true' && needs.changes.outputs.macos != '[]' && ((needs.preflight.result == 'success' && needs.preflight-platforms.result == 'success') || (needs.changes.outputs.os-parallel == 'true' && needs.preflight.result != 'skipped' && needs.preflight-platforms.result != 'skipped')) }}
     runs-on: macos-15
     timeout-minutes: 40
     env:
@@ -2004,7 +2138,7 @@ jobs:
   android:
     name: Android build
     needs: [changes, bookkeeping]
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-android == 'true' && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.product == 'true' && needs.changes.outputs.skip-unchanged != 'true' && needs.changes.outputs.run-android == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-android == 'true') && (needs.bookkeeping.outputs.shards-blocked == 'false' || (needs.changes.outputs.os-parallel == 'true' && needs.bookkeeping.result != 'skipped')) }}
     # Termux runs this binary. The runner image provides the NDK; no hosted
     # runner executes the result, so this builds it with cgo and checks its ELF
     # headers (PIE, /system/bin/linker64, bionic libc) as the release does.
@@ -2091,7 +2225,7 @@ jobs:
     # is label) a pull request's result fails unless this run is the full run
     # on the pull request's current head, so a head that only the light run
     # tested can never satisfy the required check.
-    needs: [changes, verdict, bookkeeping, docs, preflight, preflight-platforms, verify, node-runtime, chord, windows, macos, android, node-loader, durable-cf-host, durable-contract]
+    needs: [changes, verdict, bookkeeping, docs, preflight, preflight-platforms, linux-impact, portmap-impact, verify, node-runtime, chord, windows, macos, windows-impact, macos-impact, android, node-loader, durable-cf-host, durable-contract]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -2111,16 +2245,21 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          RUN_NODE_RUNTIME: ${{ needs.changes.outputs.run-node-runtime }}
-          RUN_CHORD: ${{ needs.changes.outputs.run-chord }}
-          RUN_NODE_LOADER: ${{ needs.changes.outputs.run-node-loader }}
-          RUN_ANDROID: ${{ needs.changes.outputs.run-android }}
-          RUN_DURABLE_CF_HOST: ${{ needs.changes.outputs.run-durable-cf-host }}
-          RUN_DURABLE_CONTRACT: ${{ needs.changes.outputs.run-durable-contract }}
+          RUN_NODE_RUNTIME: ${{ needs.changes.outputs.run-node-runtime == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-node-runtime == 'true') }}
+          RUN_CHORD: ${{ needs.changes.outputs.run-chord == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-chord == 'true') }}
+          RUN_NODE_LOADER: ${{ needs.changes.outputs.run-node-loader == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-node-loader == 'true') }}
+          RUN_ANDROID: ${{ needs.changes.outputs.run-android == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-android == 'true') }}
+          RUN_DURABLE_CF_HOST: ${{ needs.changes.outputs.run-durable-cf-host == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-durable == 'true') }}
+          RUN_DURABLE_CONTRACT: ${{ needs.changes.outputs.run-durable-contract == 'true' && (needs.changes.outputs.impact-full == 'true' || needs.changes.outputs.impact-run-durable == 'true') }}
           CHANGES: ${{ needs.changes.result }}
           VERDICT: ${{ needs.verdict.result }}
-          WINDOWS_PLANNED: ${{ needs.changes.outputs.windows != '[]' }}
-          MACOS_PLANNED: ${{ needs.changes.outputs.macos != '[]' }}
+          IMPACT_FULL: ${{ needs.changes.outputs.impact-full }}
+          WINDOWS_PLANNED: ${{ needs.changes.outputs.impact-full == 'true' && needs.changes.outputs.windows != '[]' }}
+          MACOS_PLANNED: ${{ needs.changes.outputs.impact-full == 'true' && needs.changes.outputs.macos != '[]' }}
+          WINDOWS_IMPACT_PLANNED: ${{ needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.windows-impact != '[]' }}
+          MACOS_IMPACT_PLANNED: ${{ needs.changes.outputs.impact-full == 'false' && needs.changes.outputs.macos-impact != '[]' }}
+          WINDOWS_IMPACT: ${{ needs.windows-impact.result }}
+          MACOS_IMPACT: ${{ needs.macos-impact.result }}
           DOCS: ${{ needs.docs.result }}
           BOOKKEEPING: ${{ needs.bookkeeping.result }}
           VERIFY: ${{ needs.verify.result }}
@@ -2201,6 +2340,10 @@ jobs:
           # The light run is one runner: all its Windows and macOS rows are queue rows, so it plans none.
           windows_skip=$product_skip; [ "$WINDOWS_PLANNED" = false ] && windows_skip=true
           macos_skip=$product_skip; [ "$MACOS_PLANNED" = false ] && macos_skip=true
+          windows_impact_skip=$product_skip; [ "$WINDOWS_IMPACT_PLANNED" = false ] && windows_impact_skip=true
+          macos_impact_skip=$product_skip; [ "$MACOS_IMPACT_PLANNED" = false ] && macos_impact_skip=true
+          expect "Windows impact" "$WINDOWS_IMPACT" "$windows_impact_skip"
+          expect "macOS impact" "$MACOS_IMPACT" "$macos_impact_skip"
           expect "Windows" "$WINDOWS" "$windows_skip"
           expect "macOS" "$MACOS" "$macos_skip"
           expect "Android" "$ANDROID" "$(skip_unless_planned "$RUN_ANDROID")"
