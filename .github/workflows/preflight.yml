@@ -9,7 +9,7 @@ on:
   pull_request_target: # zizmor: ignore[dangerous-triggers] main's code and a sparse checkout of main; the PR is data read through the API, never executed
     types: [opened, synchronize, reopened, edited, ready_for_review]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       prs:
