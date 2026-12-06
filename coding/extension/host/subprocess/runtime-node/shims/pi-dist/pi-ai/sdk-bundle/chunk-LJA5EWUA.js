@@ -3,7 +3,7 @@ import {
 } from "./chunk-UVW3US7A.js";
 import {
   ownedSlice
-} from "./chunk-IEGGHQOK.js";
+} from "./chunk-3FI7MYRB.js";
 import {
   __name
 } from "./chunk-SHUYVCID.js";

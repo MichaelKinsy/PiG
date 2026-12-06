@@ -9941,13 +9941,43 @@
       "sha256": "2f802c6cfc18ebb275f18e136bafc345d5522e8d1e72f9a41c5df501d5d645ee"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-374RFR7V.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-3FI7MYRB.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "edd956571a4030d42aa162b4766fcb7a87415a256d949f22adda61b09bcae15b",
+      "sha256": "2e16d25bd7a8f5bd5d8e3a4a76b21dff01d7aeefd8b7e5b9cc929f08b88dceb5",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-5LKFP6YR.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "463cd280ed0a589ccdef9a2bf8980d74c05c8fa654e32f169472391f3e5e6465",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-6EC5J4U5.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "0fa0a1ec769142a828001d3f4a72bc886381b38abfe77d03e5000565195b928b",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-7U56WPE2.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "cfaee3e3af80259ff5b6333e11e8f80aa6f0346ca569f36ef309835d470f668f",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -9958,6 +9988,26 @@
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
       "sha256": "318d599a964ef190f3b00bdd36e00aba913a3074587fc1dfa064e40d5a15244e",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-AM663ZAG.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "3f843a06afccd258d7e7c81545515553ca6268daa926abe648a1ca3644972eac",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-B7ZPZLNH.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "1dbe08b3e4825eae49e9126b4b5db74687d50cc5b968429458b53d148e26d7cf",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -9981,16 +10031,6 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-CDVPJEPE.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "493c8fe6f5034510dc810c9e6f1bf8bcc03b473cb3f17e59c1938942a82eb256",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
       "path": "pi-dist/pi-ai/sdk-bundle/chunk-CHMU33YU.js",
       "package": {
         "name": "@earendil-works/pi-ai",
@@ -9998,6 +10038,16 @@
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
       "sha256": "2488de9f088d40c7cf4a3096dc7c3f8ec69e5f68438e1a4cb99c3e1d4f064ca9",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-ECBFOOPF.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "05bbd4850e394f63a1cd42dedb94350e128a98848892b4b4135b5a189e8140ed",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10021,43 +10071,33 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-FN2JPYCP.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-EFIZY4LE.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "cec1332e82fe93fd9b38ac256e81a69ea849701659d4c80eac8d59378ce0cb9e",
+      "sha256": "1c47f854479d0128e82c4b614e1a8ccd1d46d04646ae244f75cae7607d96f03a",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-IE6NBQUU.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-FJL3SI6U.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "c45098aa50118e2aee85a040a2500957de4c9c9376eee5c6d60f0dc5113c806a",
+      "sha256": "f599570acdf2da25211991662c709b6d3798957128570b7dc2665072b396a5fd",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-IEGGHQOK.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-IH7N73VS.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "4976c7a367e043b290db6d8ce008e361d24a1e5919ebd12603c14634b8ada691",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-ISMB4KLD.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "4ba238658d2632c471835899d96efb3ef5c07ff818f47bd585bae7e2f9958977",
+      "sha256": "b99f794eb54e8c083e74f83b3e1518f22d38ee9dbd1dbdf93a0820bf90c700c4",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10071,13 +10111,13 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-JOFJBGVY.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-KA6ZGYZN.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "7fdbb4db8d76ec7bdf4d0baf626b61a6ac1d1548fbb20f102b6110f89dc5f85d",
+      "sha256": "0f4aed43b594e4671ce705a21a735981857f80a253bc67ec6137e0140f8295f2",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10091,16 +10131,6 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-KX2SZXLN.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "f3c2368d0edda1ade767cab4fac7d0f60000beb4fbb1764c07544f0e0ea7cc94",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
       "path": "pi-dist/pi-ai/sdk-bundle/chunk-LERPX5PJ.js",
       "package": {
         "name": "@earendil-works/pi-ai",
@@ -10111,13 +10141,33 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-NQ7EYY2E.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-LJA5EWUA.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "89818b5312a16929dd403f1b28ba483c1dd3042a0da2f299cb473996aa7febc0",
+      "sha256": "73fd1b04bbbd38a6162b84220c0cd4fd1be092e78d71f5bc8e86fec4b935aa14",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-LMKQJNUV.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "ca420e72a525c83a945edef5a912187e386b68d9f88b5b093efb87f8b000750e",
+      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
+    },
+    {
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-M6LQW4CC.js",
+      "package": {
+        "name": "@earendil-works/pi-ai",
+        "version": "1.8.0",
+        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
+      },
+      "sha256": "057086fef08d54c9e69b7f507004868cd6e3331d1a9bc1400ef5f083664f800e",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10131,43 +10181,13 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-PPFUAIOM.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-P3PG3PXT.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "860a8c9b3a4ae5d841427820a289f8b80036ff1ab891c4d03d318d6b77e56a68",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-PWJAB4F4.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "58666922f9258bfa61f643ea39a2adf2d45f3d5f5320ebaa498266d9641037fb",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-RANL6OBO.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "fb963a928b3e7cd3925a1ae44a39b30bfd69ae9fd2395a0c986b5bbffb51128f",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-SFGD7EE3.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "a418b49bb9811bf7188b3c6d438f4e6be165ce8474cd8babd4f67c30f1f303e1",
+      "sha256": "7a29cde4a56391ef6252a6e8eb7f79fa08705d9d69339cb894c652f7e940d7ea",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10191,16 +10211,6 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-UUW336M3.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "02b57914c02c91af5ab1a8308c1b4e3412002638fdfba11649403730a8e49ef6",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
       "path": "pi-dist/pi-ai/sdk-bundle/chunk-UVW3US7A.js",
       "package": {
         "name": "@earendil-works/pi-ai",
@@ -10221,33 +10231,23 @@
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-XHS2ZUBI.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-VXK5GOQ3.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "50d3c0580368237ed5f4e09e7a625d067c15049a2783a550e315e479f774b9a4",
+      "sha256": "e8fcad31f2d33d1fe0d7a4b827b09459ac1b9bfb3463a8576de36de8aff6d6e4",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-YIVM223W.js",
+      "path": "pi-dist/pi-ai/sdk-bundle/chunk-WFBE22V5.js",
       "package": {
         "name": "@earendil-works/pi-ai",
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "a2c006be8002c23cd616ad8a561bef84a95255748a5425aa17541e73d3514d97",
-      "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
-    },
-    {
-      "path": "pi-dist/pi-ai/sdk-bundle/chunk-YRH5U53U.js",
-      "package": {
-        "name": "@earendil-works/pi-ai",
-        "version": "1.8.0",
-        "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
-      },
-      "sha256": "09c46bceb39587286deca3686fa6f4cb391cbf6c55f030032d643df126537148",
+      "sha256": "56f53ccd70f9316de19e7cdc7a72df468b8b319b2f3c66f38889a47615705d12",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10257,7 +10257,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "b8ede50d1ba09f1b3a8732f72e3599577ae66358206256901f9aaec55a87cfca",
+      "sha256": "42d02f2a4a7f0750d317da5aaca7c9ccd9f55e2815933850219a88fbe0fcb0e7",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10267,7 +10267,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "5da5744290fc8f4dce38292ac044b20dabe88d72ddf7c653e423503b902b2a95",
+      "sha256": "3b6cf587bb2926fc4a87d598baec1806431acb7df0fc9a55bfb0d3e9045968c4",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10277,7 +10277,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "5b573486f8e106f49b33cb9ba4b9852a64af66089e85d7b18d494e5361b9ac6e",
+      "sha256": "c7c952b71ac8cca54ebf3fa6c62f0761592b6dd7fb972e65bdb9c7a3b9a65b61",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10287,7 +10287,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "47f17dc1ea7d8818624959bf53acbcb16a1805df2f072e5936b6d0e8d8a71688",
+      "sha256": "2ed93a4ee09fee0a34a2918d0795a572eed45be8b812ac6a6eb5420164d9cd8f",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10297,7 +10297,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "91ad5b7e1342b781d7a2d1be4c9b1b5111b579be3cb521136c481765373e734d",
+      "sha256": "e7e3fb7a3b8288a3e10e250bbcd135b6fe2ffae8ed46aff8f0842013e51abb63",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10307,7 +10307,7 @@
         "version": "1.8.0",
         "integrity": "sha512-piJgd8RcoF4AmGB2wHXdefCa7ERua9bgnTZTTJNaEfgiTt8Q3mAcvVWSavEk43/S9WG58lK8O36RTJty6EFUDw=="
       },
-      "sha256": "34cfb1c5fe7b21e8fedd426aacb9202829efd66ca89f41a043df506668ac786d",
+      "sha256": "7cb2502ecc010e2f62bac01e854476b314acc98389211d96bba40ac65f708412",
       "rewrite": "automation/gen/bundle-pi-libraries.mjs; exact input hashes in sdk-bundle/inputs.json"
     },
     {
@@ -10441,7 +10441,7 @@
       },
       "source": "dist/utils/identity.js",
       "sourceSha256": "32b45824054a8a6125a7f3caedd9ff1c594f1a109fd2af4fa1b5729f4578ab62",
-      "sha256": "43c421e27a56974c8aa63017d558a6458e8284a0a5515fde8f84e08207f6922e",
+      "sha256": "22615c61754f067e62005033552091a59c647fb1461de6723e26090db008a7fc",
       "rewrite": "D26 PiG product identity (automation/gen/pi-identity-patches.mjs)"
     },
     {

@@ -163,11 +163,11 @@ func checkPromptPathRoot() error {
 const (
 	pigHomePrefix = "parity-snap-PIG_HOME-"
 	// pigHomeIDDigits is the random suffix width of pig's PIG_HOME snapshot, which no comparison masks, so it is free to differ from snapshotIDDigits.
-	pigHomeIDDigits = snapshotIDDigits + 2
+	pigHomeIDDigits = snapshotIDDigits + 4
 	piPackagePrefix = "parity-pi-pkg-"
 	// piPackageLink is padded so that Pi's three package paths are as long as pig's two docs paths, which name the docs bundle directory.
 	piPackageLink  = "pi-coding-pkg-with-bundle-pad"
-	d22ConstantGap = 43
+	d22ConstantGap = 39
 	// pigBundleDirLen is len("/bundle-") plus the 16 hex digits of the content hash that names pig's docs bundle directory (internal/pigdocs).
 	pigBundleDirLen = len("/bundle-") + 16
 )

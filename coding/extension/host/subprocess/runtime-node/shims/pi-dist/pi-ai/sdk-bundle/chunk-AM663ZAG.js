@@ -5,7 +5,7 @@ import {
 import {
   createProvider,
   isModelType
-} from "./chunk-NQ7EYY2E.js";
+} from "./chunk-M6LQW4CC.js";
 import {
   __name
 } from "./chunk-SHUYVCID.js";
@@ -16,11 +16,11 @@ var anthropicMessagesApi = /* @__PURE__ */ __name(() => lazyApi(() => import("./
 
 // pi-dist/pi-ai/api/openai-completions.lazy.js
 import { lazyApi as lazyApi2 } from "../api/lazy.js";
-var openAICompletionsApi = /* @__PURE__ */ __name(() => lazyApi2(() => import("./chunk-CDVPJEPE.js")), "openAICompletionsApi");
+var openAICompletionsApi = /* @__PURE__ */ __name(() => lazyApi2(() => import("./chunk-WFBE22V5.js")), "openAICompletionsApi");
 
 // pi-dist/pi-ai/api/openrouter-chat-images.lazy.js
 var openrouterChatImagesApi = /* @__PURE__ */ __name(() => ({
-  generateImages: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-KX2SZXLN.js")).generateImages(model, context, options), "generateImages")
+  generateImages: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-EFIZY4LE.js")).generateImages(model, context, options), "generateImages")
 }), "openrouterChatImagesApi");
 
 // pi-dist/pi-ai/api/openrouter-images.lazy.js
@@ -30,7 +30,7 @@ var openrouterImagesApi = /* @__PURE__ */ __name(() => ({
 
 // pi-dist/pi-ai/api/typesafe-system-one.lazy.js
 var typesafeSystemOneApi = /* @__PURE__ */ __name(() => ({
-  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-YRH5U53U.js")).classify(model, context, options), "classify")
+  classify: /* @__PURE__ */ __name(async (model, context, options) => (await import("./chunk-ECBFOOPF.js")).classify(model, context, options), "classify")
 }), "typesafeSystemOneApi");
 
 // pi-dist/pi-ai/providers/openrouter.js

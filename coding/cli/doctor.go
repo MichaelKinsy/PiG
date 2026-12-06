@@ -90,7 +90,7 @@ func scanAndMigrateLegacySDK(roots []string, fix bool) (doctorSDKMigrationResult
 	var res doctorSDKMigrationResult
 	seen := make(map[string]struct{})
 	for _, root := range roots {
-		info, err := os.Stat(root)
+		info, err := os.Stat(root) //perf:ok cold explicit pig doctor CLI scan
 		if err != nil || !info.IsDir() {
 			continue
 		}
