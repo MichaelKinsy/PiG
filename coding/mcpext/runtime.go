@@ -1,6 +1,7 @@
 package mcpext
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -212,6 +213,12 @@ type ConnectionOptions struct {
 	// "pig" and the PiG version (upstream sends its VERSION).
 	ClientName    string
 	ClientVersion string
+	// ClientExtensions optionally advertises protocol extension settings from
+	// this connection, including on reconnect. Settings must be JSON-encodable.
+	// NewConnection takes a snapshot. A nil or empty outer map preserves the
+	// default; a nil settings map advertises that extension with an empty object.
+	// pig additive (D667): host-supplied MCP extension advertisement.
+	ClientExtensions map[string]map[string]any
 }
 
 type openFlight struct {
@@ -237,6 +244,8 @@ type Connection struct {
 	clientName    string
 	clientVersion string
 
+	clientExtensions map[string]map[string]any
+
 	mu           sync.Mutex
 	state        ServerState
 	errText      string
@@ -258,6 +267,26 @@ type Connection struct {
 // NewConnection returns a connection in the connecting state. It does not
 // connect until the first call to [Connection.GetClient].
 func NewConnection(options ConnectionOptions) (*Connection, error) {
+	var extensions map[string]map[string]any
+	if len(options.ClientExtensions) > 0 {
+		// Snapshot nested settings, not only the outer maps. UseNumber keeps
+		// numeric settings lossless through the JSON round trip.
+		encoded, err := json.Marshal(options.ClientExtensions)
+		if err != nil {
+			return nil, fmt.Errorf("MCP client extensions: %w", err)
+		}
+		decoder := json.NewDecoder(bytes.NewReader(encoded))
+		decoder.UseNumber()
+		if err := decoder.Decode(&extensions); err != nil {
+			return nil, fmt.Errorf("MCP client extensions: %w", err)
+		}
+		for id, settings := range extensions {
+			if settings == nil {
+				// Extensions advertise settings objects, not JSON null.
+				extensions[id] = map[string]any{}
+			}
+		}
+	}
 	c := &Connection{
 		Entry:           options.Entry,
 		cwd:             options.Cwd,
@@ -269,6 +298,8 @@ func NewConnection(options ConnectionOptions) (*Connection, error) {
 		clientVersion:   options.ClientVersion,
 		state:           StateConnecting,
 		closedCh:        make(chan struct{}),
+
+		clientExtensions: extensions,
 	}
 	c.lifetime, c.endLifetime = context.WithCancel(context.Background())
 	if c.clientName == "" {
@@ -692,6 +723,9 @@ func (c *Connection) connectOnce(ctx context.Context, protocol mcp.McpProtocolMo
 		Protocol:         protocol,
 		RequestTimeoutMs: timeoutMs,
 		Roots:            []mcp.Root{{URI: pathToFileURL(c.cwd), Name: filepath.Base(c.cwd)}},
+	}
+	if c.clientExtensions != nil {
+		opts.Capabilities = &mcp.ClientCapabilities{Extensions: c.clientExtensions}
 	}
 	if connectTimeoutMs > 0 {
 		opts.ConnectTimeoutMs = min(connectTimeoutMs, timeoutMs)
