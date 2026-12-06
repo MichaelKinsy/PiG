@@ -40,16 +40,24 @@ jobs:
           fi
           for branch in $BRANCHES; do
             # A missing branch is skipped; any other API error (403, 5xx, rate limit) fails the job so the nightly cannot go silent.
-            if ! err=$(gh api "repos/$REPO/branches/${branch//\//%2F}" --silent 2>&1); then
-              if grep -q 'HTTP 404' <<<"$err"; then
+            if ! head_sha=$(gh api "repos/$REPO/branches/${branch//\//%2F}" --jq '.commit.sha' 2>&1); then
+              if grep -q 'HTTP 404' <<<"$head_sha"; then
                 echo "::notice::$branch does not exist; skipped"
                 continue
               fi
-              echo "::error::cannot look up $branch: $err"
+              echo "::error::cannot look up $branch: $head_sha"
               status=1
               continue
             fi
+            # On scheduled runs, skip dispatching a workflow when it already completed green on this exact head SHA.
             for wf in ci.yml security.yml; do
+              if [ "${{ github.event_name }}" = "schedule" ]; then
+                green=$(gh api "repos/$REPO/actions/workflows/$wf/runs?branch=${branch//\//%2F}&head_sha=$head_sha&status=completed&per_page=5" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' 2>/dev/null || echo 0)
+                if [ "$green" -gt 0 ]; then
+                  echo "::notice::$wf already green on $branch ($head_sha); skipped"
+                  continue
+                fi
+              fi
               gh workflow run "$wf" --repo "$REPO" --ref "$branch"
               echo "dispatched $wf on $branch"
             done
