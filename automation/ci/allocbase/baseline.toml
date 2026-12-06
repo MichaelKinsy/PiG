@@ -3371,7 +3371,7 @@ allocs = 18
 [[benchmark]]
 package = "./internal/codingagent"
 benchmark = "BenchmarkReadEntries50Of10000/Page/GetEntry"
-allocs = 1851
+allocs = 1725
 
 [[benchmark]]
 package = "./internal/codingagent"
@@ -3381,7 +3381,7 @@ allocs = 1599
 [[benchmark]]
 package = "./internal/codingagent"
 benchmark = "BenchmarkReadEntries50Of10000/Spread/GetEntry"
-allocs = 1851
+allocs = 1725
 
 [[benchmark]]
 package = "./internal/codingagent"
