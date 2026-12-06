@@ -99,6 +99,8 @@ type builder struct {
 	divs map[string]divergence
 	// wrote caches the commit hashes each commit wrote into the committed ledger; see ledgerHashes.
 	wrote map[string]map[string]bool
+	// baseDivs caches the baseline's copy of each divergence record file, keyed by path, so addedSinceBase reads it once per path instead of once per divergence id.
+	baseDivs map[string]baseDiv
 	// kept marks the entries copied from prior; their commits and tests are not recomputed.
 	kept map[*Entry]bool
 	// anchor is the commit that wrote each release note; its message may cite divergences of the other notes it wrote.
@@ -182,6 +184,32 @@ func (b *builder) filesTouched(hash string) (int, error) {
 	}
 	b.files[hash] = n
 	return n, nil
+}
+
+// prefetchFileCounts reads the file count of every non-merge commit since the baseline with one git log, so the maxCommitFiles gate does not spawn git once per commit. A merge or a commit outside the range has no entry here, and filesTouched counts it on demand.
+func (b *builder) prefetchFileCounts() error {
+	out, err := b.r.git("log", "--no-merges", "--name-only", "--no-renames", "--format=\x02%H", b.base+"..HEAD")
+	if err != nil {
+		return err
+	}
+	for chunk := range strings.SplitSeq(out, "\x02") {
+		if chunk == "" {
+			continue
+		}
+		hash, files, _ := strings.Cut(chunk, "\n")
+		hash = strings.TrimSpace(hash)
+		if !isFullHash(hash) {
+			continue
+		}
+		n := 0
+		for l := range strings.SplitSeq(files, "\n") {
+			if l != "" {
+				n++
+			}
+		}
+		b.files[hash] = n
+	}
+	return nil
 }
 
 // testsOf returns the tests commit hash adds or names for entry. It refuses a commit that touches more than maxCommitFiles files: that is a squash or a merge, and its tests belong to everything it carries, not to the entry.
@@ -268,6 +296,7 @@ const pendingRank = math.MaxInt
 
 // build assembles the ledger of the repository under root for the releases after since.
 func build(root, since string) (*Ledger, error) {
+	defer traceReport()
 	r := repo{root: root}
 	// The ledger reads the history of HEAD. While a merge is in progress the tree already holds the other side's changelog and divergence records but HEAD's history lacks its commits, so a ledger written then misses their fixes and fails the check once the merge is committed.
 	if _, merging := r.resolve("MERGE_HEAD"); merging {
@@ -277,12 +306,22 @@ func build(root, since string) (*Ledger, error) {
 	if shallow, err := r.git("rev-parse", "--is-shallow-repository"); err == nil && strings.TrimSpace(shallow) == "true" {
 		return nil, fmt.Errorf("the repository is a shallow clone, so its oldest commits read as squashes that add every file: fetch the full history (git fetch --unshallow, or fetch-depth: 0 in CI) and run the ledger again")
 	}
-	base, err := r.releaseBaseline(since)
+	base, err := tracePhase("releaseBaseline", func() (string, error) {
+		return r.releaseBaseline(since)
+	})
 	if err != nil {
 		return nil, err
 	}
+	if err := tracePhaseErr("prefetchCommits", r.prefetchCommits); err != nil {
+		return nil, err
+	}
 	b := &builder{r: r, root: root, since: since, base: base, rank: map[*Entry]int{}, kept: map[*Entry]bool{}, anchor: map[*Entry]string{}, tests: map[string][]string{}, files: map[string]int{}, lanes: map[string][]laneCommit{}}
-	if b.idx, err = buildTestIndex(root); err != nil {
+	if err := tracePhaseErr("prefetchFileCounts", b.prefetchFileCounts); err != nil {
+		return nil, err
+	}
+	if b.idx, err = tracePhase("buildTestIndex", func() (testIndex, error) {
+		return buildTestIndex(root)
+	}); err != nil {
 		return nil, err
 	}
 	if b.moved, err = loadMovedTests(root); err != nil {
@@ -294,7 +333,9 @@ func build(root, since string) (*Ledger, error) {
 	if prior, _, err := readCommitted(root); err == nil {
 		b.prior = prior.Entries
 	}
-	all, err := r.git("rev-list", "HEAD")
+	all, err := tracePhase("rev-list", func() (string, error) {
+		return r.git("rev-list", "HEAD")
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -304,7 +345,9 @@ func build(root, since string) (*Ledger, error) {
 	if p, text, ok := divergenceFile(root); ok {
 		divPath, b.divs = p, parseDivergences(text)
 	}
-	list, err := r.git("log", "--no-merges", "--format=%H %at", base+"..HEAD")
+	list, err := tracePhase("log-order", func() (string, error) {
+		return r.git("log", "--no-merges", "--format=%H %at", base+"..HEAD")
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -320,24 +363,35 @@ func build(root, since string) (*Ledger, error) {
 		}
 		b.order[h] = n
 	}
-	cur, err := currentFixed(root, since)
+	cur, err := tracePhase("currentFixed", func() ([]bullet, error) {
+		return currentFixed(root, since)
+	})
 	if err != nil {
 		return nil, err
 	}
-	first, _, err := introductions(r, base, since)
+	var first map[string]intro
+	err = tracePhaseErr("introductions", func() error {
+		var err error
+		first, _, err = introductions(r, base, since)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
-	if err := b.releaseNoteEntries(cur, first); err != nil {
+	if err = tracePhaseErr("releaseNoteEntries", func() error {
+		return b.releaseNoteEntries(cur, first)
+	}); err != nil {
 		return nil, err
 	}
-	if err := b.checkAttribution(); err != nil {
+	if err = tracePhaseErr("checkAttribution", b.checkAttribution); err != nil {
 		return nil, err
 	}
-	if err := b.divergenceEntries(b.divs, divPath); err != nil {
+	if err = tracePhaseErr("divergenceEntries", func() error {
+		return b.divergenceEntries(b.divs, divPath)
+	}); err != nil {
 		return nil, err
 	}
-	exempt, err := b.commitEntries()
+	exempt, err := tracePhase("commitEntries", b.commitEntries)
 	if err != nil {
 		return nil, err
 	}
@@ -360,7 +414,9 @@ func build(root, since string) (*Ledger, error) {
 		b.classify(e)
 		l.Entries = append(l.Entries, *e)
 	}
-	refs, err := b.divergenceRefs(b.divs, divPath, l.Entries)
+	refs, err := tracePhase("divergenceRefs", func() ([]DivergenceRef, error) {
+		return b.divergenceRefs(b.divs, divPath, l.Entries)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -972,10 +1028,34 @@ func (b *builder) divergenceEntries(divs map[string]divergence, path string) err
 }
 
 // addedSinceBase reports whether the divergence record id is absent from the baseline release.
+// baseDiv is one divergence record file at the baseline: its text when the baseline holds it, and whether it holds it at all.
+type baseDiv struct {
+	text string
+	ok   bool
+}
+
 func (b *builder) addedSinceBase(path, id string) (bool, error) {
 	for _, p := range divergencePaths {
-		if out, err := b.r.git("show", b.base+":"+p); err == nil {
-			return !strings.Contains(out, "## "+id+" "), nil
+		div, cached := b.baseDivs[p]
+		if !cached {
+			out, err := b.r.git("show", b.base+":"+p)
+			switch {
+			case err == nil:
+				div = baseDiv{text: out, ok: true}
+			case strings.Contains(err.Error(), "does not exist in"):
+				// git naming the path absent is a fact of the baseline and stays cached.
+				div = baseDiv{}
+			default:
+				// Any other failure is transient: leave the path uncached so the next lookup reads it again, as every lookup did before the cache existed.
+				continue
+			}
+			if b.baseDivs == nil {
+				b.baseDivs = map[string]baseDiv{}
+			}
+			b.baseDivs[p] = div
+		}
+		if div.ok {
+			return !strings.Contains(div.text, "## "+id+" "), nil
 		}
 	}
 	return true, nil

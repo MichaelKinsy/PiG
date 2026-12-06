@@ -150,7 +150,7 @@ func fillInstants(root string, entries []Entry) error {
 			}
 		}
 	}
-	found, err := repo{root}.authorInstants(hashes)
+	found, err := (repo{root: root}).authorInstants(hashes)
 	if err != nil {
 		return err
 	}
