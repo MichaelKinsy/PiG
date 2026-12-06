@@ -746,7 +746,14 @@ func TestObserveFirstValuesAndMountAttachmentERNDL1289(t *testing.T) {
 			return detaches, markerRefs
 		}
 
-		detaches, markerRefs := attach()
+		var detaches []func()
+		var markerRefs []weak.Pointer[ctxMarker]
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			detaches, markerRefs = attach()
+		}()
+		<-done
 		rootId := root.Id()
 		if _, err := harness.Commit(testContext, func(tx durable.Tx) (any, error) {
 			doc, err := durable.TxDoc[notesState](tx, notesDoc)

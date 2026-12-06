@@ -71,7 +71,7 @@ func mustDoc(t *testing.T, text string) jsonNode {
 
 // A keyword or type the validator does not model must not be accepted silently.
 func TestTheValidatorPanicsOnAKeywordOrTypeItDoesNotModel(t *testing.T) {
-	for name, schema := range map[string]*Schema{"pattern keyword": String(Opt{"pattern", "^a$"}), "unknown type": node(Opt{"type", "bigint"})} {
+	for name, schema := range map[string]*Schema{"unmodeled keyword": String(Opt{"format", "uri"}), "unknown type": node(Opt{"type", "bigint"})} {
 		func() {
 			defer func() {
 				if recover() == nil {

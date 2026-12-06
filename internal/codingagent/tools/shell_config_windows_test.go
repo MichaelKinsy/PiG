@@ -34,8 +34,8 @@ func TestWin_ShellResolvesGitBash(t *testing.T) {
 	if cfg.Path != bash {
 		t.Fatalf("path = %q, want %q", cfg.Path, bash)
 	}
-	if len(cfg.Args) != 1 || cfg.Args[0] != "-c" {
-		t.Fatalf("args = %v, want [-c]", cfg.Args)
+	if len(cfg.Args) == 0 || cfg.Args[0] != "-c" || cfg.CommandTransport != "env" {
+		t.Fatalf("cfg = %+v, want -c with env transport", cfg)
 	}
 }
 
@@ -65,7 +65,7 @@ func TestWin_ShellSettingsOverrideWins(t *testing.T) {
 	if cfg.Path != want {
 		t.Fatalf("path = %q, want %q", cfg.Path, want)
 	}
-	if len(cfg.Args) != 1 || cfg.Args[0] != "-c" {
-		t.Fatalf("args = %v, want [-c]", cfg.Args)
+	if len(cfg.Args) == 0 || cfg.Args[0] != "-c" || cfg.CommandTransport != "env" {
+		t.Fatalf("cfg = %+v, want -c with env transport", cfg)
 	}
 }

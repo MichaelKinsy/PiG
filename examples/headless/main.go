@@ -24,7 +24,7 @@ import (
 )
 
 // model is the one provider and model this program uses: provider id, then model id.
-const model = "anthropic/claude-sonnet-4-5"
+const model = "anthropic/claude-sonnet-4-6"
 
 // configDirName is the name of the per-project configuration directory (.pig/mcp.json, .pig/settings.json).
 const configDirName = ".pig"

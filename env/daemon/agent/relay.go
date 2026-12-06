@@ -22,8 +22,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
 	"github.com/gorilla/websocket"
+
+	"github.com/MichaelKinsy/PiG/internal/tlsdistrust"
 )
 
 const (

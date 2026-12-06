@@ -2,7 +2,6 @@ package tools
 
 import (
 	"os/exec"
-	"slices"
 	"strings"
 	"testing"
 
@@ -73,7 +72,7 @@ func TestUpstreamUnixShellExistenceChecks(t *testing.T) {
 	})
 	t.Run("accepts a configured shell path that passes", func(t *testing.T) {
 		config, err := getShellConfig("/opt/bash", func(path string) bool { return path == "/opt/bash" })
-		if err != nil || config.Path != "/opt/bash" || !slices.Equal(config.Args, []string{"-c"}) || strings.Contains(config.CommandTransport, "stdin") {
+		if err != nil || config.Path != "/opt/bash" || len(config.Args) == 0 || config.Args[0] != "-c" || strings.Contains(config.CommandTransport, "stdin") {
 			t.Fatalf("config = %+v, %v", config, err)
 		}
 	})
