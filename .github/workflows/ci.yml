@@ -1509,12 +1509,12 @@ jobs:
           PORTMAP_RESULT: ${{ needs.portmap-impact.result }}
         shell: bash
         run: |
-          if [ "$IMPACT_FULL" = "false" ]; then
+          if [ "${IMPACT_FULL:-true}" = "false" ]; then
             test "$CHANGES" = success
             { [ "$LINUX_IMPACT_PLANNED" = "false" ] && [ "$IMPACT_RESULT" = skipped ]; } || [ "$IMPACT_RESULT" = success ]
             { [ "$PORTMAP_CHANGED" = "false" ] && [ "$PORTMAP_RESULT" = skipped ]; } || [ "$PORTMAP_RESULT" = success ]
           else
-            test "$RESULT" = success || { test "$CHANGES" = success && test "$RESULT" = skipped && { test "$PRODUCT" = false || { test "$EVENT" = schedule && test "$SKIP_UNCHANGED" = true; }; }; }
+            test "${RESULT:-}" = success || { test "${CHANGES:-}" = success && test "${RESULT:-}" = skipped && { test "${PRODUCT:-}" = false || { test "${EVENT:-}" = schedule && test "${SKIP_UNCHANGED:-}" = true; }; }; }
           fi
 
   windows:

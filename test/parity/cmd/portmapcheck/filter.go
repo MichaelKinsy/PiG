@@ -102,6 +102,7 @@ func readModulePath(root string) string {
 
 // diffPortMapRows returns the set of Pi paths whose PORT_MAP.md row was added or modified relative to diffBase.
 func diffPortMapRows(root, diffBase string) (map[string]struct{}, error) {
+	//nolint:gosec // G204 (class a): program is literal git; args are fixed diff flags, a git revision ref, and the literal PORT_MAP path.
 	cmd := exec.Command("git", "-C", root, "diff", "-U0", diffBase, "--", portMapFile)
 	out, err := cmd.Output()
 	if err != nil {
