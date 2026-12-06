@@ -31,7 +31,7 @@ func (f *fetcher) filesFromGit(ctx context.Context) ([]prFile, error) {
 		cleanup = true
 	}
 	if cleanup {
-		defer os.RemoveAll(dir)
+		defer func() { _ = os.RemoveAll(dir) }()
 	}
 
 	remote := strings.TrimSuffix(f.o.gitBase, "/") + "/" + d.Repo
@@ -59,7 +59,7 @@ func (f *fetcher) filesFromGit(ctx context.Context) ([]prFile, error) {
 		if err2 := runGit(ctx, f.o.gitBase, f.o.token, [][]string{
 			{"-C", dir, "fetch", "-q", "--filter=blob:none", "--no-tags", "--depth=1", "origin", baseSpec, headSpec},
 		}); err2 != nil {
-			return nil, fmt.Errorf("git fetch for diff fallback failed: %w (ref fallback: %v)", err, err2)
+			return nil, fmt.Errorf("git fetch for diff fallback failed: %w (ref fallback: %w)", err, err2)
 		}
 		baseRef = "refs/preflight/base"
 		headRef = "refs/preflight/head"
