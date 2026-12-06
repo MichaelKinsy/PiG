@@ -11,11 +11,10 @@ matches what pig's self-update reads (internal/codingagent D39):
      "binaries": {"<goos>/<goarch>": {"url": "<base>/<file>", "sha256": "<hex>"}}}
 
 With --dir, binaries are matched by the naming pig-<goos>-<goarch> (and
-pig-<goos>-<goarch>.exe on Windows). With --sha256sums, each macOS, Linux and Android
-entry points at the release archive pig-<version>-<goos>-<goarch>.tar.gz and
-takes its digest from the release SHA256SUMS; pig verifies the archive and
-installs the pig executable inside it. Windows is omitted: a standalone
-pig.exe is not replaced in place (D39).
+pig-<goos>-<goarch>.exe on Windows). With --sha256sums, each entry points at
+the release archive pig-<version>-<goos>-<goarch>.tar.gz (.zip on Windows)
+and takes its digest from the release SHA256SUMS; pig verifies the archive and
+installs the pig executable inside it.
 
 Usage:
     gen-update-manifest.py --version 0.2.0 --base-url https://ORG.github.io/pig \\
@@ -91,6 +90,7 @@ ARCHIVE_PLATFORMS = [
     ("linux", "arm64"),
     ("darwin", "amd64"),
     ("darwin", "arm64"),
+    ("windows", "amd64"),
 ]
 
 _SUM_RE = re.compile(r"^([0-9a-f]{64})  (?:\./)?([^/\s]+)$")
@@ -158,7 +158,8 @@ def main() -> int:
             print(f"{args.sha256sums} is not a SHA256SUMS file with one entry per name", file=sys.stderr)
             return 1
         for goos, goarch in ARCHIVE_PLATFORMS:
-            name = f"pig-{args.version}-{goos}-{goarch}.tar.gz"
+            suffix = ".zip" if goos == "windows" else ".tar.gz"
+            name = f"pig-{args.version}-{goos}-{goarch}{suffix}"
             if name not in sums:
                 print(f"{args.sha256sums} has no entry for {name}", file=sys.stderr)
                 return 1

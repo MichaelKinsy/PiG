@@ -13,7 +13,9 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/MichaelKinsy/PiG/internal/fsretry"
+	"github.com/MichaelKinsy/PiG/internal/linkerexec"
 	"github.com/MichaelKinsy/PiG/internal/nodepath"
+	"github.com/MichaelKinsy/PiG/internal/noderealpath"
 	"github.com/MichaelKinsy/PiG/internal/resolvepath"
 )
 
@@ -43,6 +45,41 @@ func GetPackageDir() string {
 		exe = resolved
 	}
 	return filepath.Dir(exe)
+}
+
+// CleanupWindowsStandaloneUpdateBackups removes the old executable images that
+// a Windows standalone self-update renamed aside beside the running executable
+// (exePath.old-<pid>). An image whose process has not exited yet cannot be
+// deleted; it stays for the next start, as the npm quarantine does. Removal is
+// best effort: a file still in use is retried on a later start.
+func CleanupWindowsStandaloneUpdateBackups() {
+	exe, err := linkerexec.Executable()
+	if err != nil {
+		return
+	}
+	if resolved, err := noderealpath.Eval(exe); err == nil {
+		exe = resolved
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	exe, err = filepath.Abs(exe)
+	if err != nil {
+		return
+	}
+	dir := filepath.Dir(exe)
+	prefix := strings.ToLower(filepath.Base(exe) + ".old-")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasPrefix(strings.ToLower(entry.Name()), prefix) {
+			continue
+		}
+		// A still-running old image stays for the next start.
+		_ = os.Remove(filepath.Join(dir, entry.Name()))
+	}
 }
 
 // normalizeWindowsPath is windows-self-update.ts normalizePath: toNamespacedPath(resolve(path)).

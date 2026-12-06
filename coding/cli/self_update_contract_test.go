@@ -130,13 +130,15 @@ func TestStandaloneUpdateLocksThroughReceiptRollback(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	bin := codingagent.UpdateBinary{URL: server.URL, SHA256: hex.EncodeToString(digest[:])}
-	if runtime.GOOS == "windows" {
-		require.ErrorContains(t, codingagent.SelfReplaceAt(t.Context(), server.Client(), bin, target), "not supported on Windows")
-		assert.Zero(t, downloads.Load())
-		return
+	// The child updater must name a path that resolves to the same executable
+	// the parent locked. Windows cannot create that symlink without Developer
+	// Mode, and there the target itself is that path.
+	childTarget := target
+	if runtime.GOOS != "windows" {
+		alias := filepath.Join(f.root, "pig-alias")
+		testenv.Symlink(t, target, alias)
+		childTarget = alias
 	}
-	alias := filepath.Join(f.root, "pig-alias")
-	testenv.Symlink(t, target, alias)
 	entered, release := make(chan struct{}), make(chan struct{})
 	unblock := sync.OnceFunc(func() { close(release) })
 	result := make(chan error, 1)
@@ -165,7 +167,7 @@ func TestStandaloneUpdateLocksThroughReceiptRollback(t *testing.T) {
 	exe, err := os.Executable()
 	require.NoError(t, err)
 	child := exec.CommandContext(t.Context(), exe, "-test.run=^TestStandaloneUpdateLocksThroughReceiptRollback$")
-	child.Env = append(os.Environ(), "PIG_TEST_UPDATE_LOCK_TARGET="+alias, "PIG_TEST_UPDATE_LOCK_URL="+bin.URL, "PIG_TEST_UPDATE_LOCK_SHA256="+bin.SHA256)
+	child.Env = append(os.Environ(), "PIG_TEST_UPDATE_LOCK_TARGET="+childTarget, "PIG_TEST_UPDATE_LOCK_URL="+bin.URL, "PIG_TEST_UPDATE_LOCK_SHA256="+bin.SHA256)
 	output, err := child.CombinedOutput()
 	require.NoError(t, err, "%s", output)
 	assert.FileExists(t, target+".update.lock", "a refused updater must not remove the live holder's lock")
@@ -180,7 +182,7 @@ func TestStandaloneUpdateLocksThroughReceiptRollback(t *testing.T) {
 	// Pi's proper-lockfile release removes its lock (package-manager-cli.ts:219); the rollback path leaves no sidecar either.
 	assert.NoFileExists(t, target+".update.lock")
 	// The lock is released after rollback, so the next explicit operation succeeds.
-	require.NoError(t, codingagent.SelfReplaceAt(t.Context(), server.Client(), bin, alias))
+	require.NoError(t, codingagent.SelfReplaceAt(t.Context(), server.Client(), bin, childTarget))
 	assert.NoFileExists(t, target+".update.lock")
 	retained, err = os.ReadFile(target)
 	require.NoError(t, err)

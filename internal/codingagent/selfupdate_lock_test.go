@@ -1,6 +1,7 @@
 package codingagent
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -19,18 +20,15 @@ const lockBusyMessage = "another standalone pig update is already running"
 // proper-lockfile's release removes its lock (lib/lockfile.js unlock → rmdir).
 // PiG keeps an OS lock instead (D39) and, like Pi, leaves nothing behind.
 func TestStandaloneUpdateLockRemovesItsSidecarOnRelease(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("standalone in-place update is unsupported on Windows")
-	}
 	path := filepath.Join(t.TempDir(), "pig.update.lock")
-	release, err := acquireStandaloneUpdateLock(path)
+	release, err := acquireStandaloneUpdateLock(context.Background(), path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(path); err != nil {
 		t.Fatalf("held lock has no sidecar: %v", err)
 	}
-	if _, err := acquireStandaloneUpdateLock(path); err == nil || err.Error() != lockBusyMessage {
+	if _, err := acquireStandaloneUpdateLock(context.Background(), path); err == nil || err.Error() != lockBusyMessage {
 		t.Fatalf("second holder error = %v, want %q", err, lockBusyMessage)
 	}
 	if _, err := os.Stat(path); err != nil {
@@ -42,7 +40,7 @@ func TestStandaloneUpdateLockRemovesItsSidecarOnRelease(t *testing.T) {
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("sidecar after release: %v, want not exist", err)
 	}
-	again, err := acquireStandaloneUpdateLock(path)
+	again, err := acquireStandaloneUpdateLock(context.Background(), path)
 	if err != nil {
 		t.Fatalf("reacquire after release: %v", err)
 	}
@@ -55,16 +53,13 @@ func TestStandaloneUpdateLockRemovesItsSidecarOnRelease(t *testing.T) {
 // that opened the old inode before the release must not win it after the file
 // is gone. Every holder is exclusive, and no sidecar survives the last release.
 func TestStandaloneUpdateLockStaysExclusiveWhileItsSidecarIsRemoved(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("standalone in-place update is unsupported on Windows")
-	}
 	path := filepath.Join(t.TempDir(), "pig.update.lock")
 	var holders, maxHolders, acquired atomic.Int32
 	var wg sync.WaitGroup
 	for range 8 {
 		wg.Go(func() {
 			for range 200 {
-				release, err := acquireStandaloneUpdateLock(path)
+				release, err := acquireStandaloneUpdateLock(context.Background(), path)
 				if err != nil {
 					if err.Error() != lockBusyMessage {
 						t.Errorf("acquire: %v", err)
@@ -109,7 +104,7 @@ func TestStandaloneUpdateLockStaysExclusiveWhileItsSidecarIsRemoved(t *testing.T
 // too.
 func TestStandaloneUpdateLockReopensWhenItsLockedFileIsNoLongerTheSidecar(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("standalone in-place update is unsupported on Windows")
+		t.Skip("Windows cannot remove or replace a sidecar that has an open handle, so the orphan race cannot occur there")
 	}
 	for _, tc := range []struct {
 		name    string
@@ -134,15 +129,15 @@ func TestStandaloneUpdateLockReopensWhenItsLockedFileIsNoLongerTheSidecar(t *tes
 			tryLock := tryLockStandaloneUpdateSidecar
 			t.Cleanup(func() { tryLockStandaloneUpdateSidecar = tryLock })
 			attempts := 0
-			tryLockStandaloneUpdateSidecar = func(p string) (*flock.Flock, bool, error) {
+			tryLockStandaloneUpdateSidecar = func(ctx context.Context, p string) (*flock.Flock, bool, error) {
 				attempts++
-				lock, locked, err := tryLock(p)
+				lock, locked, err := tryLock(ctx, p)
 				if attempts == 1 {
 					tc.replace(t, p)
 				}
 				return lock, locked, err
 			}
-			release, err := acquireStandaloneUpdateLock(path)
+			release, err := acquireStandaloneUpdateLock(context.Background(), path)
 			if err != nil {
 				t.Fatalf("acquire: %v", err)
 			}

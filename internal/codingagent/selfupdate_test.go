@@ -204,9 +204,7 @@ func TestUpdateTransportCASidecarAllowsPrivateHTTPS(t *testing.T) {
 	defer srv.Close()
 
 	certificate := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw})
-	if err := os.WriteFile(filepath.Join(ConfigRoot(), updateTransportCASidecarName), certificate, 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, filepath.Join(ConfigRoot(), updateTransportCASidecarName), certificate)
 	path, sum, err := downloadBinaryToFile(context.Background(), &http.Client{}, srv.URL, t.TempDir(), 1024)
 	if err != nil {
 		t.Fatalf("private-CA download: %v", err)
@@ -223,9 +221,7 @@ func TestUpdateTransportCASidecarPreservesClientRoots(t *testing.T) {
 	sidecarServer := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer sidecarServer.Close()
 	certificate := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: sidecarServer.Certificate().Raw})
-	if err := os.WriteFile(filepath.Join(ConfigRoot(), updateTransportCASidecarName), certificate, 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, filepath.Join(ConfigRoot(), updateTransportCASidecarName), certificate)
 
 	requestServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("update"))
@@ -246,9 +242,7 @@ func TestUpdateTransportCASidecarRejectsUnsafeMaterial(t *testing.T) {
 	defer srv.Close()
 	path := filepath.Join(ConfigRoot(), updateTransportCASidecarName)
 
-	if err := os.WriteFile(path, []byte("not a certificate"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, path, []byte("not a certificate"))
 	if _, _, err := downloadBinaryToFile(context.Background(), &http.Client{}, srv.URL, t.TempDir(), 1024); err == nil || !strings.Contains(err.Error(), "certificate") {
 		t.Fatalf("malformed transport CA error = %v", err)
 	}
@@ -359,7 +353,11 @@ func TestUpdateManifestScriptNamesTheAndroidArchive(t *testing.T) {
 	sumsFor := func(targets ...string) string {
 		var lines []string
 		for _, target := range targets {
-			lines = append(lines, digest(target)+"  pig-0.4.1-"+target+".tar.gz")
+			suffix := ".tar.gz"
+			if strings.HasPrefix(target, "windows-") {
+				suffix = ".zip"
+			}
+			lines = append(lines, digest(target)+"  pig-0.4.1-"+target+suffix)
 		}
 		path := filepath.Join(t.TempDir(), "SHA256SUMS")
 		if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
@@ -371,7 +369,7 @@ func TestUpdateManifestScriptNamesTheAndroidArchive(t *testing.T) {
 		return exec.Command(python, script, "--version", "0.4.1", "--base-url", "https://updates.example/v0.4.1", "--sha256sums", sums).CombinedOutput()
 	}
 
-	out, err := run(sumsFor("android-arm64", "linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64"))
+	out, err := run(sumsFor("android-arm64", "linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64", "windows-amd64"))
 	if err != nil {
 		t.Fatalf("generate manifest: %v\n%s", err, out)
 	}
@@ -389,8 +387,54 @@ func TestUpdateManifestScriptNamesTheAndroidArchive(t *testing.T) {
 	}
 
 	// A release without the android archive must not publish a manifest that leaves Termux installs with "no binary for android/arm64".
-	if out, err := run(sumsFor("linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64")); err == nil || !strings.Contains(string(out), "pig-0.4.1-android-arm64.tar.gz") {
+	if out, err := run(sumsFor("linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64", "windows-amd64")); err == nil || !strings.Contains(string(out), "pig-0.4.1-android-arm64.tar.gz") {
 		t.Fatalf("manifest without the android archive: err=%v\n%s", err, out)
+	}
+}
+
+// A Windows standalone install records kind=standalone, and pig update then looks up windows/amd64 (PlatformKey) in the manifest, so the release manifest must name the Windows .zip archive.
+func TestUpdateManifestScriptNamesTheWindowsArchive(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 is unavailable")
+	}
+	script := filepath.Join("..", "..", "automation", "release", "gen-update-manifest.py")
+	digest := func(target string) string { sum := sha256.Sum256([]byte(target)); return hex.EncodeToString(sum[:]) }
+	sumsFor := func(targets ...string) string {
+		var lines []string
+		for _, target := range targets {
+			suffix := ".tar.gz"
+			if strings.HasPrefix(target, "windows-") {
+				suffix = ".zip"
+			}
+			lines = append(lines, digest(target)+"  pig-0.4.1-"+target+suffix)
+		}
+		path := filepath.Join(t.TempDir(), "SHA256SUMS")
+		if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	run := func(sums string) ([]byte, error) {
+		return exec.Command(python, script, "--version", "0.4.1", "--base-url", "https://updates.example/v0.4.1", "--sha256sums", sums).CombinedOutput()
+	}
+
+	out, err := run(sumsFor("android-arm64", "linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64", "windows-amd64"))
+	if err != nil {
+		t.Fatalf("generate manifest: %v\n%s", err, out)
+	}
+	var manifest UpdateManifest
+	if err := json.Unmarshal(out, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	want := UpdateBinary{URL: "https://updates.example/v0.4.1/pig-0.4.1-windows-amd64.zip", SHA256: digest("windows-amd64")}
+	if got := manifest.Binaries["windows/amd64"]; got != want {
+		t.Fatalf("windows/amd64 = %#v, want %#v", got, want)
+	}
+
+	// A release without the Windows archive must not publish a manifest that leaves Windows installs with "no binary for windows/amd64".
+	if out, err := run(sumsFor("android-arm64", "linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64")); err == nil || !strings.Contains(string(out), "pig-0.4.1-windows-amd64.zip") {
+		t.Fatalf("manifest without the Windows archive: err=%v\n%s", err, out)
 	}
 }
 
@@ -504,7 +548,6 @@ func TestCheckForBinaryUpdate(t *testing.T) {
 }
 
 func TestSelfReplaceAtVerifiesChecksumAndReplaces(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	allowLoopbackUpdateHTTP(t)
 	payload := []byte("#!/bin/sh\necho new\n")
 	sum := sha256.Sum256(payload)
@@ -542,14 +585,10 @@ func TestSelfReplaceAtVerifiesChecksumAndReplaces(t *testing.T) {
 	if err != nil || !bytes.Equal(got, payload) {
 		t.Fatalf("binary not replaced: %q err=%v", got, err)
 	}
-	info, _ := os.Stat(exe)
-	if info.Mode().Perm() != 0o755 {
-		t.Fatalf("mode = %o, want 755", info.Mode().Perm())
-	}
+	requireExecutableMode(t, exe)
 }
 
 func TestSelfReplaceAtWithCommitRestoresPreviousExecutable(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	allowLoopbackUpdateHTTP(t)
 	payload := []byte("#!/bin/sh\necho new\n")
 	sum := sha256.Sum256(payload)
@@ -589,7 +628,6 @@ func TestSelfReplaceAtWithCommitRestoresPreviousExecutable(t *testing.T) {
 // equivalent is that the install directory holds just the replaced executable, with
 // no previous executable, rollback hard link, staging file or lock sidecar.
 func TestSelfReplaceAtWithCommitKeepsOnlyTheNewExecutable(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	allowLoopbackUpdateHTTP(t)
 	payload := []byte("#!/bin/sh\necho new\n")
 	sum := sha256.Sum256(payload)
@@ -662,7 +700,6 @@ func TestSelfUpdateFallbackReflectsConfiguredSource(t *testing.T) {
 // leaves the original target untouched; only a complete checksum-verified
 // payload replaces it.
 func TestAC3StandaloneUpdateVerificationAndAtomicity(t *testing.T) {
-	requireStandaloneSelfUpdateTier(t)
 	allowLoopbackUpdateHTTP(t)
 	payload := []byte("#!/bin/sh\necho new\n")
 	sum := sha256.Sum256(payload)
@@ -700,10 +737,7 @@ func TestAC3StandaloneUpdateVerificationAndAtomicity(t *testing.T) {
 		if err != nil || !bytes.Equal(got, payload) {
 			t.Fatalf("valid update did not replace target: %q (err=%v)", got, err)
 		}
-		info, err := os.Stat(target)
-		if err != nil || info.Mode().Perm() != 0o755 {
-			t.Fatalf("mode = %v, want 0755", info)
-		}
+		requireExecutableMode(t, target)
 	})
 
 	failureCases := []struct {
@@ -948,7 +982,6 @@ func TestAC6CheckAndFallbackBehavior(t *testing.T) {
 func TestAC7SelfUpdateSafetyMutationMatrix(t *testing.T) {
 	allowLoopbackUpdateHTTP(t)
 	t.Run("checksum_guard", func(t *testing.T) {
-		requireStandaloneSelfUpdateTier(t)
 		payload := []byte("new")
 		target := filepath.Join(t.TempDir(), "pig")
 		if err := os.WriteFile(target, []byte("old"), 0o755); err != nil {

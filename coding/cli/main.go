@@ -811,9 +811,11 @@ func Main(cliArgs []string, options *MainOptions) {
 		}
 	}
 	// Upstream main clears an earlier npm self-update's quarantine on every
-	// Windows start after the auth command.
+	// Windows start after the auth command; Pig also clears its own standalone
+	// update's renamed-aside old images (exePath.old-<pid>).
 	if runtime.GOOS == "windows" {
 		codingagent.CleanupWindowsSelfUpdateQuarantine(codingagent.GetPackageDir())
+		codingagent.CleanupWindowsStandaloneUpdateBackups()
 	}
 	// main.ts:594-605 process.cwd(): the physical directory, not os.Getwd's $PWD, which may reach it through a symlink. A deleted working
 	// directory is reported in one line before any command, --version and --help included (88ffcdc7, #11511); any other failure is

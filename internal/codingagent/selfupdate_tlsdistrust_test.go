@@ -27,9 +27,7 @@ func TestSelfUpdateRefusesACompromisedCAEvenWhenTheSidecarTrustsIt(t *testing.T)
 	}
 	forged := tlsdistrusttest.Forge(t, issuer)
 	sidecar := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: issuer.Raw})
-	if err := os.WriteFile(filepath.Join(ConfigRoot(), updateTransportCASidecarName), sidecar, 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeOwnerOnlyFile(t, filepath.Join(ConfigRoot(), updateTransportCASidecarName), sidecar)
 	var requests atomic.Int32
 	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		requests.Add(1)

@@ -60,6 +60,11 @@ func TestMain(m *testing.M) {
 			os.Exit(code)
 		}
 	}
+	if mode := os.Getenv(standaloneUpdateFixtureEnv); mode != "" {
+		if code, ok := runStandaloneUpdateFixture(mode); ok {
+			os.Exit(code)
+		}
+	}
 	// PIG_TEST_STALL_DUMP (a duration, set by the Windows CI cli steps) bounds the setup before m.Run, which go test's -timeout
 	// alarm does not cover: past it, every goroutine's stack goes to stderr and the binary exits, so a wedge names its frame.
 	stopStallDump := func() {}

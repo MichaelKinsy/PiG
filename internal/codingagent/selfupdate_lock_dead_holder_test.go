@@ -1,10 +1,10 @@
 package codingagent
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"github.com/gofrs/flock"
@@ -14,9 +14,6 @@ import (
 // released when its holder dies, the sidecar file stays; the next update acquires it, is the only holder, and removes
 // the sidecar on release. Unlike Pi's proper-lockfile directory, a leftover file is never contention.
 func TestStandaloneUpdateLockReusesAndRemovesASidecarLeftByADeadHolder(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("standalone in-place update is unsupported on Windows")
-	}
 	for _, tc := range []struct {
 		name     string
 		contents string
@@ -26,14 +23,18 @@ func TestStandaloneUpdateLockReusesAndRemovesASidecarLeftByADeadHolder(t *testin
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "pig.update.lock")
+			// The bytes land before the lock: Windows byte-range locks refuse a
+			// write through a second handle to the locked region. The end state
+			// is what the test exercises — a sidecar with (or without) contents
+			// whose holder died without releasing.
+			if err := os.WriteFile(path, []byte(tc.contents), 0o600); err != nil {
+				t.Fatal(err)
+			}
 			// The dead holder: it locked the sidecar and ended without releasing, so the file stays and the kernel
 			// dropped its lock.
 			dead := flock.New(path)
 			if locked, err := dead.TryLock(); err != nil || !locked {
 				t.Fatalf("the dead holder's lock: locked=%t err=%v", locked, err)
-			}
-			if err := os.WriteFile(path, []byte(tc.contents), 0o600); err != nil {
-				t.Fatal(err)
 			}
 			if err := dead.Close(); err != nil {
 				t.Fatal(err)
@@ -42,11 +43,11 @@ func TestStandaloneUpdateLockReusesAndRemovesASidecarLeftByADeadHolder(t *testin
 				t.Fatalf("the leftover sidecar: %v", err)
 			}
 
-			release, err := acquireStandaloneUpdateLock(path)
+			release, err := acquireStandaloneUpdateLock(context.Background(), path)
 			if err != nil {
 				t.Fatalf("acquiring over the dead holder's sidecar: %v", err)
 			}
-			if _, err := acquireStandaloneUpdateLock(path); err == nil || err.Error() != lockBusyMessage {
+			if _, err := acquireStandaloneUpdateLock(context.Background(), path); err == nil || err.Error() != lockBusyMessage {
 				t.Fatalf("while held, a second updater got %v, want %q", err, lockBusyMessage)
 			}
 			if err := release(); err != nil {
