@@ -82,9 +82,9 @@ func TestCIDAGShadowAndHermeticCacheWiring(t *testing.T) {
 			if step.Env["PIG_CI_DAG_PLAN_OUT"] != "build/ci-dag-plan.json" {
 				t.Errorf("plan PIG_CI_DAG_PLAN_OUT = %q, want build/ci-dag-plan.json", step.Env["PIG_CI_DAG_PLAN_OUT"])
 			}
-		case strings.HasPrefix(step.Uses, "actions/upload-artifact@"):
+		case strings.HasPrefix(step.Uses, "actions/upload-artifact@") && step.With["name"] == "ci-dag-plan":
 			uploadIdx = i
-			if step.With["name"] != "ci-dag-plan" || step.With["path"] != "build/ci-dag-plan.json" {
+			if step.With["path"] != "build/ci-dag-plan.json" {
 				t.Errorf("upload-artifact with = %v, want name=ci-dag-plan path=build/ci-dag-plan.json", step.With)
 			}
 		}
