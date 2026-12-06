@@ -188,7 +188,7 @@ type messageDecoder func(SessionEntry) (MessageEntry, bool)
 
 // buildSessionProjection projects a path. Its messages are copies the caller owns when clone is set, and the entries' own messages, to be read and never modified, when it is not.
 func buildSessionProjection(path []SessionEntry, decode messageDecoder, clone bool) SessionProjection {
-	p := newSessionProjector(path, decode, clone, 0)
+	p := newSessionProjector(path, decode, clone)
 	return p.projection
 }
 
@@ -201,12 +201,10 @@ type sessionProjector struct {
 	projection SessionProjection
 	// slab is the backing array the one-message slices of message entries are carved from.
 	slab []agent.AgentMessage
-	// thinkingFound and modelFound report that the projection's ThinkingLevel and Model come from an entry of the path.
-	thinkingFound, modelFound bool
 }
 
-// newSessionProjector projects path, with room for spare more message entries in its slab.
-func newSessionProjector(path []SessionEntry, decode messageDecoder, clone bool, spare int) *sessionProjector {
+// newSessionProjector projects path and leaves the projector ready to extend on appends.
+func newSessionProjector(path []SessionEntry, decode messageDecoder, clone bool) *sessionProjector {
 	contextEntries := buildContextEntries(path, decode)
 	p := &sessionProjector{decode: decode, clone: clone, edits: make(map[string]ContextEditEntry)}
 	hasContextEdits := false
@@ -220,10 +218,10 @@ func newSessionProjector(path []SessionEntry, decode messageDecoder, clone bool,
 			p.edits[edit.TargetID] = edit
 		}
 	}
-	p.projection = SessionProjection{Entries: make([]ProjectedSessionEntry, 0, len(contextEntries)+spare), Messages: make([]agent.AgentMessage, 0, len(contextEntries)+spare), HasContextEdits: hasContextEdits}
+	p.projection = SessionProjection{Entries: make([]ProjectedSessionEntry, 0, len(contextEntries)), Messages: make([]agent.AgentMessage, 0, len(contextEntries)), HasContextEdits: hasContextEdits}
 	// One backing array holds the one-message slices of the message entries, so a projection of n entries allocates one slab and not n slices. Each slice is capped at its length: an append to one cannot overwrite its neighbor.
-	p.slab = make([]agent.AgentMessage, 0, len(contextEntries)+spare)
-	p.projection.ThinkingLevel, p.thinkingFound, p.projection.Model, p.modelFound = sessionContextSettings(path)
+	p.slab = make([]agent.AgentMessage, 0, len(contextEntries))
+	p.projection.ThinkingLevel, p.projection.Model = GetSessionContextSettings(path)
 	for i, entry := range contextEntries {
 		p.add(entry, i == 0)
 	}
@@ -233,12 +231,13 @@ func newSessionProjector(path []SessionEntry, decode messageDecoder, clone bool,
 // add projects entry after the projected ones; first reports that it is the first context entry.
 func (p *sessionProjector) add(entry SessionEntry, first bool) {
 	projected := ProjectedSessionEntry{SourceEntry: entry}
+	base := entry.Base()
 	// buildContextEntries can retain an older compaction whose ID lies in
 	// the newest compaction's kept range. Only the newest compaction, at
 	// index zero, contributes a checkpoint and summary.
-	if entry.Base().Type != "compaction" || first {
+	if base.Type != "compaction" || first {
 		var edit *ContextEditEntry
-		if found, ok := p.edits[entry.Base().ID]; ok {
+		if found, ok := p.edits[base.ID]; ok {
 			edit = &found
 		}
 		messages := sessionEntryToContextMessagesInto(entry, p.decode, p.clone, &p.slab)
@@ -265,10 +264,10 @@ func (p *sessionProjector) extend(entries []SessionEntry) bool {
 		p.add(entry, len(p.projection.Entries) == 0)
 		if thinking, thinkingFound, model, modelFound := sessionContextSettings([]SessionEntry{entry}); thinkingFound || modelFound {
 			if thinkingFound {
-				p.projection.ThinkingLevel, p.thinkingFound = thinking, true
+				p.projection.ThinkingLevel = thinking
 			}
 			if modelFound {
-				p.projection.Model, p.modelFound = model, true
+				p.projection.Model = model
 			}
 		}
 	}
@@ -339,25 +338,19 @@ func sessionEntryToContextMessages(entry SessionEntry, decode messageDecoder, cl
 
 // sessionEntryToContextMessagesInto is sessionEntryToContextMessages that carves the one-message result of a message entry from slab when slab has room.
 func sessionEntryToContextMessagesInto(entry SessionEntry, decode messageDecoder, clone bool, slab *[]agent.AgentMessage) []agent.AgentMessage {
-	one := func(message agent.AgentMessage) []agent.AgentMessage {
-		if slab == nil || len(*slab) == cap(*slab) {
-			return []agent.AgentMessage{message}
-		}
-		*slab = append(*slab, message)
-		last := len(*slab) - 1
-		return (*slab)[last : last+1 : last+1]
-	}
+	var out agent.AgentMessage
 	switch entry.Base().Type {
 	case "message":
-		if message, ok := decode(entry); ok {
-			// A hand-edited or old file can hold a message with null or missing content; Pi projects { ...message, content: [] } (session-manager.ts sessionEntryToContextMessages).
-			if message.Message.NullContent() {
-				return one(message.Message.WithEmptyContent())
-			}
-			if !clone {
-				return one(message.Message)
-			}
-			return one(message.Message.Clone())
+		message, ok := decode(entry)
+		if !ok {
+			return nil
+		}
+		// A hand-edited or old file can hold a message with null or missing content; Pi projects { ...message, content: [] } (session-manager.ts sessionEntryToContextMessages).
+		out = message.Message
+		if out.NullContent() {
+			out = out.WithEmptyContent()
+		} else if clone {
+			out = out.Clone()
 		}
 	case "custom_message":
 		var custom CustomMessageEntry
@@ -379,18 +372,18 @@ func sessionEntryToContextMessagesInto(entry SessionEntry, decode messageDecoder
 		if custom.Details != nil {
 			message["details"] = custom.Details
 		}
-		return []agent.AgentMessage{{Custom: message}}
+		out.Custom = message
 	case "branch_summary":
 		var summary BranchSummaryEntry
 		if json.Unmarshal(entry.Raw(), &summary) != nil || summary.Summary == "" {
 			return nil
 		}
-		return []agent.AgentMessage{{Custom: map[string]any{
+		out.Custom = map[string]any{
 			"role":      agent.RoleBranchSummary,
 			"summary":   summary.Summary,
 			"fromId":    summary.FromID,
 			"timestamp": entryTimestampMs(summary.Timestamp),
-		}}}
+		}
 	case "compaction":
 		compaction, ok := entry.(CompactionEntry)
 		if !ok && json.Unmarshal(entry.Raw(), &compaction) != nil {
@@ -406,11 +399,18 @@ func sessionEntryToContextMessagesInto(entry SessionEntry, decode messageDecoder
 		if len(compaction.SystemMessage) > 0 && json.Unmarshal(compaction.SystemMessage, &system) == nil {
 			return []agent.AgentMessage{system, summary}
 		}
-		return []agent.AgentMessage{summary}
+		out = summary
 	case "bash_execution":
 		return bashExecutionContextMessages(entry)
+	default:
+		return nil
 	}
-	return nil
+	if slab == nil || len(*slab) == cap(*slab) {
+		return []agent.AgentMessage{out}
+	}
+	*slab = append(*slab, out)
+	last := len(*slab) - 1
+	return (*slab)[last : last+1 : last+1]
 }
 
 // bashExecutionContextMessages returns a `!cmd` entry's bashExecution message

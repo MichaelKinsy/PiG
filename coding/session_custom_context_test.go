@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 package coding
 
 import (
@@ -62,7 +64,11 @@ func TestResumeAndContextUsageSkipOpaqueCustomBodies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resumed.Close()
+	defer func() {
+		if err := resumed.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	messages := resumed.Messages()
 	if usage := resumed.ContextUsage(); len(messages) != 2 || messages[0].User == nil ||
 		messages[1].Role() != agent.RoleCustom || usage.Tokens == nil || *usage.Tokens == 0 {

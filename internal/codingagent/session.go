@@ -175,18 +175,12 @@ type Session struct {
 	branch     []int32
 	branchLeaf int
 	ctxPath    []int32
-	// ctxGen changes whenever ctxPath is replaced rather than extended at its leaf; projView, the view projection of ctxPath's first
-	// projCovered entries at generation projGen, is extended while it holds and built again when it moves. projMu guards the three, which
-	// BuildSessionProjectionView updates under a read lock of mu; a writer of mu touches them without it.
-	ctxGen      uint64
-	projMu      sync.Mutex
+	// projView projects the first projCovered cached context entries. Both caches extend at the leaf and are discarded when the path changes.
+	// The write lock of mu guards both caches.
 	projView    *sessionProjector
-	projGen     uint64
 	projCovered int
-	// ctxEntries holds the entries of ctxPath's first len(ctxEntries) slots at generation ctxEntriesGen, with refs for cold custom records.
-	// It extends as the leaf's children are appended. mu held for writing guards both.
-	ctxEntries    []SessionEntry
-	ctxEntriesGen uint64
+	// ctxEntries holds the decoded prefix of ctxPath, with references for cold custom records.
+	ctxEntries []SessionEntry
 	// firstKept holds each compaction slot's firstKeptEntryId.
 	firstKept map[int]string
 	// labels is the label each entry carries, from the latest label entry that targets it (session-manager.ts labelsById,
@@ -1472,7 +1466,7 @@ func (s *Session) buildSessionProjection(deferCustom bool) SessionProjection {
 		return buildSessionProjection(nil, s.messageFor, true)
 	}
 	entries := s.readEntriesAtLocked(indexes, deferCustom)
-	if s.branchLeaf >= 0 && s.idAt(s.branchLeaf) == *s.leafID && s.slotOrZero(*s.leafID) == s.branchLeaf {
+	if s.isCachedLeafLocked(*s.leafID) {
 		s.retainReadLocked(indexes, entries)
 	}
 	return buildSessionProjection(entries, s.messageFor, true)
@@ -1483,58 +1477,40 @@ func (s *Session) buildSessionProjection(deferCustom bool) SessionProjection {
 // leaf move, a compaction or a context edit projects the branch again. Entries are immutable once appended, so the result equals a new
 // projection of the branch.
 func (s *Session) BuildSessionProjectionView() SessionProjection {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	view := s.contextProjectionViewLocked()
-	var slots []int32
-	var positions []int
-	for i, projected := range view.Entries {
-		if ref, ok := projected.SourceEntry.(contextCustomRef); ok {
-			slots = append(slots, ref.slot)
-			positions = append(positions, i)
-		}
-	}
-	if len(slots) != 0 {
-		view.Entries = slices.Clone(view.Entries)
-		for i, entry := range s.entriesAtLocked(slots) {
-			view.Entries[positions[i]].SourceEntry = entry
-		}
-	}
-	return view
+	return s.contextProjectionView(false)
 }
 
 // ContextProjectionWithoutCustomData is the view for replay and estimates, whose readers need messages and source IDs.
 func ContextProjectionWithoutCustomData(s *Session) SessionProjection {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.contextProjectionViewLocked()
+	return s.contextProjectionView(true)
 }
 
-func (s *Session) contextProjectionViewLocked() SessionProjection {
+func (s *Session) contextProjectionView(deferCustom bool) SessionProjection {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.projectionCalls.Add(1)
 	if s.leafID == nil {
 		return SessionProjection{ThinkingLevel: "off"}
 	}
-	if s.branchLeaf < 0 || s.idAt(s.branchLeaf) != *s.leafID || s.slotOrZero(*s.leafID) != s.branchLeaf {
-		return buildSessionProjection(s.contextPathEntriesLocked(*s.leafID, true), s.messageFor, false)
+	if !s.isCachedLeafLocked(*s.leafID) {
+		return buildSessionProjection(s.contextPathEntriesLocked(*s.leafID, deferCustom), s.messageFor, false)
 	}
-	s.projMu.Lock()
-	defer s.projMu.Unlock()
-	path := s.ctxPath
-	if s.projView != nil && s.projGen == s.ctxGen && s.projCovered <= len(path) &&
-		(s.projCovered == len(path) || s.projView.extend(s.readEntriesAtLocked(path[s.projCovered:], true))) {
-		s.projCovered = len(path)
-		return s.projView.view()
+	entries := s.currentContextEntriesLocked()
+	if s.projView == nil || s.projCovered > len(entries) ||
+		(s.projCovered < len(entries) && !s.projView.extend(entries[s.projCovered:])) {
+		s.projView = newSessionProjector(entries, s.messageFor, false)
 	}
-	s.projView = newSessionProjector(s.readEntriesAtLocked(path, true), s.messageFor, false, 0)
-	s.projGen, s.projCovered = s.ctxGen, len(path)
-	return s.projView.view()
+	s.projCovered = len(entries)
+	view := s.projView.view()
+	if !deferCustom {
+		view.Entries = s.readContextCustomLocked(nil, view.Entries)
+	}
+	return view
 }
 
-// contextReplacedLocked notes that ctxPath was replaced, not extended at its leaf, and drops the projection kept for it. The caller holds
-// s.mu for writing.
+// contextReplacedLocked drops the caches of the old context path. The caller holds s.mu for writing.
 func (s *Session) contextReplacedLocked() {
-	s.ctxGen++
+	s.ctxEntries = nil
 	s.projView = nil
 }
 
@@ -1563,33 +1539,37 @@ func (s *Session) BuildContextEntries() []SessionEntry {
 // API. buildSessionProjection, getSessionContextSettings, prepareCompaction, the newest assistant usage and the newest compaction or model
 // selection read the same from it as from GetBranch, without reading history the context no longer holds. Nil when there is no leaf.
 func (s *Session) GetContextBranch() []SessionEntry {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.readContextCustomLocked(s.contextBranchLocked())
+	return s.contextBranch(false)
 }
 
-// ContextBranchWithoutCustomData is the branch for readers of model settings and context usage. Cold custom entries carry only their base.
+// ContextBranchWithoutCustomData is the read-only branch for model settings and context usage. Cold custom entries carry only their base.
 func ContextBranchWithoutCustomData(s *Session) []SessionEntry {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.contextBranchLocked()
+	return s.contextBranch(true)
 }
 
-func (s *Session) contextBranchLocked() []SessionEntry {
+func (s *Session) contextBranch(deferCustom bool) []SessionEntry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if s.leafID == nil {
 		return nil
 	}
-	if s.branchLeaf >= 0 && s.idAt(s.branchLeaf) == *s.leafID && s.slotOrZero(*s.leafID) == s.branchLeaf {
-		return slices.Clone(s.currentContextEntriesLocked())
+	if !s.isCachedLeafLocked(*s.leafID) {
+		return s.contextPathEntriesLocked(*s.leafID, deferCustom)
 	}
-	return s.contextPathEntriesLocked(*s.leafID, true)
+	entries := s.currentContextEntriesLocked()
+	if deferCustom {
+		return entries[:len(entries):len(entries)]
+	}
+	entries = slices.Clone(entries)
+	s.readContextCustomLocked(entries, nil)
+	return entries
 }
 
 // currentContextEntriesLocked returns the cache's own list, valid until s.mu is released. Cold custom bodies stay in the backing file.
 // Other entries are read as the branch grows so a resumed turn reads only its own new entries. The caller holds s.mu for writing.
 func (s *Session) currentContextEntriesLocked() []SessionEntry {
-	if s.ctxEntriesGen != s.ctxGen || len(s.ctxEntries) > len(s.ctxPath) {
-		s.ctxEntries, s.ctxEntriesGen = nil, s.ctxGen
+	if len(s.ctxEntries) > len(s.ctxPath) {
+		s.ctxEntries = nil
 	}
 	covered := len(s.ctxEntries)
 	if covered == len(s.ctxPath) {
@@ -1598,11 +1578,6 @@ func (s *Session) currentContextEntriesLocked() []SessionEntry {
 	indexes := s.ctxPath[covered:]
 	entries := s.readEntriesAtLocked(indexes, true)
 	s.retainReadLocked(indexes, entries)
-	for k, idx := range indexes {
-		if resident := s.resident.get(int(idx)); resident != nil {
-			entries[k] = resident
-		}
-	}
 	s.ctxEntries = append(s.ctxEntries, entries...)
 	return s.ctxEntries
 }

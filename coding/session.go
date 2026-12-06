@@ -647,16 +647,9 @@ func NewSession(svcs *AgentSessionServices, opts SessionOptions) (*Session, erro
 	switch {
 	case opts.SessionManager != nil:
 		inner = opts.SessionManager
-		if len(inner.BuildContext(inner.GetLeafID())) == 0 {
-			if opts.Model != nil {
-				if _, err := inner.AppendModelChange(providerID(opts.Model), opts.Model.ID); err != nil {
-					return nil, err
-				}
-			}
-			if _, err := inner.AppendThinkingLevelChange(thinkingLevel); err != nil {
-				return nil, err
-			}
-		} else {
+		empty := len(inner.BuildContext(inner.GetLeafID())) == 0
+		level := thinkingLevel
+		if !empty {
 			fallbackThinking := ai.ModelThinkingLevel(settings.DefaultThinkingLevel)
 			if fallbackThinking == "" {
 				fallbackThinking = ai.ModelThinkingLevel(icodingagent.DefaultThinkingLevel)
@@ -670,11 +663,10 @@ func NewSession(svcs *AgentSessionServices, opts SessionOptions) (*Session, erro
 				restoredThinking = opts.ThinkingLevel
 			}
 			agent.SetThinkingLevel(ai.ClampThinkingLevel(opts.Model, restoredThinking))
-			if !slices.ContainsFunc(icodingagent.ContextBranchWithoutCustomData(inner), func(entry icodingagent.SessionEntry) bool { return entry.Base().Type == "thinking_level_change" }) {
-				if _, err := inner.AppendThinkingLevelChange(string(agent.ThinkingLevel())); err != nil {
-					return nil, err
-				}
-			}
+			level = string(agent.ThinkingLevel())
+		}
+		if err := recordRestoredSessionSettings(inner, opts.Model, level, empty); err != nil {
+			return nil, err
 		}
 	case opts.existing != nil:
 		inner = opts.existing
@@ -707,20 +699,9 @@ func NewSession(svcs *AgentSessionServices, opts SessionOptions) (*Session, erro
 		if opts.ThinkingLevel != "" {
 			agent.SetThinkingLevel(ai.ClampThinkingLevel(opts.Model, opts.ThinkingLevel))
 		}
-		// sdk.ts:449-459: a session with messages gets the missing thinking_level_change entry; one without gets its model and thinking level recorded like a new session.
-		if len(inner.BuildContext(inner.GetLeafID())) == 0 {
-			if opts.Model != nil {
-				if _, err := inner.AppendModelChange(providerID(opts.Model), opts.Model.ID); err != nil {
-					return nil, err
-				}
-			}
-			if _, err := inner.AppendThinkingLevelChange(string(agent.ThinkingLevel())); err != nil {
-				return nil, err
-			}
-		} else if !slices.ContainsFunc(icodingagent.ContextBranchWithoutCustomData(inner), func(entry icodingagent.SessionEntry) bool { return entry.Base().Type == "thinking_level_change" }) {
-			if _, err := inner.AppendThinkingLevelChange(string(agent.ThinkingLevel())); err != nil {
-				return nil, err
-			}
+		empty := len(inner.BuildContext(inner.GetLeafID())) == 0
+		if err := recordRestoredSessionSettings(inner, opts.Model, string(agent.ThinkingLevel()), empty); err != nil {
+			return nil, err
 		}
 	default:
 		var sessID string
@@ -903,6 +884,23 @@ func restoreCreatedSessionState(inner *icodingagent.Session, services *AgentSess
 		return fallbackModel, fallbackThinking
 	}
 	return restoreSessionRuntimeState(inner, services, fallbackModel, fallbackThinking, restoreModel)
+}
+
+// recordRestoredSessionSettings records the model and thinking level of an empty session, or the thinking level missing from a populated one (sdk.ts:449-459).
+func recordRestoredSessionSettings(log *icodingagent.Session, model *ai.Model, level string, empty bool) error {
+	if empty {
+		if model != nil {
+			if _, err := log.AppendModelChange(providerID(model), model.ID); err != nil {
+				return err
+			}
+		}
+	} else if slices.ContainsFunc(icodingagent.ContextBranchWithoutCustomData(log), func(entry icodingagent.SessionEntry) bool {
+		return entry.Base().Type == "thinking_level_change"
+	}) {
+		return nil
+	}
+	_, err := log.AppendThinkingLevelChange(level)
+	return err
 }
 
 func restoreSessionRuntimeState(inner *icodingagent.Session, services *AgentSessionServices, fallbackModel *ai.Model, fallbackThinking ai.ModelThinkingLevel, restoreModel bool) (*ai.Model, ai.ModelThinkingLevel) {

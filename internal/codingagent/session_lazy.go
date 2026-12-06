@@ -236,7 +236,7 @@ func (s *Session) entryHandlesStaleLocked(indexes []int32, stale *atomic.Int64) 
 	}
 	s.handleMu.Unlock()
 	if len(need) > 0 {
-		for j, entry := range s.readSlotsStaleLocked(need, stale) {
+		for j, entry := range s.readSlotsStaleLocked(need, stale, false) {
 			out[missing[j]] = entry
 		}
 	}
